@@ -343,4 +343,8 @@ jobs:
           if [ -z "$PICKED" ] && [ "$AGENT" = "success" ]; then echo "Nichts zu tun."; exit 0; fi
           if ! grep -qs '^- \[ \] ' games/*/BACKLOG.md; then echo "Alles abgearbeitet."; exit 0; fi
           if [ "$STREAK" -ge 3 ]; then echo "::warning::Drei Fehlschlaege, Pause bis zum Zeitplan."; exit 0; fi
+          # Ein fest gewaehltes Spiel nur behalten, solange es offene Aufgaben hat.
+          if [[ ! "$WANTED" =~ ^[a-z0-9-]+$ ]] || ! grep -qs '^- \[ \] ' "games/$WANTED/BACKLOG.md"; then
+            WANTED=""
+          fi
           gh workflow run loop.yml --repo "$GITHUB_REPOSITORY" -f streak="$STREAK" -f game="$WANTED"
