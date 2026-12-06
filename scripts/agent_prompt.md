@@ -29,3 +29,5 @@ Haeufige Fehler in GDScript 4, die du vermeiden musst:
 - `var x := wert` nur, wenn der Typ eindeutig ist. Bei Werten aus Dictionary oder Array den Typ nennen:
   `var x: int = cfg["a"]`.
 - `Vector2i` und `Vector2` nicht mischen; bei Teilung von Ganzzahlen bewusst runden.
+- `filter()` und `map()` liefern ein untypisiertes Array. Nicht einer `Array[Dictionary]`-Variable zuweisen,
+  sondern `ziel.assign(quelle.filter(...))` schreiben.
