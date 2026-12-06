@@ -26,3 +26,5 @@ Technische Grenzen, an die sich jede Aufgabe halten muss:
 - Dateien koennen nicht geloescht oder umbenannt werden. scripts/main.gd bleibt der Einstieg,
   scripts/sim.gd und scripts/bot.gd behalten ihre Namen.
 - tests/ ist unveraenderlich. Niemand kann das Spiel von Hand ausprobieren, bevor eine Aufgabe abgehakt wird.
+
+Wichtig: Jede Aufgabe wird nur uebernommen, wenn danach das ganze Spiel laeuft und alle Tests bestehen. Der spielbare Kern (sim.gd, bot.gd, main.gd, balance.json) ist deshalb EINE Aufgabe, und keine Aufgabe laesst das Spiel halb fertig zurueck.

@@ -1,20 +1,9 @@
 ## Etappe 1: Spielbarer Kern
-
-- [ ] **Aufgabe 1.1: shapes.gd anlegen** – Form-Definitionen (7 krumme Formen als Array[Vector2i]), Farben, Spawn-Orientierung, Rotationsmatrizen (+90°), Wall-Kick-Tabelle (0, ±1, ±2).
-- [ ] **Aufgabe 1.2: balance.json erstellen** – Keys: `fall_speed_base`, `fall_speed_max`, `level_lines`, `spawn_x`, `spawn_y`, `move_repeat_delay`, `hard_drop_bonus`, `line_scores` (Array[4]), `seed`, `win_level`, `win_lines`, `difficulty_presets` (leicht/mittel/schwer).
-- [ ] **Aufgabe 1.3: sim.gd Kern schreiben** – `Sim.new(cfg)` initialisiert leeres Feld (10×20), `current`, `next`, `bag`-Zufall (7-Bag), `held=-1`, `can_hold=true`, `score=0`, `lines=0`, `level=1`, `status="playing"`, `fall_timer=0`, `move_timer=0`, `rng` mit `cfg.seed`.
-- [ ] **Aufgabe 1.4: step(delta) – Fallen & Lock** – `fall_timer` läuft, bei Erreichen `fall_speed` → `current.y++`, Kollision prüfen. Bei Kollision: `lock_piece()` → Zellen in `field` schreiben, `clear_lines()`, `spawn_next()`.
-- [ ] **Aufgabe 1.5: step(delta) – Move/Repeat** – `move(dir)` prüft Kollision links/rechts, `move_timer` für Repeat (`move_repeat_delay`).
-- [ ] **Aufgabe 1.6: step(delta) – Rotieren** – `rotate()` probiert 0, ±1, ±2 Kicks aus `KICKS`, nimmt erste gültige Position.
-- [ ] **Aufgabe 1.7: Hard Drop** – `hard_drop()` lässt Stück bis Kollision fallen, addiert `hard_drop_bonus` pro Zelle zu `score`, lockt sofort.
-- [ ] **Aufgabe 1.8: Hold-Feature** – `hold()` tauscht `current` ↔ `held`, `can_hold=false` bis nächstes Lock. `held=-1` bedeutet leer.
-- [ ] **Aufgabe 1.9: clear_lines & Level** – volle Reihen finden, entfernen, oben Null-Reihen einfügen, `lines += n`, `score += line_scores[n-1]*level`, alle `level_lines` Reihen → `level++`, `fall_speed = min(fall_speed*1.08, fall_speed_max)`.
-- [ ] **Aufgabe 1.10: Win/Lose & Status** – `spawn_next()` prüft Spawn-Kollision → `status="lost"`. `level >= win_level` ODER `lines >= win_lines` → `status="won"`.
-- [ ] **Aufgabe 1.11: Bot.act(sim) Heuristik** – bewertet alle 4 Rotationen × 10 X-Positionen mit Score: `-aggregate_height*0.5 - holes*10 + lines_cleared*100 - bumpiness*0.2`, setzt `sim.target_rotation`, `sim.target_x`, `sim.do_hard_drop`, `sim.do_hold`.
+- [ ] **Aufgabe 1: Kompletter spielbarer Kern in einem Schritt** – ersetze die Vorlage vollstaendig: scripts/shapes.gd (7 krumme Formen laut PLAN.md), data/balance.json, scripts/sim.gd (Feld 10×20, 7-Bag mit festem Seed, Fallen, Bewegen, Drehen, Hard Drop, Reihen loeschen, Punkte, Level, won/lost), scripts/bot.gd (probiert alle Drehungen und Spalten, kann gewinnen) und scripts/main.gd (Feld zeichnen, Touch-Steuerung, Neustart). Erledigt, wenn alle Tests bestehen und man spielen kann. Halte das Gewinnziel klein genug, dass der Bot es sicher erreicht, aber eine Partie mindestens 20 Sekunden dauert.
+- [ ] **Aufgabe 1b: Hold-Feature** – `hold()` tauscht aktuelles und gehaltenes Stueck, einmal pro Stueck; Anzeige und Touch-Knopf in main.gd.
 
 ## Etappe 2: Inhalte & Partikel
 
-- [ ] **Aufgabe 2.1: 7-Bag-Zufall in sim.gd** – `refill_bag()` mischt 0..6 mit `rng`, `next_shape_index` zieht daraus.
 - [ ] **Aufgabe 2.2: Partikel bei Line-Clear** – `clear_lines()` erzeugt Partikel-Array (Position, Velocity, Life), `_process` in main.gd updatet/zeichnet sie (max 30).
 - [ ] **Aufgabe 2.3: Highscore speichern/laden** – `user://highscore.save` (JSON: `{"leicht": 123, "mittel": 456, "schwer": 789}`), in `main.gd` beim Game Over/Win prüfen & speichern.
 - [ ] **Aufgabe 2.4: Demo-Modus im Menü** – `main.gd` startet mit `demo_mode=true`, `Bot.act(sim)` läuft automatisch, Touch bricht ab und geht zu Menu.

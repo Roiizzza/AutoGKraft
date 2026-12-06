@@ -20,3 +20,5 @@ Dann:
 - Halte die Beschreibung in game.json aktuell (ein Satz auf Deutsch).
 - Schreibe .loop/summary.txt: Zeile 1 ist ein kurzer Commit-Titel auf Deutsch, danach 1-3 Zeilen,
   was sich fuer den Spieler aendert. Nur wenn ein Issue vollstaendig erledigt ist: "Closes #<nummer>".
+- Das Spiel muss nach deiner Aenderung vollstaendig laufen. Geht eine Aufgabe nicht ohne Folgeschritte,
+  erledige diese mit und hake sie ebenfalls ab.
