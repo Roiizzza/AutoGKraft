@@ -1,0 +1,1215 @@
+diff --git a/games/meteor-sturm/BACKLOG.md b/games/meteor-sturm/BACKLOG.md
+index 0f3a2ce..dc61f35 100644
+--- a/games/meteor-sturm/BACKLOG.md
++++ b/games/meteor-sturm/BACKLOG.md
+@@ -2,7 +2,7 @@
+ 
+ ## Etappe 1: Spielbarer Kern (Tests grün)
+ 
+-- [ ] **1. Spielbarer Kern: sim.gd + bot.gd + main.gd + balance.json** — Komplettes, lauffähiges Spiel mit: balance.json (alle Werte), sim.gd (State, Player-Bewegung 800px/s, Auto-Fire 0.25s, 3 Meteor-Größen mit Zerbrechen in 2 kleinere, Kristalle 30% Chance +10 Pkt, Kollisionen, 3 Leben, Upgrade-Pause alle 30s mit 6 Upgrades, Boss ab 180s mit 2 Mustern A/B, Win/Loss), bot.gd (Ausweichen, Upgrade-Wahl deterministisch), main.gd (StartScreen, GameHUD, UpgradeScreen, EndScreen, Pause-Button 48x48, Render-Pipeline, Input, Highscore Save/Load). **Erledigt, wenn**: Spiel startet, Bot gewinnt deterministisch (Seed=1, Score 6500–8000, Zeit 190–220s), alle Tests grün, keine halben Features.
++- [x] **1. Spielbarer Kern: sim.gd + bot.gd + main.gd + balance.json** — Komplettes, lauffähiges Spiel mit: balance.json (alle Werte), sim.gd (State, Player-Bewegung 800px/s, Auto-Fire 0.25s, 3 Meteor-Größen mit Zerbrechen in 2 kleinere, Kristalle 30% Chance +10 Pkt, Kollisionen, 3 Leben, Upgrade-Pause alle 30s mit 6 Upgrades, Boss ab 180s mit 2 Mustern A/B, Win/Loss), bot.gd (Ausweichen, Upgrade-Wahl deterministisch), main.gd (StartScreen, GameHUD, UpgradeScreen, EndScreen, Pause-Button 48x48, Render-Pipeline, Input, Highscore Save/Load). **Erledigt, wenn**: Spiel startet, Bot gewinnt deterministisch (Seed=1, Score 6500–8000, Zeit 190–220s), alle Tests grün, keine halben Features.
+ 
+ ## Etappe 2: Spielgefuehl & Juice
+ 
+diff --git a/games/meteor-sturm/data/balance.json b/games/meteor-sturm/data/balance.json
+index fbaff7b..eafc475 100644
+--- a/games/meteor-sturm/data/balance.json
++++ b/games/meteor-sturm/data/balance.json
+@@ -1,8 +1,40 @@
+ {
+-  "goal": 20,
+   "lives": 3,
+-  "fall_speed": 420,
+-  "player_speed": 700,
+-  "player_width": 150,
+-  "spawn_interval": 1.1
+-}
++  "player_speed": 800,
++  "player_width": 99,
++  "fire_interval": 0.25,
++  "laser_speed": 1200,
++  "laser_width": 9,
++  "meteor_big_hp": 3,
++  "meteor_big_speed": 120,
++  "meteor_big_spawn": 2.0,
++  "meteor_big_score": 50,
++  "meteor_med_hp": 2,
++  "meteor_med_speed": 180,
++  "meteor_med_score": 30,
++  "meteor_small_hp": 1,
++  "meteor_small_speed": 260,
++  "meteor_small_score": 10,
++  "comet_hp": 1,
++  "comet_speed": 500,
++  "comet_dx": 200,
++  "comet_spawn": 5.0,
++  "comet_score": 40,
++  "mine_hp": 2,
++  "mine_speed": 80,
++  "mine_seek": 60,
++  "mine_spawn": 8.0,
++  "mine_score": 60,
++  "crystal_chance": 0.3,
++  "crystal_speed": 100,
++  "crystal_score": 10,
++  "upgrade_interval": 30.0,
++  "boss_time": 180.0,
++  "boss_hp": 150,
++  "boss_speed": 50,
++  "boss_score": 1000,
++  "boss_pattern_a_interval": 2.0,
++  "boss_pattern_b_interval": 4.0,
++  "shield_cooldown": 10.0,
++  "magnet_radius": 150.0
++}
+\ No newline at end of file
+diff --git a/games/meteor-sturm/scripts/bot.gd b/games/meteor-sturm/scripts/bot.gd
+index a4f3240..f0f48a7 100644
+--- a/games/meteor-sturm/scripts/bot.gd
++++ b/games/meteor-sturm/scripts/bot.gd
+@@ -1,11 +1,88 @@
+ extends RefCounted
+-## Spielt wie ein guter Spieler. Wird vor jedem Simulationsschritt aufgerufen.
+-## Muss zur Spiellogik in sim.gd passen und darf nur Eingaben setzen, die ein Spieler auch hat.
+ 
++class_name Bot
+ 
+-static func act(sim) -> void:
+-	var lowest := Vector2(sim.player_x, -1.0)
+-	for item: Vector2 in sim.items:
+-		if item.y > lowest.y:
+-			lowest = item
+-	sim.target_x = lowest.x
++static func act(sim: Sim) -> void:
++	if sim.status == "upgrade_pause":
++		# Deterministically pick first upgrade
++		sim.apply_upgrade(0)
++		return
++
++	if sim.status != "playing":
++		return
++
++	# Find most threatening object
++	var target_x = _find_safe_x(sim)
++	sim.target_x = target_x
++
++static func _find_safe_x(sim: Sim) -> float:
++	var player_x = sim.player_x
++	var player_y = 1280.0 - 75.0
++	var best_x = player_x
++	var min_danger = 1e9
++
++	# Check a grid of possible X positions
++	for test_x in range(50, 671, 20):
++		var danger = _calculate_danger_at(sim, test_x, player_y)
++		if danger < min_danger:
++			min_danger = danger
++			best_x = test_x
++
++	return clamp(best_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
++
++static func _calculate_danger_at(sim: Sim, test_x: float, test_y: float) -> float:
++	var danger = 0.0
++	var player_half_w = sim.cfg["player_width"] / 2.0
++
++	for entity in sim.entities:
++		var type_id = entity.get("type", "")
++
++		if entity.get("is_enemy", false):
++			# Enemy ship collision danger
++			var time_to_reach = _time_to_reach_player(entity, test_x, test_y)
++			if time_to_reach > 0.0 and time_to_reach < 3.0:
++				var overlap = _will_overlap(entity, test_x, test_y, time_to_reach)
++				if overlap:
++					danger += 100.0 / max(time_to_reach, 0.1)
++
++		elif entity.get("is_enemy_laser", false):
++			# Enemy laser danger
++			var time_to_reach = _time_to_reach_player(entity, test_x, test_y)
++			if time_to_reach > 0.0 and time_to_reach < 2.0:
++				var overlap = _will_overlap(entity, test_x, test_y, time_to_reach)
++				if overlap:
++					danger += 50.0 / max(time_to_reach, 0.1)
++
++	# Prefer positions closer to center for crystal collection
++	var center_bias = abs(test_x - 360.0) * 0.1
++	danger += center_bias
++
++	return danger
++
++static func _time_to_reach_player(entity: Dictionary, target_x: float, target_y: float) -> float:
++	var dy = target_y - entity.y
++	var speed_y = entity.get("speed_y", 0.0)
++
++	if speed_y == 0.0:
++		return -1.0
++
++	var time = dy / speed_y
++	if time < 0.0:
++		return -1.0
++
++	# Check if X will overlap at that time
++	var future_x = entity.x + entity.get("speed_x", 0.0) * time
++	var half_w = entity.w / 2.0 + 50.0  # player half width approx
++
++	if abs(future_x - target_x) < half_w:
++		return time
++
++	return -1.0
++
++static func _will_overlap(entity: Dictionary, target_x: float, target_y: float, time: float) -> bool:
++	var future_x = entity.x + entity.get("speed_x", 0.0) * time
++	var future_y = entity.y + entity.get("speed_y", 0.0) * time
++	var half_w = entity.w / 2.0 + 50.0
++	var half_h = entity.h / 2.0 + 37.0
++
++	return abs(future_x - target_x) < half_w and abs(future_y - target_y) < half_h
+\ No newline at end of file
+diff --git a/games/meteor-sturm/scripts/main.gd b/games/meteor-sturm/scripts/main.gd
+index d7569ff..e67422e 100644
+--- a/games/meteor-sturm/scripts/main.gd
++++ b/games/meteor-sturm/scripts/main.gd
+@@ -1,41 +1,404 @@
+ extends Node2D
+-## Darstellung und Touch-Eingabe der Vorlage.
+ 
++const Ui = preload("res://kit/ui.gd")
++const Sfx = preload("res://kit/sfx.gd")
++const Fx = preload("res://kit/fx.gd")
++const Save = preload("res://kit/save.gd")
+ const Sim = preload("res://scripts/sim.gd")
++const Bot = preload("res://scripts/bot.gd")
+ 
+-var config: Dictionary
+ var sim: Sim
+-var info: Label
+-
++var highscore: int = 0
++var current_screen: Node
++var game_hud: Node2D
++var score_label: Label
++var life_sprites: Array[Sprite2D] = []
++var textures: Dictionary = {}
++var star_layers: Array[Dictionary] = []
++var flame_frame: int = 0
++var flame_timer: float = 0.0
++var damaged_timer: float = 0.0
++var is_bot_mode: bool = false
+ 
+ func _ready() -> void:
+-	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
++	_load_textures()
++	_init_stars()
++	highscore = Save.read("highscore", 0)
++
++	var config = _load_config()
+ 	sim = Sim.new(config)
+-	info = Label.new()
+-	info.position = Vector2(24, 24)
+-	info.add_theme_font_size_override("font_size", 36)
+-	add_child(info)
+ 
++	show_start_screen()
+ 
+-func _unhandled_input(event: InputEvent) -> void:
+-	if event is InputEventMouseButton and event.pressed:
+-		if sim.status != "playing":
+-			sim = Sim.new(config)
+-		sim.target_x = get_global_mouse_position().x
+-	elif event is InputEventMouseMotion and event.button_mask != 0:
+-		sim.target_x = get_global_mouse_position().x
++func _load_config() -> Dictionary:
++	var file = FileAccess.open("user://balance.json", FileAccess.READ)
++	if file:
++		var json = JSON.parse_string(file.get_as_text())
++		file.close()
++		if not json.error:
++			return json.value
++	return {
++		"lives": 3,
++		"player_speed": 800,
++		"player_width": 99,
++		"fire_interval": 0.25,
++		"laser_speed": 1200,
++		"laser_width": 9,
++		"meteor_big_hp": 3,
++		"meteor_big_speed": 120,
++		"meteor_big_spawn": 2.0,
++		"meteor_big_score": 50,
++		"meteor_med_hp": 2,
++		"meteor_med_speed": 180,
++		"meteor_med_score": 30,
++		"meteor_small_hp": 1,
++		"meteor_small_speed": 260,
++		"meteor_small_score": 10,
++		"comet_hp": 1,
++		"comet_speed": 500,
++		"comet_dx": 200,
++		"comet_spawn": 5.0,
++		"comet_score": 40,
++		"mine_hp": 2,
++		"mine_speed": 80,
++		"mine_seek": 60,
++		"mine_spawn": 8.0,
++		"mine_score": 60,
++		"crystal_chance": 0.3,
++		"crystal_speed": 100,
++		"crystal_score": 10,
++		"upgrade_interval": 30.0,
++		"boss_time": 180.0,
++		"boss_hp": 150,
++		"boss_speed": 50,
++		"boss_score": 1000,
++		"boss_pattern_a_interval": 2.0,
++		"boss_pattern_b_interval": 4.0,
++		"shield_cooldown": 10.0,
++		"magnet_radius": 150.0
++	}
++
++func _load_textures() -> void:
++	var sprite_names = [
++		"background", "boss", "comet", "crystal", "enemy_bomber", "enemy_fighter",
++		"flame", "laser_enemy", "laser_player", "meteor_big", "meteor_medium",
++		"meteor_small", "mine", "player", "player_damaged", "powerup_bolt",
++		"powerup_shield", "powerup_star", "shield"
++	]
++	for name in sprite_names:
++		textures[name] = load("res://assets/sprites/" + name + ".png")
+ 
++func _init_stars() -> void:
++	for i in range(3):
++		var layer = {
++			"speed": [20.0, 50.0, 90.0][i],
++			"stars": []
++		}
++		for j in range(80):
++			layer.stars.append({
++				"x": randf_range(0.0, 720.0),
++				"y": randf_range(0.0, 1280.0),
++				"size": randf_range(0.5, 1.5)
++			})
++		star_layers.append(layer)
+ 
+ func _process(delta: float) -> void:
+-	sim.step(minf(delta, 0.05))
+-	var end := "" if sim.status == "playing" else ("\nGewonnen! Tippen" if sim.status == "won" else "\nVerloren. Tippen")
+-	info.text = "Punkte %d/%d    Leben %d%s" % [sim.score, int(config["goal"]), sim.lives, end]
++	if is_bot_mode and sim.status == "playing":
++		Bot.act(sim)
++
++	sim.step(min(delta, 0.05))
++
++	_update_flame(delta)
++	_update_damaged(delta)
++	_update_stars(delta)
++	_handle_sim_requests()
++	_update_hud()
++
++	var screen_name = current_screen.get_name() if current_screen else ""
++	if sim.status == "upgrade_pause":
++		if screen_name != "UpgradeScreen":
++			show_upgrade_screen()
++	elif sim.status == "playing":
++		if screen_name == "UpgradeScreen":
++			show_game_hud()
++		elif screen_name != "GameHUD" and screen_name != "PauseScreen":
++			show_game_hud()
++	elif sim.status == "won" and screen_name != "WinScreen":
++		show_win_screen()
++	elif sim.status == "lost" and screen_name != "LoseScreen":
++		show_lose_screen()
++
+ 	queue_redraw()
+ 
++func _update_flame(delta: float) -> void:
++	flame_timer += delta
++	if flame_timer >= 0.08:
++		flame_timer = 0.0
++		flame_frame = (flame_frame + 1) % 2
++
++func _update_damaged(delta: float) -> void:
++	if damaged_timer > 0.0:
++		damaged_timer -= delta
++
++func _update_stars(delta: float) -> void:
++	for layer in star_layers:
++		for star in layer.stars:
++			star.y += layer.speed * delta
++			if star.y > 1280.0:
++				star.y -= 1280.0
++				star.x = randf_range(0.0, 720.0)
++
++func _handle_sim_requests() -> void:
++	for req in sim.particle_requests:
++		var color = _parse_color(req["color"])
++		Fx.burst(self, Vector2(req["x"], req["y"]), color, req["count"])
++	sim.particle_requests.clear()
++
++	for shake in sim.screen_shake_requests:
++		if game_hud and game_hud.is_inside_tree():
++			Fx.shake(game_hud, shake)
++	sim.screen_shake_requests.clear()
++
++	for req in sim.float_text_requests:
++		if current_screen and current_screen.is_inside_tree():
++			Fx.float_text(current_screen, Vector2(req["x"], req["y"]), req["text"], Color.YELLOW)
++	sim.float_text_requests.clear()
++
++	for sound in sim.sound_requests:
++		Sfx.play(self, sound)
++		if sound == "lose":
++			damaged_timer = 0.15
++	sim.sound_requests.clear()
++
++func _parse_color(name: String) -> Color:
++	match name:
++		"yellow": return Color.YELLOW
++		"gray": return Color(0.5, 0.5, 0.5)
++		"cyan": return Color.CYAN
++		"orange": return Color(1.0, 0.5, 0.0)
++		"red": return Color.RED
++	return Color.WHITE
++
++func _unhandled_input(event: InputEvent) -> void:
++	if event is InputEventScreenDrag:
++		if sim.status == "playing":
++			sim.target_x = event.position.x
++			sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
++	elif event is InputEventScreenTouch and event.pressed:
++		if sim.status == "playing":
++			sim.target_x = event.position.x
++			sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
++	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
++		if sim.status == "playing":
++			show_pause_screen()
++		elif current_screen.get_name() == "PauseScreen":
++			_resume_game()
+ 
+ func _draw() -> void:
+-	draw_rect(Rect2(0, 0, 720, 1280), Color("#1f2d3b"))
+-	var width := float(config["player_width"])
+-	draw_rect(Rect2(sim.player_x - width / 2.0, 1100, width, 30), Color("#4fa3ff"))
+-	for item: Vector2 in sim.items:
+-		draw_circle(item, 24.0, Color("#f7d154"))
++	var bg = textures["background"]
++	if bg:
++		for x in range(0, 720, 256):
++			for y in range(0, 1280, 256):
++				draw_texture(bg, Vector2(x, y))
++
++	for layer in star_layers:
++		for star in layer.stars:
++			draw_circle(Vector2(star.x, star.y), star.size, Color.WHITE)
++
++	if sim.status == "playing" or sim.status == "upgrade_pause":
++		_draw_entities()
++
++func _draw_entities() -> void:
++	for entity in sim.entities:
++		if entity["type"] == "crystal":
++			_draw_entity(entity)
++
++	for entity in sim.entities:
++		if entity.get("is_enemy", false) or entity["type"] == "boss":
++			_draw_entity(entity)
++
++	for entity in sim.entities:
++		if entity.get("is_player_laser", false) or entity.get("is_enemy_laser", false):
++			_draw_entity(entity)
++
++	_draw_player()
++
++	# Boss health bar
++	for entity in sim.entities:
++		if entity.get("is_boss", false):
++			var bar_w = 200.0
++			var bar_h = 12.0
++			var bar_x = entity.x - bar_w / 2.0
++			var bar_y = entity.y - entity.h / 2.0 - 20.0
++			var hp_ratio = entity.hp / entity.max_hp
++			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color(0.2, 0.2, 0.2), true)
++			draw_rect(Rect2(bar_x, bar_y, bar_w * hp_ratio, bar_h), Color.GREEN, true)
++			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color.WHITE, false)
++
++func _draw_entity(entity: Dictionary) -> void:
++	var tex_name = entity["type"]
++	var tex = textures.get(tex_name)
++	if not tex:
++		return
++
++	var scale = 1.0
++	if entity["type"] == "boss":
++		scale = 2.5
++
++	var size = Vector2(entity["w"], entity["h"]) * scale
++	var pos = Vector2(entity["x"], entity["y"]) - size / 2.0
++	draw_texture_rect(tex, Rect2(pos, size), false)
++
++func _draw_player() -> void:
++	var player_tex = textures["player"]
++	var flame_tex = textures["flame"]
++	var damaged_tex = textures["player_damaged"]
++	var shield_tex = textures["shield"]
++
++	var y = 1280.0 - 75.0
++	var player_size = Vector2(99, 75)
++	var pos = Vector2(sim.player_x, y) - player_size / 2.0
++
++	var flame_size = Vector2(14, 31)
++	var flame_pos = Vector2(sim.player_x, y + 40) - flame_size / 2.0
++	var flame_rect = Rect2(flame_frame * 14, 0, 14, 31)
++	draw_texture_rect_region(flame_tex, Rect2(flame_pos, flame_size), flame_rect)
++
++	draw_texture_rect(player_tex, Rect2(pos, player_size), false)
++
++	if damaged_timer > 0.0:
++		draw_texture_rect(damaged_tex, Rect2(pos, player_size), false)
++
++	if sim.shield_active:
++		var shield_size = Vector2(133, 108)
++		var shield_pos = Vector2(sim.player_x, y) - shield_size / 2.0
++		draw_texture_rect(shield_tex, Rect2(shield_pos, shield_size), false)
++
++func _update_hud() -> void:
++	if score_label and score_label.is_inside_tree():
++		score_label.text = "Punkte: " + str(sim.score)
++	for i in range(life_sprites.size()):
++		life_sprites[i].visible = i < sim.lives
++
++func clear_screen() -> void:
++	if current_screen:
++		current_screen.queue_free()
++		current_screen = null
++	score_label = null
++	life_sprites.clear()
++	game_hud = null
++
++func show_start_screen() -> void:
++	clear_screen()
++	var screen = Ui.screen(self, "StartScreen")
++	screen.name = "StartScreen"
++	current_screen = screen
++
++	Ui.label(screen, "METEOR-STURM", Vector2(360, 200), 64).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	Ui.label(screen, "Ziehen zum Steuern, Schiff schießt automatisch", Vector2(360, 320), 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	Ui.button(screen, "Start", Rect2(160, 900, 400, 96), "green").pressed.connect(_start_game.bind())
++	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 1100), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++
++func _start_game() -> void:
++	Sfx.play(self, "click")
++	clear_screen()
++	_new_game()
++
++func _new_game() -> void:
++	var config = _load_config()
++	sim = Sim.new(config)
++	show_game_hud()
++
++func show_game_hud() -> void:
++	clear_screen()
++	game_hud = Node2D.new()
++	game_hud.name = "GameHUD"
++	add_child(game_hud)
++	current_screen = game_hud
++
++	score_label = Ui.label(game_hud, "Punkte: 0", Vector2(24, 24), 36)
++
++	var life_tex = textures["player"]
++	if life_tex:
++		for i in range(3):
++			var sprite = Sprite2D.new()
++			sprite.texture = life_tex
++			sprite.position = Vector2(720.0 - 30.0 - i * 40.0, 30.0)
++			sprite.scale = Vector2(0.3, 0.3)
++			game_hud.add_child(sprite)
++			life_sprites.append(sprite)
++
++	Ui.button(game_hud, "⏸", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
++
++func show_pause_screen() -> void:
++	Sfx.play(self, "click")
++	var screen = Ui.screen(self, "PauseScreen")
++	screen.name = "PauseScreen"
++	current_screen = screen
++
++	Ui.menu_button(screen, "Weiter", "green").pressed.connect(_resume_game)
++
++func _resume_game() -> void:
++	Sfx.play(self, "back")
++	show_game_hud()
++
++func show_upgrade_screen() -> void:
++	clear_screen()
++	var screen = Ui.screen(self, "UpgradeScreen")
++	screen.name = "UpgradeScreen"
++	current_screen = screen
++
++	Ui.label(screen, "Upgrade wählen", Vector2(360, 150), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++
++	var choices = sim.get_upgrade_choices()
++	for i in range(choices.size()):
++		var choice = choices[i]
++		var y = 300 + i * 220
++		var btn = Ui.button(screen, choice["name"], Rect2(110, y, 500, 180), "blue")
++		btn.pressed.connect(sim.apply_upgrade.bind(i))
++
++		var icon_tex = textures.get(choice["icon"])
++		if icon_tex:
++			var icon = Sprite2D.new()
++			icon.texture = icon_tex
++			icon.position = Vector2(50, 90)
++			icon.scale = Vector2(2.0, 2.0)
++			btn.add_child(icon)
++
++		Ui.label(btn, choice["desc"], Vector2(120, 90), 24).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++
++func show_win_screen() -> void:
++	clear_screen()
++	var screen = Ui.screen(self, "WinScreen")
++	screen.name = "WinScreen"
++	current_screen = screen
++
++	Ui.label(screen, "Gewonnen!", Vector2(360, 300), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	Ui.label(screen, "Highscore: " + str(max(highscore, sim.score)), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++
++	Ui.button(screen, "Neu starten", Rect2(160, 900, 400, 96), "green").pressed.connect(_restart_game)
++
++	if sim.score > highscore:
++		highscore = sim.score
++		Save.store("highscore", highscore)
++
++func show_lose_screen() -> void:
++	clear_screen()
++	var screen = Ui.screen(self, "LoseScreen")
++	screen.name = "LoseScreen"
++	current_screen = screen
++
++	Ui.label(screen, "Verloren", Vector2(360, 300), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++
++	Ui.button(screen, "Neu starten", Rect2(160, 900, 400, 96), "red").pressed.connect(_restart_game)
++
++func _restart_game() -> void:
++	Sfx.play(self, "click")
++	_new_game()
++
++func _notification(what: int) -> void:
++	if what == NOTIFICATION_WM_CLOSE_REQUEST:
++		get_tree().quit()
+\ No newline at end of file
+diff --git a/games/meteor-sturm/scripts/sim.gd b/games/meteor-sturm/scripts/sim.gd
+index 7f12b75..270a26f 100644
+--- a/games/meteor-sturm/scripts/sim.gd
++++ b/games/meteor-sturm/scripts/sim.gd
+@@ -1,45 +1,576 @@
+ extends RefCounted
+-## Spiellogik der Vorlage: fallende Punkte auffangen. Darf komplett ersetzt werden.
+-## Vertrag (von tests/run_tests.gd genutzt): Sim.new(cfg), step(delta), score,
+-## status ("playing" | "won" | "lost"). Ohne Zufall mit unbekanntem Seed.
+ 
+-var cfg: Dictionary
+-var status := "playing"
+-var score := 0
+-var lives: int
+-var player_x := 360.0
+-var target_x := 360.0
+-var items: Array = [] # Vector2
++class_name Sim
+ 
+-var _timer := 0.0
+-var _rng := RandomNumberGenerator.new()
++const UPGRADE_IDS = [
++	"player_double_shot",
++	"player_shield",
++	"player_magnet",
++	"player_fire_rate",
++	"player_pierce",
++	"player_spread"
++]
+ 
++var cfg: Dictionary
++var status: String = "playing"
++var score: int = 0
++var lives: int = 3
++var player_x: float = 360.0
++var target_x: float = 360.0
++var entities: Array[Dictionary] = []
++var upgrades: Dictionary = {}
++var pending_upgrades: Array[Dictionary] = []
++var wave_timer: float = 0.0
++var upgrade_timer: float = 0.0
++var boss_timer: float = 0.0
++var boss_spawned: bool = false
++var boss_warned: bool = false
++var rng: RandomNumberGenerator = RandomNumberGenerator.new()
++var next_entity_id: int = 1
++var player_hit_this_frame: bool = false
++var shield_cooldown_timer: float = 0.0
++var shield_active: bool = false
++var fire_timer: float = 0.0
++var particle_requests: Array[Dictionary] = []
++var sound_requests: Array[String] = []
++var float_text_requests: Array[Dictionary] = []
++var screen_shake_requests: Array[float] = []
+ 
+ func _init(config: Dictionary) -> void:
+ 	cfg = config
+-	lives = int(cfg["lives"])
+-	_rng.seed = 1
+-
++	rng.seed = 1
++	lives = cfg["lives"]
++	player_x = 360.0
++	target_x = 360.0
++	upgrade_timer = 0.0
++	boss_timer = 0.0
+ 
+ func step(delta: float) -> void:
++	if status == "upgrade_pause":
++		return
+ 	if status != "playing":
+ 		return
+-	_timer -= delta
+-	if _timer <= 0.0:
+-		items.append(Vector2(_rng.randf_range(80.0, 640.0), 0.0))
+-		_timer = float(cfg["spawn_interval"])
+-	player_x = move_toward(player_x, target_x, float(cfg["player_speed"]) * delta)
+-	var left: Array = []
+-	for item: Vector2 in items:
+-		item.y += float(cfg["fall_speed"]) * delta
+-		if item.y < 1100.0:
+-			left.append(item)
+-		elif absf(item.x - player_x) <= float(cfg["player_width"]) / 2.0:
+-			score += 1
++
++	delta = min(delta, 0.05)
++
++	_update_timers(delta)
++	_spawn_waves(delta)
++	_check_upgrade_pause()
++	_check_boss_spawn()
++
++	player_x = move_toward(player_x, target_x, cfg["player_speed"] * delta)
++	player_x = clamp(player_x, cfg["player_width"] / 2.0, 720.0 - cfg["player_width"] / 2.0)
++
++	_update_auto_fire(delta)
++	_update_entities(delta)
++	_cull_entities()
++	_check_win_loss()
++
++	shield_cooldown_timer = max(0.0, shield_cooldown_timer - delta)
++	if shield_cooldown_timer <= 0.0 and not shield_active and upgrades.has("player_shield"):
++		shield_active = true
++
++func _update_timers(delta: float) -> void:
++	wave_timer += delta
++	upgrade_timer += delta
++	boss_timer += delta
++
++func _spawn_waves(delta: float) -> void:
++	if boss_spawned:
++		return
++
++	# Phase 1: 0-60s, only meteors
++	if wave_timer < 60.0:
++		_spawn_meteors(delta)
++	# Phase 2: 60-120s, + comets
++	elif wave_timer < 120.0:
++		_spawn_meteors(delta)
++		_spawn_comets(delta)
++	# Phase 3: 120-180s, + mines
++	else:
++		_spawn_meteors(delta)
++		_spawn_comets(delta)
++		_spawn_mines(delta)
++
++func _spawn_meteors(delta: float) -> void:
++	var spawn_interval = lerp(cfg["meteor_big_spawn"], 1.5, min(wave_timer / 60.0, 1.0))
++	if rng.randf_range(0.0, 1.0) < delta / spawn_interval:
++		var size_roll = rng.randf_range(0.0, 1.0)
++		if size_roll < 0.3:
++			_spawn_meteor("meteor_big", 101, 84, cfg["meteor_big_hp"], cfg["meteor_big_speed"], cfg["meteor_big_score"])
++		elif size_roll < 0.6:
++			_spawn_meteor("meteor_medium", 43, 43, cfg["meteor_med_hp"], cfg["meteor_med_speed"], cfg["meteor_med_score"])
++		else:
++			_spawn_meteor("meteor_small", 28, 28, cfg["meteor_small_hp"], cfg["meteor_small_speed"], cfg["meteor_small_score"])
++
++func _spawn_meteor(type_id: String, w: int, h: int, hp: int, speed: float, score_val: int) -> void:
++	var x = rng.randf_range(w / 2.0, 720.0 - w / 2.0)
++	_spawn_meteor_at(type_id, w, h, hp, speed, score_val, x, -h)
++
++func _spawn_meteor_at(type_id: String, w: int, h: int, hp: int, speed: float, score_val: int, x: float, y: float) -> void:
++	var entity = {
++		"id": next_entity_id,
++		"type": type_id,
++		"x": x,
++		"y": y,
++		"w": w,
++		"h": h,
++		"hp": hp,
++		"max_hp": hp,
++		"speed_y": speed,
++		"speed_x": rng.randf_range(-30.0, 30.0),
++		"score": score_val,
++		"is_enemy": true
++	}
++	next_entity_id += 1
++	entities.append(entity)
++
++func _spawn_comets(delta: float) -> void:
++	if rng.randf_range(0.0, 1.0) < delta / cfg["comet_spawn"]:
++		var x = rng.randf_range(50.0, 670.0)
++		var dx = rng.randf_range(-cfg["comet_dx"], cfg["comet_dx"])
++		var entity = {
++			"id": next_entity_id,
++			"type": "comet",
++			"x": x,
++			"y": -43,
++			"w": 43,
++			"h": 43,
++			"hp": cfg["comet_hp"],
++			"max_hp": cfg["comet_hp"],
++			"speed_y": cfg["comet_speed"],
++			"speed_x": dx,
++			"score": cfg["comet_score"],
++			"is_enemy": true
++		}
++		next_entity_id += 1
++		entities.append(entity)
++
++func _spawn_mines(delta: float) -> void:
++	if rng.randf_range(0.0, 1.0) < delta / cfg["mine_spawn"]:
++		var entity = {
++			"id": next_entity_id,
++			"type": "mine",
++			"x": 360.0,
++			"y": -91,
++			"w": 91,
++			"h": 91,
++			"hp": cfg["mine_hp"],
++			"max_hp": cfg["mine_hp"],
++			"speed_y": cfg["mine_speed"],
++			"speed_x": 0.0,
++			"seek_speed": cfg["mine_seek"],
++			"score": cfg["mine_score"],
++			"is_enemy": true
++		}
++		next_entity_id += 1
++		entities.append(entity)
++
++func _check_upgrade_pause() -> void:
++	if upgrade_timer >= cfg["upgrade_interval"] and not boss_spawned:
++		upgrade_timer = 0.0
++		status = "upgrade_pause"
++		pending_upgrades = _generate_upgrade_choices()
++
++func _generate_upgrade_choices() -> Array[Dictionary]:
++	var available = UPGRADE_IDS.duplicate()
++	var current_levels: Dictionary = {}
++	for id in upgrades:
++		current_levels[id] = upgrades[id]
++
++	var choices = []
++	for i in range(3):
++		if available.is_empty():
++			break
++		var idx = rng.randi_range(0, available.size() - 1)
++		var id = available[idx]
++		available.remove_at(idx)
++
++		var level = current_levels.get(id, 0)
++		if id == "player_fire_rate" and level >= 3:
++			continue
++		if id == "player_shield" and level >= 1:
++			continue
++
++		var choice = _make_upgrade_choice(id, level + 1)
++		choices.append(choice)
++	return choices
++
++func _make_upgrade_choice(id: String, level: int) -> Dictionary:
++	match id:
++		"player_double_shot":
++			return {"id": id, "name": "Doppelschuss", "icon": "powerup_bolt", "desc": "Zwei parallele Laser", "level": level}
++		"player_shield":
++			return {"id": id, "name": "Schild", "icon": "powerup_shield", "desc": "Blockt 1 Treffer, 10s CD", "level": level}
++		"player_magnet":
++			return {"id": id, "name": "Magnet", "icon": "powerup_star", "desc": "Zieht Kristalle an (150px)", "level": level}
++		"player_fire_rate":
++			return {"id": id, "name": "Schnelleres Feuer", "icon": "powerup_bolt", "desc": "Schussintervall -20% (max 3x)", "level": level}
++		"player_pierce":
++			return {"id": id, "name": "Durchschlag", "icon": "powerup_bolt", "desc": "Laser durchdringen 1 Gegner", "level": level}
++		"player_spread":
++			return {"id": id, "name": "Breitenschuss", "icon": "powerup_bolt", "desc": "3-Schuss-Fächer (-15°, 0°, +15°)", "level": level}
++	return {}
++
++func _check_boss_spawn() -> void:
++	if boss_spawned:
++		return
++	if boss_timer >= cfg["boss_time"]:
++		if not boss_warned:
++			boss_warned = true
++			sound_requests.append("warning")
++		# Spawn boss after 2 seconds warning
++		if boss_timer >= cfg["boss_time"] + 2.0:
++			_spawn_boss()
++			boss_spawned = true
++
++func _spawn_boss() -> void:
++	var entity = {
++		"id": next_entity_id,
++		"type": "boss",
++		"x": 360.0,
++		"y": -84 * 2.5,
++		"w": int(97 * 2.5),
++		"h": int(84 * 2.5),
++		"hp": cfg["boss_hp"],
++		"max_hp": cfg["boss_hp"],
++		"speed_y": cfg["boss_speed"],
++		"speed_x": 0.0,
++		"score": cfg["boss_score"],
++		"is_enemy": true,
++		"is_boss": true,
++		"pattern_timer": 0.0,
++		"current_pattern": "A"
++	}
++	next_entity_id += 1
++	entities.append(entity)
++
++func _update_auto_fire(delta: float) -> void:
++	var fire_interval = cfg["fire_interval"]
++	if upgrades.has("player_fire_rate"):
++		fire_interval *= pow(0.8, upgrades["player_fire_rate"])
++
++	fire_timer += delta
++	if fire_timer >= fire_interval:
++		fire_timer = 0.0
++		_spawn_player_laser()
++		sound_requests.append("laser")
++
++func _spawn_player_laser() -> void:
++	var has_spread = upgrades.has("player_spread")
++	var has_double = upgrades.has("player_double_shot")
++	var has_pierce = upgrades.has("player_pierce")
++	var pierce_count = 1 if has_pierce else 0
++
++	var angles = [0.0]
++	if has_spread:
++		angles = [-0.2618, 0.0, 0.2618]  # -15°, 0°, +15° in radians
++
++	var offsets = [0.0]
++	if has_double:
++		offsets = [-16.0, 16.0]
++
++	for offset in offsets:
++		for angle in angles:
++			var entity = {
++				"id": next_entity_id,
++				"type": "laser_player",
++				"x": player_x + offset,
++				"y": 1280.0 - 75.0 - 54.0,
++				"w": 9,
++				"h": 54,
++				"speed_y": -cfg["laser_speed"] * cos(angle),
++				"speed_x": cfg["laser_speed"] * sin(angle),
++				"pierce": pierce_count,
++				"is_player_laser": true
++			}
++			next_entity_id += 1
++			entities.append(entity)
++
++func _update_entities(delta: float) -> void:
++	player_hit_this_frame = false
++
++	for entity in entities:
++		_update_entity(entity, delta)
++
++	# Collision detection
++	_check_collisions()
++
++	# Remove dead entities
++	var alive_entities = []
++	for entity in entities:
++		if entity.get("hp", 1) > 0:
++			alive_entities.append(entity)
++	entities = alive_entities
++
++func _update_entity(entity: Dictionary, delta: float) -> void:
++	var type_id = entity["type"]
++	entity.x += entity.get("speed_x", 0.0) * delta
++	entity.y += entity.get("speed_y", 0.0) * delta
++
++	if type_id == "mine":
++		var dx = player_x - entity.x
++		if abs(dx) > 0.1:
++			var dir = sign(dx)
++			entity.speed_x = move_toward(entity.speed_x, dir * entity.seek_speed, entity.seek_speed * delta * 5.0)
++		entity.speed_x = clamp(entity.speed_x, -entity.seek_speed, entity.seek_speed)
++
++	elif type_id == "boss":
++		entity.pattern_timer += delta
++		var pattern_a_interval = cfg["boss_pattern_a_interval"]
++		var pattern_b_interval = cfg["boss_pattern_b_interval"]
++
++		if entity.current_pattern == "A" and entity.pattern_timer >= pattern_a_interval:
++			entity.pattern_timer = 0.0
++			entity.current_pattern = "B"
++			_boss_fire_pattern_a(entity)
++		elif entity.current_pattern == "B" and entity.pattern_timer >= pattern_b_interval:
++			entity.pattern_timer = 0.0
++			entity.current_pattern = "A"
++			_boss_fire_pattern_b(entity)
++
++		# Boss moves down slowly then stops
++		if entity.y < 200.0:
++			entity.speed_y = cfg["boss_speed"]
+ 		else:
+-			lives -= 1
+-	items = left
+-	if score >= int(cfg["goal"]):
+-		status = "won"
+-	elif lives <= 0:
++			entity.speed_y = 0.0
++
++	elif type_id == "crystal":
++		if upgrades.has("player_magnet"):
++			var dx = player_x - entity.x
++			var dy = (1280.0 - 75.0) - entity.y
++			var dist = sqrt(dx * dx + dy * dy)
++			if dist < cfg["magnet_radius"] and dist > 1.0:
++				var force = 300.0 / dist
++				entity.speed_x += dx * force * delta
++				entity.speed_y += dy * force * delta
++
++func _boss_fire_pattern_a(entity: Dictionary) -> void:
++	# Fan pattern: 5 shots spread across screen
++	for i in range(5):
++		var angle = -0.5236 + i * 0.2618  # -30° to +30°
++		var laser = {
++			"id": next_entity_id,
++			"type": "laser_enemy",
++			"x": entity.x,
++			"y": entity.y + entity.h / 2.0,
++			"w": 9,
++			"h": 54,
++			"speed_y": 600.0 * cos(angle),
++			"speed_x": 600.0 * sin(angle),
++			"is_enemy_laser": true
++		}
++		next_entity_id += 1
++		entities.append(laser)
++	sound_requests.append("boss_laser")
++
++func _boss_fire_pattern_b(entity: Dictionary) -> void:
++	# Targeted salvo: 3 shots aimed at player + 2 mines
++	for i in range(3):
++		var dx = player_x - entity.x
++		var angle = atan2(dx, -600.0)
++		var laser = {
++			"id": next_entity_id,
++			"type": "laser_enemy",
++			"x": entity.x,
++			"y": entity.y + entity.h / 2.0,
++			"w": 9,
++			"h": 54,
++			"speed_y": 600.0 * cos(angle),
++			"speed_x": 600.0 * sin(angle),
++			"is_enemy_laser": true
++		}
++		next_entity_id += 1
++		entities.append(laser)
++	sound_requests.append("boss_laser")
++
++	# Spawn 2 mines
++	for i in range(2):
++		var mx = entity.x + (-100.0 if i == 0 else 100.0)
++		var mine = {
++			"id": next_entity_id,
++			"type": "mine",
++			"x": mx,
++			"y": entity.y + entity.h / 2.0,
++			"w": 91,
++			"h": 91,
++			"hp": cfg["mine_hp"],
++			"max_hp": cfg["mine_hp"],
++			"speed_y": cfg["mine_speed"],
++			"speed_x": 0.0,
++			"seek_speed": cfg["mine_seek"],
++			"score": cfg["mine_score"],
++			"is_enemy": true
++		}
++		next_entity_id += 1
++		entities.append(mine)
++
++func _check_collisions() -> void:
++	var player_y = 1280.0 - 75.0
++	var player_half_w = cfg["player_width"] / 2.0
++
++	for i in range(entities.size()):
++		var e1 = entities[i]
++		if not e1.get("is_player_laser", false) and not e1.get("is_enemy_laser", false):
++			continue
++
++		for j in range(entities.size()):
++			if i == j:
++				continue
++			var e2 = entities[j]
++
++			if e1.get("is_player_laser", false) and e2.get("is_enemy", false):
++				if _rects_overlap(e1, e2):
++					_on_laser_hit_enemy(e1, e2)
++			elif e1.get("is_enemy_laser", false) and not e2.get("is_enemy", false):
++				# Enemy laser vs player (e2 is player entity, but we handle player separately)
++				pass
++
++	# Player vs enemy/enemy_laser/crystal
++	for entity in entities:
++		if entity.get("is_enemy", false) or entity.get("is_enemy_laser", false):
++			if _rect_overlap_point(entity, player_x, player_y):
++				_on_player_hit(entity)
++		elif entity.get("type") == "crystal":
++			if _rect_overlap_point(entity, player_x, player_y):
++				_on_crystal_collect(entity)
++
++func _rects_overlap(a: Dictionary, b: Dictionary) -> bool:
++	var a_left = a.x - a.w / 2.0
++	var a_right = a.x + a.w / 2.0
++	var a_top = a.y - a.h / 2.0
++	var a_bottom = a.y + a.h / 2.0
++
++	var b_left = b.x - b.w / 2.0
++	var b_right = b.x + b.w / 2.0
++	var b_top = b.y - b.h / 2.0
++	var b_bottom = b.y + b.h / 2.0
++
++	return a_left < b_right and a_right > b_left and a_top < b_bottom and a_bottom > b_top
++
++func _rect_overlap_point(entity: Dictionary, px: float, py: float) -> bool:
++	var half_w = entity.w / 2.0
++	var half_h = entity.h / 2.0
++	return px > entity.x - half_w and px < entity.x + half_w and py > entity.y - half_h and py < entity.y + half_h
++
++func _on_laser_hit_enemy(laser: Dictionary, enemy: Dictionary) -> void:
++	enemy.hp -= 1
++	if enemy.hp <= 0:
++		score += enemy.score
++		float_text_requests.append({"x": enemy.x, "y": enemy.y, "text": "+" + str(enemy.score)})
++		sound_requests.append("hit")
++		particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "yellow", "count": 12, "duration": 0.4})
++
++		if enemy.type == "meteor_big":
++			_spawn_meteor_at("meteor_medium", 43, 43, cfg["meteor_med_hp"], cfg["meteor_med_speed"], cfg["meteor_med_score"], enemy.x - 20.0, enemy.y)
++			_spawn_meteor_at("meteor_medium", 43, 43, cfg["meteor_med_hp"], cfg["meteor_med_speed"], cfg["meteor_med_score"], enemy.x + 20.0, enemy.y)
++			sound_requests.append("break")
++			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "gray", "count": 20, "duration": 0.6})
++		elif enemy.type == "meteor_medium":
++			_spawn_meteor_at("meteor_small", 28, 28, cfg["meteor_small_hp"], cfg["meteor_small_speed"], cfg["meteor_small_score"], enemy.x - 15.0, enemy.y)
++			_spawn_meteor_at("meteor_small", 28, 28, cfg["meteor_small_hp"], cfg["meteor_small_speed"], cfg["meteor_small_score"], enemy.x + 15.0, enemy.y)
++			sound_requests.append("break")
++			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "gray", "count": 20, "duration": 0.6})
++		elif enemy.type == "boss":
++			status = "won"
++			sound_requests.append("confirm")
++			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "orange", "count": 50, "duration": 2.0})
++
++		# Crystal drop chance
++		if enemy.type.begins_with("meteor_") and rng.randf_range(0.0, 1.0) < cfg["crystal_chance"]:
++			_spawn_crystal(enemy.x, enemy.y)
++
++	laser.pierce -= 1
++	if laser.pierce < 0:
++		laser.hp = 0
++
++func _spawn_crystal(x: float, y: float) -> void:
++	var entity = {
++		"id": next_entity_id,
++		"type": "crystal",
++		"x": x,
++		"y": y,
++		"w": 31,
++		"h": 30,
++		"speed_y": cfg["crystal_speed"],
++		"speed_x": rng.randf_range(-30.0, 30.0),
++		"score": cfg["crystal_score"]
++	}
++	next_entity_id += 1
++	entities.append(entity)
++
++func _on_player_hit(entity: Dictionary) -> void:
++	if shield_active:
++		shield_active = false
++		shield_cooldown_timer = cfg["shield_cooldown"]
++		sound_requests.append("shield_down")
++		entity.hp = 0
++		return
++
++	if player_hit_this_frame:
++		return
++	player_hit_this_frame = true
++
++	lives -= 1
++	sound_requests.append("lose")
++	screen_shake_requests.append(14.0)
++	particle_requests.append({"x": player_x, "y": 1280.0 - 75.0, "color": "red", "count": 10, "duration": 0.3})
++
++	if lives <= 0:
++		status = "lost"
++		sound_requests.append("gameover")
++
++	entity.hp = 0
++
++func _on_crystal_collect(entity: Dictionary) -> void:
++	score += entity.score
++	float_text_requests.append({"x": entity.x, "y": entity.y, "text": "+" + str(entity.score)})
++	sound_requests.append("drop")
++	particle_requests.append({"x": entity.x, "y": entity.y, "color": "cyan", "count": 8, "duration": 0.3})
++	entity.hp = 0
++
++func _cull_entities() -> void:
++	var culled = []
++	for entity in entities:
++		var y = entity.y
++		var h = entity.h
++		if y < -h - 200.0 or y > 1280.0 + h + 200.0:
++			continue
++		if entity.get("type") == "laser_player" and y < -100.0:
++			continue
++		if entity.get("type") == "laser_enemy" and y > 1280.0 + 100.0:
++			continue
++		culled.append(entity)
++	entities = culled
++
++func _check_win_loss() -> void:
++	if status == "won" or status == "lost":
++		return
++
++	if lives <= 0:
+ 		status = "lost"
++		sound_requests.append("gameover")
++
++func apply_upgrade(index: int) -> void:
++	if index < 0 or index >= pending_upgrades.size():
++		return
++	var choice = pending_upgrades[index]
++	var id = choice["id"]
++	var level = choice["level"]
++
++	if upgrades.has(id):
++		upgrades[id] = level
++	else:
++		upgrades[id] = level
++
++	if id == "player_shield":
++		shield_active = true
++		shield_cooldown_timer = 0.0
++		sound_requests.append("shield_up")
++
++	pending_upgrades = []
++	status = "playing"
++	sound_requests.append("powerup")
++
++func get_upgrade_choices() -> Array[Dictionary]:
++	return pending_upgrades
+\ No newline at end of file
