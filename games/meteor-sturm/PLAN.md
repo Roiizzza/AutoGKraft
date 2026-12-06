@@ -50,18 +50,52 @@ Weltraum-Shooter im Hochformat (720x1280). Der Spieler steuert ein Raumschiff pe
 - **Kristall** (crystal): Fällt von Meteoriten (Chance 30%), driftet langsam nach unten. Einsammeln = +10 Punkte.
 - **Upgrade-Symbole** (powerup_bolt, powerup_shield, powerup_star): Werden nur im Upgrade-Menü angezeigt, nicht im Spielfeld.
 
-## Reiz (Game Feel)
-- **Visuell**: Dunkler Weltraum (background kachelbar), 3 Sternen-Ebenen Parallax (langsam/mittel/schnell), leuchtende Neon-Farben (Laser, Schilde, Explosionen), viele Partikel (Fx.burst), Screen-Shake (Fx.shake) bei Treffern, Float-Text (+Punkte).
-- **Akustisch**: Laser (leise), Explosionen (hit, break), Powerup-Sound, Shield up/down, Boss-Warnung, Gameover, Kristall-Plopp.
-- **Flow**: Stetig steigende Dichte, alle 30s sinnvolle Wahl (Build-Vielfalt), Boss als Klimax.
+## Spielspass
+
+### Die ersten 30 Sekunden: Was sieht, tut und erreicht der Spieler? Verstehen ohne Anleitung?
+- **0–2s**: Startbildschirm zeigt "Ziehen zum Steuern, Schiff schießt automatisch" + großer grüner Start-Button (400x96px). Ein Tippen startet sofort (<100ms).
+- **2–5s**: Schiff unten mittig (x=360), erste Meteoriten fallen (Spawn 2.0s → 1.5s). Automatisches Feuern sichtbar (Laser alle 0.25s, 9x54px). Fingerzug → Schiff folgt sofort bei 800px/s (keine Trägheit).
+- **5–15s**: 4–6 Meteoriten getroffen → zerbrechen in 8–12 kleinere, 3–4 Kristalle ploppen auf (+10 Punkte, Float-Text "+10" 1.5s). Punkte-Zähler wächst 0→400. Screen-Shake (14px, 0.3s decay) bei eigenem Treffer.
+- **15–30s**: Erste Upgrade-Pause bei 30.0s. Drei Buttons (200x80px) mit Icons + Text. Tap → sofort weiter (<50ms), Upgrade wirkt sichtbar (z. B. zwei Laser statt einem). Spieler hat 600–900 Punkte, 3 Leben, versteht: Ausweichen, Sammeln, Upgraden.
+
+### Entscheidungen: Welche echte Wahl trifft der Spieler alle paar Sekunden, mit welchem Risiko?
+- **Bewegung (alle ~0.5s)**: Finger-X wählen → links/rechts ausweichen. Risiko: >100px Abweichung = Meteor verpasst / Kristall verpasst / in Kometen/Mine fahren. Belohnung: Überleben + 10–50 Punkte pro Kristall/Gegner.
+- **Upgrade-Wahl (alle 30s, 5× pro Partie)**: 3 zufällige von 6 Upgrades. Echte Build-Entscheidung: Doppelschuss (+100% DPS) vs. Schild (1 Fehler/10s) vs. Magnet (+80% Kristall-Rate) vs. Feuerrate (-20% Intervall, stackbar 3×) vs. Durchschlag (ignoriert 1 HP) vs. Spread (3× Abdeckung). Risiko: Falsche Wahl für Welle → 30–50% mehr Schaden. Synergien: Spread + Feuerrate = 3.6× Basis-DPS.
+- **Boss-Phase (60–90s)**: Pattern A (alle 2s Fächer 5 Schüsse, 15° spread) → in 40px Lücken bewegen. Pattern B (alle 4s 3 gezielte Salven + 2 Minen) → seitlich >200px ausweichen, Minen im Blick. Entscheidung alle 1–2s: Wo ist der sichere Korridor?
+
+### Rückmeldung: Was passiert sichtbar und hörbar bei jeder wichtigen Aktion?
+- **Schuss**: Laser-Sprite (9x54) + `Sfx.play("laser")` (-12 dB, 800Hz, 0.05s).
+- **Gegner-Treffer**: `Fx.burst` (gelb/orange, 12 Partikel, 0.4s) + `Sfx.play("hit")` (400Hz) + Float-Text "+30/+50" (36pt, 1.5s).
+- **Meteor-Zerbrechen**: `Fx.burst` (grau/braun, 20 Partikel, 0.6s) + `Sfx.play("break")` (200Hz) + 2 kleinere Meteoriten spawnen.
+- **Kristall einsammeln**: `Fx.burst` (cyan, 8 Partikel, 0.3s) + `Sfx.play("drop")` (600Hz plopp) + Float-Text "+10".
+- **Spieler-Treffer**: `Fx.shake(14)` (0.3s decay) + `player_damaged` Overlay 0.15s + `Sfx.play("lose")` (150Hz absteigend) + Leben-Icon verblasst (Alpha 0.3).
+- **Schild blockt**: `Sfx.play("shield_up")` (800Hz) beim Aktivieren, `Sfx.play("shield_down")` (300Hz) bei Verbrauch + blaues Schild-Sprite (133x108) blinkt 0.1s.
+- **Upgrade-Wahl**: `Sfx.play("powerup")` (400→800Hz sweep) + Buttons skalieren 1.0→1.1 bei Hover.
+- **Boss-Warnung**: `Sfx.play("warning")` (200Hz Sirenen, 2s vor Spawn) + roter Blink-Rand (4px, 0.5Hz).
+- **Boss-Schuss**: `Sfx.play("boss_laser")` (0 dB, 300Hz, 0.1s).
+- **Gewinn**: `Sfx.play("confirm")` (600→1200Hz) + "Gewonnen!" 72pt + Konfetti 50 Partikel 2s.
+- **Verlust**: `Sfx.play("gameover")` (400→100Hz absteigend) + "Verloren" 72pt.
+
+### Steigerung: Wie wird es von Minute zu Minute schwerer und abwechslungsreicher?
+- **Min 0–1 (0–60s)**: Nur Meteoriten (Spawn 2.0s→1.5s, 3 Größen, Zerbruch-Kette). Punkte: 1000–1500. 1. Upgrade bei 30s.
+- **Min 1–2 (60–120s)**: + Kometen (Spawn 5.0s, Speed 500 down + dx ±200). Erfordern horizontales Ausweichen >150px. 2. Upgrade bei 60s, 3. bei 90s. Punkte: +1500–2000 (Total 2500–3500).
+- **Min 2–3 (120–180s)**: + Minen (Spawn 8.0s, Speed 80, Seek 60px/s). Zwingen zu Bewegung >200px seitlich. 4. Upgrade bei 120s, 5. bei 150s. Punkte: +2000–2500 (Total 4500–6000).
+- **Boss (ab 180s, 60–90s)**: Spawner stoppen. Boss (150 HP) Pattern A (alle 2s Fächer 5 Schüsse, 720px breit) + Pattern B (alle 4s 3 Salven auf Player-X + 2 Minen). Endpunkte: 5500–7000 + 1000 Boss = 6500–8000.
+
+### Noch eine Runde: Warum startet man sofort neu (Highscore, Freischaltung, knappes Scheitern)?
+- **Highscore** gespeichert (`Save.store("highscore", ...)`), auf Start-/Endbildschirm prominent (48pt).
+- **Knappes Scheitern**: Boss stirbt oft bei 10–20 HP (7–13%) → "Noch 2–3 Treffer!" → sofortiger Neustart-Impuls (<1s).
+- **Build-Vielfalt**: 6 Upgrades, 3 pro Pause → 20 mögliche Builds. "Beim nächsten Mal nehme ich Spread + Feuerrate statt Schild."
+- **Schneller Neustart**: Ein Tap auf "Neu starten" → sofort Spielphase (0 Ladezeit, deterministischer Seed=1).
+- **Partien dauern 190–220s (3:10–3:40min)** → ideal für "eine Runde noch" auf dem Handy.
 
 ## Grafikstil
 - Kenney-Assets (CC0), siehe KIT.md Sprite-Liste.
-- **Hintergrund**: `background` (256x256) kacheln, darüber 3 Sternen-Layer (weiß, kleine Kreise, verschiedene Scroll-Geschwindigkeiten).
-- **Schiff**: `player` (nach OBEN), `flame` darunter (animiert), `player_damaged` OVERLAY bei Treffer (0.15s), `shield` OVERLAYER bei aktivem Schild.
-- **Gegner**: `meteor_big/medium/small`, `comet`, `mine`, `enemy_fighter/bomber` (optional, nicht im Kern), `boss` (×2.5 Skalierung, nach UNTEN).
+- **Hintergrund**: `background` (256x256) kacheln, darüber 3 Sternen-Layer (weiß, 1px Kreise, Scroll 20/50/90 px/s).
+- **Schiff**: `player` (nach OBEN), `flame` darunter (animiert, 2 Frames, 0.08s), `player_damaged` OVERLAY bei Treffer (0.15s), `shield` OVERLAYER bei aktivem Schild.
+- **Gegner**: `meteor_big/medium/small`, `comet`, `mine`, `boss` (×2.5 Skalierung, nach UNTEN).
 - **Projektile**: `laser_player` (gelb/grün), `laser_enemy` (rot).
-- **Effekte**: Partikel per Fx.burst (Farbe passend zum Typ), Fx.float_text für Punkte.
+- **Effekte**: Partikel per `Fx.burst` (Farbe passend zum Typ), `Fx.float_text` für Punkte, `Fx.shake` für Screen-Shake.
 
 ## Sound (KIT.md Baukasten)
 - `Sfx.play(self, "laser")` bei Spieler-Schuss (Volume -12 dB).
@@ -78,12 +112,12 @@ Weltraum-Shooter im Hochformat (720x1280). Der Spieler steuert ein Raumschiff pe
 - `Sfx.muted` für Stummschaltung (optional Einstellung).
 
 ## Bildschirme (alles per Code in main.gd, keine .tscn)
-1. **StartScreen**: Ui.screen, Titel-Label, Hinweis-Label, Start-Button (green), Highscore-Label.
-2. **GameHUD**: Punkte-Label (oben links), Lebens-Anzeige (3 kleine Schiff-Icons oben rechts), Pause-Button (klein, grey, oben rechts).
-3. **PauseScreen**: Ui.screen, "Pause", Weiter-Button (green), Neustart-Button (yellow), Hauptmenü-Button (grey).
-4. **UpgradeScreen**: Ui.screen, "Upgrade wählen", 3 Buttons (je Label + Icon-Sprite), Auswahl per Tap.
-5. **WinScreen**: Ui.screen, "Gewonnen!", Punkte, Highscore, Neustart-Button (green).
-6. **LoseScreen**: Ui.screen, "Verloren", Punkte, Highscore, Neustart-Button (red).
+1. **StartScreen**: `Ui.screen`, Titel-Label, Hinweis-Label, Start-Button (green), Highscore-Label.
+2. **GameHUD**: Punkte-Label (oben links), Lebens-Anzeige (3 kleine Schiff-Icons oben rechts), Pause-Button (klein, grey, oben rechts, 48x48px Hitbox).
+3. **PauseScreen**: `Ui.screen`, "Pause", Weiter-Button (green), Neustart-Button (yellow), Hauptmenü-Button (grey).
+4. **UpgradeScreen**: `Ui.screen`, "Upgrade wählen", 3 Buttons (je Label + Icon-Sprite), Auswahl per Tap.
+5. **WinScreen**: `Ui.screen`, "Gewonnen!", Punkte, Highscore, Neustart-Button (green).
+6. **LoseScreen**: `Ui.screen`, "Verloren", Punkte, Highscore, Neustart-Button (red).
 
 ## Aufbau der Skripte
 
@@ -96,22 +130,23 @@ Weltraum-Shooter im Hochformat (720x1280). Der Spieler steuert ein Raumschiff pe
 - `wave_timer`, `upgrade_timer`, `boss_timer`, `boss_spawned`, `boss_warned`
 - `rng: RandomNumberGenerator` (Seed fix = 1)
 
-**Vertrag**: `Sim.new(cfg)`, `step(delta)`, `score`, `status` ("playing"|"won"|"lost"), `lives`, `player_x`, `entities`, `upgrades`.
+**Vertrag**: `Sim.new(cfg)`, `step(delta)`, `score`, `status` ("playing"|"won"|"lost"|"upgrade_pause"), `lives`, `player_x`, `entities`, `upgrades`, `pending_upgrades`.
 
 **step(delta)**:
-1. Wenn status != playing: return.
-2. Timer updaten (wave, upgrade, boss).
-3. Spawn-Wellen nach Phase (Zeit-basiert).
-4. Alle 30s: `status = "upgrade_pause"`, 3 zufällige Upgrades in `pending_upgrades` legen, warten bis `apply_upgrade(idx)` gerufen wird.
-5. Boss bei 180s: Warnung (Flag), dann Boss spawnen, normale Spawner stoppen.
-6. Input anwenden: `player_x = move_toward(player_x, target_x, speed * delta)` geclampet.
-7. Auto-Fire: Schuss-Timer, bei Bereitschaft Laser-Entity spawnen (Upgrade beachten: double, spread, pierce, rate).
-8. Entities updaten: Position, Leben, Kollisionen.
+1. Wenn status == "upgrade_pause": return (wartet auf `apply_upgrade`).
+2. Wenn status != "playing": return.
+3. Timer updaten (wave, upgrade, boss).
+4. Spawn-Wellen nach Phase (Zeit-basiert).
+5. Alle 30s: `status = "upgrade_pause"`, 3 zufällige Upgrades in `pending_upgrades` legen.
+6. Boss bei 180s: Warnung (Flag), dann Boss spawnen, normale Spawner stoppen.
+7. Input anwenden: `player_x = move_toward(player_x, target_x, speed * delta)` geclampet.
+8. Auto-Fire: Schuss-Timer, bei Bereitschaft Laser-Entity spawnen (Upgrade beachten: double, spread, pierce, rate).
+9. Entities updaten: Position, Leben, Kollisionen.
    - Laser ↔ Gegner: Leben -, Punkte +, bei 0: Entity entfernen, ggf. Zerbrechen (Meteorit → 2 kleinere), Kristall-Chance, Partikel-Request, Sound-Request.
    - Gegner/Gegner-Laser ↔ Spieler: Wenn kein Schild: Leben -, player_hit Flag, Screen-Shake-Request, Sound-Request. Schild: verbrauchen, Cooldown starten.
    - Kristall ↔ Spieler: Score +, Partikel, Sound.
-9. Entities cullen (außerhalb Bildschirm + Margin).
-10. Win/Loss prüfen: Boss tot → "won", Leben <= 0 → "lost".
+10. Entities cullen (außerhalb Bildschirm + Margin).
+11. Win/Loss prüfen: Boss tot → "won", Leben <= 0 → "lost".
 
 **Methoden für main.gd**:
 - `apply_upgrade(index: int)` — setzt Upgrade, `status = "playing"`.
@@ -127,7 +162,7 @@ Weltraum-Shooter im Hochformat (720x1280). Der Spieler steuert ein Raumschiff pe
 ### scripts/main.gd (Node2D, Einstieg, ALLE Grafik/Sound/Input/UI hier)
 **Struktur**:
 - `_ready`: config laden, `sim = Sim.new(config)`, `highscore = Save.read("highscore", 0)`, `show_start_screen()`.
-- **Screen-Management**: `current_screen: Node` Reference. `clear_screen()` → `current_screen.queue_free()`. `show_*()` Funktionen bauen per Code (Ui.screen, Ui.button, Ui.label, Sprite2D).
+- **Screen-Management**: `current_screen: Node` Reference. `clear_screen()` → `current_screen.queue_free()`. `show_*()` Funktionen bauen per Code (`Ui.screen`, `Ui.button`, `Ui.label`, `Sprite2D`).
 - **Input**: `_unhandled_input` → Drag bewegt `sim.target_x`. Pause-Button → `show_pause_screen()`. Upgrade-Buttons → `sim.apply_upgrade(idx)`.
 - `_process(delta)`: `sim.step(min(delta, 0.05))`. Dann **Render-Pipeline** aus `sim` State:
   - Hintergrund zeichnen (Sterne parallax).
@@ -137,7 +172,7 @@ Weltraum-Shooter im Hochformat (720x1280). Der Spieler steuert ein Raumschiff pe
   - Screen-Shake-Requests → `Fx.shake()`.
   - Float-Text-Requests → `Fx.float_text()`.
   - Sound-Requests → `Sfx.play()`.
-- `_draw`: Nur Hintergrund (Sterne), Rest per Code-Nodes oder draw_texture_rect in _draw für Performance.
+- `_draw`: Nur Hintergrund (Sterne), Rest per Code-Nodes oder `draw_texture_rect` in `_draw` für Performance.
 - **Win/Loss**: Nach `sim.status` changed → `show_win_screen()` / `show_lose_screen()`, Highscore prüfen & `Save.store()`.
 
 ### data/balance.json

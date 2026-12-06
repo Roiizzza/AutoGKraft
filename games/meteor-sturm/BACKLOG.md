@@ -1,3 +1,37 @@
 # Backlog (von oben nach unten)
 
-- [ ] Planen: Ueberarbeite PLAN.md nach den neuen Regeln zum Spielspass und erstelle die Aufgabenliste neu.
+## Etappe 1: Spielbarer Kern (Tests grün)
+
+- [ ] **1. Spielbarer Kern: sim.gd + bot.gd + main.gd + balance.json** — Komplettes, lauffähiges Spiel mit: balance.json (alle Werte), sim.gd (State, Player-Bewegung 800px/s, Auto-Fire 0.25s, 3 Meteor-Größen mit Zerbrechen in 2 kleinere, Kristalle 30% Chance +10 Pkt, Kollisionen, 3 Leben, Upgrade-Pause alle 30s mit 6 Upgrades, Boss ab 180s mit 2 Mustern A/B, Win/Loss), bot.gd (Ausweichen, Upgrade-Wahl deterministisch), main.gd (StartScreen, GameHUD, UpgradeScreen, EndScreen, Pause-Button 48x48, Render-Pipeline, Input, Highscore Save/Load). **Erledigt, wenn**: Spiel startet, Bot gewinnt deterministisch (Seed=1, Score 6500–8000, Zeit 190–220s), alle Tests grün, keine halben Features.
+
+## Etappe 2: Spielgefuehl & Juice
+
+- [ ] **2. Spielgefuehl: Partikel, Screen-Shake, Float-Text, Sounds (KIT)** — Fx.burst: Meteor-Hit (gelb 12 P, 0.4s), Break (grau 20 P, 0.6s), Crystal-Collect (cyan 8 P, 0.3s), Boss-Explosion (orange 50 P, 2s). Fx.shake(14px, 0.3s decay) bei Player-Hit. Fx.float_text +Score (36pt, 1.5s). Sfx.play: laser/hit/break/drop/powerup/lose/shield_up/down/warning/boss_laser/gameover/confirm/back. Laser -12dB. **Erledigt, wenn**: Alle 14 Effekte/Sounds bei Events feuern, 0 Errors, Spiel fühlt sich "wuchtig" an (Hit-Pause 0.05s + Shake).
+
+- [ ] **3. Schaden-Visuals & Schild-Anzeige** — player_damaged Overlay 0.15s bei Hit. Schild aktiv: shield Sprite (133x108) über Player. Schild blockt: Sfx.shield_down, Sprite weg, 10s CD (Icon grau). Leben-Icons: bei Hit Alpha 0.3→1.0 in 0.5s. **Erledigt, wenn**: Treffer fühlt sich wuchtig an (0.05s Hit-Pause), Schild sichtbar blockt, CD klar erkennbar.
+
+- [ ] **4. Flame-Animation & Boss-Darstellung** — Flame: 2 Frames (14x31), alterniert 0.08s, unter Player (Offset y=-40). Boss: draw_texture_rect Scale 2.5 zentriert (243x210). Boss-Lebensbalken über Boss (Breite 200px, rot/grün proportional HP). **Erledigt, wenn**: Flame flackert 12.5fps, Boss groß, Balken zeigt Schaden 150→0.
+
+- [ ] **5. Sternen-Parallax (3 Layer)** — _draw: 3 Layer Punkte (1px, Scroll 20/50/90 px/s), 80 Punkte/Layer, zufällige X, Y wrap-around 1280. Ohne Nodes. **Erledigt, wenn**: Tiefe spürbar (3 Geschwindigkeiten), 60fps auf 720x1280, 0 Nodes.
+
+- [ ] **6. Screen-Shake nur im Spiel** — Fx.shake auf GameHUD-Node (nicht Ui.screen). Decay 0.3s. Pause/Upgrade/EndScreen: kein Shake. **Erledigt, wenn**: Spiel wackelt bei Treffer, Menüs stabil.
+
+## Etappe 3: Inhalte komplettieren
+
+- [ ] **7. Kometen (Phase 2, 60–120s)** — Entity comet: Spawn alle 5.0s, zufälliges X (50–670), Speed 500 down + dx ±200. 1 HP, 40 Score. Sprite comet (43x43). **Erledigt, wenn**: Ab 60s spawnen Kometen schräg, Bot weicht >150px aus, Tests grün.
+
+- [ ] **8. Minen (Phase 3, 120–180s)** — Entity mine: Spawn alle 8.0s oben mittig (x=360), Speed 80 down, Seek 60px/s zu Player (clamp 50–670). 2 HP, 60 Score. Sprite mine (91x91). **Erledigt, wenn**: Ab 120s spawnen Minen, folgen Player, Bot umkreist >200px, Tests grün.
+
+- [ ] **9. Magnet-Upgrade zieht Kristalle** — Wenn upgrades.magnet: Kristalle im Radius 150px bekommen Beschleunigung 300px/s Richtung Player. **Erledigt, wenn**: Magnet Kristalle sichtbar anzieht (Bogen), Drop-Rate 30% stimmt, keine Performance-Einbrüche.
+
+## Etappe 4: Polish & Balance
+
+- [ ] **10. EndScreen vereint (Win/Lose)** — Ein Screen: Titel "Gewonnen!"/"Verloren!", Punkte groß (48pt), Highscore (36pt), 1 Button "Neu starten" (green/red). Kein Hauptmenü-Button. **Erledigt, wenn**: Win/Lose einheitlich, Neustart <100ms, Highscore prominent.
+
+- [ ] **11. PauseScreen reduziert** — Nur "Pause" + "Weiter" (green). Kein Neustart/Hauptmenü. Escape/Back-Button = Weiter. **Erledigt, wenn**: Pause <2 Buttons, Weiter funktioniert, keine toten Pfade.
+
+- [ ] **12. Balance: 10 Bot-Läufe** — Win-Rate ≥80%, Zeit 190–220s, Score 6500–8000. Spawn-Raten, HP, Speed in balance.json nachjustieren. **Erledigt, wenn**: Bot 8/10 gewinnt, Partien 3:10–3:40min, Spread <15% bei Score/Zeit.
+
+- [ ] **13. Randfälle & Stabilität** — Keine Kristalle im Upgrade-Screen spawnen. Entities cullen (y>1400/y<-200). Entities-Array <500. Pause-Button Hitbox 48x48. Drag bei 1000px/s Bewegung. **Erledigt, wenn**: 10 Min keine Crashes, Speicher stabil <50MB, Edge-Cases gefangen.
+
+- [ ] **14. Finaler Testlauf & Doku** — Start→5 Upgrades→Boss→Win→Highscore→Neustart→Lose→Highscore. PLAN.md, BACKLOG.md, game.json konsistent. **Erledigt, wenn**: Alles läuft, Tests grün, Dokumente aktuell.
