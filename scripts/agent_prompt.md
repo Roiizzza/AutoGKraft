@@ -6,6 +6,7 @@ Scheitert ein Werkzeugaufruf, wiederhole ihn nicht unveraendert.
 Lies zuerst:
 1. DESIGN.md (Ziel und Regeln) und, falls vorhanden, PLAN.md (Gesamtkonzept)
 2. BACKLOG.md (offene Aufgaben)
+   und KIT.md: fertiger Baukasten (Buttons, Menues, Sound, Effekte, Speichern, Bilder). Benutze ihn.
 3. .loop/feedback.json (Issues des Besitzers; haben Vorrang vor dem Backlog)
 4. .loop/tests.txt (aktuelle Testausgabe und Bot-Zahlen)
 5. die Dateien unter scripts/, data/ und tests/run_tests.gd

@@ -21,10 +21,9 @@
 - [ ] **Aufgabe 3.9: GameOver-Bildschirm** – „Game Over“, Endscore, Highscore (neu markieren), Buttons „Neu“, „Menü“.
 - [ ] **Aufgabe 3.10: Win-Bildschirm** – „Gewonnen!“, Endscore, Highscore (neu markieren), Buttons „Neu“, „Menü“.
 - [ ] **Aufgabe 3.11: Options-Bildschirm** – Lautstärke-Slider (0–1, Wert in `user://settings.save`), „Zurück“-Button.
-- [ ] **Aufgabe 3.12: ui.gd anlegen** – Hilfsfunktionen: `draw_button(rect, text, pressed, hovered)`, `check_button(rect, touch_pos)`, `draw_slider(rect, value, dragging)`, `check_slider(rect, touch_pos)`.
-- [ ] **Aufgabe 3.13: audio.gd anlegen** – Klasse `Audio` (RefCounted, kein Autoload): `set_volume(v)`, `play_move()`, `play_rotate()`, `play_lock()`, `play_clear(lines)`, `play_gameover()`, `play_win()`. Intern: `AudioStreamGenerator` pro Ton erzeugen.
-- [ ] **Aufgabe 3.14: AudioStreamGenerator Töne implementieren** – Sinus/Summe mit Hüllkurve (Attack/Decay): Move 440 Hz 0,05s, Rotate 550 Hz 0,07s, Lock 330+440 Hz 0,1s, Clear Akkord C-E-G 0,2s (höher pro Reihe), GameOver absteigend 0,5s, Win aufsteigend 0,5s.
-- [ ] **Aufgabe 3.15: Sound-Integration in main.gd** – `Audio`-Instanz halten, `set_volume` aus Settings, `play_*` an entsprechender Stelle aufrufen (Move, Rotate, Lock, Clear, GameOver, Win).
+- [ ] **Aufgabe 3.12: Buttons aus dem Baukasten** – alle Menue-Buttons mit Ui.button / Ui.screen aus KIT.md darstellen.
+- [ ] **Aufgabe 3.13: Sounds** – Sfx.play aus KIT.md fuer Bewegen, Drehen, Ablegen, Reihe loeschen, Sieg, Niederlage.
+- [ ] **Aufgabe 3.15: Effekte** – Fx.burst und Fx.shake beim Reihenloeschen, Fx.float_text fuer Punkte (KIT.md).
 
 ## Etappe 4: Feinschliff
 

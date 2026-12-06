@@ -5,8 +5,9 @@ Lies {GAME}/DESIGN.md (Idee des Besitzers), .loop/feedback.json, {GAME}/scripts/
 
 1. Schreibe {GAME}/PLAN.md auf Deutsch: Spielprinzip, Ablauf einer Partie, Steuerung mit einem Finger,
    Gewinnen und Verlieren, Inhalte (Level, Gegner, Formen, Upgrades ...), was den Reiz ausmacht,
-   Grafikstil (alles per Code gezeichnet), Sound, Bildschirme, Aufbau der Skripte.
-   Bleib klein genug, dass es fertig werden kann. Kein Multiplayer, kein Netzwerk, keine externen Dateien.
+   Grafikstil, Sound (mit dem Baukasten aus KIT.md), Bildschirme, Aufbau der Skripte.
+   Bleib klein genug, dass es fertig werden kann. Kein Multiplayer, kein Netzwerk. Lies {GAME}/KIT.md und plane mit diesem Baukasten statt
+   eigener Aufgaben fuer Buttons, Toene, Partikel oder Speichern.
    Verwende keine geschuetzten Markennamen oder fremde Optik.
 2. Ersetze {GAME}/BACKLOG.md komplett durch 20 bis 35 kleine Aufgaben in der Form "- [ ] Text",
    gruppiert unter "## Etappe 1: Spielbarer Kern", "## Etappe 2: Inhalte",
