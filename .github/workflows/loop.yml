@@ -39,6 +39,7 @@ jobs:
       task: ${{ steps.base.outputs.task }}
       planning: ${{ steps.base.outputs.planning }}
       worked: ${{ steps.work.outputs.worked }}
+      passed: ${{ steps.test3.outcome == 'success' || steps.test4.outcome == 'success' }}
     steps:
       - name: API-Key vorhanden?
         id: key
@@ -91,9 +92,15 @@ jobs:
           if grep -q '^- \[ \] Planen:' "$GAME/BACKLOG.md"; then planning=true; prefix="plan_"; fi
           echo "planning=$planning" >> "$GITHUB_OUTPUT"
           echo "task=$(grep -m1 '^- \[ \] ' "$GAME/BACKLOG.md" | tr -d '\r')" >> "$GITHUB_OUTPUT"
+          draft=""
+          if [ -s "$GAME/draft.patch" ] && git apply "$GAME/draft.patch"; then draft=true; fi
           bash scripts/run_tests.sh "$GAME" > .loop/tests.txt 2>&1 || true
           sed "s|{GAME}|$GAME|g" "scripts/${prefix:-agent_}prompt.md" > .loop/agent.md
           sed "s|{GAME}|$GAME|g" "scripts/${prefix}review_prompt.md" > .loop/review.md
+          sed "s|{GAME}|$GAME|g" scripts/repair_prompt.md > .loop/repair.md
+          if [ -n "$draft" ]; then
+            printf '\nIm Spieleordner liegt schon dein unfertiger Stand der letzten Runde. Er besteht die Tests noch nicht\n(siehe .loop/tests.txt). Fange NICHT neu an, sondern behebe die Fehler und vollende die Aufgabe.\n' >> .loop/agent.md
+          fi
       - name: Nemotron arbeitet
         id: work
         if: steps.pick.outputs.game
@@ -153,6 +160,27 @@ jobs:
         env:
           GAME: games/${{ steps.pick.outputs.game }}
           PLANNING: ${{ steps.base.outputs.planning }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          git checkout -- opencode.json scripts "$GAME/tests"
+          bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
+      - name: Nemotron repariert
+        if: steps.test3.outcome == 'failure'
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          set +e
+          timeout 15m opencode run "$(cat .loop/repair.md)"
+          rc=$?
+          [ $rc -eq 0 ] || [ $rc -eq 124 ] || exit $rc
+      - name: Test nach Reparatur
+        id: test4
+        if: steps.test3.outcome == 'failure'
+        env:
+          GAME: games/${{ steps.pick.outputs.game }}
+          PLANNING: ${{ steps.base.outputs.planning }}
+        continue-on-error: true
         shell: bash
         run: |
           git checkout -- opencode.json scripts "$GAME/tests"
@@ -184,7 +212,7 @@ jobs:
 
   apply:
     needs: agent
-    if: needs.agent.outputs.changed == 'true'
+    if: needs.agent.outputs.changed == 'true' && needs.agent.outputs.passed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -218,6 +246,7 @@ jobs:
           if [ -n "$bad" ]; then echo "::error::Verbotene Dateien: $bad"; exit 1; fi
           if git apply --summary "$patch" | grep -q 'mode 120000'; then echo "::error::Symlink"; exit 1; fi
           git apply --index "$patch"
+          git rm -q --ignore-unmatch "games/$GAME/draft.patch"
           msg="$RUNNER_TEMP/message.txt"
           head -n 10 "$RUNNER_TEMP/change/summary.txt" > "$msg" 2>/dev/null || true
           [ -s "$msg" ] || echo "Nemotron: Verbesserung an $GAME" > "$msg"
@@ -241,10 +270,24 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+      - uses: actions/download-artifact@v8
+        if: needs.agent.outputs.changed == 'true' && needs.agent.outputs.passed != 'true'
+        with:
+          name: change
+          path: ${{ runner.temp }}/change
       - env:
           GAME: ${{ needs.agent.outputs.game }}
           TASK: ${{ needs.agent.outputs.task }}
         run: |
+          [[ "$GAME" =~ ^[a-z0-9-]+$ ]] || exit 1
+          patch="$RUNNER_TEMP/change/change.patch"
+          if [ -s "$patch" ] && [ -d "games/$GAME" ]; then
+            bad=$(git apply --numstat "$patch" | cut -f3 |
+              grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|game\.json$)" || true)
+            if [ -z "$bad" ] && ! git apply --summary "$patch" | grep -q 'mode 120000'; then
+              cp "$patch" "games/$GAME/draft.patch"
+            fi
+          fi
           python3 scripts/progress.py "$GAME" "$TASK"
           git add -A games
           if ! git diff --cached --quiet; then

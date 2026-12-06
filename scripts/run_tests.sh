@@ -18,6 +18,8 @@ for game in "$@"; do
 	# Godot meldet Skriptfehler nicht ueber den Exit-Code.
 	if grep -qE "SCRIPT ERROR|Parse Error|^ERROR:" "$log"; then
 		echo "FAIL: Godot hat Fehler gemeldet"
+		echo "=== ZUERST BEHEBEN (Fehler und Datei:Zeile in deinem Code) ==="
+		grep -A1 -E "SCRIPT ERROR|^ERROR:" "$log" | grep -B1 "res://scripts/" | grep -v '^--'
 		fail=1
 	fi
 	grep -q "RESULT: OK" "$log" || fail=1

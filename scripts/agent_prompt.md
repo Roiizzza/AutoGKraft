@@ -23,3 +23,9 @@ Dann:
   was sich fuer den Spieler aendert. Nur wenn ein Issue vollstaendig erledigt ist: "Closes #<nummer>".
 - Das Spiel muss nach deiner Aenderung vollstaendig laufen. Geht eine Aufgabe nicht ohne Folgeschritte,
   erledige diese mit und hake sie ebenfalls ab.
+
+Haeufige Fehler in GDScript 4, die du vermeiden musst:
+- KEIN `a ? b : c`, sondern `b if a else c`. Kein `++`, `--`, `??`, `let`, `===`.
+- `var x := wert` nur, wenn der Typ eindeutig ist. Bei Werten aus Dictionary oder Array den Typ nennen:
+  `var x: int = cfg["a"]`.
+- `Vector2i` und `Vector2` nicht mischen; bei Teilung von Ganzzahlen bewusst runden.

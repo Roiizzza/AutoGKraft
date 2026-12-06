@@ -12,8 +12,8 @@ if [ "${2:-false}" = "true" ]; then
 		echo "FAIL: PLAN.md fehlt oder ist zu knapp"
 		fail=1
 	fi
-	if [ "$open" -lt 15 ] || [ "$open" -gt 70 ] || grep -q '^- \[ \] Planen:' "$game/BACKLOG.md"; then
-		echo "FAIL: BACKLOG.md braucht 20 bis 35 offene Aufgaben (jetzt: $open)"
+	if [ "$open" -lt 10 ] || [ "$open" -gt 70 ] || grep -q '^- \[ \] Planen:' "$game/BACKLOG.md"; then
+		echo "FAIL: BACKLOG.md braucht 12 bis 35 offene Aufgaben (jetzt: $open)"
 		fail=1
 	fi
 fi

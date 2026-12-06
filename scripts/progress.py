@@ -1,4 +1,4 @@
-"""Merkt sich, wie oft die oberste Aufgabe gescheitert ist; nach drei Versuchen wird sie uebersprungen.
+"""Merkt sich, wie oft die oberste Aufgabe gescheitert ist; nach fuenf Versuchen wird sie uebersprungen.
 
 Aufruf: python scripts/progress.py <spiel-id> "<oberste offene Aufgabe vor der Runde>"
 """
@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-LIMIT = 3
+LIMIT = 5
 
 
 def main(game, before):
@@ -26,6 +26,7 @@ def main(game, before):
     if count >= LIMIT:
         backlog.write_text(text.replace(before, "- [!]" + before[5:], 1), "utf-8", newline="\n")
         state.unlink(missing_ok=True)
+        (folder / "draft.patch").unlink(missing_ok=True)
         print(f"uebersprungen: {before}")
         return
     state.write_text(json.dumps({"task": before, "count": count}, ensure_ascii=False) + "\n",

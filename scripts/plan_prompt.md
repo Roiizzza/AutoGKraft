@@ -9,7 +9,7 @@ Lies {GAME}/DESIGN.md (Idee des Besitzers), .loop/feedback.json, {GAME}/scripts/
    Bleib klein genug, dass es fertig werden kann. Kein Multiplayer, kein Netzwerk. Lies {GAME}/KIT.md und plane mit diesem Baukasten statt
    eigener Aufgaben fuer Buttons, Toene, Partikel oder Speichern.
    Verwende keine geschuetzten Markennamen oder fremde Optik.
-2. Ersetze {GAME}/BACKLOG.md komplett durch 20 bis 35 kleine Aufgaben in der Form "- [ ] Text",
+2. Ersetze {GAME}/BACKLOG.md komplett durch 15 bis 30 kleine Aufgaben in der Form "- [ ] Text",
    gruppiert unter "## Etappe 1: Spielbarer Kern", "## Etappe 2: Inhalte",
    "## Etappe 3: Menues und Sound", "## Etappe 4: Feinschliff".
    Jede Aufgabe ist in einer Runde schaffbar (hoechstens etwa 150 Zeilen Aenderung), baut auf den
