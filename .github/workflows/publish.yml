@@ -3,7 +3,7 @@ name: Spiel veroeffentlichen
 on:
   push:
     branches: [main]
-    paths: ["src/**", ".github/workflows/publish.yml"]
+    paths: ["games/**", "scripts/**", ".github/workflows/publish.yml"]
   workflow_dispatch:
   workflow_call:
 
@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/godot
       - name: Tests
@@ -34,11 +35,28 @@ jobs:
           dir=~/.local/share/godot/export_templates/4.7.2.stable
           mkdir -p "$dir"
           unzip -q -j "$RUNNER_TEMP/templates.tpz" 'templates/web_nothreads_*' templates/version.txt -d "$dir"
-      - name: Web-Build
+      - name: Web-Builds
         run: |
-          mkdir -p build/web
-          godot --headless --path src --export-release Web ../build/web/index.html
-          test -s build/web/index.wasm
+          for dir in games/*/; do
+            game=$(basename "$dir")
+            mkdir -p "build/web/$game"
+            godot --headless --path "$dir" --export-release Web "$PWD/build/web/$game/index.html"
+            test -s "build/web/$game/index.wasm"
+          done
+      - name: Vorschaubilder
+        continue-on-error: true
+        run: |
+          for dir in games/*/; do
+            game=$(basename "$dir")
+            shots="$RUNNER_TEMP/shots/$game"
+            mkdir -p "$shots"
+            timeout 90 xvfb-run -a godot --path "$dir" --rendering-driver opengl3 --audio-driver Dummy \
+              --write-movie "$shots/f.png" --fixed-fps 30 --quit-after 10 || true
+            last=$(ls "$shots"/*.png 2>/dev/null | tail -n 1)
+            if [ -n "$last" ]; then cp "$last" "build/web/$game/preview.png"; fi
+          done
+      - name: Uebersichtsseite
+        run: python3 scripts/build_site.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/web

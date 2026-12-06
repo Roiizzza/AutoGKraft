@@ -14,5 +14,4 @@
 - [ ] Bessere Grafik: Tuerme und Gegner mit erkennbaren Formen statt Kreisen.
 - [ ] Turm-Tooltip: Schaden, Reichweite, Cooldown beim Antippen anzeigen.
 - [ ] Welle-Info vor dem Start: Gegnertypen und Anzahl als Vorschau.
-- [ ] Gegner-Vorschau: Naechste Welle kurz anzeigen bevor sie startet.
 - [ ] Highscore-Liste fuer schnellste Siege.

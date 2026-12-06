@@ -30,10 +30,11 @@
     "external_directory": "deny",
     "edit": {
       "*": "deny",
-      "src/scripts/*": "allow",
-      "src/data/*": "allow",
-      "src/main.tscn": "allow",
-      "docs/BACKLOG.md": "allow",
+      "games/*/scripts/*": "allow",
+      "games/*/data/*": "allow",
+      "games/*/main.tscn": "allow",
+      "games/*/BACKLOG.md": "allow",
+      "games/*/game.json": "allow",
       ".loop/summary.txt": "allow"
     }
   }

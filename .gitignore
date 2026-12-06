@@ -13,4 +13,5 @@ CLAUDE.md
 # Arbeits- und Build-Dateien
 .loop/
 build/
-src/.godot/
+**/.godot/
+__pycache__/

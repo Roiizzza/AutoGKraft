@@ -5,8 +5,8 @@ Ein fast fertiges, kleines Spiel: Hochformat, Bedienung mit einem Finger, eine P
 Sprache im Spiel: Deutsch.
 
 ## Regeln fuer die Entwicklung
-- Spiellogik in `src/scripts/sim.gd` (ohne Grafik, deterministisch, kein Zufall ohne festen Seed).
-- Darstellung und Eingabe getrennt davon; Zahlenwerte in `src/data/balance.json`.
+- Spiellogik in `scripts/sim.gd` (ohne Grafik, deterministisch, kein Zufall ohne festen Seed).
+- Darstellung und Eingabe getrennt davon; Zahlenwerte in `data/balance.json`.
 - Grafik wird per Code gezeichnet, solange es keine Assets gibt.
 - Dateien unter 500 Zeilen.
 - Der Vertrag in der Kopfzeile von `sim.gd` bleibt erhalten, sonst schlagen die Tests fehl.
