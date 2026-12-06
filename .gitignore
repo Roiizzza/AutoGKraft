@@ -1,0 +1,16 @@
+# Geheimnisse
+.env
+.env.*
+
+# Lokale Werkzeug-Konfiguration, nicht ins oeffentliche Repo
+.agents/
+.claude/
+.claude-flow/
+.swarm/
+.mcp.json
+CLAUDE.md
+
+# Arbeits- und Build-Dateien
+.loop/
+build/
+src/.godot/

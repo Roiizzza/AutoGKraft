@@ -1,0 +1,40 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
+  "share": "disabled",
+  "model": "nim/nvidia/nemotron-3-ultra-550b-a55b",
+  "small_model": "nim/nvidia/nemotron-3-ultra-550b-a55b",
+  "provider": {
+    "nim": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "NVIDIA NIM",
+      "options": {
+        "baseURL": "https://integrate.api.nvidia.com/v1",
+        "apiKey": "{env:NVIDIA_API_KEY}"
+      },
+      "models": {
+        "nvidia/nemotron-3-ultra-550b-a55b": {
+          "name": "Nemotron 3 Ultra",
+          "tool_call": true,
+          "reasoning": true,
+          "limit": { "context": 262144, "output": 32768 }
+        }
+      }
+    }
+  },
+  "permission": {
+    "bash": "deny",
+    "webfetch": "deny",
+    "websearch": "deny",
+    "task": "deny",
+    "external_directory": "deny",
+    "edit": {
+      "*": "deny",
+      "src/scripts/*": "allow",
+      "src/data/*": "allow",
+      "src/main.tscn": "allow",
+      "docs/BACKLOG.md": "allow",
+      ".loop/summary.txt": "allow"
+    }
+  }
+}

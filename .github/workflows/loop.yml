@@ -1,0 +1,129 @@
+name: Nemotron-Loop
+
+on:
+  schedule:
+    - cron: "17 0,2,4 * * *" # drei Runden pro Nacht (UTC)
+  workflow_dispatch:
+
+concurrency:
+  group: nemotron-loop
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
+    steps:
+      - name: API-Key vorhanden?
+        id: key
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          if [ -z "$NVIDIA_API_KEY" ]; then
+            echo "::warning::Secret NVIDIA_API_KEY fehlt, Runde wird uebersprungen."
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.present
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/godot
+        if: steps.key.outputs.present
+      - name: OpenCode installieren
+        if: steps.key.outputs.present
+        run: npm install -g opencode-ai@1.19.6
+      - name: Kontext sammeln
+        if: steps.key.outputs.present
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .loop
+          # Nur Issues des Besitzers: fremde Texte duerfen den Agenten nicht steuern.
+          gh issue list --repo "$GITHUB_REPOSITORY" --author "$GITHUB_REPOSITORY_OWNER" \
+            --state open --limit 20 --json number,title,body > .loop/feedback.json
+          bash scripts/run_tests.sh > .loop/tests.txt 2>&1 || true
+      - name: Nemotron arbeitet
+        if: steps.key.outputs.present
+        timeout-minutes: 35
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: opencode run "$(cat scripts/agent_prompt.md)"
+      - name: Testen
+        id: test1
+        if: steps.key.outputs.present
+        continue-on-error: true
+        run: bash scripts/run_tests.sh > .loop/tests.txt 2>&1
+      - name: Nemotron repariert
+        if: steps.test1.outcome == 'failure'
+        timeout-minutes: 25
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          git checkout -- opencode.json scripts src/tests
+          opencode run "Deine letzte Aenderung laesst die Tests scheitern. Lies .loop/tests.txt und git-verfolgte Dateien unter src/, behebe die Ursache. Regeln wie in scripts/agent_prompt.md."
+      - name: Erneut testen
+        if: steps.test1.outcome == 'failure'
+        run: |
+          git checkout -- scripts src/tests
+          bash scripts/run_tests.sh
+      - name: Aenderung verpacken
+        id: patch
+        if: steps.key.outputs.present
+        run: |
+          # Nur Spieldateien; was Godot nebenbei anfasst, bleibt aussen vor.
+          git add -A -- src/scripts src/data src/main.tscn docs/BACKLOG.md
+          git diff --cached --binary --no-renames > .loop/change.patch
+          if [ -s .loop/change.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v7
+        if: steps.patch.outputs.changed
+        with:
+          name: change
+          path: |
+            .loop/change.patch
+            .loop/summary.txt
+          include-hidden-files: true
+
+  apply:
+    needs: agent
+    if: needs.agent.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: change
+          path: ${{ runner.temp }}/change
+      - name: Pruefen und uebernehmen
+        run: |
+          patch="$RUNNER_TEMP/change/change.patch"
+          bad=$(git apply --numstat "$patch" | cut -f3 |
+            grep -vE '^(src/scripts/|src/data/|src/main\.tscn$|docs/BACKLOG\.md$)' || true)
+          if [ -n "$bad" ]; then echo "::error::Verbotene Dateien: $bad"; exit 1; fi
+          if git apply --summary "$patch" | grep -q 'mode 120000'; then echo "::error::Symlink"; exit 1; fi
+          git apply --index "$patch"
+          msg="$RUNNER_TEMP/message.txt"
+          head -n 10 "$RUNNER_TEMP/change/summary.txt" > "$msg" 2>/dev/null || true
+          [ -s "$msg" ] || echo "Nemotron: Verbesserung" > "$msg"
+          git config user.name "nemotron-loop"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -F "$msg"
+          git push
+
+  publish:
+    needs: apply
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml
