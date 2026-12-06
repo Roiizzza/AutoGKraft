@@ -53,9 +53,8 @@ def create(game, issue):
     pack = ROOT / "packs" / game
     if pack.is_dir():
         shutil.copytree(pack / "assets", target / "assets", dirs_exist_ok=True)
-        with (target / "KIT.md").open("a", encoding="utf-8", newline="
-") as kit:
-            kit.write((pack / "KIT.extra.md").read_text("utf-8"))
+        kit = target / "KIT.md"
+        kit.write_bytes(kit.read_bytes() + (pack / "KIT.extra.md").read_bytes())
     name = NEW_PREFIX.match(issue["title"]).group(1).strip()[:60]
     (target / "game.json").write_text(json.dumps(
         {"title": name, "description": "Neues Spiel, wird gerade entwickelt."},
