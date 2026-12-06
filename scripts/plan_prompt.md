@@ -29,3 +29,15 @@ Technische Grenzen, an die sich jede Aufgabe halten muss:
 - tests/ ist unveraenderlich. Niemand kann das Spiel von Hand ausprobieren, bevor eine Aufgabe abgehakt wird.
 
 Wichtig: Jede Aufgabe wird nur uebernommen, wenn danach das ganze Spiel laeuft und alle Tests bestehen. Der spielbare Kern (sim.gd, bot.gd, main.gd, balance.json) ist deshalb EINE Aufgabe, und keine Aufgabe laesst das Spiel halb fertig zurueck.
+
+Spielspass ist Pflicht. PLAN.md braucht einen Abschnitt mit der Ueberschrift "## Spielspass", der
+konkret (mit Zahlen) beantwortet:
+- Die ersten 30 Sekunden: Was sieht, tut und erreicht der Spieler? Verstehen ohne Anleitung?
+- Entscheidungen: Welche echte Wahl trifft der Spieler alle paar Sekunden, mit welchem Risiko?
+- Rueckmeldung: Was passiert sichtbar und hoerbar bei jeder wichtigen Aktion?
+- Steigerung: Wie wird es von Minute zu Minute schwerer und abwechslungsreicher?
+- Noch eine Runde: Warum startet man sofort neu (Highscore, Freischaltung, knappes Scheitern)?
+Direkt nach dem spielbaren Kern steht in BACKLOG.md eine eigene Aufgabe "Spielgefuehl": Tempo,
+Steuerung, Effekte (Fx) und Sounds (Sfx) so abstimmen, dass sich jede Aktion gut anfuehlt.
+Erst spielbar und spassig, dann Menues und Verzierung.
+Gibt es schon eine PLAN.md, ueberarbeite und verbessere sie, statt neu anzufangen.

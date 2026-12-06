@@ -98,6 +98,7 @@ jobs:
           sed "s|{GAME}|$GAME|g" "scripts/${prefix:-agent_}prompt.md" > .loop/agent.md
           sed "s|{GAME}|$GAME|g" "scripts/${prefix}review_prompt.md" > .loop/review.md
           sed "s|{GAME}|$GAME|g" scripts/repair_prompt.md > .loop/repair.md
+          sed "s|{GAME}|$GAME|g" scripts/plan_critic_prompt.md > .loop/critic.md
           if [ -n "$draft" ]; then
             printf '\nIm Spieleordner liegt schon dein unfertiger Stand der letzten Runde. Er besteht die Tests noch nicht\n(siehe .loop/tests.txt). Fange NICHT neu an, sondern behebe die Fehler und vollende die Aufgabe.\n' >> .loop/agent.md
           fi
@@ -152,6 +153,15 @@ jobs:
         run: |
           set +e
           timeout 15m opencode run "$(cat .loop/review.md)"
+          rc=$?
+          [ $rc -eq 0 ] || [ $rc -eq 124 ] || exit $rc
+      - name: Nemotron als strenger Spieletester
+        if: steps.base.outputs.planning == 'true'
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          set +e
+          timeout 15m opencode run "$(cat .loop/critic.md)"
           rc=$?
           [ $rc -eq 0 ] || [ $rc -eq 124 ] || exit $rc
       - name: Abschlusstest
@@ -283,7 +293,7 @@ jobs:
           patch="$RUNNER_TEMP/change/change.patch"
           if [ -s "$patch" ] && [ -d "games/$GAME" ]; then
             bad=$(git apply --numstat "$patch" | cut -f3 |
-              grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|game\.json$)" || true)
+              grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|game\.json$)" || true)
             if [ -z "$bad" ] && ! git apply --summary "$patch" | grep -q 'mode 120000'; then
               cp "$patch" "games/$GAME/draft.patch"
             fi

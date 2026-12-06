@@ -16,5 +16,13 @@ if [ "${2:-false}" = "true" ]; then
 		echo "FAIL: BACKLOG.md braucht 12 bis 35 offene Aufgaben (jetzt: $open)"
 		fail=1
 	fi
+	if ! grep -qiE '^##.*Spielspa(ss|ß)' "$game/PLAN.md" 2>/dev/null; then
+		echo 'FAIL: PLAN.md braucht den Abschnitt "## Spielspass"'
+		fail=1
+	fi
+	if ! grep -qiE '^- \[ \].*Spielgef(ue|ü)hl' "$game/BACKLOG.md"; then
+		echo 'FAIL: BACKLOG.md braucht die Aufgabe "Spielgefuehl" nach dem spielbaren Kern'
+		fail=1
+	fi
 fi
 exit $fail
