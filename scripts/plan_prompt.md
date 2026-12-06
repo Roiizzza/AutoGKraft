@@ -19,3 +19,10 @@ Lies {GAME}/DESIGN.md (Idee des Besitzers), .loop/feedback.json, {GAME}/scripts/
 
 Der Vertrag bleibt in allen Aufgaben erhalten: Sim.new(cfg), step(delta), score,
 status ("playing" | "won" | "lost"), deterministisch; Bot.act(sim) kann gewinnen.
+
+Technische Grenzen, an die sich jede Aufgabe halten muss:
+- Aenderbar sind nur scripts/*.gd, data/, main.tscn, PLAN.md, BACKLOG.md und game.json.
+- Keine weiteren .tscn-Dateien, kein Ordner scenes/: alle Bildschirme und Buttons werden per Code erzeugt.
+- Dateien koennen nicht geloescht oder umbenannt werden. scripts/main.gd bleibt der Einstieg,
+  scripts/sim.gd und scripts/bot.gd behalten ihre Namen.
+- tests/ ist unveraenderlich. Niemand kann das Spiel von Hand ausprobieren, bevor eine Aufgabe abgehakt wird.

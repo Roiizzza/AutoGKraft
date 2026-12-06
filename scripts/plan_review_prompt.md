@@ -7,5 +7,13 @@ Pruefe und verbessere direkt:
 - Fehlt etwas fuer ein fast fertiges Spiel (Start, Ende, Neustart, Anleitung, Schwierigkeit, Sound)?
 - Ist jede Aufgabe klein, eindeutig und in der richtigen Reihenfolge? Zerlege zu grosse Aufgaben.
 - Stehen FAIL-Zeilen in .loop/tests.txt, behebe genau diese (20 bis 35 offene Aufgaben, PLAN.md vorhanden).
+- Es bleiben insgesamt hoechstens 45 Aufgaben. Entferne Aufgaben, die gegen die Grenzen unten verstossen.
 
 Du darfst nur PLAN.md, BACKLOG.md und game.json im Spieleordner aendern. Programmiere nicht.
+
+Technische Grenzen, an die sich jede Aufgabe halten muss:
+- Aenderbar sind nur scripts/*.gd, data/, main.tscn, PLAN.md, BACKLOG.md und game.json.
+- Keine weiteren .tscn-Dateien, kein Ordner scenes/: alle Bildschirme und Buttons werden per Code erzeugt.
+- Dateien koennen nicht geloescht oder umbenannt werden. scripts/main.gd bleibt der Einstieg,
+  scripts/sim.gd und scripts/bot.gd behalten ihre Namen.
+- tests/ ist unveraenderlich. Niemand kann das Spiel von Hand ausprobieren, bevor eine Aufgabe abgehakt wird.
