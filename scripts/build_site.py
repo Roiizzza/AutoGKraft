@@ -38,7 +38,10 @@ def read_game(game):
 
 def card(g):
     gid = g["id"]
-    preview = f'<img src="{gid}/preview.png" alt="">' if (OUT / gid / "preview.png").exists() else ""
+    # Vor der ersten erledigten Aufgabe liegt nur die Vorlage vor: nicht als Spiel zeigen.
+    ready = g["done"] > 0
+    preview = f'<img src="{gid}/preview.png" alt="">' if ready and (OUT / gid / "preview.png").exists() else ""
+    play = f'<a class="button" href="{gid}/">Spielen</a>' if ready         else "<strong>&#128679; Wird gerade gebaut, noch nicht spielbar.</strong><br>"
     state = "Fertig – wartet auf dein Okay" if g["total"] and not g["todo"] \
         else f"{g['done']} von {g['total']} Aufgaben erledigt"
     if g["skipped"]:
@@ -47,7 +50,7 @@ def card(g):
     return f"""<article>{preview}<h3>{html.escape(g["title"])}</h3>
 <p>{html.escape(g["description"])}</p>
 <progress value="{g["done"]}" max="{max(g["total"], 1)}"></progress><small>{state}</small>
-<p><a class="button" href="{gid}/">Spielen</a>
+<p>{play}
 <button class="second" data-feedback="{gid}">Feedback</button></p>
 <p><a class="link" href="https://github.com/{REPO}/blob/main/games/{gid}/BACKLOG.md">Aufgabenliste</a></p>
 <details><summary>Letzte Änderungen</summary><ul>{changes}</ul></details></article>"""
