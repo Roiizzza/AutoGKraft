@@ -22,12 +22,14 @@
       }
     }
   },
+  "agent": { "build": { "steps": 80 } },
   "permission": {
     "bash": "deny",
     "webfetch": "deny",
     "websearch": "deny",
     "task": "deny",
     "external_directory": "deny",
+    "doom_loop": "deny",
     "edit": {
       "*": "deny",
       "games/*/scripts/*": "allow",
@@ -35,6 +37,8 @@
       "games/*/main.tscn": "allow",
       "games/*/BACKLOG.md": "allow",
       "games/*/game.json": "allow",
+      "games/*/PLAN.md": "allow",
+      "games/*/.loop/summary.txt": "allow",
       ".loop/summary.txt": "allow"
     }
   }

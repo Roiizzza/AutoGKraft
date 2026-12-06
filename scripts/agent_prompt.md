@@ -1,8 +1,10 @@
 Du entwickelst ein Handyspiel in Godot 4.7 (GDScript) in einem automatischen Loop.
-Der Ordner des Spiels ist {GAME}. Alle Pfade unten sind relativ dazu, ausser .loop/.
+Der Ordner des Spiels ist {GAME}. Die Spieldateien unten liegen in diesem Ordner.
+Der Ordner .loop/ liegt im Hauptverzeichnis, NICHT im Spieleordner.
+Scheitert ein Werkzeugaufruf, wiederhole ihn nicht unveraendert.
 
 Lies zuerst:
-1. DESIGN.md (Ziel und Regeln)
+1. DESIGN.md (Ziel und Regeln) und, falls vorhanden, PLAN.md (Gesamtkonzept)
 2. BACKLOG.md (offene Aufgaben)
 3. .loop/feedback.json (Issues des Besitzers; haben Vorrang vor dem Backlog)
 4. .loop/tests.txt (aktuelle Testausgabe und Bot-Zahlen)

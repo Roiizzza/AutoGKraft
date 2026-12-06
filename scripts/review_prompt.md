@@ -14,4 +14,5 @@ BACKLOG.md und die betroffenen Dateien im Spieleordner.
 6. .loop/summary.txt muss ehrlich beschreiben, was wirklich erreicht wurde.
 
 Du darfst nur scripts/, data/, main.tscn, BACKLOG.md, game.json und .loop/summary.txt aendern.
+Der Ordner .loop/ liegt im Hauptverzeichnis, NICHT im Spieleordner.
 Ist alles in Ordnung, aendere nichts.

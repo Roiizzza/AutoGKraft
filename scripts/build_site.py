@@ -32,19 +32,24 @@ def card(game):
     meta = json.loads((folder / "game.json").read_text("utf-8"))
     backlog = (folder / "BACKLOG.md").read_text("utf-8")
     done = len(re.findall(r"^- \[x\]", backlog, re.M | re.I))
-    total = done + len(re.findall(r"^- \[ \]", backlog, re.M))
+    todo = len(re.findall(r"^- \[ \]", backlog, re.M))
+    skipped = len(re.findall(r"^- \[!\]", backlog, re.M))
+    total = done + todo + skipped
     log = subprocess.run(["git", "log", "-4", "--format=%s", "--", f"games/{game}"],
                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                          check=True).stdout.splitlines()
     title = html.escape(str(meta.get("title", game)))
     preview = f'<img src="{game}/preview.png" alt="">' if (OUT / game / "preview.png").exists() else ""
-    state = "Fertig – wartet auf dein Okay" if total and done == total else f"{done} von {total} Aufgaben erledigt"
+    state = "Fertig – wartet auf dein Okay" if total and not todo else f"{done} von {total} Aufgaben erledigt"
+    if skipped:
+        state += f", {skipped} übersprungen"
     changes = "".join(f"<li>{html.escape(line)}</li>" for line in log)
     return f"""<article>{preview}<h2>{title}</h2>
 <p>{html.escape(str(meta.get("description", "")))}</p>
 <progress value="{done}" max="{max(total, 1)}"></progress><small>{state}</small>
 <p><a class="button" href="{game}/">Spielen</a>
 <a class="button second" href="{ISSUES}{quote(f'[{game}] ')}">Feedback geben</a></p>
+<p><a href="https://github.com/{REPO}/blob/main/games/{game}/BACKLOG.md" style="color:#9fd0ff">Aufgabenliste</a></p>
 <details><summary>Letzte Änderungen</summary><ul>{changes}</ul></details></article>"""
 
 

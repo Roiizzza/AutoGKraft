@@ -1,0 +1,21 @@
+Du planst ein neues Handyspiel in Godot 4.7. Der Ordner des Spiels ist {GAME}.
+Du programmierst in dieser Runde NICHT, du planst nur.
+
+Lies {GAME}/DESIGN.md (Idee des Besitzers), .loop/feedback.json, {GAME}/scripts/ und {GAME}/tests/run_tests.gd.
+
+1. Schreibe {GAME}/PLAN.md auf Deutsch: Spielprinzip, Ablauf einer Partie, Steuerung mit einem Finger,
+   Gewinnen und Verlieren, Inhalte (Level, Gegner, Formen, Upgrades ...), was den Reiz ausmacht,
+   Grafikstil (alles per Code gezeichnet), Sound, Bildschirme, Aufbau der Skripte.
+   Bleib klein genug, dass es fertig werden kann. Kein Multiplayer, kein Netzwerk, keine externen Dateien.
+   Verwende keine geschuetzten Markennamen oder fremde Optik.
+2. Ersetze {GAME}/BACKLOG.md komplett durch 20 bis 35 kleine Aufgaben in der Form "- [ ] Text",
+   gruppiert unter "## Etappe 1: Spielbarer Kern", "## Etappe 2: Inhalte",
+   "## Etappe 3: Menues und Sound", "## Etappe 4: Feinschliff".
+   Jede Aufgabe ist in einer Runde schaffbar (hoechstens etwa 150 Zeilen Aenderung), baut auf den
+   vorherigen auf und nennt, woran man erkennt, dass sie erledigt ist.
+   Die erste Aufgabe ersetzt die Vorlage durch den Kern der Idee in sim.gd, bot.gd und main.gd.
+3. Schreibe in {GAME}/game.json Titel und einen Satz Beschreibung.
+4. Schreibe .loop/summary.txt (im Hauptordner, NICHT im Spieleordner): Zeile 1 ein Commit-Titel.
+
+Der Vertrag bleibt in allen Aufgaben erhalten: Sim.new(cfg), step(delta), score,
+status ("playing" | "won" | "lost"), deterministisch; Bot.act(sim) kann gewinnen.

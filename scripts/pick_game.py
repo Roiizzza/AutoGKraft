@@ -27,10 +27,10 @@ def open_tasks(game):
     return len(re.findall(r"^- \[ \]", (GAMES / game / "BACKLOG.md").read_text("utf-8"), re.M))
 
 
-def last_change(game):
-    out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", f"games/{game}"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    return int(out or 0)
+def created(game):
+    out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", f"games/{game}/project.godot"],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    return int(out[-1]) if out else 0
 
 
 def issue_game(issue):
@@ -66,19 +66,20 @@ def pick(wanted):
     issues = json.loads((ROOT / ".loop" / "issues.json").read_text("utf-8"))
     games = sorted(p.name for p in GAMES.iterdir() if (p / "BACKLOG.md").exists())
     game, new, number = "", False, ""
-    for issue in sorted(issues, key=lambda i: i["number"]):
-        slug = issue_game(issue)
-        if NEW_PREFIX.match(issue["title"]) and slug and slug not in games:
-            game, new, number = slug, True, issue["number"]
-            break
+    feedback_games = [issue_game(i) for i in sorted(issues, key=lambda i: i["number"])
+                      if not NEW_PREFIX.match(i["title"]) and issue_game(i) in games]
+    ideas = [i for i in sorted(issues, key=lambda i: i["number"])
+             if NEW_PREFIX.match(i["title"]) and issue_game(i) and issue_game(i) not in games]
+    unfinished = [g for g in games if open_tasks(g)]
     if wanted in games:
-        game, new = wanted, False
-    elif not game:
-        with_feedback = [issue_game(i) for i in issues if issue_game(i) in games
-                         and not NEW_PREFIX.match(i["title"])]
-        candidates = with_feedback or [g for g in games if open_tasks(g)]
-        # Das am laengsten nicht bearbeitete Spiel zuerst.
-        game = min(candidates, key=last_change) if candidates else ""
+        game = wanted
+    elif feedback_games:
+        game = feedback_games[0]
+    elif ideas:
+        game, new, number = issue_game(ideas[0]), True, ideas[0]["number"]
+    elif unfinished:
+        # Ein Spiel erst fertig bauen: das zuletzt begonnene zuerst.
+        game = max(unfinished, key=created)
     if new:
         create(game, next(i for i in issues if i["number"] == number))
     feedback = [i for i in issues if issue_game(i) == game]

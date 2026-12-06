@@ -1,25 +1,29 @@
 name: Nemotron-Loop
 
 on:
+  issues:
+    types: [opened]
   schedule:
-    - cron: "17 */2 * * *" # alle zwei Stunden
+    - cron: "17 */2 * * *" # Sicherheitsnetz; normalerweise starten sich die Runden selbst
   workflow_dispatch:
     inputs:
-      rounds:
-        description: Anzahl Runden hintereinander
-        default: "1"
       game:
         description: Nur dieses Spiel (Ordnername, optional)
         default: ""
+      streak:
+        description: Fehlschlaege in Folge (intern)
+        default: "0"
 
 concurrency:
-  group: nemotron-loop
+  # Fremde Issues duerfen wartende Runden nicht verdraengen.
+  group: ${{ github.event_name == 'issues' && github.event.issue.user.login != github.repository_owner && github.run_id || 'nemotron-loop' }}
 
 permissions:
   contents: read
 
 jobs:
   agent:
+    if: github.event_name != 'issues' || github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 100
     permissions:
@@ -30,6 +34,9 @@ jobs:
       game: ${{ steps.pick.outputs.game }}
       new: ${{ steps.pick.outputs.new }}
       issue: ${{ steps.pick.outputs.issue }}
+      task: ${{ steps.base.outputs.task }}
+      planning: ${{ steps.base.outputs.planning }}
+      worked: ${{ steps.work.outputs.worked }}
     steps:
       - name: API-Key vorhanden?
         id: key
@@ -67,68 +74,95 @@ jobs:
         if: steps.pick.outputs.game
         run: npm install -g opencode-ai@1.19.6
       - name: Ausgangslage testen
+        id: base
         if: steps.pick.outputs.game
         env:
           GAME: games/${{ steps.pick.outputs.game }}
         run: |
+          planning=false
+          prefix=""
+          if grep -q '^- \[ \] Planen:' "$GAME/BACKLOG.md"; then planning=true; prefix="plan_"; fi
+          echo "planning=$planning" >> "$GITHUB_OUTPUT"
+          echo "task=$(grep -m1 '^- \[ \] ' "$GAME/BACKLOG.md" | tr -d '\r')" >> "$GITHUB_OUTPUT"
           bash scripts/run_tests.sh "$GAME" > .loop/tests.txt 2>&1 || true
-          sed "s|{GAME}|$GAME|g" scripts/agent_prompt.md > .loop/agent.md
-          sed "s|{GAME}|$GAME|g" scripts/review_prompt.md > .loop/review.md
+          sed "s|{GAME}|$GAME|g" "scripts/${prefix:-agent_}prompt.md" > .loop/agent.md
+          sed "s|{GAME}|$GAME|g" "scripts/${prefix}review_prompt.md" > .loop/review.md
       - name: Nemotron arbeitet
+        id: work
         if: steps.pick.outputs.game
-        timeout-minutes: 35
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        run: opencode run "$(cat .loop/agent.md)"
+        run: |
+          set +e
+          timeout 25m opencode run "$(cat .loop/agent.md)"
+          rc=$?
+          if [ $rc -eq 0 ] || [ $rc -eq 124 ]; then echo "worked=true" >> "$GITHUB_OUTPUT"; fi
+          [ $rc -eq 0 ] || [ $rc -eq 124 ] || exit $rc
       - name: Testen
         id: test1
         if: steps.pick.outputs.game
-        continue-on-error: true
-        shell: bash
         env:
           GAME: games/${{ steps.pick.outputs.game }}
+          PLANNING: ${{ steps.base.outputs.planning }}
+        continue-on-error: true
+        shell: bash
         run: |
           git checkout -- opencode.json scripts "$GAME/tests"
-          bash scripts/run_tests.sh "$GAME" 2>&1 | tee .loop/tests.txt
+          bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
       - name: Nemotron kontrolliert (1)
+        id: check1
         if: steps.pick.outputs.game
-        timeout-minutes: 20
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        run: opencode run "$(cat .loop/review.md)"
+        run: |
+          set +e
+          timeout 15m opencode run "$(cat .loop/review.md)"
+          rc=$?
+          [ $rc -eq 0 ] || [ $rc -eq 124 ] || exit $rc
       - name: Testen nach Kontrolle 1
         id: test2
         if: steps.pick.outputs.game
+        env:
+          GAME: games/${{ steps.pick.outputs.game }}
+          PLANNING: ${{ steps.base.outputs.planning }}
         continue-on-error: true
         shell: bash
-        env:
-          GAME: games/${{ steps.pick.outputs.game }}
         run: |
           git checkout -- opencode.json scripts "$GAME/tests"
-          bash scripts/run_tests.sh "$GAME" 2>&1 | tee .loop/tests.txt
+          bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
       - name: Nemotron kontrolliert (2)
+        id: check2
         if: steps.pick.outputs.game
-        timeout-minutes: 20
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        run: opencode run "$(cat .loop/review.md)"
+        run: |
+          set +e
+          timeout 15m opencode run "$(cat .loop/review.md)"
+          rc=$?
+          [ $rc -eq 0 ] || [ $rc -eq 124 ] || exit $rc
       - name: Abschlusstest
+        id: test3
         if: steps.pick.outputs.game
-        shell: bash
         env:
           GAME: games/${{ steps.pick.outputs.game }}
+          PLANNING: ${{ steps.base.outputs.planning }}
+        shell: bash
         run: |
           git checkout -- opencode.json scripts "$GAME/tests"
-          bash scripts/run_tests.sh "$GAME" 2>&1 | tee .loop/tests.txt
+          bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
       - name: Aenderung verpacken
         id: patch
         if: steps.pick.outputs.game
         env:
           GAME: games/${{ steps.pick.outputs.game }}
         run: |
+          # Falls Nemotron die Zusammenfassung in den Spieleordner gelegt hat.
+          if [ ! -f .loop/summary.txt ] && [ -f "$GAME/.loop/summary.txt" ]; then
+            cp "$GAME/.loop/summary.txt" .loop/summary.txt
+          fi
           # Nur Spieldateien; was Godot nebenbei anfasst, bleibt aussen vor.
-          for p in scripts data main.tscn BACKLOG.md game.json; do
-            git add -A -- "$GAME/$p"
+          for p in scripts data main.tscn BACKLOG.md PLAN.md game.json; do
+            if [ -e "$GAME/$p" ]; then git add -A -- "$GAME/$p"; fi
           done
           git diff --cached --binary --no-renames > .loop/change.patch
           if [ -s .loop/change.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
@@ -173,7 +207,7 @@ jobs:
           fi
           patch="$RUNNER_TEMP/change/change.patch"
           bad=$(git apply --numstat "$patch" | cut -f3 |
-            grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|game\.json$)" || true)
+            grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|game\.json$)" || true)
           if [ -n "$bad" ]; then echo "::error::Verbotene Dateien: $bad"; exit 1; fi
           if git apply --summary "$patch" | grep -q 'mode 120000'; then echo "::error::Symlink"; exit 1; fi
           git apply --index "$patch"
@@ -185,9 +219,38 @@ jobs:
           git commit -F "$msg"
           git pull --rebase
           git push
+          if [ "$NEW" = "true" ]; then
+            gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" \
+              --comment "Spiel angelegt und geplant. Feedback bitte als neues Issue: [$GAME] ..."
+          fi
+
+  record:
+    needs: [agent, apply]
+    if: ${{ !cancelled() && needs.agent.outputs.worked == 'true' && needs.agent.outputs.planning != 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - env:
+          GAME: ${{ needs.agent.outputs.game }}
+          TASK: ${{ needs.agent.outputs.task }}
+        run: |
+          python3 scripts/progress.py "$GAME" "$TASK"
+          git add -A games
+          if ! git diff --cached --quiet; then
+            git config user.name "nemotron-loop"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qm "Fortschritt: $GAME"
+            git pull -q --rebase
+            git push -q
+          fi
 
   publish:
-    needs: apply
+    needs: [apply, record]
+    if: ${{ !cancelled() && needs.apply.result == 'success' }}
     permissions:
       contents: read
       pages: write
@@ -195,17 +258,28 @@ jobs:
     uses: ./.github/workflows/publish.yml
 
   next:
-    needs: [agent, apply, publish]
-    # Auch nach einer gescheiterten Runde weitermachen, aber nicht nach Abbruch.
-    if: ${{ !cancelled() && inputs.rounds > 1 }}
+    needs: [agent, apply, record, publish]
+    # Weiterbauen, bis keine Aufgabe mehr offen ist; nach drei Fehlschlaegen pausieren.
+    if: ${{ !cancelled() && needs.agent.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
+      contents: read
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
-          ROUNDS: ${{ inputs.rounds }}
-          GAME: ${{ inputs.game }}
+          APPLIED: ${{ needs.apply.result }}
+          PICKED: ${{ needs.agent.outputs.game }}
+          WANTED: ${{ inputs.game }}
+          STREAK: ${{ inputs.streak || '0' }}
         run: |
-          [[ "$ROUNDS" =~ ^[0-9]+$ ]] && [ "$ROUNDS" -le 20 ]
-          gh workflow run loop.yml --repo "$GITHUB_REPOSITORY" -f rounds=$((ROUNDS - 1)) -f game="$GAME"
+          [[ "$STREAK" =~ ^[0-9]+$ ]] || STREAK=0
+          if [ "$APPLIED" = "success" ]; then STREAK=0; else STREAK=$((STREAK + 1)); fi
+          if [ -z "$PICKED" ]; then echo "Nichts zu tun."; exit 0; fi
+          if ! grep -qs '^- \[ \] ' games/*/BACKLOG.md; then echo "Alles abgearbeitet."; exit 0; fi
+          if [ "$STREAK" -ge 3 ]; then echo "::warning::Drei Fehlschlaege, Pause bis zum Zeitplan."; exit 0; fi
+          gh workflow run loop.yml --repo "$GITHUB_REPOSITORY" -f streak="$STREAK" -f game="$WANTED"
