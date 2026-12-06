@@ -49,6 +49,13 @@ def create(game, issue):
     target = GAMES / game
     shutil.copytree(ROOT / "templates" / "godot", target,
                     ignore=shutil.ignore_patterns(".godot", "*.uid"))
+    # Passendes Grafikpaket fuer dieses Spiel, falls vorhanden.
+    pack = ROOT / "packs" / game
+    if pack.is_dir():
+        shutil.copytree(pack / "assets", target / "assets", dirs_exist_ok=True)
+        with (target / "KIT.md").open("a", encoding="utf-8", newline="
+") as kit:
+            kit.write((pack / "KIT.extra.md").read_text("utf-8"))
     name = NEW_PREFIX.match(issue["title"]).group(1).strip()[:60]
     (target / "game.json").write_text(json.dumps(
         {"title": name, "description": "Neues Spiel, wird gerade entwickelt."},
