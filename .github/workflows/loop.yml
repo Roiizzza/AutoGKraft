@@ -76,6 +76,10 @@ jobs:
           # Ein neues Geruest ist die Ausgangsbasis; der Patch enthaelt nur Nemotrons Arbeit.
           git add -A games
           git -c user.name=base -c user.email=base@localhost commit -qm base || true
+      # Der Name dieses Schritts verraet der Spieleseite, woran gerade gearbeitet wird.
+      - name: "Spiel: ${{ steps.pick.outputs.game }}"
+        if: steps.pick.outputs.game
+        run: "true"
       - uses: ./.github/actions/godot
         if: steps.pick.outputs.game
       - name: OpenCode installieren

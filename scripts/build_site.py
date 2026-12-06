@@ -3,6 +3,7 @@ import html
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 import zlib
@@ -41,15 +42,15 @@ def card(g):
     # Vor der ersten erledigten Aufgabe liegt nur die Vorlage vor: nicht als Spiel zeigen.
     ready = g["done"] > 0
     preview = f'<img src="{gid}/preview.png" alt="">' if ready and (OUT / gid / "preview.png").exists() else ""
-    play = f'<a class="button" href="{gid}/">Spielen</a>' if ready         else "<strong>&#128679; Wird gerade gebaut, noch nicht spielbar.</strong><br>"
+    play = f'<a class="button" href="{gid}/">Spielen</a>' if ready         else "<strong>&#128679; Noch nicht spielbar.</strong><br>"
     state = "Fertig – wartet auf dein Okay" if g["total"] and not g["todo"] \
         else f"{g['done']} von {g['total']} Aufgaben erledigt"
     if g["skipped"]:
         state += f", {g['skipped']} übersprungen"
     changes = "".join(f"<li>{html.escape(line)}</li>" for line in g["log"])
-    return f"""<article>{preview}<h3>{html.escape(g["title"])}</h3>
+    return f"""<article data-game="{gid}">{preview}<div class="live idle">…</div><h3>{html.escape(g["title"])}</h3>
 <p>{html.escape(g["description"])}</p>
-<progress value="{g["done"]}" max="{max(g["total"], 1)}"></progress><small>{state}</small>
+<progress value="{g["done"]}" max="{max(g["total"], 1)}"></progress><small class="count">{state}</small>
 <p>{play}
 <button class="second" data-feedback="{gid}">Feedback</button></p>
 <p><a class="link" href="https://github.com/{REPO}/blob/main/games/{gid}/BACKLOG.md">Aufgabenliste</a></p>
@@ -92,6 +93,7 @@ def main():
     }
     page = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], TEMPLATE.read_text("utf-8"))
     (OUT / "index.html").write_text(page, "utf-8")
+    shutil.copyfile(TEMPLATE.with_name("live.js"), OUT / "live.js")
 
     for size in (192, 512):
         (OUT / f"icon-{size}.png").write_bytes(icon(size))
