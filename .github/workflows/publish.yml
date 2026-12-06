@@ -3,7 +3,7 @@ name: Spiel veroeffentlichen
 on:
   push:
     branches: [main]
-    paths: ["games/**", "scripts/**", ".github/workflows/publish.yml"]
+    paths: ["games/**", "scripts/**", "LICENSE", ".github/workflows/publish.yml"]
   workflow_dispatch:
   workflow_call:
 

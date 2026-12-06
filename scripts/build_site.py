@@ -1,69 +1,109 @@
-"""Erzeugt die Uebersichtsseite build/web/index.html aus den Spieleordnern."""
+"""Erzeugt die installierbare Spieleseite (App) in build/web aus den Spieleordnern."""
 import html
 import json
 import os
 import re
+import struct
 import subprocess
+import zlib
 from pathlib import Path
-from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "web"
+TEMPLATE = ROOT / "scripts" / "site" / "index.html"
 REPO = os.environ.get("GITHUB_REPOSITORY", "Roiizzza/AutoGKraft")
-ISSUES = f"https://github.com/{REPO}/issues/new?title="
-
-STYLE = """
-body{margin:0;font-family:system-ui,sans-serif;background:#12211a;color:#eef3ef}
-main{max-width:900px;margin:auto;padding:20px}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-article{background:#1f3b2c;border-radius:14px;padding:16px}
-img{width:100%;aspect-ratio:9/12;object-fit:cover;border-radius:10px}
-a.button{display:inline-block;padding:12px 18px;margin:4px 6px 4px 0;border-radius:10px;
-background:#4fa3ff;color:#08131f;text-decoration:none;font-weight:700}
-a.second{background:#3c5748;color:#eef3ef}
-progress{width:100%}
-small,li{color:#b7c8bd}
-ul{padding-left:18px}
-"""
+HOME_BUTTON = ('<a href="../" style="position:fixed;right:8px;top:8px;z-index:10;padding:6px 11px;'
+               'border-radius:8px;background:#0008;color:#fff;font:700 18px system-ui;'
+               'text-decoration:none" aria-label="Zur Übersicht">&#8962;</a>')
 
 
-def card(game):
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
+                          encoding="utf-8", check=True).stdout
+
+
+def read_game(game):
     folder = ROOT / "games" / game
     meta = json.loads((folder / "game.json").read_text("utf-8"))
     backlog = (folder / "BACKLOG.md").read_text("utf-8")
     done = len(re.findall(r"^- \[x\]", backlog, re.M | re.I))
     todo = len(re.findall(r"^- \[ \]", backlog, re.M))
     skipped = len(re.findall(r"^- \[!\]", backlog, re.M))
-    total = done + todo + skipped
-    log = subprocess.run(["git", "log", "-4", "--format=%s", "--", f"games/{game}"],
-                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
-                         check=True).stdout.splitlines()
-    title = html.escape(str(meta.get("title", game)))
-    preview = f'<img src="{game}/preview.png" alt="">' if (OUT / game / "preview.png").exists() else ""
-    state = "Fertig – wartet auf dein Okay" if total and not todo else f"{done} von {total} Aufgaben erledigt"
-    if skipped:
-        state += f", {skipped} übersprungen"
-    changes = "".join(f"<li>{html.escape(line)}</li>" for line in log)
-    return f"""<article>{preview}<h2>{title}</h2>
-<p>{html.escape(str(meta.get("description", "")))}</p>
-<progress value="{done}" max="{max(total, 1)}"></progress><small>{state}</small>
-<p><a class="button" href="{game}/">Spielen</a>
-<a class="button second" href="{ISSUES}{quote(f'[{game}] ')}">Feedback geben</a></p>
-<p><a href="https://github.com/{REPO}/blob/main/games/{game}/BACKLOG.md" style="color:#9fd0ff">Aufgabenliste</a></p>
+    return {"id": game, "title": str(meta.get("title", game)),
+            "description": str(meta.get("description", "")),
+            "done": done, "todo": todo, "skipped": skipped, "total": done + todo + skipped,
+            "changed": int(git("log", "-1", "--format=%ct", "--", f"games/{game}").strip() or 0),
+            "log": git("log", "-4", "--format=%s", "--", f"games/{game}").splitlines()}
+
+
+def card(g):
+    gid = g["id"]
+    preview = f'<img src="{gid}/preview.png" alt="">' if (OUT / gid / "preview.png").exists() else ""
+    state = "Fertig – wartet auf dein Okay" if g["total"] and not g["todo"] \
+        else f"{g['done']} von {g['total']} Aufgaben erledigt"
+    if g["skipped"]:
+        state += f", {g['skipped']} übersprungen"
+    changes = "".join(f"<li>{html.escape(line)}</li>" for line in g["log"])
+    return f"""<article>{preview}<h3>{html.escape(g["title"])}</h3>
+<p>{html.escape(g["description"])}</p>
+<progress value="{g["done"]}" max="{max(g["total"], 1)}"></progress><small>{state}</small>
+<p><a class="button" href="{gid}/">Spielen</a>
+<button class="second" data-feedback="{gid}">Feedback</button></p>
+<p><a class="link" href="https://github.com/{REPO}/blob/main/games/{gid}/BACKLOG.md">Aufgabenliste</a></p>
 <details><summary>Letzte Änderungen</summary><ul>{changes}</ul></details></article>"""
 
 
+def section(title, games):
+    if not games:
+        return ""
+    return f'<h2>{title}</h2><div class="grid">{"".join(card(g) for g in games)}</div>'
+
+
+def icon(size):
+    """Einfaches App-Symbol (Turm auf gruenem Grund) als PNG, ohne Zusatzpakete."""
+    def color(x, y):
+        u, v = x / size, y / size
+        body = 0.37 < u < 0.63 and 0.38 <= v < 0.78
+        head = 0.28 < u < 0.72 and 0.30 <= v < 0.42
+        teeth = 0.22 <= v < 0.30 and (0.28 < u < 0.38 or 0.45 < u < 0.55 or 0.62 < u < 0.72)
+        return (79, 163, 255) if body or head or teeth else (31, 59, 44)
+
+    rows = b"".join(b"\0" + bytes(c for x in range(size) for c in color(x, y)) for y in range(size))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
 def main():
-    games = sorted(p.name for p in (ROOT / "games").iterdir() if (p / "game.json").exists())
-    page = f"""<!doctype html><html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>AutoGKraft Spiele</title>
-<style>{STYLE}</style></head><body><main><h1>AutoGKraft Spiele</h1>
-<p><a class="button" href="{ISSUES}{quote('Neues Spiel: ')}">Neues Spiel vorschlagen</a>
-<a class="button second" href="{ISSUES}{quote('Chat: ')}">Mit der KI chatten</a>
-<a class="button second" href="https://github.com/{REPO}/actions">Was passiert gerade?</a></p>
-<div class="grid">{''.join(card(g) for g in games)}</div></main></body></html>"""
+    games = [read_game(p.name) for p in (ROOT / "games").iterdir() if (p / "game.json").exists()]
+    games.sort(key=lambda g: g["changed"], reverse=True)
     OUT.mkdir(parents=True, exist_ok=True)
+    values = {
+        "REPO": REPO,
+        "OPTIONS": "".join(f'<option value="{g["id"]}">{html.escape(g["title"])}</option>' for g in games),
+        "GAMES": section("In Arbeit", [g for g in games if g["todo"]])
+        + section("Fertig", [g for g in games if not g["todo"]]),
+    }
+    page = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], TEMPLATE.read_text("utf-8"))
     (OUT / "index.html").write_text(page, "utf-8")
+
+    for size in (192, 512):
+        (OUT / f"icon-{size}.png").write_bytes(icon(size))
+    (OUT / "manifest.webmanifest").write_text(json.dumps({
+        "name": "AutoGKraft Spiele", "short_name": "AutoGKraft", "lang": "de",
+        "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": "#12211a", "theme_color": "#12211a",
+        "icons": [{"src": f"icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png"} for s in (192, 512)],
+    }), "utf-8")
+
+    # In jedem Spiel ein Knopf zurueck zur Uebersicht (in der App gibt es keine Adresszeile).
+    for g in games:
+        export = OUT / g["id"] / "index.html"
+        if export.exists():
+            export.write_text(export.read_text("utf-8").replace("</body>", HOME_BUTTON + "</body>"), "utf-8")
     print(f"{len(games)} Spiel(e) auf der Uebersicht")
 
 

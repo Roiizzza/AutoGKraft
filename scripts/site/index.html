@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12211a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AutoGKraft Spiele</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#12211a;color:#eef3ef}
+main{max-width:900px;margin:auto;padding:20px 20px 110px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+article{background:#1f3b2c;border-radius:14px;padding:16px}
+img{width:100%;aspect-ratio:9/12;object-fit:cover;border-radius:10px}
+.button,button{display:inline-block;border:0;padding:12px 18px;margin:4px 6px 4px 0;border-radius:10px;
+background:#4fa3ff;color:#08131f;text-decoration:none;font:700 16px system-ui;cursor:pointer}
+.second{background:#3c5748;color:#eef3ef}
+.link,footer a{color:#9fd0ff}
+progress{width:100%}
+small,li,footer{color:#b7c8bd}
+ul{padding-left:18px}
+#open{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;box-shadow:0 4px 18px #000a;white-space:nowrap}
+dialog{width:min(92vw,520px);border:0;border-radius:16px;background:#1f3b2c;color:#eef3ef;padding:18px}
+dialog::backdrop{background:#000b}
+select,input,textarea{box-sizing:border-box;width:100%;margin:6px 0;padding:10px;border-radius:8px;
+border:1px solid #4d6b5a;background:#12211a;color:inherit;font:16px system-ui}
+</style>
+</head>
+<body>
+<main>
+<h1>AutoGKraft Spiele</h1>
+<p><a class="button second" href="https://github.com/{{REPO}}/actions">Was passiert gerade?</a>
+<a class="button second" href="https://github.com/{{REPO}}/issues?q=is%3Aissue+Chat">Meine Chats</a></p>
+{{GAMES}}
+<footer><p>Nur private und Hobby-Nutzung.
+<a href="https://github.com/{{REPO}}/blob/main/LICENSE">Lizenz</a></p></footer>
+</main>
+
+<button id="open">&#127908; Idee, Frage, Feedback</button>
+<dialog id="box">
+<select id="kind">
+<option value="new">Neues Spiel</option>
+<option value="chat">Frage an die KI</option>
+<option value="feedback">Feedback zu einem Spiel</option>
+</select>
+<select id="game" hidden>{{OPTIONS}}</select>
+<input id="name" placeholder="Name des Spiels">
+<textarea id="text" rows="6" placeholder="Schreiben oder sprechen ..."></textarea>
+<button id="mic" class="second">&#127908; Sprechen</button>
+<button id="send">Weiter zu GitHub</button>
+<button id="close" class="second">Schließen</button>
+<p><small id="hint">Auf GitHub noch „Create“ antippen. Alles dort ist öffentlich lesbar.</small></p>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+function show() {
+  $('name').hidden = $('kind').value !== 'new';
+  $('game').hidden = $('kind').value !== 'feedback';
+}
+function openBox(kind, game) {
+  $('kind').value = kind;
+  if (game) $('game').value = game;
+  show();
+  $('box').showModal();
+}
+$('open').onclick = () => openBox('new');
+$('close').onclick = () => $('box').close();
+$('kind').onchange = show;
+document.querySelectorAll('[data-feedback]').forEach(
+  b => b.onclick = () => openBox('feedback', b.dataset.feedback));
+
+$('send').onclick = () => {
+  const kind = $('kind').value, text = $('text').value.trim(), name = $('name').value.trim();
+  if (!text || (kind === 'new' && !name)) {
+    $('hint').textContent = kind === 'new' ? 'Bitte Name und Idee eingeben.' : 'Bitte Text eingeben.';
+    return;
+  }
+  const short = text.replace(/\s+/g, ' ').slice(0, 50);
+  const title = kind === 'new' ? 'Neues Spiel: ' + name
+    : kind === 'chat' ? 'Chat: ' + short : '[' + $('game').value + '] ' + short;
+  location.href = 'https://github.com/{{REPO}}/issues/new?title=' + encodeURIComponent(title)
+    + '&body=' + encodeURIComponent(text);
+};
+
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!Speech) {
+  $('mic').hidden = true;
+  $('hint').textContent += ' Zum Diktieren das Mikrofon der Tastatur nutzen.';
+} else {
+  let listening = null;
+  $('mic').onclick = () => {
+    if (listening) { listening.stop(); return; }
+    listening = new Speech();
+    listening.lang = 'de-DE';
+    listening.continuous = true;
+    listening.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++)
+        if (e.results[i].isFinal) $('text').value += e.results[i][0].transcript + ' ';
+    };
+    listening.onerror = () => $('hint').textContent = 'Spracheingabe nicht möglich. Nutze das Mikrofon der Tastatur.';
+    listening.onend = () => { listening = null; $('mic').textContent = '\u{1F3A4} Sprechen'; };
+    listening.start();
+    $('mic').textContent = '⏹ Stopp';
+  };
+}
+</script>
+</body>
+</html>
