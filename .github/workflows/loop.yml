@@ -60,20 +60,41 @@ jobs:
         id: test1
         if: steps.key.outputs.present
         continue-on-error: true
-        run: bash scripts/run_tests.sh > .loop/tests.txt 2>&1
-      - name: Nemotron repariert
-        if: steps.test1.outcome == 'failure'
-        timeout-minutes: 25
+        shell: bash
+        run: |
+          git checkout -- scripts src/tests
+          bash scripts/run_tests.sh 2>&1 | tee .loop/tests.txt
+      - name: Nemotron kontrolliert (1)
+        if: steps.key.outputs.present
+        timeout-minutes: 20
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
           git checkout -- opencode.json scripts src/tests
-          opencode run "Deine letzte Aenderung laesst die Tests scheitern. Lies .loop/tests.txt und git-verfolgte Dateien unter src/, behebe die Ursache. Regeln wie in scripts/agent_prompt.md."
-      - name: Erneut testen
-        if: steps.test1.outcome == 'failure'
+          opencode run "$(cat scripts/review_prompt.md)"
+      - name: Testen nach Kontrolle 1
+        id: test2
+        if: steps.key.outputs.present
+        continue-on-error: true
+        shell: bash
         run: |
           git checkout -- scripts src/tests
-          bash scripts/run_tests.sh
+          bash scripts/run_tests.sh 2>&1 | tee .loop/tests.txt
+      - name: Nemotron kontrolliert (2)
+        if: steps.key.outputs.present
+        timeout-minutes: 20
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          git checkout -- opencode.json scripts src/tests
+          opencode run "$(cat scripts/review_prompt.md)"
+      - name: Abschlusstest
+        id: test3
+        if: steps.key.outputs.present
+        shell: bash
+        run: |
+          git checkout -- scripts src/tests
+          bash scripts/run_tests.sh 2>&1 | tee .loop/tests.txt
       - name: Aenderung verpacken
         id: patch
         if: steps.key.outputs.present
