@@ -1,0 +1,61 @@
+name: Chat mit Nemotron
+
+# Issue mit Titel "Chat..." oeffnen oder darin kommentieren; Nemotron antwortet. Nur der Besitzer.
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  answer:
+    if: >-
+      startsWith(github.event.issue.title, 'Chat') &&
+      github.actor == github.repository_owner &&
+      !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: chat-${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 40
+          persist-credentials: false
+      - name: Gespraech sammeln
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          mkdir -p .loop
+          # Nur Beitraege des Besitzers und eigene Antworten, keine fremden Texte.
+          gh issue view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,comments |
+            jq -r --arg owner "$GITHUB_REPOSITORY_OWNER" '
+              "# " + .title, "Besitzer: " + (.body // ""),
+              (.comments[] | select(.author.login == $owner or .author.login == "github-actions")
+               | (if .author.login == $owner then "Besitzer: " else "Du: " end) + .body)' > .loop/chat.md
+          git log -30 --format='%ad %an: %s' --date=short > .loop/log.txt
+      - name: OpenCode installieren
+        run: npm install -g opencode-ai@1.19.6
+      - name: Nemotron antwortet
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          timeout 10m opencode run "$(cat scripts/chat_prompt.md)"
+      - name: Antwort posten
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ ! -s .loop/answer.md ]; then
+            echo "Ich konnte gerade nicht antworten. Bitte schreib die Frage noch einmal." > .loop/answer.md
+          fi
+          head -c 60000 .loop/answer.md > .loop/post.md
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file .loop/post.md

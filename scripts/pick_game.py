@@ -64,6 +64,7 @@ def create(game, issue):
 
 def pick(wanted):
     issues = json.loads((ROOT / ".loop" / "issues.json").read_text("utf-8"))
+    issues = [i for i in issues if not i["title"].startswith("Chat")]
     games = sorted(p.name for p in GAMES.iterdir() if (p / "BACKLOG.md").exists())
     game, new, number = "", False, ""
     feedback_games = [issue_game(i) for i in sorted(issues, key=lambda i: i["number"])

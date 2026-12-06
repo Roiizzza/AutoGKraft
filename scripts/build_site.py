@@ -59,6 +59,7 @@ def main():
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>AutoGKraft Spiele</title>
 <style>{STYLE}</style></head><body><main><h1>AutoGKraft Spiele</h1>
 <p><a class="button" href="{ISSUES}{quote('Neues Spiel: ')}">Neues Spiel vorschlagen</a>
+<a class="button second" href="{ISSUES}{quote('Chat: ')}">Mit der KI chatten</a>
 <a class="button second" href="https://github.com/{REPO}/actions">Was passiert gerade?</a></p>
 <div class="grid">{''.join(card(g) for g in games)}</div></main></body></html>"""
     OUT.mkdir(parents=True, exist_ok=True)

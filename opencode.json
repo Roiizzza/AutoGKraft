@@ -39,6 +39,7 @@
       "games/*/game.json": "allow",
       "games/*/PLAN.md": "allow",
       "games/*/.loop/summary.txt": "allow",
+      ".loop/answer.md": "allow",
       ".loop/summary.txt": "allow"
     }
   }
