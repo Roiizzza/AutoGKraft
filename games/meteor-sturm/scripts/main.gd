@@ -700,6 +700,9 @@ func clear_screen() -> void:
 	if current_screen:
 		current_screen.queue_free()
 		current_screen = null
+	if game_hud and game_hud.is_inside_tree():
+		game_hud.queue_free()
+		game_hud = null
 	_hide_boss_warning_label()
 	_hide_tooltip()
 	score_label = null
@@ -709,7 +712,6 @@ func clear_screen() -> void:
 	shield_cooldown_timer = 0.0
 	upgrade_icon_types.clear()
 	wave_progress_bar = null
-	game_hud = null
 	hovered_upgrade_index = -1
 	tooltip_timer = 0.0
 
@@ -833,6 +835,7 @@ func _create_upgrade_icons() -> void:
 func show_pause_screen() -> void:
 	Sfx.play(self, "back")
 	sim.status = "paused"
+	clear_screen()
 	var screen = Ui.screen(self, "Pause")
 	screen.name = "PauseScreen"
 	current_screen = screen
@@ -916,7 +919,7 @@ func show_end_screen(is_win: bool) -> void:
 	Ui.label(screen, title, Vector2(360, 100), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 200), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var hs = max(highscore, sim.score) if is_win else highscore
-	Ui.label(screen, "Highscore: " + str(hs), Vector2(360, 270), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Rekord: " + str(hs), Vector2(360, 270), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var minutes = int(sim.game_time) / 60
 	var seconds = int(sim.game_time) % 60
