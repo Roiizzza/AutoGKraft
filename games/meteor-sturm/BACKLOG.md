@@ -27,7 +27,7 @@
 
 ## Etappe 4: Polish & Balance
 
-- [ ] **10. EndScreen vereint (Win/Lose)** — Ein Screen: Titel "Gewonnen!"/"Verloren!", Punkte groß (48pt), Highscore (36pt), 1 Button "Neu starten" (green/red). Kein Hauptmenü-Button. **Erledigt, wenn**: Win/Lose einheitlich, Neustart <100ms, Highscore prominent.
+- [x] **10. EndScreen vereint (Win/Lose)** — Ein Screen: Titel "Gewonnen!"/"Verloren!", Punkte groß (48pt), Highscore (36pt), 1 Button "Neu starten" (green/red). Kein Hauptmenü-Button. **Erledigt, wenn**: Win/Lose einheitlich, Neustart <100ms, Highscore prominent.
 
 - [ ] **11. PauseScreen reduziert** — Nur "Pause" + "Weiter" (green). Kein Neustart/Hauptmenü. Escape/Back-Button = Weiter. **Erledigt, wenn**: Pause <2 Buttons, Weiter funktioniert, keine toten Pfade.
 

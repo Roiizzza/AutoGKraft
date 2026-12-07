@@ -136,10 +136,10 @@ func _process(delta: float) -> void:
 			show_game_hud()
 		elif screen_name != "GameHUD" and screen_name != "PauseScreen":
 			show_game_hud()
-	elif sim.status == "won" and screen_name != "WinScreen":
-		show_win_screen()
-	elif sim.status == "lost" and screen_name != "LoseScreen":
-		show_lose_screen()
+	elif sim.status == "won" and screen_name != "EndScreen":
+		show_end_screen(true)
+	elif sim.status == "lost" and screen_name != "EndScreen":
+		show_end_screen(false)
 
 	queue_redraw()
 
@@ -480,37 +480,26 @@ func show_upgrade_screen() -> void:
 
 		Ui.label(btn, choice["desc"], Vector2(120, 90), 24).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-func show_win_screen() -> void:
+func show_end_screen(is_win: bool) -> void:
 	clear_screen()
-	var screen = Ui.screen(self, "Gewonnen!")
-	screen.name = "WinScreen"
+	var title = "Gewonnen!" if is_win else "Verloren!"
+	var btn_color = "green" if is_win else "red"
+	var screen = Ui.screen(self, title)
+	screen.name = "EndScreen"
 	current_screen = screen
 
-	Ui.label(screen, "Gewonnen!", Vector2(360, 300), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Highscore: " + str(max(highscore, sim.score)), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, title, Vector2(360, 250), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 350), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var hs = max(highscore, sim.score) if is_win else highscore
+	Ui.label(screen, "Highscore: " + str(hs), Vector2(360, 420), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	var restart_btn = Ui.menu_button(screen, "Neu starten", "green")
+	var restart_btn = Ui.menu_button(screen, "Neu starten", btn_color)
 	restart_btn.pressed.connect(_restart_game)
 	restart_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
 	if sim.score > highscore:
 		highscore = sim.score
 		Save.store("highscore", highscore)
-
-func show_lose_screen() -> void:
-	clear_screen()
-	var screen = Ui.screen(self, "Verloren")
-	screen.name = "LoseScreen"
-	current_screen = screen
-
-	Ui.label(screen, "Verloren", Vector2(360, 300), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-	var restart_btn = Ui.menu_button(screen, "Neu starten", "red")
-	restart_btn.pressed.connect(_restart_game)
-	restart_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
 func _restart_game() -> void:
 	_new_game()
