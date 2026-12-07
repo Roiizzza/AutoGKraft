@@ -3,20 +3,20 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten (Mitte).
+- Text "Ziehen zum Steuern, Schiff schießt automatis" rechts abgeschnitten (Mitte)
+- Grüner Start-Button links und rechts am Bildrand abgeschnitten (Mitte)
 
 IDEEN:
-- Anleitungstext zentrieren oder verkürzen, damit er vollständig sichtbar ist.
-- Abstand zwischen den Textelementen und dem Start-Button vergrößern.
+- Anleitungstext umbrechen oder verkleinern, damit er vollständig sichtbar ist
+- Start-Button mit Abstand zum Bildrand zentrieren
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
-
 IDEEN:
-- Die blauen Schusslinien sind sehr dünn; etwas breiter oder leuchtender gestalten.
-- Die braunen Meteoriten heben sich schwach vom Hintergrund ab; ein leichter Glow oder Kontur helfen.
+- Die blauen Schuss-Linien koennten einen Leuchteffekt (Glow) erhalten, um besser sichtbar zu sein.
+- Die braunen Meteore koennten einen leichten Schatten erhalten, um mehr Tiefe zu wirken.
 
 ## Pausenmenue
 
@@ -24,16 +24,16 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit dezenten Sternen oder Partikeln aufwerten, um das Weltraum-Thema zu unterstreichen.
-- Button-Design mit leichtem Schatten oder Glanz versehen, um mehr Tiefe und Klickbarkeit zu erzeugen.
+- Kontrast von "Punkte: 0" oben links erhoehen
+- Abstand zwischen den Buttons erhoehen
 
 ## Spielende (verloren)
 
 FEHLER:
-- "Verloren!" erscheint doppelt untereinander (Mitte)
-- "Punkte: 0" oben links ist sehr klein und grau (oben links)
-- UI-Symbole oben rechts sind dunkel und teils abgeschnitten (oben rechts)
+- "Verloren!" erscheint zweimal direkt hintereinander (Bildmitte).
+- "Punkte: 0" oben links ist klein, grau und redundant zur zentralen Anzeige.
+- UI-Symbole oben rechts sind am Bildrand abgeschnitten.
 
 IDEEN:
-- Doppelten "Verloren!"-Text entfernen
-- Redundante Score-Anzeige oben links entfernen
+- Den doppelten "Verloren!"-Text entfernen.
+- Den kleinen Punktestand oben links entfernen oder mit der zentralen Anzeige vereinigen.
