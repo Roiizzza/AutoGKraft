@@ -13,6 +13,9 @@ var current_screen: Node
 var game_hud: Node2D
 var score_label: Label
 var life_sprites: Array[Sprite2D] = []
+var life_hit_timers: Array[float] = []
+var shield_icon: Sprite2D
+var shield_cooldown_timer: float = 0.0
 var textures: Dictionary = {}
 var star_layers: Array[Dictionary] = []
 var flame_frame: int = 0
@@ -121,8 +124,8 @@ func _process(delta: float) -> void:
 	_update_flame(delta)
 	_update_damaged(delta)
 	_update_stars(delta)
-	_handle_sim_requests()
-	_update_hud()
+	_handle_sim_requests(delta)
+	_update_hud(delta)
 
 	var screen_name = current_screen.get_name() if current_screen else ""
 	if sim.pending_upgrades.size() > 0:
@@ -158,7 +161,7 @@ func _update_stars(delta: float) -> void:
 				star.y -= 1280.0
 				star.x = sim.rng.randf_range(0.0, 720.0)
 
-func _handle_sim_requests() -> void:
+func _handle_sim_requests(delta: float) -> void:
 	for req in sim.particle_requests:
 		var color = _parse_color(req["color"])
 		var count = req["count"]
@@ -182,6 +185,13 @@ func _handle_sim_requests() -> void:
 		Sfx.play(self, sound_name, volume_db)
 		if sound_name == "lose":
 			damaged_timer = 0.15
+			var lost_life_idx = sim.lives
+			if lost_life_idx >= 0 and lost_life_idx < life_hit_timers.size():
+				life_hit_timers[lost_life_idx] = 0.5
+				if lost_life_idx < life_sprites.size():
+					var m = life_sprites[lost_life_idx].modulate
+					life_sprites[lost_life_idx].modulate = Color(m.r, m.g, m.b, 0.3)
+					life_sprites[lost_life_idx].visible = true
 	sim.sound_requests.clear()
 
 	for pause_dur in sim.hit_pause_requests:
@@ -334,11 +344,33 @@ func _draw_player() -> void:
 		var shield_pos = Vector2(sim.player_x, y) - shield_size / 2.0
 		draw_texture_rect(shield_tex, Rect2(shield_pos, shield_size), false)
 
-func _update_hud() -> void:
+func _update_hud(delta: float) -> void:
 	if score_label and score_label.is_inside_tree():
 		score_label.text = "Punkte: " + str(sim.score)
 	for i in range(life_sprites.size()):
-		life_sprites[i].visible = i < sim.lives
+		var should_be_visible = i < sim.lives or life_hit_timers[i] > 0.0
+		life_sprites[i].visible = should_be_visible
+		if life_hit_timers[i] > 0.0:
+			life_hit_timers[i] -= delta
+			var t = 1.0 - life_hit_timers[i] / 0.5
+			var m = life_sprites[i].modulate
+			life_sprites[i].modulate = Color(m.r, m.g, m.b, lerp(0.3, 1.0, t))
+		else:
+			var m = life_sprites[i].modulate
+			life_sprites[i].modulate = Color(m.r, m.g, m.b, 1.0)
+
+	if shield_icon and shield_icon.is_inside_tree():
+		if sim.upgrades.has("player_shield"):
+			shield_icon.visible = true
+			if sim.shield_cooldown_timer > 0.0:
+				shield_cooldown_timer = sim.shield_cooldown_timer
+				shield_icon.modulate = Color(0.5, 0.5, 0.5, 1.0)
+			elif sim.shield_active:
+				shield_icon.modulate = Color(1.0, 1.0, 1.0, 1.0)
+			else:
+				shield_icon.modulate = Color(1.0, 1.0, 1.0, 0.5)
+		else:
+			shield_icon.visible = false
 
 func clear_screen() -> void:
 	if current_screen:
@@ -346,6 +378,9 @@ func clear_screen() -> void:
 		current_screen = null
 	score_label = null
 	life_sprites.clear()
+	life_hit_timers.clear()
+	shield_icon = null
+	shield_cooldown_timer = 0.0
 	game_hud = null
 
 func show_start_screen() -> void:
@@ -391,6 +426,16 @@ func show_game_hud() -> void:
 			sprite.scale = Vector2(0.3, 0.3)
 			game_hud.add_child(sprite)
 			life_sprites.append(sprite)
+			life_hit_timers.append(0.0)
+
+	var shield_tex = textures["shield"]
+	if shield_tex:
+		shield_icon = Sprite2D.new()
+		shield_icon.texture = shield_tex
+		shield_icon.position = Vector2(720.0 - 30.0 - 3 * 40.0, 30.0)
+		shield_icon.scale = Vector2(0.15, 0.15)
+		game_hud.add_child(shield_icon)
+		shield_icon.visible = false
 
 	Ui.button(game_hud, "II", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
 
