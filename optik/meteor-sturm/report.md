@@ -6,19 +6,18 @@ FEHLER:
 - keine
 
 IDEEN:
-- Den doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") zusammenfassen
-- Den dunklen Hintergrund mit mehr Sternen oder einem subtilen Nebel aufwerten
+- Den doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") optisch abstimmen oder einen entfernen.
+- Den Start-Button mit einem leichten Schatten oder Glanz versehen, um ihn als klickbares Element hervorzuheben.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Leere Kaestchen (gelbe Quadrate ohne Inhalt) oben rechts.
-- Fehlende Anzeige (kein Timer fuer Upgrades oder Boss sichtbar).
-- Unklares UI-Element (rotes Block-Ende der Leiste) oben links.
+- Oben links: Ein brauner Meteorit ist am oberen Bildrand abgeschnitten.
+- Oben rechts: Zwei braune Meteore überlappen sich optisch.
 
 IDEEN:
-- Kontrast der blauen Schuss-Streifen erhoehen.
-- Text "+25.0" mit Kontur versehen fuer bessere Lesbarkeit.
+- Die blauen Schuss-Linien etwas breiter oder leuchtender gestalten.
+- Die grossen dunklen Hintergrund-Kreise kontrastreicher machen.
 
 ## Pausenmenue
 
@@ -26,13 +25,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Buttons mit abgerundeten Ecken und leichterem Schatten für bessere Tiefe/Haptik
-- "Sound"-Button optisch von den Aktions-Buttons abheben (z.B. andere Farbe), da es ein Toggle ist
+- Abgerundete Ecken bei den Buttons für ein weicheres Design.
+- Etwas mehr vertikaler Abstand zwischen den Schaltflächen.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
+
 IDEEN:
-- Button "Neu starten" mit Schatten oder Rahmen versehen, um Klickbarkeit zu signalisieren.
-- Statistiktexte mit leichtem Schatten oder hinterlegtem Balken für bessere Abhebung vom Hintergrund.
+- Button "Neu starten" mit dezentem Schatten oder Glow versehen, um Interaktivität zu signalisieren
+- Überschrift "Verloren!" mit leichtem Leuchteffekt hervorheben
