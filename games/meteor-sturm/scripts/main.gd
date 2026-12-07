@@ -301,7 +301,7 @@ func _draw_entities() -> void:
 			var bar_x = entity.x - bar_w / 2.0
 			var bar_y = entity.y - entity.h / 2.0 - 20.0
 			var hp_ratio = entity.hp / entity.max_hp
-			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color(0.2, 0.2, 0.2), true)
+			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color.RED, true)
 			draw_rect(Rect2(bar_x, bar_y, bar_w * hp_ratio, bar_h), Color.GREEN, true)
 			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color.WHITE, false)
 
@@ -330,9 +330,9 @@ func _draw_player() -> void:
 	var pos = Vector2(sim.player_x, y) - player_size / 2.0
 
 	var flame_size = Vector2(14, 31)
-	var flame_pos = Vector2(sim.player_x, y + 22.0)
+	var flame_pos = Vector2(sim.player_x, y + 40.0) - flame_size / 2.0
 	var flame_rect = Rect2(flame_frame * 14, 0, 14, 31)
-	draw_texture_rect_region(flame_tex, Rect2(flame_pos, flame_size), flame_rect)
+	draw_texture_rect_region(flame_tex, flame_rect, Rect2(flame_pos, flame_size))
 
 	draw_texture_rect(player_tex, Rect2(pos, player_size), false)
 

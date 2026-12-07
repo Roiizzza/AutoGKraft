@@ -11,11 +11,11 @@
 
 - [x] **3. Schaden-Visuals & Schild-Anzeige** — player_damaged Overlay 0.15s bei Hit. Schild aktiv: shield Sprite (133x108) über Player. Schild blockt: Sfx.shield_down, Sprite weg, 10s CD (Icon grau). Leben-Icons: bei Hit Alpha 0.3→1.0 in 0.5s. **Erledigt, wenn**: Treffer fühlt sich wuchtig an (0.05s Hit-Pause), Schild sichtbar blockt, CD klar erkennbar.
 
-- [ ] **4. Flame-Animation & Boss-Darstellung** — Flame: 2 Frames (14x31), alterniert 0.08s, unter Player (Offset y=-40). Boss: draw_texture_rect Scale 2.5 zentriert (243x210). Boss-Lebensbalken über Boss (Breite 200px, rot/grün proportional HP). **Erledigt, wenn**: Flame flackert 12.5fps, Boss groß, Balken zeigt Schaden 150→0.
+- [x] **4. Flame-Animation & Boss-Darstellung** — Flame: 2 Frames (14x31), alterniert 0.08s, unter Player (Offset y=-40). Boss: draw_texture_rect Scale 2.5 zentriert (243x210). Boss-Lebensbalken über Boss (Breite 200px, rot/grün proportional HP). **Erledigt, wenn**: Flame flackert 12.5fps, Boss groß, Balken zeigt Schaden 150→0.
 
-- [ ] **5. Sternen-Parallax (3 Layer)** — _draw: 3 Layer Punkte (1px, Scroll 20/50/90 px/s), 80 Punkte/Layer, zufällige X, Y wrap-around 1280. Ohne Nodes. **Erledigt, wenn**: Tiefe spürbar (3 Geschwindigkeiten), 60fps auf 720x1280, 0 Nodes.
+- [x] **5. Sternen-Parallax (3 Layer)** — _draw: 3 Layer Punkte (1px, Scroll 20/50/90 px/s), 80 Punkte/Layer, zufällige X, Y wrap-around 1280. Ohne Nodes. **Erledigt, wenn**: Tiefe spürbar (3 Geschwindigkeiten), 60fps auf 720x1280, 0 Nodes.
 
-- [ ] **6. Screen-Shake nur im Spiel** — Fx.shake auf GameHUD-Node (nicht Ui.screen). Decay 0.3s. Pause/Upgrade/EndScreen: kein Shake. **Erledigt, wenn**: Spiel wackelt bei Treffer, Menüs stabil.
+- [x] **6. Screen-Shake nur im Spiel** — Fx.shake auf GameHUD-Node (nicht Ui.screen). Decay 0.3s. Pause/Upgrade/EndScreen: kein Shake. **Erledigt, wenn**: Spiel wackelt bei Treffer, Menüs stabil.
 
 ## Etappe 3: Inhalte komplettieren
 
