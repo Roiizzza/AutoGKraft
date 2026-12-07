@@ -116,10 +116,10 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 
-	if is_bot_mode and sim.status == "playing":
-		Bot.act(sim)
-
-	sim.step(min(delta, 0.05))
+	if sim.status == "playing":
+		if is_bot_mode:
+			Bot.act(sim)
+		sim.step(min(delta, 0.05))
 
 	_update_flame(delta)
 	_update_damaged(delta)

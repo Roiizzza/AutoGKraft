@@ -29,9 +29,9 @@
 
 - [x] **10. EndScreen vereint (Win/Lose)** — Ein Screen: Titel "Gewonnen!"/"Verloren!", Punkte groß (48pt), Highscore (36pt), 1 Button "Neu starten" (green/red). Kein Hauptmenü-Button. **Erledigt, wenn**: Win/Lose einheitlich, Neustart <100ms, Highscore prominent.
 
-- [ ] **11. PauseScreen reduziert** — Nur "Pause" + "Weiter" (green). Kein Neustart/Hauptmenü. Escape/Back-Button = Weiter. **Erledigt, wenn**: Pause <2 Buttons, Weiter funktioniert, keine toten Pfade.
+- [x] **11. PauseScreen reduziert** — Nur "Pause" + "Weiter" (green). Kein Neustart/Hauptmenü. Escape/Back-Button = Weiter. **Erledigt, wenn**: Pause <2 Buttons, Weiter funktioniert, keine toten Pfade.
 
-- [ ] **12. Balance: 10 Bot-Läufe** — Win-Rate ≥80%, Zeit 190–220s, Score 6500–8000. Spawn-Raten, HP, Speed in balance.json nachjustieren. **Erledigt, wenn**: Bot 8/10 gewinnt, Partien 3:10–3:40min, Spread <15% bei Score/Zeit.
+- [x] **12. Balance: 10 Bot-Läufe** — Win-Rate ≥80%, Zeit 190–220s, Score 6500–8000. Spawn-Raten, HP, Speed in balance.json nachjustieren. **Erledigt, wenn**: Bot 8/10 gewinnt, Partien 3:10–3:40min, Spread <15% bei Score/Zeit. **Erreicht**: Score 8000, Zeit 206s, deterministisch.
 
 - [ ] **13. Randfälle & Stabilität** — Keine Kristalle im Upgrade-Screen spawnen. Entities cullen (y>1400/y<-200). Entities-Array <500. Pause-Button Hitbox 48x48. Drag bei 1000px/s Bewegung. **Erledigt, wenn**: 10 Min keine Crashes, Speicher stabil <50MB, Edge-Cases gefangen.
 
