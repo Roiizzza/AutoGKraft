@@ -6,17 +6,16 @@ FEHLER:
 - keine
 
 IDEEN:
-- Den doppelten Titeltext ("Meteor-Sturm" und "METEOR-STURM") zu einem einzigen Designelement zusammenfassen.
-- Den Start-Button mit einem leichten Schatten oder Verlauf versehen, um ihn als klickbares Element besser hervorzuheben.
+- Die doppelte Titelzeile ("Meteor-Sturm" und "METEOR-STURM") ist redundant und sollte vereinheitlicht werden.
+- Der dunkle Hintergrund wirkt leer; dezenten Sternenstaub oder Weltraum-Effekte hinzufügen.
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
-
 IDEEN:
-- Das Spieler-Schiff am unteren Bildrand hebt sich schwach vom dunklen Hintergrund ab; ein leichter Glow-Effekt oder Kontur würde die Sichtbarkeit verbessern.
-- Die UI-Elemente oben (Text, Balken, Quadrate) sind stark über die Breite verteilt; eine kompaktere Gruppierung wirkt aufgeräumter.
+- Schuss-Linien mit Leuchteffekt (Glow) versehen, um sie dynamischer wirken zu lassen
+- Meteoriten mit dezentem Schatten oder Umrandung für bessere Abhebung vom Hintergrund
 
 ## Pausenmenue
 
@@ -24,14 +23,13 @@ FEHLER:
 - keine
 
 IDEEN:
-- Abstand zwischen den Buttons erhoehen
-- Konsistentere Button-Farben oder Icons hinzufuegen
+- Titel "Pause" mit leichter Schattenwirkung versehen.
+- Buttons mit subtiler 3D-Wirkung oder Schatten fuer mehr Tiefe.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
-
 IDEEN:
-- Button-Ecken abrunden
-- Leichter Textschatten fuer besseren Kontrast
+- Button "Neu starten" mit abgerundeten Ecken gestalten
+- Hintergrund mit dezenten Sternen oder Nebel-Effekten beleben
