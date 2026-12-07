@@ -36,4 +36,12 @@
 - [x] **13. Randfälle & Stabilität** — Keine Kristalle im Upgrade-Screen spawnen. Entities cullen (y>1400/y<-200). Entities-Array <500. Pause-Button Hitbox 48x48. Drag bei 1000px/s Bewegung. **Erledigt, wenn**: 10 Min keine Crashes, Speicher stabil <50MB, Edge-Cases gefangen.
 
 - [x] **14. Finaler Testlauf & Doku** — Start→5 Upgrades→Boss→Win→Highscore→Neustart→Lose→Highscore. PLAN.md, BACKLOG.md, game.json konsistent. **Erledigt, wenn**: Alles läuft, Tests grün, Dokumente aktuell.
-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [ ] **15. Upgrade-Status im HUD anzeigen** — Neben Schild-Icon kleine Icons für aktive Upgrades: Doppelschuss (2 Laser), Spread (3 Strahlen), Durchschlag (Pfeil durch Kreis), Feuerrate (Uhr), Magnet (U-Ring). Grau wenn nicht aktiv, farbig wenn aktiv. **Erledigt, wenn**: Spieler sieht auf einen Blick seinen Build.
+- [ ] **16. Boss-Warnung visuell** — 2s vor Boss-Spawn: roter Bildschirmrand (4px, 0.5Hz blinken) + Label "WARNUNG: BOSS NAHERT SICH" (48pt, rot, mittig, 1.5s). **Erledigt, wenn**: Warnung nicht nur hörbar, sondern unübersehbar.
+- [ ] **17. Magnet-Effekt sichtbar** — Wenn upgrades.magnet: leichter Ring (Radius 150px, cyan, Alpha 0.15) um Schiff zeichnen. Bei Anziehung: dünne Linie Kristall→Schiff für 0.1s. **Erledigt, wenn**: Magnet-Radius und Zug-Effekt klar erkennbar.
+- [ ] **18. Upgrade-Auswahl juice** — Button drückt: Scale 1.0→1.05 (0.05s) + Fx.burst (Icon-Farbe, 8 P) + Sfx.powerup. **Erledigt, wenn**: Wahl fühlt sich belohnend an.
+- [ ] **19. "Bereit?"-Countdown beim Start** — Nach Start-Button: 3, 2, 1, LOS! (je 0.7s, 60pt, mittig, Scale-Tween 1.2→1.0). Sim bleibt "menu" bis "LOS!". **Erledigt, wenn**: Spieler nicht kalt ins Geschehen geworfen wird.
+- [ ] **20. Stummschaltung im Pause-Menü** — PauseScreen: Checkbox/Button "Sound: Ein/Aus" toggelt Sfx.muted. Zustand wird nicht gespeichert (nur Session). **Erledigt, wenn**: Lautlos spielen per Tap möglich.
+- [ ] **21. Boss-Lebensbalken Warnphase** — Bei Boss HP < 30%: Balken blinkt rot (0.3Hz), Partikel (orange, 5 P/s) aus Boss. **Erledigt, wenn**: Endphase dramatisch spürbar.
