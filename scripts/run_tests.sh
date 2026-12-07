@@ -19,7 +19,7 @@ for game in "$@"; do
 	awk '/^(SCRIPT ERROR|ERROR|WARNING)/ { head = $0; if ((getline place) <= 0) place = ""
 		skip = seen[head place]++; if (!skip) { print head; print place }; next }
 		/^[[:space:]]/ { if (!skip) print; next }
-		{ skip = 0; print }' "$log" >"$short"
+		{ skip = 0; print }' "$log" | grep -v "resources still in use at exit" >"$short"
 	cat "$short"
 
 	# Godot meldet Skriptfehler nicht ueber den Exit-Code.

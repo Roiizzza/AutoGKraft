@@ -6,4 +6,8 @@ Die Tests des Spiels im Ordner {GAME} scheitern. Deine einzige Aufgabe: das behe
 4. Lies danach jede geaenderte Datei noch einmal ganz auf weitere Syntax- und Typfehler.
 
 Meldet die Pruefung BACKLOG.md oder PLAN.md, korrigiere stattdessen diese Dateien.
-Du hast kein bash. Aendere keine Zahlen und fuege nichts Neues hinzu.
+Du hast kein bash. Bei Code-Fehlern: keine Zahlen aendern und nichts Neues hinzufuegen.
+
+Steht in der Testausgabe KEIN "SCRIPT ERROR", sondern nur "der Bot muss gewinnen koennen" oder eine
+aehnliche Spielregel, dann aendere gezielt die Werte in {GAME}/data oder die Strategie in
+{GAME}/scripts/bot.gd, bis die Regel erfuellt ist. Rechne vorher nach, woran es scheitert.
