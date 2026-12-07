@@ -16,6 +16,7 @@ var life_sprites: Array[Sprite2D] = []
 var life_hit_timers: Array[float] = []
 var shield_icon: Sprite2D
 var shield_cooldown_timer: float = 0.0
+var upgrade_icon_types: Array[Dictionary] = []
 var textures: Dictionary = {}
 var star_layers: Array[Dictionary] = []
 var flame_frame: int = 0
@@ -278,6 +279,9 @@ func _draw() -> void:
 	if sim.status == "playing" or sim.pending_upgrades.size() > 0:
 		_draw_entities()
 
+	if sim.status == "playing":
+		_draw_upgrade_icons()
+
 func _draw_entities() -> void:
 	for entity in sim.entities:
 		if entity["type"] == "crystal":
@@ -344,6 +348,66 @@ func _draw_player() -> void:
 		var shield_pos = Vector2(sim.player_x, y) - shield_size / 2.0
 		draw_texture_rect(shield_tex, Rect2(shield_pos, shield_size), false)
 
+func _draw_upgrade_icons() -> void:
+	var base_x = 720.0 - 30.0 - 4 * 40.0
+	var icon_size = 24.0
+	var spacing = 40.0
+	for i in range(upgrade_icon_types.size()):
+		var data = upgrade_icon_types[i]
+		var type_id = data["id"]
+		var color = data["color"]
+		var is_active = sim.upgrades.has(type_id)
+		var draw_color = color if is_active else Color(0.5, 0.5, 0.5)
+		var center = Vector2(base_x - i * spacing, 30.0 + icon_size / 2.0)
+		
+		match type_id:
+			"player_double_shot":
+				_draw_double_shot_icon(center, icon_size, draw_color)
+			"player_spread":
+				_draw_spread_icon(center, icon_size, draw_color)
+			"player_pierce":
+				_draw_pierce_icon(center, icon_size, draw_color)
+			"player_fire_rate":
+				_draw_fire_rate_icon(center, icon_size, draw_color)
+			"player_magnet":
+				_draw_magnet_icon(center, icon_size, draw_color)
+
+func _draw_double_shot_icon(center: Vector2, size: float, color: Color) -> void:
+	var half = size / 2.0
+	var w = size * 0.3
+	draw_rect(Rect2(center.x - half + 4, center.y - half + 2, w, size - 4), color, true)
+	draw_rect(Rect2(center.x + half - w - 4, center.y - half + 2, w, size - 4), color, true)
+
+func _draw_spread_icon(center: Vector2, size: float, color: Color) -> void:
+	var half = size / 2.0
+	var length = size - 4
+	draw_line(center, Vector2(center.x - half + 4, center.y - half + 2), color, 2.0)
+	draw_line(center, Vector2(center.x, center.y - half + 2), color, 2.0)
+	draw_line(center, Vector2(center.x + half - 4, center.y - half + 2), color, 2.0)
+
+func _draw_pierce_icon(center: Vector2, size: float, color: Color) -> void:
+	var half = size / 2.0
+	var r = half - 2
+	draw_circle(center, r, color, false)
+	draw_line(Vector2(center.x - half + 2, center.y + half - 2), Vector2(center.x + half - 2, center.y - half + 2), color, 2.0)
+
+func _draw_fire_rate_icon(center: Vector2, size: float, color: Color) -> void:
+	var half = size / 2.0
+	var r = half - 2
+	draw_circle(center, r, color, false)
+	draw_line(center, Vector2(center.x, center.y - half + 2), color, 2.0)
+	draw_line(center, Vector2(center.x + half - 4, center.y + half / 2.0), color, 2.0)
+
+func _draw_magnet_icon(center: Vector2, size: float, color: Color) -> void:
+	var half = size / 2.0
+	var r = half - 2
+	var points: Array[Vector2] = []
+	for i in range(19):
+		var angle = -PI / 2 + i * (3 * PI / 2) / 18.0
+		points.append(Vector2(center.x + cos(angle) * r, center.y + sin(angle) * r))
+	draw_polyline(points, color, 2.0)
+	draw_line(Vector2(center.x, center.y - r), Vector2(center.x, center.y - r - 4), color, 2.0)
+
 func _update_hud(delta: float) -> void:
 	if score_label and score_label.is_inside_tree():
 		score_label.text = "Punkte: " + str(sim.score)
@@ -372,6 +436,8 @@ func _update_hud(delta: float) -> void:
 		else:
 			shield_icon.visible = false
 
+
+
 func clear_screen() -> void:
 	if current_screen:
 		current_screen.queue_free()
@@ -381,6 +447,7 @@ func clear_screen() -> void:
 	life_hit_timers.clear()
 	shield_icon = null
 	shield_cooldown_timer = 0.0
+	upgrade_icon_types.clear()
 	game_hud = null
 
 func show_start_screen() -> void:
@@ -437,7 +504,21 @@ func show_game_hud() -> void:
 		game_hud.add_child(shield_icon)
 		shield_icon.visible = false
 
+	_create_upgrade_icons()
+
 	Ui.button(game_hud, "II", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
+
+func _create_upgrade_icons() -> void:
+	upgrade_icon_types.clear()
+	var upgrade_data = [
+		{"id": "player_double_shot", "color": Color.YELLOW},
+		{"id": "player_spread", "color": Color.CYAN},
+		{"id": "player_pierce", "color": Color(1.0, 0.5, 0.0)},
+		{"id": "player_fire_rate", "color": Color.GREEN},
+		{"id": "player_magnet", "color": Color.CYAN},
+	]
+	for data in upgrade_data:
+		upgrade_icon_types.append(data)
 
 func show_pause_screen() -> void:
 	Sfx.play(self, "back")
