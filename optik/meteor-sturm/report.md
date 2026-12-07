@@ -3,20 +3,20 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" rechts abgeschnitten (Mitte)
+- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten (Mitte).
 
 IDEEN:
-- Anleitungstext verkleinern oder umbrechen, damit nichts abgeschnitten wird
-- Einen der beiden doppelten Titel entfernen oder optisch unterscheiden
+- Anleitungstext zentrieren oder verkürzen, damit er vollständig sichtbar ist.
+- Abstand zwischen den Textelementen und dem Start-Button vergrößern.
 
 ## Laufendes Spiel
 
 FEHLER:
-- (technische Platzhalter-Symbole statt spielgerechter UI-Icons; oberer Bildschirmrand Mitte/Rechts)
+- keine
 
 IDEEN:
-- (Kontrast der Meteoriten durch leuchtenden Rand oder Schatten verbessern)
-- (Anzeige für verbleibende Zeit bis Boss oder Spielerleben hinzufügen)
+- Die blauen Schusslinien sind sehr dünn; etwas breiter oder leuchtender gestalten.
+- Die braunen Meteoriten heben sich schwach vom Hintergrund ab; ein leichter Glow oder Kontur helfen.
 
 ## Pausenmenue
 
@@ -24,15 +24,16 @@ FEHLER:
 - keine
 
 IDEEN:
-- Kontrast des Textes "Punkte: 0" oben links erhoehen
-- Den Button "Weiter" optisch hervorheben (z.B. durch Schatten)
+- Hintergrund mit dezenten Sternen oder Partikeln aufwerten, um das Weltraum-Thema zu unterstreichen.
+- Button-Design mit leichtem Schatten oder Glanz versehen, um mehr Tiefe und Klickbarkeit zu erzeugen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren!" erscheint doppelt hintereinander (Mitte oben).
-- Text "Punkte: 0" oben links ist kaum lesbar wegen geringem Kontrast (Oben links).
-- keine
+- "Verloren!" erscheint doppelt untereinander (Mitte)
+- "Punkte: 0" oben links ist sehr klein und grau (oben links)
+- UI-Symbole oben rechts sind dunkel und teils abgeschnitten (oben rechts)
+
 IDEEN:
-- Den doppelten "Verloren!" Text entfernen.
-- Den Text "Punkte: 0" oben links weiß statt hellgrau darstellen.
+- Doppelten "Verloren!"-Text entfernen
+- Redundante Score-Anzeige oben links entfernen
