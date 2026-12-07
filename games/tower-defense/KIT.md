@@ -37,3 +37,12 @@ Alle Grafiken und Sounds sind von Kenney (CC0), siehe assets/LICENSE-kenney.txt.
 - Gegner (schauen nach RECHTS): enemy_green, enemy_grey, enemy_brown (Soldaten, klein: gern 1.5-fach), tank_body, plane_green, plane_grey
 - Geschosse: bullet, missile, flame
 Zeichnen in _draw(): draw_texture_rect(TEXTUR, Rect2(pos - Vector2(32, 32), Vector2(64, 64)), false)
+
+## Menues richtig bauen
+```
+var column := Ui.screen(self, "Pause")          # Der Text ist die sichtbare Ueberschrift (deutsch!)
+Ui.menu_button(column, "Weiter", "green").pressed.connect(_resume)
+column.get_meta("screen").queue_free()          # Menue wieder schliessen
+```
+`column` ordnet seine Inhalte selbst untereinander an: keine eigenen Positionen darin vergeben.
+Die eingebaute Schrift hat keine Symbole wie das Pause-Zeichen: nimm "II" oder Woerter.

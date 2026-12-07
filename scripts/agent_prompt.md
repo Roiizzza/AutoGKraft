@@ -31,3 +31,10 @@ Haeufige Fehler in GDScript 4, die du vermeiden musst:
 - `Vector2i` und `Vector2` nicht mischen; bei Teilung von Ganzzahlen bewusst runden.
 - `filter()` und `map()` liefern ein untypisiertes Array. Nicht einer `Array[Dictionary]`-Variable zuweisen,
   sondern `ziel.assign(quelle.filter(...))` schreiben.
+
+Bedien-Test: .loop/tests.txt enthaelt Zeilen "UI-FEHLER: ...". Behebe ALLE, auch wenn sie nicht zu deiner
+Aufgabe gehoeren. Neue Bedienfehler fuehren dazu, dass deine ganze Runde verworfen wird. Regeln:
+- Startbildschirm mit Knopf "Start"; vorher laeuft die Simulation nicht.
+- Pause (Knopf "II") haelt die Simulation an; der Knopf "Weiter" setzt sie fort.
+- Bei sim.status "won" oder "lost" erscheint ein Knopf "Neu starten", der eine neue Sim anlegt.
+- main.gd hat die Variable `sim`. Menues mit Ui.screen und Ui.menu_button bauen (siehe KIT.md).

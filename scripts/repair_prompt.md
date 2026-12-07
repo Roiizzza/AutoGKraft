@@ -11,3 +11,6 @@ Du hast kein bash. Bei Code-Fehlern: keine Zahlen aendern und nichts Neues hinzu
 Steht in der Testausgabe KEIN "SCRIPT ERROR", sondern nur "der Bot muss gewinnen koennen" oder eine
 aehnliche Spielregel, dann aendere gezielt die Werte in {GAME}/data oder die Strategie in
 {GAME}/scripts/bot.gd, bis die Regel erfuellt ist. Rechne vorher nach, woran es scheitert.
+
+Zeilen "UI-FEHLER: ..." stammen aus dem Bedien-Test (er drueckt Start, II, Weiter, Neu starten).
+Behebe sie in {GAME}/scripts/main.gd.

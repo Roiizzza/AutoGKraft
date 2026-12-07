@@ -31,5 +31,23 @@ for game in "$@"; do
 	fi
 	grep -q "RESULT: OK" "$short" || fail=1
 	rm -f "$log" "$short"
+
+	# Bedien-Test. Mit UI_BASELINE zaehlen nur Fehler, die vorher noch nicht da waren.
+	ui="$(mktemp)"
+	timeout 180 "$GODOT" --headless --fixed-fps 60 --path "$game" --script "$PWD/scripts/ui_test.gd" >"$ui" 2>&1
+	problems="$({
+		grep '^UI-FEHLER' "$ui"
+		grep -q '^SCRIPT ERROR' "$ui" && echo "UI-FEHLER: Skriptfehler beim Bedienen"
+		grep -q '^UI-TEST FERTIG' "$ui" || echo "UI-FEHLER: der Bedien-Test bricht ab"
+	} | sort -u)"
+	if [ -n "$problems" ]; then
+		echo "$problems"
+		grep -A1 '^SCRIPT ERROR' "$ui" | head -6
+		if [ -n "${UI_BASELINE:-}" ] && echo "$problems" | grep -qvxF -f "$UI_BASELINE"; then
+			echo "FAIL: neue Bedienfehler (siehe UI-FEHLER)"
+			fail=1
+		fi
+	fi
+	rm -f "$ui"
 done
 exit $fail

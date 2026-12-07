@@ -60,3 +60,12 @@ Alle Grafiken und Sounds sind von Kenney (CC0), siehe assets/LICENSE-kenney.txt.
 Zusaetzliche Sounds fuer Sfx.play: laser (leise, z. B. -12 dB), boss_laser, gameover, shield_up,
 shield_down, zap, warning (vor dem Boss).
 Zeichnen in _draw(): draw_texture_rect(TEXTUR, Rect2(pos - groesse / 2.0, groesse), false)
+
+## Menues richtig bauen
+```
+var column := Ui.screen(self, "Pause")          # Der Text ist die sichtbare Ueberschrift (deutsch!)
+Ui.menu_button(column, "Weiter", "green").pressed.connect(_resume)
+column.get_meta("screen").queue_free()          # Menue wieder schliessen
+```
+`column` ordnet seine Inhalte selbst untereinander an: keine eigenen Positionen darin vergeben.
+Die eingebaute Schrift hat keine Symbole wie das Pause-Zeichen: nimm "II" oder Woerter.

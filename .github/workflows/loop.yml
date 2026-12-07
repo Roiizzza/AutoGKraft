@@ -97,6 +97,9 @@ jobs:
           echo "planning=$planning" >> "$GITHUB_OUTPUT"
           echo "task=$(grep -m1 '^- \[ \] ' "$GAME/BACKLOG.md" | tr -d '\r')" >> "$GITHUB_OUTPUT"
           draft=""
+          # Bedienfehler, die der gespeicherte Stand schon hat, sperren die Runde nicht.
+          bash scripts/run_tests.sh "$GAME" 2>&1 | grep '^UI-FEHLER' > .loop/ui_baseline || true
+          echo "UI_BASELINE=$GITHUB_WORKSPACE/.loop/ui_baseline" >> "$GITHUB_ENV"
           if [ -s "$GAME/draft.patch" ] && git apply "$GAME/draft.patch"; then draft=true; fi
           bash scripts/run_tests.sh "$GAME" > .loop/tests.txt 2>&1 || true
           sed "s|{GAME}|$GAME|g" "scripts/${prefix:-agent_}prompt.md" > .loop/agent.md
