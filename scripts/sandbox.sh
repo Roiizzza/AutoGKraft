@@ -4,6 +4,8 @@
 # Aufruf: sandbox.sh <befehl...>   (beachtet UI_BASELINE und SHOTS_DIR)
 set -uo pipefail
 cd "$(dirname "$0")/.."
+# Eigene Modelle (data/models/*.forma) bauen, solange es noch Netz gibt; Fehler landen im Testergebnis.
+bash scripts/forma_build.sh >&2 || true
 # Ausserhalb von GitHub (lokaler Test) ohne Box.
 [ -n "${GITHUB_ACTIONS:-}" ] || exec "$@"
 
@@ -27,7 +29,7 @@ rc=$?
 if [ -n "${SHOTS_DIR:-}" ]; then
 	mkdir -p "$SHOTS_DIR"
 	# Nur echte Dateien zurueckholen, keine Verweise.
-	for name in 1-start 2-spiel 3-pause 4-ende; do
+	for name in 1-start 2-spiel 2b-kamera2 3-pause 4-ende; do
 		file="$box/repo/.loop/shots/$name.jpg"
 		if sudo test -f "$file" && ! sudo test -L "$file"; then
 			sudo cat "$file" >"$SHOTS_DIR/$name.jpg"

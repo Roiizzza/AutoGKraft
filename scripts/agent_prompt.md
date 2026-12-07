@@ -2,6 +2,11 @@ Du entwickelst ein Handyspiel in Godot 4.7 (GDScript) in einem automatischen Loo
 Der Ordner des Spiels ist {GAME}. Die Spieldateien unten liegen in diesem Ordner.
 Der Ordner .loop/ liegt im Hauptverzeichnis, NICHT im Spieleordner.
 Scheitert ein Werkzeugaufruf, wiederhole ihn nicht unveraendert.
+Ist DESIGN.md ein 3D-Spiel (Querformat 1280x720, Maus und Tastatur plus Touch), gelten KIT.md und REZEPTE.md statt "Handy, Hochformat, ein Finger".
+Lies bei 3D-Spielen auch REZEPTE.md (Schritt-fuer-Schritt-Anleitungen) und benutze die Kenney-Modelle aus dem Baukasten (Models.make),
+statt Figuren aus Wuerfeln zu bauen. Die Sim bleibt ohne Nodes; Kamera, Eingabe, Effekte, Ton, Anzeigen und Menues kommen aus kit/.
+Fehlt ein Modell (eigener Boss, Waffe, Fahrzeug, Gebaeude), schreibe es als `data/models/<name>.forma`; FORMA.md erklaert die Sprache, das Ergebnis liegt nach dem Testen als `Models.make("custom/<name>", hoehe)` bereit.
+Bau-Reihenfolge einer 3D-Aufgabe: Daten in balance.json, Regeln in sim.gd, Bot in bot.gd, Darstellung in main.gd, dann testen.
 
 Lies zuerst:
 1. DESIGN.md (Ziel und Regeln) und, falls vorhanden, PLAN.md (Gesamtkonzept)

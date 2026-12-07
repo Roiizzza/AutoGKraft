@@ -37,6 +37,15 @@ func _initialize() -> void:
 	if OS.get_environment("SHOTS_DIR") != "":
 		await play(900)
 		await shot("2-spiel")
+		# 3D-Spiele mit umschaltbarer Kamera (Ich/Verfolger): auch die andere Ansicht fotografieren.
+		var rig = main.get("rig")
+		if rig != null and rig.has_method("toggle"):
+			rig.toggle()
+			await play(90)
+			await shot("2b-kamera2")
+			rig.toggle()
+		if main.get("autoplay") != null:
+			main.set("autoplay", false)
 	await check_pause()
 	for result in ["lost", "won"]:
 		await check_end(result)
@@ -95,6 +104,8 @@ func check_end(result: String) -> void:
 ## Spielt mit dem Test-Bot weiter, damit auf dem Foto etwas los ist.
 func play(count: int) -> void:
 	var bot = load("res://scripts/bot.gd")
+	if main.get("autoplay") != null:
+		main.set("autoplay", true) # 3D-Spiele lesen sonst Tastatur und Maus statt des Bots
 	for i in count:
 		var sim = main.get("sim")
 		if sim == null or sim.status in ["won", "lost"]:
@@ -110,7 +121,10 @@ func shot(name: String) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()
-	image.resize(405, 720)
+	if image.get_width() > image.get_height():
+		image.resize(960, 540)
+	else:
+		image.resize(405, 720)
 	image.save_jpg(folder.path_join(name + ".jpg"), 0.8)
 
 

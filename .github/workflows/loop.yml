@@ -84,7 +84,7 @@ jobs:
         if: steps.pick.outputs.game
       - name: OpenCode installieren
         if: steps.pick.outputs.game
-        run: npm install -g opencode-ai@1.19.6
+        run: npm install -g opencode-ai@1.19.6 forma-3d@0.4.6
       - name: Optik pruefen (Bild-KI)
         if: steps.pick.outputs.game
         continue-on-error: true

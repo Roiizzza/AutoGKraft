@@ -14,15 +14,18 @@ from pathlib import Path
 
 URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 MODELS = ["nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"]
-SCREENS = {"1-start": "Startbildschirm", "2-spiel": "Laufendes Spiel", "3-pause": "Pausenmenue",
+SCREENS = {"1-start": "Startbildschirm", "2-spiel": "Laufendes Spiel", "2b-kamera2": "Laufendes Spiel (zweite Kameraansicht)",
+           "3-pause": "Pausenmenue",
            "4-ende": "Spielende (verloren)"}
-PROMPT = """Du bist Qualitaetspruefer fuer ein Handyspiel im Hochformat.
+PROMPT = """Du bist Qualitaetspruefer fuer ein Spiel (Handy oder Browser, 2D oder 3D, Hoch- oder Querformat).
 Spiel: {title}. {description}
 Das Bild zeigt: {screen}.
 Antworte auf Deutsch, kurz, nur zu dem, was du im Bild WIRKLICH siehst, genau in dieser Form:
 FEHLER:
 - (abgeschnitten, ueberlappend, unlesbar, leere Kaestchen, falsche oder technische Texte, Dinge ausserhalb
-  des Bildes, zu dunkel, fehlende Anzeige; mit Ort im Bild. Hoechstens 4. Sonst "keine")
+  des Bildes, zu dunkel oder ueberbelichtet, fehlende Anzeige; bei 3D zusaetzlich: pinke Wuerfel (fehlendes Modell),
+  Figuren oder Gebaeude, die in Waenden oder im Boden stecken, schwebende Dinge, leerer oder einfarbiger Himmel,
+  Anzeigen, die das Spielgeschehen verdecken, unlesbarer Text auf hellem Grund; mit Ort im Bild. Hoechstens 4. Sonst "keine")
 IDEEN:
 - (hoechstens 2 einfache optische Verbesserungen)"""
 

@@ -1,7 +1,7 @@
 // Fotos des Spiels mit Funden und Ideen der Bild-KI, je Karte zum Aufklappen.
 (() => {
   const base = 'https://raw.githubusercontent.com/' + document.body.dataset.repo + '/main/optik/';
-  const FILES = { 'Startbildschirm': '1-start', 'Laufendes Spiel': '2-spiel', 'Pausenmenue': '3-pause',
+  const FILES = { 'Startbildschirm': '1-start', 'Laufendes Spiel': '2-spiel', 'Laufendes Spiel (zweite Kameraansicht)': '2b-kamera2', 'Pausenmenue': '3-pause',
     'Spielende (verloren)': '4-ende' };
   const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text || '' });
 

@@ -1,0 +1,4 @@
+# Beispiel: Holzkiste mit Metallbeschlag.
+kiste = box(1,1,1) | bevel(all,0.05) | mat("holz", color=(0.55,0.38,0.2), roughness=0.85)
+band = box(1.04,0.18,1.04) | mat("metall", color=(0.55,0.58,0.62), metallic=0.8, roughness=0.35)
+band2 = box(0.18,1.04,1.04) | mat("metall2", color=(0.55,0.58,0.62), metallic=0.8, roughness=0.35)

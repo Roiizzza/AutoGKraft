@@ -1,0 +1,77 @@
+# Baukasten fuer 3D-Spiele (nicht aendern, nur benutzen)
+
+Alles in `kit/` ist fertig getestet. Benutze es, statt Kamera, Eingabe, Kollision, Modelle, Effekte oder Menues selbst zu bauen.
+Dein Spiel besteht aus `scripts/sim.gd` (Regeln), `scripts/bot.gd` (Testspieler), `scripts/main.gd` (Darstellung, Eingabe)
+und `data/balance.json` (Zahlen, Levels). Ein lauffaehiges Beispiel-Genre liegt schon da: lies zuerst die Genre-Anleitung
+weiter unten und dann `REZEPTE.md` (Schritt fuer Schritt: neuer Gegner, neue Waffe, neues Level, ...).
+
+## Grundprinzip: Sim ist die Wahrheit, 3D ist die Darstellung
+- `sim.gd` kennt keine Nodes, keine Kamera, keine Bilder. Nur Zahlen, Vector2/Vector3, Arrays, Dictionaries. Deterministisch
+  (fester Zufalls-Seed, siehe `Spawner`). Dadurch kann der Bot das Spiel schnell testen.
+- Auf dem Boden gilt: `Vector2(x, z)`. `yaw = 0` schaut nach -z. Vorwaerts = `Vector2(-sin(yaw), -cos(yaw))`,
+  rechts = `Vector2(cos(yaw), -sin(yaw))`. Nach rechts drehen = yaw kleiner. Hoehe (y) ist eine eigene Zahl.
+- `main.gd` liest Eingaben, schreibt sie in die Sim (`sim.move`, `sim.yaw`, ...), ruft `sim.step(dt)`, liest `sim.events`
+  (Schuss, Treffer, Tod, Muenze, ...) fuer Ton und Effekte, leert die Liste und zeigt alles an.
+- Vertrag fuer die Tests: `Sim.new(cfg)`, `step(delta)`, `score`, `status` ("playing" | "won" | "lost"), `Bot.act(sim)`.
+  Der Bot muss gewinnen koennen, wer nichts tut gewinnt nicht, eine Partie dauert mindestens 20 Sekunden.
+- Menues: Knopf "Start" (Startbildschirm), "II" (Pause) mit "Weiter", am Ende "Neu starten". `main.gd` braucht `var sim`.
+  Laeuft ein Menue, darf `sim.step()` nicht laufen.
+
+## Module in kit/ (alle per `const X = preload("res://kit/x.gd")`)
+
+### Rechenkern fuer die Sim (ohne Nodes)
+| Datei | Aufgabe |
+|---|---|
+| `collide.gd` | `Collide.push_out(p, r, boxes, half)` Kreis aus Kisten/Rand schieben; `ray_cast(o, d, boxes, circles, max)` Strahl (Waffen, Sicht) -> `{t, index, wall}`; `line_clear(a, b, boxes)`. Kisten: `{x, z, w, d}` |
+| `nav.gd` | `Nav.new(half, cell, boxes, margin)`; `nav.step_toward(von, nach)` naechster Zwischenpunkt um Hindernisse (A*) |
+| `spawner.gd` | `Spawner.new(seed, abstand, minimum, schrumpfung)`; `due(delta, lebende, max, welle)`; `point(liste)`; `pick_type(typen, welle)` |
+| `steer.gd` | `seek`, `flee`, `strafe`, `separate`, `wander` fuer Bewegungsrichtungen |
+| `perks.gd` | `Perks.pick(pool, n, rng)`, `Perks.apply(stats, perk)`, `Perks.show_menu(self, choices, callback)` |
+
+### Darstellung (main.gd)
+| Datei | Aufgabe |
+|---|---|
+| `models.gd` | Kenney-Modelle: `Models.make("pack/name", hoehe)`, `make_sized(pfad, Vector3)`, `play(figur, "walk")`, `tint(figur, Color)` |
+| `world.gd` | `World.build(self, "tag"|"abend"|"nacht"|"nebel"|"wueste", {Ueberschreibungen})`: Himmel, Sonne, Schatten, Nebel, Glow |
+| `level.gd` | `Level.build(self, cfg)` Arena aus `walls`; `Level.ground`, `Level.box`, `Level.props(self, liste)` Deko aus Modellen |
+| `rig.gd` | Ich-/Verfolger-Kamera mit Wechsel (V): `rig.update(pos, yaw, dt, y)`, `rig.pitch`, `rig.toggle()`, `rig.shake()`, `rig.kick()`, `set_hero()`, `set_viewmodel()` |
+| `chase_cam.gd` | Modi "chase" (hinter Auto/Figur), "topdown", "orbit" (frei drehbar, zoomen, verschieben) |
+| `input3d.gd` | Tastatur + Maus + Touch in einem: `move`, `fire`, `jump`, `jump_pressed`, `sprint`, `cam_pressed`, `pause_pressed`, `take_look()` |
+| `hud.gd` | `add_bar`, `set_bar`, `add_text`, `set_text`, `add_pause`, `add_hint`, `crosshair`, `toast`, `hurt`, `hit_marker` |
+| `minimap.gd` | Karte von oben: Kisten, Punkte, Linie (`polyline`) |
+| `actors.gd` | Figuren aus Formen (`make_enemy`, `make_hero`) und `flash(node)` Treffer-Aufblitzen fuer jedes Modell |
+| `track.gd` | Strasse/Strecke aus einer Linie (`Track.build`), Baeume am Rand (`Track.trees`) |
+| `fx3d.gd` | `burst` Funken, `tracer` Leuchtspur, `float_text` Zahlen, `ring` Welle, `explosion` |
+| `sfx.gd` | `Sfx.play(self, "name", db)`; `Sfx.muted` |
+| `save.gd` | `Save.store("key", wert)`, `Save.read("key", standard)` |
+| `ui.gd` | `Ui.button`, `Ui.label`, `Ui.screen` (Vollbild-Menue), `Ui.menu_button`, `Ui.info_screen(self, titel, zeilen, knopf, callback)` |
+
+Alle Menues und Anzeigen passen sich an Querformat 1280x720 an. Texte auf Deutsch.
+
+## Fertige Kenney-Modelle (assets/models/<pack>/<name>.glb, lizenzfrei)
+- **shooter**: blaster, blaster-repeater, enemy-flying, wall-high, wall-low, platform, platform-large-grass, grass, grass-small, cloud
+- **plattformer**: character (Animationen idle, walk, jump), platform (2x2), platform-medium (3x3), platform-large (5x5), platform-falling,
+  platform-grass-large-round, coin, block-coin, brick, brick-particle, flag, cloud, dust, grass, grass-small
+- **stadt**: building-small-a/b/c/d, building-garage, road-straight, road-corner, road-split, road-intersection, road-straight-lightposts,
+  pavement, pavement-fountain, grass, grass-trees, grass-trees-tall (Raster 1x1, bei Bedarf mit `Models.make(pfad, 0.0, 2.0)` auf 2 m)
+- **rennen**: vehicle-truck-red/green/purple/yellow, vehicle-motorcycle, track-straight, track-corner, track-finish, track-bump,
+  decoration-forest, decoration-tents, decoration-empty (Kacheln 10x10)
+Nicht vorhandene Modelle werden zu einem pinken Wuerfel. Eigene Modelle koennen nicht hinzugefuegt werden: kombiniere,
+skaliere (`Models.make_sized`), tinte (`Models.tint`) und drehe die vorhandenen. Formen aus Code (BoxMesh, SphereMesh, CylinderMesh,
+CapsuleMesh, TorusMesh) gehen immer.
+
+## Toene (assets/sounds, mit Sfx.play)
+click, confirm, error, drop, hit, break, powerup, lose, back, pluck, blaster, blaster_repeater, enemy_attack, enemy_destroy,
+enemy_hurt, weapon_change, jump_a, jump_b, jump_c, land, walking, plat_coin, plat_fall, plat_jump, plat_land, plat_walking,
+city_placement-a, city_placement-b, city_removal-a, city_rotate, city_toggle.
+
+## Grenzen, an die du dich halten musst
+- Aenderbar: `scripts/*.gd`, `data/*.json`, `main.tscn`, `BACKLOG.md`, `PLAN.md`, `game.json`. Nicht `kit/`, `assets/`, `tests/`.
+- Keine weiteren `.tscn`-Dateien: alles wird per Code erzeugt. Dateien unter 500 Zeilen; teile grosse Dateien in mehrere
+  Skripte unter `scripts/` (`preload("res://scripts/ding.gd")`).
+- Keine Godot-3-Syntax. Kein `a ? b : c`, kein `++`. Typen bei Werten aus Dictionaries nennen: `var x: int = cfg["a"]`.
+  `Vector2` (Boden) und `Vector3` (Welt) nie mischen: `Vector3(p.x, hoehe, p.y)`.
+- Die Sim bleibt ohne Nodes und ohne Zufall ausser ueber einen Seed.
+- Neue Ideen zuerst in `data/balance.json` (Zahlen, Listen), dann in `sim.gd`, zuletzt in `main.gd`.
+
+> Eigene Modelle per Skript (Boss, Waffe, Gebaeude): siehe FORMA.md (`data/models/<name>.forma`, danach `Models.make("custom/<name>", hoehe)`).

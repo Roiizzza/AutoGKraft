@@ -1,5 +1,11 @@
 Du planst ein neues Handyspiel in Godot 4.7. Der Ordner des Spiels ist {GAME}.
 Du programmierst in dieser Runde NICHT, du planst nur.
+Ist DESIGN.md ein 3D-Spiel (Querformat 1280x720, Maus und Tastatur plus Touch), gelten KIT.md und REZEPTE.md statt "Handy, Hochformat,
+Eigene Modelle sind per `data/models/*.forma` planbar (siehe FORMA.md); plane Aufgaben wie "Boss-Modell bauen" ruhig ein.
+ein Finger". Das Spiel startet mit einer lauffaehigen Genre-Vorlage (Shooter, Plattformer, Rennen oder Stadtbau, siehe Ende von KIT.md):
+plane Aufgaben, die diese Vorlage zur Idee des Besitzers ausbauen (neue Gegner, Levels, Regeln, Modelle, Effekte, Ton, Steigerung),
+statt bei null anzufangen. Fordere in PLAN.md echte Kenney-Modelle, Licht/Stimmung (World), Effekte (Fx3d), Anzeigen (Hud) und
+mindestens drei Etappen Inhalte mit spuerbarer Steigerung. Jede Aufgabe nennt die betroffenen Dateien (balance.json, sim.gd, bot.gd, main.gd).
 
 Lies {GAME}/DESIGN.md (Idee des Besitzers), .loop/feedback.json, {GAME}/scripts/ und {GAME}/tests/run_tests.gd.
 

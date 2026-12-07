@@ -1,0 +1,355 @@
+{
+ "gravity": 26.0,
+ "jump_speed": 9.5,
+ "player_speed": 5.0,
+ "sprint_factor": 1.4,
+ "player_radius": 0.35,
+ "coyote_time": 0.12,
+ "lives": 3,
+ "time_limit": 300,
+ "kill_y": -9.0,
+ "coins_needed": 22,
+ "goal": {
+  "x": 10.5,
+  "y": 4.0,
+  "z": -80.0
+ },
+ "platforms": [
+  {
+   "x": 0,
+   "z": 0,
+   "w": 5,
+   "d": 5,
+   "y": 0,
+   "model": "plattformer/platform-large",
+   "kind": "static",
+   "checkpoint": true
+  },
+  {
+   "x": 0,
+   "z": -6,
+   "w": 3,
+   "d": 3,
+   "y": 0,
+   "model": "plattformer/platform-medium",
+   "kind": "static"
+  },
+  {
+   "x": 3.5,
+   "z": -10.5,
+   "w": 2,
+   "d": 2,
+   "y": 0.5,
+   "model": "plattformer/platform",
+   "kind": "static"
+  },
+  {
+   "x": 3.5,
+   "z": -15,
+   "w": 3,
+   "d": 3,
+   "y": 1.0,
+   "model": "plattformer/platform-medium",
+   "kind": "static",
+   "checkpoint": true
+  },
+  {
+   "x": 3.5,
+   "z": -20,
+   "w": 3,
+   "d": 3,
+   "y": 1.0,
+   "model": "plattformer/platform-medium",
+   "kind": "lift",
+   "range": 1.0,
+   "speed": 1.0
+  },
+  {
+   "x": 0,
+   "z": -25,
+   "w": 3,
+   "d": 3,
+   "y": 2.0,
+   "model": "plattformer/platform-medium",
+   "kind": "static",
+   "checkpoint": true
+  },
+  {
+   "x": -3.5,
+   "z": -29,
+   "w": 2,
+   "d": 2,
+   "y": 2.0,
+   "model": "plattformer/platform-falling",
+   "kind": "falling"
+  },
+  {
+   "x": -3.5,
+   "z": -34,
+   "w": 3,
+   "d": 3,
+   "y": 2.0,
+   "model": "plattformer/platform-medium",
+   "kind": "slide",
+   "range": 1.5,
+   "speed": 0.9
+  },
+  {
+   "x": -3.5,
+   "z": -40,
+   "w": 5,
+   "d": 5,
+   "y": 2.0,
+   "model": "plattformer/platform-large",
+   "kind": "static",
+   "checkpoint": true
+  },
+  {
+   "x": -3.5,
+   "z": -45.5,
+   "w": 2,
+   "d": 2,
+   "y": 2.5,
+   "model": "plattformer/platform",
+   "kind": "static"
+  },
+  {
+   "x": 0,
+   "z": -49.5,
+   "w": 2,
+   "d": 2,
+   "y": 3.0,
+   "model": "plattformer/platform",
+   "kind": "static"
+  },
+  {
+   "x": 4,
+   "z": -53.5,
+   "w": 3,
+   "d": 3,
+   "y": 3.0,
+   "model": "plattformer/platform-medium",
+   "kind": "static",
+   "checkpoint": true
+  },
+  {
+   "x": 4,
+   "z": -59,
+   "w": 3,
+   "d": 3,
+   "y": 2.5,
+   "model": "plattformer/platform-medium",
+   "kind": "lift",
+   "range": 1.0,
+   "speed": 1.1
+  },
+  {
+   "x": 7,
+   "z": -63.5,
+   "w": 2,
+   "d": 2,
+   "y": 4.0,
+   "model": "plattformer/platform-falling",
+   "kind": "falling"
+  },
+  {
+   "x": 10.5,
+   "z": -67.5,
+   "w": 3,
+   "d": 3,
+   "y": 4.0,
+   "model": "plattformer/platform-medium",
+   "kind": "static"
+  },
+  {
+   "x": 10.5,
+   "z": -73.5,
+   "w": 3,
+   "d": 3,
+   "y": 4.0,
+   "model": "plattformer/platform-medium",
+   "kind": "slide",
+   "range": 1.4,
+   "speed": 1.0
+  },
+  {
+   "x": 10.5,
+   "z": -80.0,
+   "w": 5,
+   "d": 5,
+   "y": 4.0,
+   "model": "plattformer/platform-large",
+   "kind": "static",
+   "checkpoint": true
+  }
+ ],
+ "coins": [
+  {
+   "x": 0,
+   "y": 0.9,
+   "z": 0
+  },
+  {
+   "x": 0.0,
+   "y": 1.9,
+   "z": -3.0
+  },
+  {
+   "x": 0,
+   "y": 0.9,
+   "z": -6
+  },
+  {
+   "x": 1.75,
+   "y": 2.4,
+   "z": -8.25
+  },
+  {
+   "x": 3.5,
+   "y": 1.4,
+   "z": -10.5
+  },
+  {
+   "x": 3.5,
+   "y": 2.9,
+   "z": -12.75
+  },
+  {
+   "x": 3.5,
+   "y": 1.9,
+   "z": -15
+  },
+  {
+   "x": 3.5,
+   "y": 2.9,
+   "z": -17.5
+  },
+  {
+   "x": 3.5,
+   "y": 1.9,
+   "z": -20
+  },
+  {
+   "x": 1.75,
+   "y": 3.9,
+   "z": -22.5
+  },
+  {
+   "x": 0,
+   "y": 2.9,
+   "z": -25
+  },
+  {
+   "x": -1.75,
+   "y": 3.9,
+   "z": -27.0
+  },
+  {
+   "x": -3.5,
+   "y": 2.9,
+   "z": -29
+  },
+  {
+   "x": -3.5,
+   "y": 3.9,
+   "z": -31.5
+  },
+  {
+   "x": -3.5,
+   "y": 2.9,
+   "z": -34
+  },
+  {
+   "x": -3.5,
+   "y": 3.9,
+   "z": -37.0
+  },
+  {
+   "x": -3.5,
+   "y": 2.9,
+   "z": -40
+  },
+  {
+   "x": -3.5,
+   "y": 4.4,
+   "z": -42.75
+  },
+  {
+   "x": -3.5,
+   "y": 3.4,
+   "z": -45.5
+  },
+  {
+   "x": -1.75,
+   "y": 4.9,
+   "z": -47.5
+  },
+  {
+   "x": 0,
+   "y": 3.9,
+   "z": -49.5
+  },
+  {
+   "x": 2.0,
+   "y": 4.9,
+   "z": -51.5
+  },
+  {
+   "x": 4,
+   "y": 3.9,
+   "z": -53.5
+  },
+  {
+   "x": 4.0,
+   "y": 4.9,
+   "z": -56.25
+  },
+  {
+   "x": 4,
+   "y": 3.4,
+   "z": -59
+  },
+  {
+   "x": 5.5,
+   "y": 5.9,
+   "z": -61.25
+  },
+  {
+   "x": 7,
+   "y": 4.9,
+   "z": -63.5
+  },
+  {
+   "x": 8.75,
+   "y": 5.9,
+   "z": -65.5
+  },
+  {
+   "x": 10.5,
+   "y": 4.9,
+   "z": -67.5
+  },
+  {
+   "x": 10.5,
+   "y": 5.9,
+   "z": -70.5
+  },
+  {
+   "x": 10.5,
+   "y": 4.9,
+   "z": -73.5
+  },
+  {
+   "x": 10.5,
+   "y": 5.9,
+   "z": -76.75
+  },
+  {
+   "x": 10.5,
+   "y": 4.9,
+   "z": -80.0
+  }
+ ],
+ "fall_delay": 0.7,
+ "fall_reset": 3.0
+}

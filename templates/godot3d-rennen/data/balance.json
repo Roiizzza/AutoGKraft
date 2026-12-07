@@ -1,0 +1,21 @@
+{
+  "track": [[0, -40], [35, -30], [55, 0], [40, 35], [0, 45], [-40, 30], [-55, 0], [-35, -30]],
+  "subdivide": 16,
+  "road_width": 11.0,
+  "laps": 3,
+  "time_limit": 150,
+  "max_speed": 30.0,
+  "accel": 16.0,
+  "brake": 28.0,
+  "drag": 0.35,
+  "turn_rate": 1.9,
+  "offroad_factor": 0.45,
+  "boost_speed": 40.0,
+  "boost_time": 1.2,
+  "boosts": [14, 50, 84, 110],
+  "rivals": [
+    {"speed": 0.82, "lane": -2.5, "color": "rennen/vehicle-truck-green"},
+    {"speed": 0.9, "lane": 2.5, "color": "rennen/vehicle-truck-purple"},
+    {"speed": 0.95, "lane": 0.0, "color": "rennen/vehicle-motorcycle"}
+  ]
+}
