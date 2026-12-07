@@ -4,9 +4,10 @@
 
 FEHLER:
 - keine
+
 IDEEN:
-- Den doppelten Titel "METEOR-STURM" entfernen oder optisch vom Haupttitel unterscheiden.
-- Den dunklen Hintergrund mit mehr Sternen oder Weltraum-Effekten aufwerten, da er derzeit sehr leer wirkt.
+- Den doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") zusammenfassen oder einen entfernen.
+- Den dunklen Hintergrund mit mehr Sternen oder Grafiken auflockern.
 
 ## Laufendes Spiel
 
@@ -14,23 +15,24 @@ FEHLER:
 - keine
 
 IDEEN:
-- Meteore mit dezentem Schatten oder Kontur versehen, um sie vom dunklen Hintergrund besser abzuheben.
-- Schuss-Linien mit einem Leuchteffekt (Glow) versehen, um die Sichtbarkeit zu erhoehen.
+- Meteore mit leichtem Glow oder Schatten versehen, um den Kontrast zum dunklen Hintergrund zu erhoehen.
+- UI-Elemente oben (Punkte, Icons, Pause) in eine dezente Leiste oder mit Hintergrund unterlegen, damit sie sich besser abheben.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
-
 IDEEN:
-- Größerer Abstand zwischen den Schaltflächen für bessere Bedienbarkeit.
-- Den "Sound"-Button optisch von den Aktions-Buttons abheben (z. B. andere Farbe oder Rahmen), da es eine Einstellung ist.
+- Kontrast des Textes "Punkte: 0" oben links erhoehen.
+- Abstand zwischen den drei Buttons vergrössern.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben links: "Punkte: 0" ist hellgrau, kaum lesbar und doppelt zur zentralen Anzeige vorhanden.
-- Oben rechts: Technische Symbole (Lautsprecher, Pause) sind im Game-Over-Screen sichtbar.
+- Oben links: "Punkte: 0" ist kaum lesbar (zu geringer Kontrast).
+- Oben rechts: Spielsteuerungs-Icons sind im Endbildschirm sichtbar.
+- Mitte: "Highscore: 0" ist auf Englisch, alle anderen Texte sind Deutsch.
+
 IDEEN:
-- Den verblassten Text oben links entfernen oder den Kontrast stark erhöhen.
-- Die oberen Bedien-Symbole im Endbildschirm ausblenden.
+- "Highscore" ins Deutsche übersetzen (z. B. "Bestwertung").
+- Oben links den Rest-Text entfernen oder den Kontrast erhöhen.
