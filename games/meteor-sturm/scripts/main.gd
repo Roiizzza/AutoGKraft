@@ -1,41 +1,418 @@
 extends Node2D
-## Darstellung und Touch-Eingabe der Vorlage.
 
+const Ui = preload("res://kit/ui.gd")
+const Sfx = preload("res://kit/sfx.gd")
+const Fx = preload("res://kit/fx.gd")
+const Save = preload("res://kit/save.gd")
 const Sim = preload("res://scripts/sim.gd")
+const Bot = preload("res://scripts/bot.gd")
 
-var config: Dictionary
 var sim: Sim
-var info: Label
-
+var highscore: int = 0
+var current_screen: Node
+var game_hud: Node2D
+var score_label: Label
+var life_sprites: Array[Sprite2D] = []
+var textures: Dictionary = {}
+var star_layers: Array[Dictionary] = []
+var flame_frame: int = 0
+var flame_timer: float = 0.0
+var damaged_timer: float = 0.0
+var is_bot_mode: bool = false
 
 func _ready() -> void:
-	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
+	_load_textures()
+	highscore = Save.read("highscore", 0)
+
+	var config = _load_config()
 	sim = Sim.new(config)
-	info = Label.new()
-	info.position = Vector2(24, 24)
-	info.add_theme_font_size_override("font_size", 36)
-	add_child(info)
 
+	_init_stars()
+	show_start_screen()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		if sim.status != "playing":
-			sim = Sim.new(config)
-		sim.target_x = get_global_mouse_position().x
-	elif event is InputEventMouseMotion and event.button_mask != 0:
-		sim.target_x = get_global_mouse_position().x
+func _load_config() -> Dictionary:
+	var file = FileAccess.open("user://balance.json", FileAccess.READ)
+	if file:
+		var json = JSON.parse_string(file.get_as_text())
+		file.close()
+		if not json.error:
+			return json.value
+	return {
+		"lives": 3,
+		"player_speed": 800,
+		"player_width": 99,
+		"fire_interval": 0.25,
+		"laser_speed": 1200,
+		"laser_width": 9,
+		"meteor_big_hp": 2,
+		"meteor_big_speed": 90,
+		"meteor_big_spawn": 2.8,
+		"meteor_big_score": 80,
+		"meteor_med_hp": 1,
+		"meteor_med_speed": 130,
+		"meteor_med_score": 50,
+		"meteor_small_hp": 1,
+		"meteor_small_speed": 200,
+		"meteor_small_score": 20,
+		"comet_hp": 1,
+		"comet_speed": 450,
+		"comet_dx": 180,
+		"comet_spawn": 5.5,
+		"comet_score": 60,
+		"mine_hp": 2,
+		"mine_speed": 70,
+		"mine_seek": 50,
+		"mine_spawn": 9.0,
+		"mine_score": 80,
+		"crystal_chance": 0.4,
+		"crystal_speed": 100,
+		"crystal_score": 20,
+		"upgrade_interval": 30.0,
+		"boss_time": 180.0,
+		"boss_hp": 140,
+		"boss_speed": 50,
+		"boss_score": 1500,
+		"boss_pattern_a_interval": 2.2,
+		"boss_pattern_b_interval": 4.5,
+		"shield_cooldown": 8.0,
+		"magnet_radius": 150.0
+	}
 
+func _load_textures() -> void:
+	var sprite_names = [
+		"background", "boss", "comet", "crystal", "enemy_bomber", "enemy_fighter",
+		"flame", "laser_enemy", "laser_player", "meteor_big", "meteor_medium",
+		"meteor_small", "mine", "player", "player_damaged", "powerup_bolt",
+		"powerup_shield", "powerup_star", "shield"
+	]
+	for name in sprite_names:
+		textures[name] = load("res://assets/sprites/" + name + ".png")
+
+func _init_stars() -> void:
+	for i in range(3):
+		var layer = {
+			"speed": [20.0, 50.0, 90.0][i],
+			"stars": []
+		}
+		for j in range(80):
+			layer.stars.append({
+				"x": sim.rng.randf_range(0.0, 720.0),
+				"y": sim.rng.randf_range(0.0, 1280.0),
+				"size": sim.rng.randf_range(0.5, 1.5)
+			})
+		star_layers.append(layer)
 
 func _process(delta: float) -> void:
-	sim.step(minf(delta, 0.05))
-	var end := "" if sim.status == "playing" else ("\nGewonnen! Tippen" if sim.status == "won" else "\nVerloren. Tippen")
-	info.text = "Punkte %d/%d    Leben %d%s" % [sim.score, int(config["goal"]), sim.lives, end]
+	if is_bot_mode and sim.status == "playing":
+		Bot.act(sim)
+
+	sim.step(min(delta, 0.05))
+
+	_update_flame(delta)
+	_update_damaged(delta)
+	_update_stars(delta)
+	_handle_sim_requests()
+	_update_hud()
+
+	var screen_name = current_screen.get_name() if current_screen else ""
+	if sim.pending_upgrades.size() > 0:
+		if screen_name != "UpgradeScreen":
+			show_upgrade_screen()
+	elif sim.status == "playing":
+		if screen_name == "UpgradeScreen":
+			show_game_hud()
+		elif screen_name != "GameHUD" and screen_name != "PauseScreen":
+			show_game_hud()
+	elif sim.status == "won" and screen_name != "WinScreen":
+		show_win_screen()
+	elif sim.status == "lost" and screen_name != "LoseScreen":
+		show_lose_screen()
+
 	queue_redraw()
 
+func _update_flame(delta: float) -> void:
+	flame_timer += delta
+	if flame_timer >= 0.08:
+		flame_timer = 0.0
+		flame_frame = (flame_frame + 1) % 2
+
+func _update_damaged(delta: float) -> void:
+	if damaged_timer > 0.0:
+		damaged_timer -= delta
+
+func _update_stars(delta: float) -> void:
+	for layer in star_layers:
+		for star in layer.stars:
+			star.y += layer.speed * delta
+			if star.y > 1280.0:
+				star.y -= 1280.0
+				star.x = sim.rng.randf_range(0.0, 720.0)
+
+func _handle_sim_requests() -> void:
+	for req in sim.particle_requests:
+		var color = _parse_color(req["color"])
+		Fx.burst(self, Vector2(req["x"], req["y"]), color, req["count"])
+	sim.particle_requests.clear()
+
+	for shake in sim.screen_shake_requests:
+		if game_hud and game_hud.is_inside_tree():
+			Fx.shake(game_hud, shake)
+	sim.screen_shake_requests.clear()
+
+	for req in sim.float_text_requests:
+		if current_screen and current_screen.is_inside_tree():
+			Fx.float_text(current_screen, Vector2(req["x"], req["y"]), req["text"], Color.YELLOW)
+	sim.float_text_requests.clear()
+
+	for sound in sim.sound_requests:
+		Sfx.play(self, sound)
+		if sound == "lose":
+			damaged_timer = 0.15
+	sim.sound_requests.clear()
+
+func _parse_color(name: String) -> Color:
+	match name:
+		"yellow": return Color.YELLOW
+		"gray": return Color(0.5, 0.5, 0.5)
+		"cyan": return Color.CYAN
+		"orange": return Color(1.0, 0.5, 0.0)
+		"red": return Color.RED
+	return Color.WHITE
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag:
+		if sim.status == "playing":
+			sim.target_x = event.position.x
+			sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
+	elif event is InputEventScreenTouch and event.pressed:
+		if sim.status == "playing":
+			sim.target_x = event.position.x
+			sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		if sim.status == "playing":
+			show_pause_screen()
+		elif current_screen.get_name() == "PauseScreen":
+			_resume_game()
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 720, 1280), Color("#1f2d3b"))
-	var width := float(config["player_width"])
-	draw_rect(Rect2(sim.player_x - width / 2.0, 1100, width, 30), Color("#4fa3ff"))
-	for item: Vector2 in sim.items:
-		draw_circle(item, 24.0, Color("#f7d154"))
+	var bg = textures["background"]
+	if bg:
+		for x in range(0, 720, 256):
+			for y in range(0, 1280, 256):
+				draw_texture(bg, Vector2(x, y))
+
+	for layer in star_layers:
+		for star in layer.stars:
+			draw_circle(Vector2(star.x, star.y), star.size, Color.WHITE)
+
+	if sim.status == "playing" or sim.pending_upgrades.size() > 0:
+		_draw_entities()
+
+func _draw_entities() -> void:
+	for entity in sim.entities:
+		if entity["type"] == "crystal":
+			_draw_entity(entity)
+
+	for entity in sim.entities:
+		if entity.get("is_enemy", false) or entity["type"] == "boss":
+			_draw_entity(entity)
+
+	for entity in sim.entities:
+		if entity.get("is_player_laser", false) or entity.get("is_enemy_laser", false):
+			_draw_entity(entity)
+
+	_draw_player()
+
+	# Boss health bar
+	for entity in sim.entities:
+		if entity.get("is_boss", false):
+			var bar_w = 200.0
+			var bar_h = 12.0
+			var bar_x = entity.x - bar_w / 2.0
+			var bar_y = entity.y - entity.h / 2.0 - 20.0
+			var hp_ratio = entity.hp / entity.max_hp
+			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color(0.2, 0.2, 0.2), true)
+			draw_rect(Rect2(bar_x, bar_y, bar_w * hp_ratio, bar_h), Color.GREEN, true)
+			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color.WHITE, false)
+
+func _draw_entity(entity: Dictionary) -> void:
+	var tex_name = entity["type"]
+	var tex = textures.get(tex_name)
+	if not tex:
+		return
+
+	var scale = 1.0
+	if entity["type"] == "boss":
+		scale = 2.5
+
+	var size = Vector2(entity["w"], entity["h"]) * scale
+	var pos = Vector2(entity["x"], entity["y"]) - size / 2.0
+	draw_texture_rect(tex, Rect2(pos, size), false)
+
+func _draw_player() -> void:
+	var player_tex = textures["player"]
+	var flame_tex = textures["flame"]
+	var damaged_tex = textures["player_damaged"]
+	var shield_tex = textures["shield"]
+
+	var y = 1280.0 - 75.0
+	var player_size = Vector2(99, 75)
+	var pos = Vector2(sim.player_x, y) - player_size / 2.0
+
+	var flame_size = Vector2(14, 31)
+	var flame_pos = Vector2(sim.player_x, y + 40) - flame_size / 2.0
+	var flame_rect = Rect2(flame_frame * 14, 0, 14, 31)
+	draw_texture_rect_region(flame_tex, Rect2(flame_pos, flame_size), flame_rect)
+
+	draw_texture_rect(player_tex, Rect2(pos, player_size), false)
+
+	if damaged_timer > 0.0:
+		draw_texture_rect(damaged_tex, Rect2(pos, player_size), false)
+
+	if sim.shield_active:
+		var shield_size = Vector2(133, 108)
+		var shield_pos = Vector2(sim.player_x, y) - shield_size / 2.0
+		draw_texture_rect(shield_tex, Rect2(shield_pos, shield_size), false)
+
+func _update_hud() -> void:
+	if score_label and score_label.is_inside_tree():
+		score_label.text = "Punkte: " + str(sim.score)
+	for i in range(life_sprites.size()):
+		life_sprites[i].visible = i < sim.lives
+
+func clear_screen() -> void:
+	if current_screen:
+		current_screen.queue_free()
+		current_screen = null
+	score_label = null
+	life_sprites.clear()
+	game_hud = null
+
+func show_start_screen() -> void:
+	clear_screen()
+	var screen = Ui.screen(self, "StartScreen")
+	screen.name = "StartScreen"
+	current_screen = screen
+
+	Ui.label(screen, "METEOR-STURM", Vector2(360, 200), 64).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Ziehen zum Steuern, Schiff schießt automatisch", Vector2(360, 320), 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.button(screen, "Start", Rect2(160, 900, 400, 96), "green").pressed.connect(_start_game.bind())
+	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 1100), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+func _start_game() -> void:
+	Sfx.play(self, "click")
+	clear_screen()
+	_new_game()
+
+func _new_game() -> void:
+	var config = _load_config()
+	sim = Sim.new(config)
+	show_game_hud()
+
+func show_game_hud() -> void:
+	clear_screen()
+	game_hud = Node2D.new()
+	game_hud.name = "GameHUD"
+	add_child(game_hud)
+	current_screen = game_hud
+
+	score_label = Ui.label(game_hud, "Punkte: 0", Vector2(24, 24), 36)
+
+	var life_tex = textures["player"]
+	if life_tex:
+		for i in range(3):
+			var sprite = Sprite2D.new()
+			sprite.texture = life_tex
+			sprite.position = Vector2(720.0 - 30.0 - i * 40.0, 30.0)
+			sprite.scale = Vector2(0.3, 0.3)
+			game_hud.add_child(sprite)
+			life_sprites.append(sprite)
+
+	Ui.button(game_hud, "⏸", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
+
+func show_pause_screen() -> void:
+	Sfx.play(self, "click")
+	var screen = Ui.screen(self, "PauseScreen")
+	screen.name = "PauseScreen"
+	current_screen = screen
+
+	Ui.menu_button(screen, "Weiter", "green").pressed.connect(_resume_game)
+
+func _resume_game() -> void:
+	Sfx.play(self, "back")
+	show_game_hud()
+
+func show_upgrade_screen() -> void:
+	clear_screen()
+	var screen = Ui.screen(self, "UpgradeScreen")
+	screen.name = "UpgradeScreen"
+	current_screen = screen
+
+	Ui.label(screen, "Upgrade wählen", Vector2(360, 150), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	var choices = sim.get_upgrade_choices()
+	for i in range(choices.size()):
+		var choice = choices[i]
+		var y = 300 + i * 220
+		var btn = Ui.button(screen, choice["name"], Rect2(110, y, 500, 180), "blue")
+		btn.pressed.connect(sim.apply_upgrade.bind(i))
+
+		var icon_tex = textures.get(choice["icon"])
+		if icon_tex:
+			var icon = Sprite2D.new()
+			icon.texture = icon_tex
+			icon.position = Vector2(50, 90)
+			icon.scale = Vector2(2.0, 2.0)
+			btn.add_child(icon)
+
+		Ui.label(btn, choice["desc"], Vector2(120, 90), 24).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+func show_win_screen() -> void:
+	clear_screen()
+	var screen = Ui.screen(self, "WinScreen")
+	screen.name = "WinScreen"
+	current_screen = screen
+
+	Ui.label(screen, "Gewonnen!", Vector2(360, 300), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Highscore: " + str(max(highscore, sim.score)), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	Ui.button(screen, "Neu starten", Rect2(160, 900, 400, 96), "green").pressed.connect(_restart_game)
+
+	if sim.score > highscore:
+		highscore = sim.score
+		Save.store("highscore", highscore)
+
+func show_lose_screen() -> void:
+	clear_screen()
+	var screen = Ui.screen(self, "LoseScreen")
+	screen.name = "LoseScreen"
+	current_screen = screen
+
+	Ui.label(screen, "Verloren", Vector2(360, 300), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	Ui.button(screen, "Neu starten", Rect2(160, 900, 400, 96), "red").pressed.connect(_restart_game)
+
+func _restart_game() -> void:
+	Sfx.play(self, "click")
+	_new_game()
+
+func _cleanup() -> void:
+	for child in get_children():
+		if child != current_screen:
+			child.queue_free()
+	if current_screen:
+		current_screen.queue_free()
+		current_screen = null
+	textures.clear()
+	star_layers.clear()
+	life_sprites.clear()
+	score_label = null
+	game_hud = null
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_cleanup()
+		get_tree().quit()
