@@ -9,7 +9,7 @@ Beispiele zum Abschauen: `data/models/baum.forma`, `kiste.forma`, `haus.forma`, 
 ## Regeln
 - Z ist oben, Godot bekommt Y oben (wird umgerechnet). Masse in Metern. Jede Form ist um ihren Mittelpunkt zentriert: `cyl(0.25,1.4)` geht von z=-0.7 bis z=0.7. Soll etwas auf dem Boden stehen, mit `move(0,0,hoehe/2)` anheben. Aufgesetzte Teile am Rand der darunter liegenden Form ausrichten (bbox steht im Testergebnis nicht; rechne selbst).
 - Jede Zeile `name = form | op | op` ist ein eigenes Teil; alle benannten Teile landen im Modell. Zwischenschritte mit Unterstrich vorn (`_tmp`) kommen nicht ins Modell.
-- Farben gibt es nur ueber `mat(name, color=(r,g,b), roughness=, metallic=, emissive=(r,g,b))`, Werte 0..1. Ohne `mat` wird das Teil grau. Gib jedem Teil ein anderes Material, sonst wird es eins.
+- Farben gibt es nur ueber `mat(name, color=(r,g,b), roughness=, metallic=, alpha=, emissive=(r,g,b), emissive_strength=)` (genau diese Namen; `emission` gibt es nicht), Werte 0..1. Ohne `mat` wird das Teil grau. Gib jedem Teil ein anderes Material, sonst wird es eins.
 - Nicht erlaubt: `load`, `import`, Pfade, `..`. Eine Datei maximal etwa 60 Zeilen; lieber mehrere Modelle.
 - Kleine Teile (Augen, Zaehne, Nieten) erst am Ende; jede Form kostet Dreiecke, halte ein Modell unter ca. 5000 Dreiecken (`segs=12` reicht fuer Zylinder).
 
