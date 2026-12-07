@@ -3,55 +3,50 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten links: Steuerungstext ist auf dunklem Grund kaum lesbar.
-- Oben links: In-Game-HUD ("Abschüsse 0 / 50", "Welle 1") ist im Startmenü sichtbar.
-- Oben rechts: Pause-Symbol ist im Startmenü sichtbar.
-
+- HUD-Texte "Abschüsse 0 / 50" und "Welle 1" sind im Startmenü oben links sichtbar.
+- Kleiner Steuerungstext am unteren linken Rand dupliziert die mittigen Hinweise und wirkt wie versehentliches Overlay.
 IDEEN:
-- Menü-Hintergrund stärker abdunkeln für besseren Textkontrast.
-- Duplizierten, schlecht lesbaren Steuerungstext unten links entfernen.
+- Hintergrund abdunkeln oder unscharf stellen für bessere Menü-Lesbarkeit.
+- Spiel-HUD im Startmenü ausblenden.
 
 ## Laufendes Spiel
 
 FEHLER:
-- (abgeschnittener grüner Fortschrittsbalken oben links)
-- (schwebende blaue Würfel ohne sichtbare Stütze oben links und mittig)
-- (technischer Text mit Tastenbelegung unten links)
+- Schwebende graue Blöcke ohne sichtbare Stütze oben links und in der Bildmitte.
+- Einfarbiger, leerer Himmel im oberen Bildbereich.
+- Technischer Steuerungstext unten links ("V: Kamera (First Person) ...").
 
 IDEEN:
-- (grüner Balken komplett ins Bild rücken)
-- (technischen Text unten links entfernen)
+- Schwebende Blöcke mit Texturen versehen oder entfernen.
+- Steuerungstext unten links entfernen oder in ein Menü auslagern.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Schwebender weißer Block in der Luft (oben rechts)
-- Einfarbiger, leerer Himmel (oberer Bildbereich)
-- Technischer Debug-Text unten links ("V: Kamera...")
+- Schwebender weisser Wuerfel oben rechts im Bild.
+- Einfarbiger grauer Himmel ohne Details.
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten
-- Steuerungstext unten links entfernen
+- Himmel mit Farbverlauf oder Wolken gestalten.
+- Boden mit mehr Textur-Details versehen.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: Grüne Leiste am oberen Bildrand abgeschnitten.
-- Oben links: Text "Abschüsse 7 / 50" und "Welle 1" schlecht lesbar wegen geringem Kontrast auf dunklem Grund.
-- Unten links: Technischer Steuerungstext ("V: Kamera...") sichtbar und kaum lesbar.
-- Untere Mitte: Charakterkopf ragt unter dem Button "Ton: Ein" hervor.
+- Technischer Text (Steuerungshinweise) unten links im Menü sichtbar
+- Pause-Symbol (II) oben rechts im Menü noch sichtbar
 
 IDEEN:
-- Halbtransparentes dunkles Overlay hinter dem Menü hinzufügen, um Hintergrund und Charakter abzudunkeln.
-- Technischen Debug-Text unten links im Pausenmenü ausblenden.
+- Hintergrund im Menü stärker abdunkeln oder unscharf stellen
+- Buttons mit passenden Symbolen (z. B. Lautsprecher für Ton) ergänzen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Technische Steuerungstexte ("V: Kamera (First Person)...", "Shift: Rennen") sichtbar, unten links
-- Sehr dunkler Hintergrund, Szenerie kaum erkennbar, zentraler Bildbereich
-- Text "Abschüsse 7 / 50" und "Welle 1" oben links schlecht lesbar wegen geringem Kontrast
+- Zu dunkel (Gesamtbild, besonders Hintergrund)
+- Unlesbarer Text auf dunklem Grund (Steuerungshinweise unten links)
+- Schlechter Kontrast bei UI-Text oben links ("Abschüsse 7 / 50")
 
 IDEEN:
-- Halbtransparentes dunkles Overlay hinter dem Menü für bessere Textlesbarkeit einfügen
-- Entwickler-/Steuerungstexte unten entfernen oder nur im Debug-Modus anzeigen
+- Semi-transparentes dunkles Overlay über dem Spielhintergrund einfügen
+- Textfarbe der Steuerungshinweise unten links aufhellen
