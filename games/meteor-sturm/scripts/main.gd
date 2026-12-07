@@ -105,6 +105,14 @@ func _init_stars() -> void:
 		star_layers.append(layer)
 
 func _process(delta: float) -> void:
+	if hit_pause_timer > 0.0:
+		hit_pause_timer -= delta
+		if hit_pause_timer < 0.0:
+			hit_pause_timer = 0.0
+		_update_stars(delta)
+		queue_redraw()
+		return
+
 	if is_bot_mode and sim.status == "playing":
 		Bot.act(sim)
 
@@ -153,7 +161,9 @@ func _update_stars(delta: float) -> void:
 func _handle_sim_requests() -> void:
 	for req in sim.particle_requests:
 		var color = _parse_color(req["color"])
-		Fx.burst(self, Vector2(req["x"], req["y"]), color, req["count"])
+		var count = req["count"]
+		var duration = req.get("duration", 0.6)
+		_spawn_particles(Vector2(req["x"], req["y"]), color, count, duration)
 	sim.particle_requests.clear()
 
 	for shake in sim.screen_shake_requests:
@@ -163,18 +173,19 @@ func _handle_sim_requests() -> void:
 
 	for req in sim.float_text_requests:
 		if current_screen and current_screen.is_inside_tree():
-			Fx.float_text(current_screen, Vector2(req["x"], req["y"]), req["text"], Color.YELLOW)
+			_spawn_float_text(current_screen, Vector2(req["x"], req["y"]), req["text"])
 	sim.float_text_requests.clear()
 
 	for sound_req in sim.sound_requests:
 		var sound_name = sound_req["name"]
-		Sfx.play(self, sound_name)
+		var volume_db = sound_req.get("volume_db", 0.0)
+		Sfx.play(self, sound_name, volume_db)
 		if sound_name == "lose":
 			damaged_timer = 0.15
 	sim.sound_requests.clear()
 
 	for pause_dur in sim.hit_pause_requests:
-		_yield_hit_pause(pause_dur)
+		_apply_hit_pause(pause_dur)
 	sim.hit_pause_requests.clear()
 
 func _parse_color(name: String) -> Color:
@@ -185,6 +196,45 @@ func _parse_color(name: String) -> Color:
 		"orange": return Color(1.0, 0.5, 0.0)
 		"red": return Color.RED
 	return Color.WHITE
+
+func _spawn_particles(position: Vector2, color: Color, amount: int, duration: float) -> void:
+	var p := CPUParticles2D.new()
+	p.position = position
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.amount = amount
+	p.lifetime = duration
+	p.spread = 180.0
+	p.initial_velocity_min = 120.0
+	p.initial_velocity_max = 320.0
+	p.gravity = Vector2(0, 600)
+	p.scale_amount_min = 5.0
+	p.scale_amount_max = 11.0
+	p.color = color
+	p.z_index = 50
+	add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+func _spawn_float_text(parent: Node, position: Vector2, text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.position = position
+	l.z_index = 60
+	l.add_theme_font_size_override("font_size", 36)
+	l.add_theme_color_override("font_color", Color.YELLOW)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 6)
+	parent.add_child(l)
+	var tween := l.create_tween()
+	tween.tween_property(l, "position", position + Vector2(0, -70), 1.5)
+	tween.parallel().tween_property(l, "modulate:a", 0.0, 1.5)
+	tween.tween_callback(l.queue_free)
+
+var hit_pause_timer: float = 0.0
+
+func _apply_hit_pause(duration: float) -> void:
+	hit_pause_timer = max(hit_pause_timer, duration)
 
 func _yield_hit_pause(duration: float) -> void:
 	await get_tree().create_timer(duration, true).timeout
