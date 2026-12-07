@@ -30,7 +30,8 @@ def read_game(game):
     done = len(re.findall(r"^- \[x\]", backlog, re.M | re.I))
     todo = len(re.findall(r"^- \[ \]", backlog, re.M))
     skipped = len(re.findall(r"^- \[!\]", backlog, re.M))
-    return {"id": game, "title": str(meta.get("title", game)),
+    own_code = len(git("log", "--format=%h", "--", f"games/{game}/scripts/sim.gd").split()) > 1
+    return {"id": game, "own_code": own_code, "title": str(meta.get("title", game)),
             "description": str(meta.get("description", "")),
             "done": done, "todo": todo, "skipped": skipped, "total": done + todo + skipped,
             "changed": int(git("log", "-1", "--format=%ct", "--", f"games/{game}").strip() or 0),
@@ -39,8 +40,8 @@ def read_game(game):
 
 def card(g):
     gid = g["id"]
-    # Vor der ersten erledigten Aufgabe liegt nur die Vorlage vor: nicht als Spiel zeigen.
-    ready = g["done"] > 0
+    # Solange nur die Vorlage vorliegt, nicht als Spiel zeigen.
+    ready = g["done"] > 0 or g["own_code"]
     preview = f'<img src="{gid}/preview.png" alt="">' if ready and (OUT / gid / "preview.png").exists() else ""
     play = f'<a class="button" href="{gid}/">Spielen</a>' if ready         else "<strong>&#128679; Noch nicht spielbar.</strong><br>"
     state = "Fertig – wartet auf dein Okay" if g["total"] and not g["todo"] \

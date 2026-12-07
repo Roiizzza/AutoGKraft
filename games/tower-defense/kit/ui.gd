@@ -57,6 +57,8 @@ static func screen(parent: Node, title: String) -> VBoxContainer:
 	var heading := label(column, title, Vector2.ZERO, 64)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.set_meta("screen", layer)
+	# Auch column.queue_free() schliesst das ganze Menue samt dunkler Flaeche.
+	column.tree_exiting.connect(layer.queue_free)
 	return column
 
 
