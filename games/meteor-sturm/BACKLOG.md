@@ -48,7 +48,7 @@
 
 - [x] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **23. EndScreen zeigt mehr Statistiken** — Unter Highscore: "Zeit: X:XX", "Upgrades: Y", "Kristalle: Z" (36pt). Zähler in sim.gd: game_time, upgrades_taken, crystals_collected. **Erledigt, wenn**: Spieler vergleicht Runs, Replay-Wert steigt.
+- [x] **23. EndScreen zeigt mehr Statistiken** — Unter Highscore: "Zeit: X:XX", "Upgrades: Y", "Kristalle: Z" (36pt). Zähler in sim.gd: game_time, upgrades_taken, crystals_collected. **Erledigt, wenn**: Spieler vergleicht Runs, Replay-Wert steigt.
 - [ ] **24. PauseScreen: "Neu starten"-Button** — Button "Neu starten" (yellow) zwischen "Weiter" und "Sound". Startet sofort neues Spiel. **Erledigt, wenn**: Spieler kann festgefahrene Run schnell abbrechen.
 - [ ] **25. Tastatur-Steuerung (Desktop-Test)** — Links/Rechts Pfeil oder A/D bewegt Schiff (800px/s). Escape = Pause. **Erledigt, wenn**: Spiel bar auf PC testbar ohne Touch.
 - [ ] **26. Kristall pulsiert** — Kristalle zeichnen: Scale 1.0↔1.15 per Sinus (2Hz), Alpha 0.8↔1.0. Auffälliger ohne Partikel-Spam. **Erledigt, wenn**: Kristalle "rufen" sichtbar nach Sammeln.

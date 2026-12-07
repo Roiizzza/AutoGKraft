@@ -787,10 +787,17 @@ func show_end_screen(is_win: bool) -> void:
 	screen.name = "EndScreen"
 	current_screen = screen
 
-	Ui.label(screen, title, Vector2(360, 250), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 350), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, title, Vector2(360, 200), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 300), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var hs = max(highscore, sim.score) if is_win else highscore
-	Ui.label(screen, "Highscore: " + str(hs), Vector2(360, 420), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Highscore: " + str(hs), Vector2(360, 370), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	var minutes = int(sim.game_time) / 60
+	var seconds = int(sim.game_time) % 60
+	var time_str = str(minutes) + ":" + str(seconds).pad_zeros(2)
+	Ui.label(screen, "Zeit: " + time_str, Vector2(360, 440), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Upgrades: " + str(sim.upgrades_taken), Vector2(360, 490), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Kristalle: " + str(sim.crystals_collected), Vector2(360, 540), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var restart_btn = Ui.menu_button(screen, "Neu starten", btn_color)
 	restart_btn.pressed.connect(_restart_game)

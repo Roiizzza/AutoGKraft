@@ -38,6 +38,9 @@ var screen_shake_requests: Array[float] = []
 var hit_pause_requests: Array[float] = []
 var headless: bool = false
 var countdown_active: bool = false
+var game_time: float = 0.0
+var upgrades_taken: int = 0
+var crystals_collected: int = 0
 
 var player_hitbox_w: float = 60.0
 var player_hitbox_h: float = 50.0
@@ -57,6 +60,9 @@ func _init(config: Dictionary, headless_mode: bool = true) -> void:
 	boss_timer = 0.0
 	headless = headless_mode
 	bot_state = {"last_target_x": 360.0, "target_change_timer": 0.0}
+	game_time = 0.0
+	upgrades_taken = 0
+	crystals_collected = 0
 
 func step(delta: float) -> void:
 	if pending_upgrades.size() > 0:
@@ -70,6 +76,7 @@ func step(delta: float) -> void:
 		_countdown_step(delta)
 		return
 
+	game_time += delta
 	_update_timers(delta)
 	
 	_check_upgrade_pause()
@@ -92,6 +99,7 @@ func step(delta: float) -> void:
 		shield_active = true
 
 func _countdown_step(delta: float) -> void:
+	game_time += delta
 	_update_timers(delta)
 	_spawn_waves(delta)
 	_check_boss_spawn()
@@ -578,6 +586,7 @@ func _on_player_hit(entity: Dictionary) -> void:
 
 func _on_crystal_collect(entity: Dictionary) -> void:
 	score += entity.score
+	crystals_collected += 1
 	float_text_requests.append({"x": entity.x, "y": entity.y, "text": "+" + str(entity.score)})
 	sound_requests.append({"name": "drop"})
 	particle_requests.append({"x": entity.x, "y": entity.y, "color": "cyan", "count": 8, "duration": 0.3})
@@ -619,6 +628,8 @@ func apply_upgrade(index: int) -> void:
 		upgrades[id] = level
 	else:
 		upgrades[id] = level
+
+	upgrades_taken += 1
 
 	if id == "player_shield":
 		shield_active = true
