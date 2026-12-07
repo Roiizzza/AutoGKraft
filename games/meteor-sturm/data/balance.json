@@ -19,7 +19,7 @@
   "comet_speed": 500,
   "comet_dx": 200,
   "comet_spawn": 5.0,
-  "comet_score": 60,
+  "comet_score": 40,
   "mine_hp": 2,
   "mine_speed": 80,
   "mine_seek": 60,

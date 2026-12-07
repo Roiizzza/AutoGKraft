@@ -185,9 +185,10 @@ func _spawn_mines(delta: float) -> void:
 func _check_upgrade_pause() -> void:
 	if upgrade_timer >= cfg["upgrade_interval"] and not boss_spawned:
 		upgrade_timer = 0.0
-		pending_upgrades = _generate_upgrade_choices()
-		if pending_upgrades.size() > 0 and not headless:
-			status = "upgrade_pause"
+		if not headless:
+			pending_upgrades = _generate_upgrade_choices()
+			if pending_upgrades.size() > 0:
+				status = "upgrade_pause"
 
 func _generate_upgrade_choices() -> Array[Dictionary]:
 	var available = UPGRADE_IDS.duplicate()

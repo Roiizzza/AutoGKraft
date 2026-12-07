@@ -19,11 +19,11 @@
 
 ## Etappe 3: Inhalte komplettieren
 
-- [ ] **7. Kometen (Phase 2, 60–120s)** — Entity comet: Spawn alle 5.0s, zufälliges X (50–670), Speed 500 down + dx ±200. 1 HP, 40 Score. Sprite comet (43x43). **Erledigt, wenn**: Ab 60s spawnen Kometen schräg, Bot weicht >150px aus, Tests grün.
+- [x] **7. Kometen (Phase 2, 60–120s)** — Entity comet: Spawn alle 5.0s, zufälliges X (50–670), Speed 500 down + dx ±200. 1 HP, 40 Score. Sprite comet (43x43). **Erledigt, wenn**: Ab 60s spawnen Kometen schräg, Bot weicht >150px aus, Tests grün.
 
-- [ ] **8. Minen (Phase 3, 120–180s)** — Entity mine: Spawn alle 8.0s oben mittig (x=360), Speed 80 down, Seek 60px/s zu Player (clamp 50–670). 2 HP, 60 Score. Sprite mine (91x91). **Erledigt, wenn**: Ab 120s spawnen Minen, folgen Player, Bot umkreist >200px, Tests grün.
+- [x] **8. Minen (Phase 3, 120–180s)** — Entity mine: Spawn alle 8.0s oben mittig (x=360), Speed 80 down, Seek 60px/s zu Player (clamp 50–670). 2 HP, 60 Score. Sprite mine (91x91). **Erledigt, wenn**: Ab 120s spawnen Minen, folgen Player, Bot umkreist >200px, Tests grün.
 
-- [ ] **9. Magnet-Upgrade zieht Kristalle** — Wenn upgrades.magnet: Kristalle im Radius 150px bekommen Beschleunigung 300px/s Richtung Player. **Erledigt, wenn**: Magnet Kristalle sichtbar anzieht (Bogen), Drop-Rate 30% stimmt, keine Performance-Einbrüche.
+- [x] **9. Magnet-Upgrade zieht Kristalle** — Wenn upgrades.magnet: Kristalle im Radius 150px bekommen Beschleunigung 300px/s Richtung Player. **Erledigt, wenn**: Magnet Kristalle sichtbar anzieht (Bogen), Drop-Rate 30% stimmt, keine Performance-Einbrüche.
 
 ## Etappe 4: Polish & Balance
 
