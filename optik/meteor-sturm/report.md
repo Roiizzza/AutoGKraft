@@ -3,37 +3,36 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" rechts am Bildrand abgeschnitten (Mitte).
+- Text "Ziehen zum Steuern, Schiff schießt automatis" rechts abgeschnitten (Mitte)
+
 IDEEN:
-- Textzeile umbrechen oder verkürzen, damit sie nicht abgeschnitten wird.
-- Doppelten Titel entfernen oder optisch unterscheiden.
+- Anleitungstext verkleinern oder umbrechen, damit nichts abgeschnitten wird
+- Einen der beiden doppelten Titel entfernen oder optisch unterscheiden
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben rechts: UI-Icons (Pause, Einstellungen) sind am oberen Bildrand gedrängt und überladen.
-- Fehlende Anzeige: Keine Anzeige für Boss-Timer oder Upgrade-Intervall sichtbar.
+- (technische Platzhalter-Symbole statt spielgerechter UI-Icons; oberer Bildschirmrand Mitte/Rechts)
 
 IDEEN:
-- Meteore mit leichter Umrandung versehen für besseren Kontrast.
-- Spieler-Schiff mit einem leichten Glow-Effekt hervorheben.
+- (Kontrast der Meteoriten durch leuchtenden Rand oder Schatten verbessern)
+- (Anzeige für verbleibende Zeit bis Boss oder Spielerleben hinzufügen)
 
 ## Pausenmenue
 
 FEHLER:
-- Oben rechts: Symbole sind zu klein und unlesbar.
-- Oben links: Text "Punkte: 0" hat geringen Kontrast zum Hintergrund.
+- keine
 
 IDEEN:
-- Hintergrund hinter dem Menü abdunkeln für besseren Fokus.
-- Button "Weiter" mit Schatten oder Rahmen hervorheben.
+- Kontrast des Textes "Punkte: 0" oben links erhoehen
+- Den Button "Weiter" optisch hervorheben (z.B. durch Schatten)
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren!" steht doppelt hintereinander (Mitte oben).
-- Oben links ist "Punkte: 0" als graues Overlay sichtbar.
-- Oben rechts sind Spiel-Steuerelemente (Pause/Sound) sichtbar.
+- Text "Verloren!" erscheint doppelt hintereinander (Mitte oben).
+- Text "Punkte: 0" oben links ist kaum lesbar wegen geringem Kontrast (Oben links).
+- keine
 IDEEN:
 - Den doppelten "Verloren!" Text entfernen.
-- Spiel-UI Elemente (Punkteanzeige, obere Buttons) auf dem Game-Over-Screen ausblenden.
+- Den Text "Punkte: 0" oben links weiß statt hellgrau darstellen.
