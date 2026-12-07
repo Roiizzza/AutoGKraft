@@ -4,20 +4,18 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Den doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") entfernen oder visuell zu einem Logo zusammenfassen.
-- Den dunklen Hintergrund mit einem subtilen Sternenfeld oder Nebel-Effekt aufwerten.
+- Den doppelten Titel "METEOR-STURM" entfernen oder optisch vom Haupttitel unterscheiden.
+- Den dunklen Hintergrund mit mehr Sternen oder Weltraum-Effekten aufwerten, da er derzeit sehr leer wirkt.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben Mitte: UI-Anzeige (grüner Kreis + 5 Felder) ohne Beschriftung, Zweck unklar.
-- Oben rechts: Zwei blaue Symbole neben Pause-Button ohne Beschriftung, Zweck unklar.
+- keine
 
 IDEEN:
-- UI-Anzeige oben Mitte mit Textlabel versehen (z. B. "Leben").
-- Symbole oben rechts mit Textlabel oder Tooltip versehen.
+- Meteore mit dezentem Schatten oder Kontur versehen, um sie vom dunklen Hintergrund besser abzuheben.
+- Schuss-Linien mit einem Leuchteffekt (Glow) versehen, um die Sichtbarkeit zu erhoehen.
 
 ## Pausenmenue
 
@@ -25,16 +23,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einheitliche Button-Farben für ein konsistenteres Design.
-- Etwas mehr Abstand zwischen den Schaltflächen für bessere Bedienbarkeit.
+- Größerer Abstand zwischen den Schaltflächen für bessere Bedienbarkeit.
+- Den "Sound"-Button optisch von den Aktions-Buttons abheben (z. B. andere Farbe oder Rahmen), da es eine Einstellung ist.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben links "Punkte: 0" ist hellgrau auf dunklem Grund schlecht lesbar (schlechter Kontrast).
-- Oben rechts UI-Icons sind am Bildrand abgeschnitten und unkenntlich.
-- "Highscore: 0" ist auf Englisch, alle anderen Texte sind auf Deutsch (inkonsistente Sprache).
-
+- Oben links: "Punkte: 0" ist hellgrau, kaum lesbar und doppelt zur zentralen Anzeige vorhanden.
+- Oben rechts: Technische Symbole (Lautsprecher, Pause) sind im Game-Over-Screen sichtbar.
 IDEEN:
-- "Highscore" in "Bestwert" oder "Rekord" übersetzen.
-- Den schwachen "Punkte: 0"-Text oben links entfernen oder den Kontrast erhöhen.
+- Den verblassten Text oben links entfernen oder den Kontrast stark erhöhen.
+- Die oberen Bedien-Symbole im Endbildschirm ausblenden.
