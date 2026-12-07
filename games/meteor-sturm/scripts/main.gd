@@ -686,9 +686,18 @@ func show_pause_screen() -> void:
 	resume_btn.pressed.connect(_resume_game)
 	resume_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
+	var mute_text = "Sound: Aus" if Sfx.muted else "Sound: Ein"
+	var mute_btn = Ui.menu_button(screen, mute_text, "yellow")
+	mute_btn.pressed.connect(_toggle_mute.bind(mute_btn))
+	mute_btn.pressed.connect(func(): Sfx.play(self, "click"))
+
 func _resume_game() -> void:
 	sim.status = "playing"
 	show_game_hud()
+
+func _toggle_mute(btn: Button) -> void:
+	Sfx.muted = not Sfx.muted
+	btn.text = "Sound: Aus" if Sfx.muted else "Sound: Ein"
 
 func show_upgrade_screen() -> void:
 	clear_screen()
