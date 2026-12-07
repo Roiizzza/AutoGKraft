@@ -3,35 +3,38 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" ist am rechten Rand abgeschnitten (Mitte des Bilds)
+- keine
 
 IDEEN:
-- Anleitungstext umbrechen oder verkleinern, damit nichts abgeschnitten wird.
-- Doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") optisch unterscheiden oder einen entfernen.
+- Den doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") entfernen oder visuell zu einem Logo zusammenfassen.
+- Den dunklen Hintergrund mit einem subtilen Sternenfeld oder Nebel-Effekt aufwerten.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben rechts: technische Debug-Symbole statt Spiel-UI sichtbar
+- Oben Mitte: UI-Anzeige (grüner Kreis + 5 Felder) ohne Beschriftung, Zweck unklar.
+- Oben rechts: Zwei blaue Symbole neben Pause-Button ohne Beschriftung, Zweck unklar.
 
 IDEEN:
-- Schiff mit leuchtendem Kontur/Glow versehen
-- Hintergrund mit dezenten Nebelwolken auflockern
+- UI-Anzeige oben Mitte mit Textlabel versehen (z. B. "Leben").
+- Symbole oben rechts mit Textlabel oder Tooltip versehen.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Groesserer Abstand zwischen den Buttons fuer bessere Bedienbarkeit
-- Dezentes Dunkle-Overlay im Hintergrund zur besseren Abhebung des Menues
+- Einheitliche Button-Farben für ein konsistenteres Design.
+- Etwas mehr Abstand zwischen den Schaltflächen für bessere Bedienbarkeit.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Der Text "Verloren!" erscheint zweimal direkt untereinander (Bildmitte).
-- Der Text "Punkte: 0" oben links ist sehr klein, grau und kaum lesbar (obere linke Ecke).
+- Oben links "Punkte: 0" ist hellgrau auf dunklem Grund schlecht lesbar (schlechter Kontrast).
+- Oben rechts UI-Icons sind am Bildrand abgeschnitten und unkenntlich.
+- "Highscore: 0" ist auf Englisch, alle anderen Texte sind auf Deutsch (inkonsistente Sprache).
 
 IDEEN:
-- Den doppelten "Verloren!"-Text entfernen.
-- Die Statistik-Zeilen optisch absetzen oder gruppieren.
+- "Highscore" in "Bestwert" oder "Rekord" übersetzen.
+- Den schwachen "Punkte: 0"-Text oben links entfernen oder den Kontrast erhöhen.
