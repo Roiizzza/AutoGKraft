@@ -6,35 +6,35 @@ FEHLER:
 - Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten.
 
 IDEEN:
-- Doppelte Titelanzeige ("Meteor-Sturm" und "METEOR-STURM") vermeiden.
-- Start-Button optisch stärker vom Hintergrund abheben (z. B. durch Schatten oder Rand).
+- Anleitungstext umbrechen oder verkürzen, damit er vollständig sichtbar ist.
+- Den doppelten Titel "METEOR-STURM" entfernen oder optisch vom ersten Titel unterscheiden.
 
 ## Laufendes Spiel
+
+FEHLER:
+- Asteroid oben rechts ist am oberen und rechten Bildrand abgeschnitten.
+- Zwei blaue Pfeile oben rechts ueberlappen den Asteroiden.
+
+IDEEN:
+- Laserstrahlen mit einem leichten Glow-Effekt versehen.
+- Raumschiff unten durch einen dezenten Schatten vom Hintergrund abheben.
+
+## Pausenmenue
 
 FEHLER:
 - keine
 
 IDEEN:
-- Timer-Anzeige für den Boss-Kampf (nach 3 Minuten) einblenden
-- Blauen Laserstrahlen einen Leuchteffekt (Glow) geben
-
-## Pausenmenue
-
-FEHLER:
-- Oben rechts Ecke: kleines graues Kästchen mit zwei senkrechten Balken wirkt wie technisches Overlay-Element oder ist abgeschnitten.
-- Vertikale helle Streifen in der Bildmitte wirken wie ungewollte Grafikartefakte.
-
-IDEEN:
-- Einen halbtransparenten dunklen Hintergrund hinter dem Pausen-Menü einfügen, um Kontrast und Lesbarkeit zu verbessern.
-- Den grünen "Weiter"-Button mit einem leichten Schatten oder Rahmen optisch hervorheben.
+- Hintergrund leicht abdunkeln, um das Pausenmenü stärker hervorzuheben.
+- Button "Weiter" mit einem leichten Schatten oder Verlauf versehen für mehr Tiefe.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren" erscheint doppelt hintereinander (Bildmitte).
-- Oben links ist "Punkte: 35" leicht unscharf/verwaschen.
-- Oben rechts sind UI-Symbole unklar erkennbar (Bildrand).
+- Text "Verloren" erscheint doppelt hintereinander in der Bildmitte.
+- Oben links ist ein verblasster Text "Punkte: 35" sichtbar.
+- Oben rechts sind Spielsteuerungs-Icons (Pfeile, Pause) sichtbar, die nicht zum Game-Over-Screen passen.
 
 IDEEN:
-- Doppelten "Verloren"-Text entfernen.
-- Lesbarkeit des Textes oben links verbessern.
+- Den doppelten Text "Verloren" entfernen.
+- Spielsteuerungs-Icons oben rechts auf dem Game-Over-Screen ausblenden.
