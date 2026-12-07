@@ -124,17 +124,30 @@ func _init_stars() -> void:
 			})
 		star_layers.append(layer)
 
-	# Fog layer (layer 3): large transparent circles, very slow scroll
-	var fog_layer = {
+	# Layer 3: 4th star layer - very slow (5px/s), larger stars (2px)
+	var layer3 = {
 		"speed": 5.0,
 		"stars": []
 	}
-	for j in range(15):
-		fog_layer.stars.append({
+	for j in range(40):
+		layer3.stars.append({
 			"x": sim.rng.randf_range(0.0, 720.0),
 			"y": sim.rng.randf_range(0.0, 1280.0),
-			"size": sim.rng.randf_range(80.0, 150.0),
-			"alpha": sim.rng.randf_range(0.02, 0.06)
+			"size": sim.rng.randf_range(1.5, 2.5)
+		})
+	star_layers.append(layer3)
+
+	# Layer 4: Fog clouds - large alpha circles, 30px/s
+	var fog_layer = {
+		"speed": 30.0,
+		"clouds": []
+	}
+	for j in range(8):
+		fog_layer.clouds.append({
+			"x": sim.rng.randf_range(0.0, 720.0),
+			"y": sim.rng.randf_range(0.0, 1280.0),
+			"size": sim.rng.randf_range(100.0, 200.0),
+			"alpha": sim.rng.randf_range(0.015, 0.04)
 		})
 	star_layers.append(fog_layer)
 
@@ -317,11 +330,18 @@ func _hide_boss_warning_label() -> void:
 
 func _update_stars(delta: float) -> void:
 	for layer in star_layers:
-		for star in layer.stars:
-			star.y += layer.speed * delta
-			if star.y > 1280.0:
-				star.y -= 1280.0
-				star.x = sim.rng.randf_range(0.0, 720.0)
+		if "clouds" in layer:
+			for cloud in layer.clouds:
+				cloud.y += layer.speed * delta
+				if cloud.y > 1280.0:
+					cloud.y -= 1280.0
+					cloud.x = sim.rng.randf_range(0.0, 720.0)
+		else:
+			for star in layer.stars:
+				star.y += layer.speed * delta
+				if star.y > 1280.0:
+					star.y -= 1280.0
+					star.x = sim.rng.randf_range(0.0, 720.0)
 
 func _handle_sim_requests(delta: float) -> void:
 	for req in sim.particle_requests:
@@ -438,9 +458,9 @@ func _draw() -> void:
 
 	for i in range(star_layers.size()):
 		var layer = star_layers[i]
-		if i == 3:  # Fog layer
-			for star in layer.stars:
-				draw_circle(Vector2(star.x, star.y), star.size, Color(1.0, 1.0, 1.0, star.alpha))
+		if i == 4:  # Fog clouds layer
+			for cloud in layer.clouds:
+				draw_circle(Vector2(cloud.x, cloud.y), cloud.size, Color(1.0, 1.0, 1.0, cloud.alpha))
 		else:
 			for star in layer.stars:
 				draw_circle(Vector2(star.x, star.y), star.size, Color.WHITE)
