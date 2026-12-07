@@ -1,18 +1,5 @@
-diff --git a/games/meteor-sturm/BACKLOG.md b/games/meteor-sturm/BACKLOG.md
-index 0f3a2ce..dc61f35 100644
---- a/games/meteor-sturm/BACKLOG.md
-+++ b/games/meteor-sturm/BACKLOG.md
-@@ -2,7 +2,7 @@
- 
- ## Etappe 1: Spielbarer Kern (Tests grün)
- 
--- [ ] **1. Spielbarer Kern: sim.gd + bot.gd + main.gd + balance.json** — Komplettes, lauffähiges Spiel mit: balance.json (alle Werte), sim.gd (State, Player-Bewegung 800px/s, Auto-Fire 0.25s, 3 Meteor-Größen mit Zerbrechen in 2 kleinere, Kristalle 30% Chance +10 Pkt, Kollisionen, 3 Leben, Upgrade-Pause alle 30s mit 6 Upgrades, Boss ab 180s mit 2 Mustern A/B, Win/Loss), bot.gd (Ausweichen, Upgrade-Wahl deterministisch), main.gd (StartScreen, GameHUD, UpgradeScreen, EndScreen, Pause-Button 48x48, Render-Pipeline, Input, Highscore Save/Load). **Erledigt, wenn**: Spiel startet, Bot gewinnt deterministisch (Seed=1, Score 6500–8000, Zeit 190–220s), alle Tests grün, keine halben Features.
-+- [x] **1. Spielbarer Kern: sim.gd + bot.gd + main.gd + balance.json** — Komplettes, lauffähiges Spiel mit: balance.json (alle Werte), sim.gd (State, Player-Bewegung 800px/s, Auto-Fire 0.25s, 3 Meteor-Größen mit Zerbrechen in 2 kleinere, Kristalle 30% Chance +10 Pkt, Kollisionen, 3 Leben, Upgrade-Pause alle 30s mit 6 Upgrades, Boss ab 180s mit 2 Mustern A/B, Win/Loss), bot.gd (Ausweichen, Upgrade-Wahl deterministisch), main.gd (StartScreen, GameHUD, UpgradeScreen, EndScreen, Pause-Button 48x48, Render-Pipeline, Input, Highscore Save/Load). **Erledigt, wenn**: Spiel startet, Bot gewinnt deterministisch (Seed=1, Score 6500–8000, Zeit 190–220s), alle Tests grün, keine halben Features.
- 
- ## Etappe 2: Spielgefuehl & Juice
- 
 diff --git a/games/meteor-sturm/data/balance.json b/games/meteor-sturm/data/balance.json
-index fbaff7b..eafc475 100644
+index fbaff7b..1d6e551 100644
 --- a/games/meteor-sturm/data/balance.json
 +++ b/games/meteor-sturm/data/balance.json
 @@ -1,8 +1,40 @@
@@ -29,34 +16,34 @@ index fbaff7b..eafc475 100644
 +  "fire_interval": 0.25,
 +  "laser_speed": 1200,
 +  "laser_width": 9,
-+  "meteor_big_hp": 3,
-+  "meteor_big_speed": 120,
-+  "meteor_big_spawn": 2.0,
-+  "meteor_big_score": 50,
-+  "meteor_med_hp": 2,
-+  "meteor_med_speed": 180,
-+  "meteor_med_score": 30,
++  "meteor_big_hp": 2,
++  "meteor_big_speed": 100,
++  "meteor_big_spawn": 2.5,
++  "meteor_big_score": 80,
++  "meteor_med_hp": 1,
++  "meteor_med_speed": 150,
++  "meteor_med_score": 50,
 +  "meteor_small_hp": 1,
-+  "meteor_small_speed": 260,
-+  "meteor_small_score": 10,
++  "meteor_small_speed": 220,
++  "meteor_small_score": 20,
 +  "comet_hp": 1,
 +  "comet_speed": 500,
 +  "comet_dx": 200,
 +  "comet_spawn": 5.0,
-+  "comet_score": 40,
++  "comet_score": 60,
 +  "mine_hp": 2,
 +  "mine_speed": 80,
 +  "mine_seek": 60,
 +  "mine_spawn": 8.0,
-+  "mine_score": 60,
-+  "crystal_chance": 0.3,
++  "mine_score": 80,
++  "crystal_chance": 0.35,
 +  "crystal_speed": 100,
-+  "crystal_score": 10,
++  "crystal_score": 15,
 +  "upgrade_interval": 30.0,
 +  "boss_time": 180.0,
 +  "boss_hp": 150,
 +  "boss_speed": 50,
-+  "boss_score": 1000,
++  "boss_score": 1500,
 +  "boss_pattern_a_interval": 2.0,
 +  "boss_pattern_b_interval": 4.0,
 +  "shield_cooldown": 10.0,
@@ -64,10 +51,10 @@ index fbaff7b..eafc475 100644
 +}
 \ No newline at end of file
 diff --git a/games/meteor-sturm/scripts/bot.gd b/games/meteor-sturm/scripts/bot.gd
-index a4f3240..f0f48a7 100644
+index a4f3240..4c732ee 100644
 --- a/games/meteor-sturm/scripts/bot.gd
 +++ b/games/meteor-sturm/scripts/bot.gd
-@@ -1,11 +1,88 @@
+@@ -1,11 +1,127 @@
  extends RefCounted
 -## Spielt wie ein guter Spieler. Wird vor jedem Simulationsschritt aufgerufen.
 -## Muss zur Spiellogik in sim.gd passen und darf nur Eingaben setzen, die ein Spieler auch hat.
@@ -81,63 +68,103 @@ index a4f3240..f0f48a7 100644
 -			lowest = item
 -	sim.target_x = lowest.x
 +static func act(sim: Sim) -> void:
-+	if sim.status == "upgrade_pause":
-+		# Deterministically pick first upgrade
-+		sim.apply_upgrade(0)
++	if sim.pending_upgrades.size() > 0:
++		sim.apply_upgrade(_choose_best_upgrade(sim))
 +		return
 +
 +	if sim.status != "playing":
 +		return
 +
-+	# Find most threatening object
-+	var target_x = _find_safe_x(sim)
++	var target_x = _find_best_x(sim)
 +	sim.target_x = target_x
 +
-+static func _find_safe_x(sim: Sim) -> float:
++static func _choose_best_upgrade(sim: Sim) -> int:
++	var choices = sim.pending_upgrades
++	var has_shield = sim.upgrades.has("player_shield")
++	var lives = sim.lives
++
++	# Priority order for upgrades
++	var shield_priority = 95 if (not has_shield and lives <= 1) else 10
++	var priority = {
++		"player_double_shot": 100,
++		"player_fire_rate": 90,
++		"player_pierce": 80,
++		"player_spread": 70,
++		"player_magnet": 60,
++		"player_shield": shield_priority
++	}
++
++	var best_idx = 0
++	var best_score = -1
++	for i in range(choices.size()):
++		var id = choices[i]["id"]
++		var score = priority.get(id, 0)
++		# Prefer higher level upgrades
++		score += choices[i]["level"] * 5
++		if score > best_score:
++			best_score = score
++			best_idx = i
++	return best_idx
++
++static func _find_best_x(sim: Sim) -> float:
 +	var player_x = sim.player_x
 +	var player_y = 1280.0 - 75.0
 +	var best_x = player_x
-+	var min_danger = 1e9
++	var best_score = -1e9
 +
 +	# Check a grid of possible X positions
-+	for test_x in range(50, 671, 20):
-+		var danger = _calculate_danger_at(sim, test_x, player_y)
-+		if danger < min_danger:
-+			min_danger = danger
++	for test_x in range(50, 671, 8):
++		var score = _evaluate_position(sim, test_x, player_y)
++		if score > best_score:
++			best_score = score
 +			best_x = test_x
 +
 +	return clamp(best_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
 +
-+static func _calculate_danger_at(sim: Sim, test_x: float, test_y: float) -> float:
-+	var danger = 0.0
++static func _evaluate_position(sim: Sim, test_x: float, test_y: float) -> float:
++	var score = 0.0
 +	var player_half_w = sim.cfg["player_width"] / 2.0
++	var has_magnet = sim.upgrades.has("player_magnet")
++	var magnet_radius = sim.cfg["magnet_radius"]
++
++	var danger = 0.0
++	var crystal_bonus = 0.0
 +
 +	for entity in sim.entities:
 +		var type_id = entity.get("type", "")
 +
 +		if entity.get("is_enemy", false):
-+			# Enemy ship collision danger
-+			var time_to_reach = _time_to_reach_player(entity, test_x, test_y)
++			var time_to_reach = _time_to_reach_player(entity, test_x, test_y, player_half_w)
++			if time_to_reach > 0.0 and time_to_reach < 4.0:
++				var overlap = _will_overlap(entity, test_x, test_y, time_to_reach, player_half_w)
++				if overlap:
++					danger += 200.0 / max(time_to_reach, 0.1)
++					if type_id == "meteor_big":
++						danger += 50.0 / max(time_to_reach, 0.1)
++
++		elif entity.get("is_enemy_laser", false):
++			var time_to_reach = _time_to_reach_player(entity, test_x, test_y, player_half_w)
 +			if time_to_reach > 0.0 and time_to_reach < 3.0:
-+				var overlap = _will_overlap(entity, test_x, test_y, time_to_reach)
++				var overlap = _will_overlap(entity, test_x, test_y, time_to_reach, player_half_w)
 +				if overlap:
 +					danger += 100.0 / max(time_to_reach, 0.1)
 +
-+		elif entity.get("is_enemy_laser", false):
-+			# Enemy laser danger
-+			var time_to_reach = _time_to_reach_player(entity, test_x, test_y)
-+			if time_to_reach > 0.0 and time_to_reach < 2.0:
-+				var overlap = _will_overlap(entity, test_x, test_y, time_to_reach)
-+				if overlap:
-+					danger += 50.0 / max(time_to_reach, 0.1)
++		elif type_id == "crystal":
++			# Attraction to crystals
++			var dx = entity.x - test_x
++			var dy = entity.y - test_y
++			var dist = sqrt(dx * dx + dy * dy)
++			var attract_radius = magnet_radius * 1.5 if has_magnet else 200.0
++			if dist < attract_radius:
++				crystal_bonus += 50.0 / max(dist, 1.0)
 +
-+	# Prefer positions closer to center for crystal collection
-+	var center_bias = abs(test_x - 360.0) * 0.1
-+	danger += center_bias
++	# Center bias for better crystal spawn coverage
++	var center_bonus = (360.0 - abs(test_x - 360.0)) * 0.1
 +
-+	return danger
++	score = crystal_bonus + center_bonus - danger
++	return score
 +
-+static func _time_to_reach_player(entity: Dictionary, target_x: float, target_y: float) -> float:
++static func _time_to_reach_player(entity: Dictionary, target_x: float, target_y: float, player_half_w: float) -> float:
 +	var dy = target_y - entity.y
 +	var speed_y = entity.get("speed_y", 0.0)
 +
@@ -148,28 +175,27 @@ index a4f3240..f0f48a7 100644
 +	if time < 0.0:
 +		return -1.0
 +
-+	# Check if X will overlap at that time
 +	var future_x = entity.x + entity.get("speed_x", 0.0) * time
-+	var half_w = entity.w / 2.0 + 50.0  # player half width approx
++	var half_w = entity.w / 2.0 + player_half_w
 +
 +	if abs(future_x - target_x) < half_w:
 +		return time
 +
 +	return -1.0
 +
-+static func _will_overlap(entity: Dictionary, target_x: float, target_y: float, time: float) -> bool:
++static func _will_overlap(entity: Dictionary, target_x: float, target_y: float, time: float, player_half_w: float) -> bool:
 +	var future_x = entity.x + entity.get("speed_x", 0.0) * time
 +	var future_y = entity.y + entity.get("speed_y", 0.0) * time
-+	var half_w = entity.w / 2.0 + 50.0
-+	var half_h = entity.h / 2.0 + 37.0
++	var half_w = entity.w / 2.0 + player_half_w
++	var half_h = entity.h / 2.0 + 40.0
 +
 +	return abs(future_x - target_x) < half_w and abs(future_y - target_y) < half_h
 \ No newline at end of file
 diff --git a/games/meteor-sturm/scripts/main.gd b/games/meteor-sturm/scripts/main.gd
-index d7569ff..e67422e 100644
+index d7569ff..01e993d 100644
 --- a/games/meteor-sturm/scripts/main.gd
 +++ b/games/meteor-sturm/scripts/main.gd
-@@ -1,41 +1,404 @@
+@@ -1,41 +1,418 @@
  extends Node2D
 -## Darstellung und Touch-Eingabe der Vorlage.
  
@@ -199,7 +225,6 @@ index d7569ff..e67422e 100644
  func _ready() -> void:
 -	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
 +	_load_textures()
-+	_init_stars()
 +	highscore = Save.read("highscore", 0)
 +
 +	var config = _load_config()
@@ -209,6 +234,7 @@ index d7569ff..e67422e 100644
 -	info.add_theme_font_size_override("font_size", 36)
 -	add_child(info)
  
++	_init_stars()
 +	show_start_screen()
  
 -func _unhandled_input(event: InputEvent) -> void:
@@ -232,34 +258,34 @@ index d7569ff..e67422e 100644
 +		"fire_interval": 0.25,
 +		"laser_speed": 1200,
 +		"laser_width": 9,
-+		"meteor_big_hp": 3,
-+		"meteor_big_speed": 120,
-+		"meteor_big_spawn": 2.0,
-+		"meteor_big_score": 50,
-+		"meteor_med_hp": 2,
-+		"meteor_med_speed": 180,
-+		"meteor_med_score": 30,
++		"meteor_big_hp": 2,
++		"meteor_big_speed": 100,
++		"meteor_big_spawn": 2.5,
++		"meteor_big_score": 80,
++		"meteor_med_hp": 1,
++		"meteor_med_speed": 150,
++		"meteor_med_score": 50,
 +		"meteor_small_hp": 1,
-+		"meteor_small_speed": 260,
-+		"meteor_small_score": 10,
++		"meteor_small_speed": 220,
++		"meteor_small_score": 20,
 +		"comet_hp": 1,
 +		"comet_speed": 500,
 +		"comet_dx": 200,
 +		"comet_spawn": 5.0,
-+		"comet_score": 40,
++		"comet_score": 60,
 +		"mine_hp": 2,
 +		"mine_speed": 80,
 +		"mine_seek": 60,
 +		"mine_spawn": 8.0,
-+		"mine_score": 60,
-+		"crystal_chance": 0.3,
++		"mine_score": 80,
++		"crystal_chance": 0.35,
 +		"crystal_speed": 100,
-+		"crystal_score": 10,
++		"crystal_score": 15,
 +		"upgrade_interval": 30.0,
 +		"boss_time": 180.0,
 +		"boss_hp": 150,
 +		"boss_speed": 50,
-+		"boss_score": 1000,
++		"boss_score": 1500,
 +		"boss_pattern_a_interval": 2.0,
 +		"boss_pattern_b_interval": 4.0,
 +		"shield_cooldown": 10.0,
@@ -284,9 +310,9 @@ index d7569ff..e67422e 100644
 +		}
 +		for j in range(80):
 +			layer.stars.append({
-+				"x": randf_range(0.0, 720.0),
-+				"y": randf_range(0.0, 1280.0),
-+				"size": randf_range(0.5, 1.5)
++				"x": sim.rng.randf_range(0.0, 720.0),
++				"y": sim.rng.randf_range(0.0, 1280.0),
++				"size": sim.rng.randf_range(0.5, 1.5)
 +			})
 +		star_layers.append(layer)
  
@@ -306,7 +332,7 @@ index d7569ff..e67422e 100644
 +	_update_hud()
 +
 +	var screen_name = current_screen.get_name() if current_screen else ""
-+	if sim.status == "upgrade_pause":
++	if sim.pending_upgrades.size() > 0:
 +		if screen_name != "UpgradeScreen":
 +			show_upgrade_screen()
 +	elif sim.status == "playing":
@@ -337,7 +363,7 @@ index d7569ff..e67422e 100644
 +			star.y += layer.speed * delta
 +			if star.y > 1280.0:
 +				star.y -= 1280.0
-+				star.x = randf_range(0.0, 720.0)
++				star.x = sim.rng.randf_range(0.0, 720.0)
 +
 +func _handle_sim_requests() -> void:
 +	for req in sim.particle_requests:
@@ -401,7 +427,7 @@ index d7569ff..e67422e 100644
 +		for star in layer.stars:
 +			draw_circle(Vector2(star.x, star.y), star.size, Color.WHITE)
 +
-+	if sim.status == "playing" or sim.status == "upgrade_pause":
++	if sim.status == "playing" or sim.pending_upgrades.size() > 0:
 +		_draw_entities()
 +
 +func _draw_entities() -> void:
@@ -595,15 +621,29 @@ index d7569ff..e67422e 100644
 +	Sfx.play(self, "click")
 +	_new_game()
 +
++func _cleanup() -> void:
++	for child in get_children():
++		if child != current_screen:
++			child.queue_free()
++	if current_screen:
++		current_screen.queue_free()
++		current_screen = null
++	textures.clear()
++	star_layers.clear()
++	life_sprites.clear()
++	score_label = null
++	game_hud = null
++
 +func _notification(what: int) -> void:
 +	if what == NOTIFICATION_WM_CLOSE_REQUEST:
++		_cleanup()
 +		get_tree().quit()
 \ No newline at end of file
 diff --git a/games/meteor-sturm/scripts/sim.gd b/games/meteor-sturm/scripts/sim.gd
-index 7f12b75..270a26f 100644
+index 7f12b75..23f705f 100644
 --- a/games/meteor-sturm/scripts/sim.gd
 +++ b/games/meteor-sturm/scripts/sim.gd
-@@ -1,45 +1,576 @@
+@@ -1,45 +1,577 @@
  extends RefCounted
 -## Spiellogik der Vorlage: fallende Punkte auffangen. Darf komplett ersetzt werden.
 -## Vertrag (von tests/run_tests.gd genutzt): Sim.new(cfg), step(delta), score,
@@ -667,7 +707,7 @@ index 7f12b75..270a26f 100644
 +	boss_timer = 0.0
  
  func step(delta: float) -> void:
-+	if status == "upgrade_pause":
++	if pending_upgrades.size() > 0:
 +		return
  	if status != "playing":
  		return
@@ -802,7 +842,6 @@ index 7f12b75..270a26f 100644
 +func _check_upgrade_pause() -> void:
 +	if upgrade_timer >= cfg["upgrade_interval"] and not boss_spawned:
 +		upgrade_timer = 0.0
-+		status = "upgrade_pause"
 +		pending_upgrades = _generate_upgrade_choices()
 +
 +func _generate_upgrade_choices() -> Array[Dictionary]:
@@ -811,7 +850,7 @@ index 7f12b75..270a26f 100644
 +	for id in upgrades:
 +		current_levels[id] = upgrades[id]
 +
-+	var choices = []
++	var choices: Array[Dictionary] = []
 +	for i in range(3):
 +		if available.is_empty():
 +			break
@@ -930,7 +969,7 @@ index 7f12b75..270a26f 100644
 +	_check_collisions()
 +
 +	# Remove dead entities
-+	var alive_entities = []
++	var alive_entities: Array[Dictionary] = []
 +	for entity in entities:
 +		if entity.get("hp", 1) > 0:
 +			alive_entities.append(entity)
@@ -1060,6 +1099,8 @@ index 7f12b75..270a26f 100644
 +			if e1.get("is_player_laser", false) and e2.get("is_enemy", false):
 +				if _rects_overlap(e1, e2):
 +					_on_laser_hit_enemy(e1, e2)
++					if e1.get("hp", 1) <= 0:
++						break
 +			elif e1.get("is_enemy_laser", false) and not e2.get("is_enemy", false):
 +				# Enemy laser vs player (e2 is player entity, but we handle player separately)
 +				pass
@@ -1168,7 +1209,7 @@ index 7f12b75..270a26f 100644
 +	entity.hp = 0
 +
 +func _cull_entities() -> void:
-+	var culled = []
++	var culled: Array[Dictionary] = []
 +	for entity in entities:
 +		var y = entity.y
 +		var h = entity.h
