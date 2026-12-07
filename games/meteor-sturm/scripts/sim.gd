@@ -25,6 +25,10 @@ var upgrade_timer: float = 0.0
 var boss_timer: float = 0.0
 var boss_spawned: bool = false
 var boss_warned: bool = false
+var boss_entrance_timer: float = 0.0
+var boss_entrance_duration: float = 1.5
+var boss_entrance_start_y: float = -210.0
+var boss_entrance_end_y: float = 180.0
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var next_entity_id: int = 1
 var player_hit_this_frame: bool = false
@@ -270,21 +274,27 @@ func _spawn_boss() -> void:
 		"id": next_entity_id,
 		"type": "boss",
 		"x": 360.0,
-		"y": -84 * 2.5,
+		"y": boss_entrance_start_y,
 		"w": int(97 * 2.5),
 		"h": int(84 * 2.5),
 		"hp": cfg["boss_hp"],
 		"max_hp": cfg["boss_hp"],
-		"speed_y": cfg["boss_speed"],
+		"speed_y": 0.0,
 		"speed_x": 0.0,
 		"score": cfg["boss_score"],
 		"is_enemy": true,
 		"is_boss": true,
 		"pattern_timer": 0.0,
-		"current_pattern": "A"
+		"current_pattern": "A",
+		"entrance_timer": 0.0,
+		"entrance_duration": boss_entrance_duration,
+		"entrance_start_y": boss_entrance_start_y,
+		"entrance_end_y": boss_entrance_end_y,
+		"in_entrance": true
 	}
 	next_entity_id += 1
 	entities.append(entity)
+	boss_entrance_timer = 0.0
 
 func _update_auto_fire(delta: float) -> void:
 	var fire_interval = cfg["fire_interval"]
@@ -357,24 +367,37 @@ func _update_entity(entity: Dictionary, delta: float) -> void:
 		entity.speed_x = clamp(entity.speed_x, -entity.seek_speed, entity.seek_speed)
 
 	elif type_id == "boss":
-		entity.pattern_timer += delta
-		var pattern_a_interval = cfg["boss_pattern_a_interval"]
-		var pattern_b_interval = cfg["boss_pattern_b_interval"]
-
-		if entity.current_pattern == "A" and entity.pattern_timer >= pattern_a_interval:
-			entity.pattern_timer = 0.0
-			entity.current_pattern = "B"
-			_boss_fire_pattern_a(entity)
-		elif entity.current_pattern == "B" and entity.pattern_timer >= pattern_b_interval:
-			entity.pattern_timer = 0.0
-			entity.current_pattern = "A"
-			_boss_fire_pattern_b(entity)
-
-		# Boss moves down slowly then stops
-		if entity.y < 200.0:
-			entity.speed_y = cfg["boss_speed"]
+		if entity.get("in_entrance", false):
+			entity.entrance_timer += delta
+			var t = entity.entrance_timer / entity.entrance_duration
+			if t >= 1.0:
+				t = 1.0
+				entity.in_entrance = false
+				entity.y = entity.entrance_end_y
+				entity.speed_y = cfg["boss_speed"]
+				entity.pattern_timer = 0.0
+			else:
+				var eased = _ease_out_bounce(t)
+				entity.y = entity.entrance_start_y + (entity.entrance_end_y - entity.entrance_start_y) * eased
 		else:
-			entity.speed_y = 0.0
+			entity.pattern_timer += delta
+			var pattern_a_interval = cfg["boss_pattern_a_interval"]
+			var pattern_b_interval = cfg["boss_pattern_b_interval"]
+
+			if entity.current_pattern == "A" and entity.pattern_timer >= pattern_a_interval:
+				entity.pattern_timer = 0.0
+				entity.current_pattern = "B"
+				_boss_fire_pattern_a(entity)
+			elif entity.current_pattern == "B" and entity.pattern_timer >= pattern_b_interval:
+				entity.pattern_timer = 0.0
+				entity.current_pattern = "A"
+				_boss_fire_pattern_b(entity)
+
+			# Boss moves down slowly then stops
+			if entity.y < 200.0:
+				entity.speed_y = cfg["boss_speed"]
+			else:
+				entity.speed_y = 0.0
 
 	elif type_id == "crystal":
 		if upgrades.has("player_magnet"):
@@ -642,3 +665,18 @@ func apply_upgrade(index: int) -> void:
 
 func get_upgrade_choices() -> Array[Dictionary]:
 	return pending_upgrades
+
+func _ease_out_bounce(t: float) -> float:
+	var n1 = 7.5625
+	var d1 = 2.75
+	if t < 1.0 / d1:
+		return n1 * t * t
+	elif t < 2.0 / d1:
+		t -= 1.5 / d1
+		return n1 * t * t + 0.75
+	elif t < 2.5 / d1:
+		t -= 2.25 / d1
+		return n1 * t * t + 0.9375
+	else:
+		t -= 2.625 / d1
+		return n1 * t * t + 0.984375

@@ -213,25 +213,28 @@ func _update_boss_warning(delta: float) -> void:
 	var was_warning = boss_warning_timer > 0.0
 	var is_warning = sim.boss_warned and not sim.boss_spawned
 	var boss_low_hp = false
+	var boss_in_entrance = false
 
 	for entity in sim.entities:
 		if entity.get("is_boss", false):
 			var hp_ratio = entity.hp / entity.max_hp
 			if hp_ratio < 0.3:
 				boss_low_hp = true
+			if entity.get("in_entrance", false):
+				boss_in_entrance = true
 			break
 
-	if is_warning or boss_low_hp:
+	if is_warning or boss_low_hp or boss_in_entrance:
 		boss_warning_timer += delta
 	else:
 		boss_warning_timer = 0.0
 
-	if is_warning and not was_warning:
+	if (is_warning or boss_in_entrance) and not was_warning:
 		_show_boss_warning_label()
-	elif not is_warning and was_warning and not boss_low_hp:
+	elif not is_warning and not boss_in_entrance and was_warning and not boss_low_hp:
 		_hide_boss_warning_label()
 
-	if boss_warning_label and boss_warning_label.is_inside_tree() and boss_warning_timer > 1.5:
+	if boss_warning_label and boss_warning_label.is_inside_tree() and boss_warning_timer > 1.5 and not boss_in_entrance:
 		_hide_boss_warning_label()
 
 func _update_boss_warning_particles(delta: float) -> void:
