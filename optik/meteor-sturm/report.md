@@ -6,8 +6,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit dezenten Sternen oder Nebel aufwerten
-- Start-Button mit Schatten oder Verlauf hervorheben
+- Den doppelten Titeltext ("Meteor-Sturm" und "METEOR-STURM") zu einem einzigen Designelement zusammenfassen.
+- Den Start-Button mit einem leichten Schatten oder Verlauf versehen, um ihn als klickbares Element besser hervorzuheben.
 
 ## Laufendes Spiel
 
@@ -15,8 +15,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit mehr Sternen oder subtilen Nebelwolken für Tiefe
-- Meteore mit leichtem Schatten oder Kontur für bessere Abhebung vom Hintergrund
+- Das Spieler-Schiff am unteren Bildrand hebt sich schwach vom dunklen Hintergrund ab; ein leichter Glow-Effekt oder Kontur würde die Sichtbarkeit verbessern.
+- Die UI-Elemente oben (Text, Balken, Quadrate) sind stark über die Breite verteilt; eine kompaktere Gruppierung wirkt aufgeräumter.
 
 ## Pausenmenue
 
@@ -24,16 +24,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Kontrast des Texts "Punkte: 0" oben links erhoehen.
-- Button "Sound: Ein" optisch von den Aktions-Buttons abheben (z.B. andere Farbe oder Symbol).
+- Abstand zwischen den Buttons erhoehen
+- Konsistentere Button-Farben oder Icons hinzufuegen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Punkte: 0" oben links ist sehr schwach kontrastiert und kaum lesbar.
-- UI-Symbole oben rechts (Lautsprecher, Pause) sind am Bildrand abgeschnitten.
-- Text "Highscore" ist englisch, alle anderen Texte sind deutsch (sprachliche Inkonsistenz).
+- keine
 
 IDEEN:
-- "Punkte: 0" oben links entfernen oder Kontrast erhoehen.
-- "Highscore" ins Deutsche uebersetzen (z.B. "Rekord").
+- Button-Ecken abrunden
+- Leichter Textschatten fuer besseren Kontrast
