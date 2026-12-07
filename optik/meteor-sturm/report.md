@@ -3,37 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten.
+- Textzeile "Ziehen zum Steuern, Schiff schießt automatis" rechtsseitig abgeschnitten (Mitte des Bildschirms).
 
 IDEEN:
-- Anleitungstext umbrechen oder verkürzen, damit er vollständig lesbar ist.
-- Doppelte Titelanzeige ("Meteor-Sturm" und "METEOR-STURM") optisch abstimmen oder reduzieren.
+- Anleitungstext umbrechen oder Satz vervollständigen.
+- Einen der beiden doppelten Titel entfernen oder optisch unterscheiden.
 
 ## Laufendes Spiel
-
-FEHLER:
-- Oben mittig: Blaues Geschoss am oberen Bildrand abgeschnitten.
-- Oben rechts: Zwei Symbole ohne Beschriftung, Funktion unklar.
-
-IDEEN:
-- Hintergrundsterne in verschiedenen Größen für mehr Tiefe.
-- Meteoriten mit einfachem Glanz oder Schatten versehen.
-
-## Pausenmenue
 
 FEHLER:
 - keine
 
 IDEEN:
-- Text "Punkte: 0" oben links weisser machen fuer besseren Kontrast
-- Gruenen Button "Weiter" mit dezentem Schatten versehen fuer mehr Tiefe
+- Blaue Schuesse dicker oder leuchtender gestalten, damit sie besser sichtbar sind.
+- Meteoren einen einfachen Schatten oder Glanz-Effekt geben, um mehr Tiefe zu erzeugen.
+
+## Pausenmenue
+
+FEHLER:
+- keine
+IDEEN:
+- Kontrast des Textes "Punkte: 0" erhoehen
+- Hintergrund mit dezenten Sternen oder Nebel beleben
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren" ist doppelt hintereinander angezeigt (Mitte oben)
-- Text "Punkte: 0" oben links ist kontrastarm und schlecht lesbar (Oben links)
+- "Verloren" Text ist doppelt hintereinander angeordnet (zentriert, oberer Bereich).
+- Oben links steht "Punkte: 0" direkt am oberen Bildrand.
 
 IDEEN:
-- Den doppelten "Verloren"-Text entfernen
-- Den Kontrast des oberen Punktestands erhöhen
+- Nur ein einziges "Verloren" anzeigen.
+- Den redundanten Punktestand oben links entfernen.
