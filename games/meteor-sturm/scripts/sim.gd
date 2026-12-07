@@ -541,7 +541,14 @@ func _on_laser_hit_enemy(laser: Dictionary, enemy: Dictionary) -> void:
 		score += enemy.score
 		float_text_requests.append({"x": enemy.x, "y": enemy.y, "text": "+" + str(int(enemy.score))})
 		sound_requests.append({"name": "hit"})
-		particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "yellow", "count": 12, "duration": 0.4})
+
+		if enemy.type == "meteor_big" or enemy.type == "meteor_medium" or enemy.type == "meteor_small":
+			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "yellow", "count": 6, "duration": 0.4})
+			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "orange", "count": 6, "duration": 0.4})
+		elif enemy.type == "comet":
+			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "cyan", "count": 12, "duration": 0.4})
+		elif enemy.type == "mine":
+			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "red", "count": 12, "duration": 0.4})
 
 		if enemy.type == "meteor_big":
 			_spawn_meteor_at("meteor_medium", 43, 43, cfg["meteor_med_hp"], cfg["meteor_med_speed"], cfg["meteor_med_score"], enemy.x - 20.0, enemy.y)
@@ -556,7 +563,8 @@ func _on_laser_hit_enemy(laser: Dictionary, enemy: Dictionary) -> void:
 		elif enemy.type == "boss":
 			status = "won"
 			sound_requests.append({"name": "confirm"})
-			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "orange", "count": 50, "duration": 2.0})
+			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "orange", "count": 40, "duration": 3.0})
+			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "red", "count": 40, "duration": 3.0})
 
 		# Crystal drop chance
 		if enemy.type.begins_with("meteor_") and rng.randf_range(0.0, 1.0) < cfg["crystal_chance"]:
