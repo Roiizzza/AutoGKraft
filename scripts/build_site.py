@@ -48,13 +48,15 @@ def card(g):
         else f"{g['done']} von {g['total']} Aufgaben erledigt"
     if g["skipped"]:
         state += f", {g['skipped']} übersprungen"
+    report = f"https://github.com/{REPO}/blob/main/games/{gid}/OPTIK.md"
+    optik = f' · <a class="link" href="{report}">Optik-Bericht</a>' if (ROOT / "games" / gid / "OPTIK.md").exists() else ""
     changes = "".join(f"<li>{html.escape(line)}</li>" for line in g["log"])
     return f"""<article data-game="{gid}">{preview}<div class="live idle">…</div><h3>{html.escape(g["title"])}</h3>
 <p>{html.escape(g["description"])}</p>
 <progress value="{g["done"]}" max="{max(g["total"], 1)}"></progress><small class="count">{state}</small>
 <p>{play}
 <button class="second" data-feedback="{gid}">Feedback</button></p>
-<p><a class="link" href="https://github.com/{REPO}/blob/main/games/{gid}/BACKLOG.md">Aufgabenliste</a></p>
+<p><a class="link" href="https://github.com/{REPO}/blob/main/games/{gid}/BACKLOG.md">Aufgabenliste</a>{optik}</p>
 <details><summary>Letzte Änderungen</summary><ul>{changes}</ul></details></article>"""
 
 

@@ -14,6 +14,7 @@ func _initialize() -> void:
 	root.add_child(main)
 	await frames(10)
 	check_view()
+	await shot("1-start")
 
 	var start := find_button(["start", "spielen"])
 	if start == null:
@@ -33,6 +34,9 @@ func _initialize() -> void:
 		if snapshot() == started:
 			fail("nach 'Start' laeuft das Spiel nicht")
 
+	if OS.get_environment("SHOTS_DIR") != "":
+		await play(900)
+		await shot("2-spiel")
 	await check_pause()
 	for result in ["lost", "won"]:
 		await check_end(result)
@@ -50,6 +54,7 @@ func check_pause() -> void:
 	pause.pressed.emit()
 	await frames(5)
 	check_view()
+	await shot("3-pause")
 	var paused := snapshot()
 	await frames(60)
 	if snapshot() != paused:
@@ -72,6 +77,8 @@ func check_end(result: String) -> void:
 	sim.status = result
 	await frames(20)
 	check_view()
+	if result == "lost":
+		await shot("4-ende")
 	var again := find_button(["neu", "nochmal", "noch einmal"])
 	if again == null:
 		fail("am Spielende (%s) fehlt der Knopf 'Neu starten'" % result)
@@ -83,6 +90,28 @@ func check_end(result: String) -> void:
 		fail("'Neu starten' beginnt keine neue Runde")
 	if shaded():
 		fail("nach 'Neu starten' liegt noch eine dunkle Flaeche ueber dem Spiel")
+
+
+## Spielt mit dem Test-Bot weiter, damit auf dem Foto etwas los ist.
+func play(count: int) -> void:
+	var bot = load("res://scripts/bot.gd")
+	for i in count:
+		var sim = main.get("sim")
+		if sim == null or sim.status in ["won", "lost"]:
+			return
+		if bot != null:
+			bot.act(sim)
+		await process_frame
+
+
+func shot(name: String) -> void:
+	var folder := OS.get_environment("SHOTS_DIR")
+	if folder == "":
+		return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.resize(405, 720)
+	image.save_jpg(folder.path_join(name + ".jpg"), 0.8)
 
 
 func fail(message: String) -> void:

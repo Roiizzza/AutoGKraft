@@ -38,3 +38,7 @@ Aufgabe gehoeren. Neue Bedienfehler fuehren dazu, dass deine ganze Runde verworf
 - Pause (Knopf "II") haelt die Simulation an; der Knopf "Weiter" setzt sie fort.
 - Bei sim.status "won" oder "lost" erscheint ein Knopf "Neu starten", der eine neue Sim anlegt.
 - main.gd hat die Variable `sim`. Menues mit Ui.screen und Ui.menu_button bauen (siehe KIT.md).
+
+Optik: Gibt es .loop/optik.md, hat eine Bild-KI Bildschirmfotos deines Spiels geprueft. Lies den Bericht.
+Behebe klare FEHLER darin (auch zusaetzlich zur Aufgabe, wenn der Aufwand klein ist). Setze IDEEN nur um,
+wenn sie zu deiner Aufgabe passen. Die Bild-KI kann sich irren: pruefe jede Aussage am Code.

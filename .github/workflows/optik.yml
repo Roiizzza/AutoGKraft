@@ -1,0 +1,33 @@
+name: Optik pruefen
+
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: Ordnername des Spiels
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  optik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/godot
+      - env:
+          GAME: ${{ inputs.game }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          [[ "$GAME" =~ ^[a-z0-9-]+$ ]] || exit 1
+          bash scripts/optik.sh "games/$GAME"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: optik
+          path: .loop/
+          include-hidden-files: true

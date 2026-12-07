@@ -85,6 +85,15 @@ jobs:
       - name: OpenCode installieren
         if: steps.pick.outputs.game
         run: npm install -g opencode-ai@1.19.6
+      - name: Optik pruefen (Bild-KI)
+        if: steps.pick.outputs.game
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          GAME: games/${{ steps.pick.outputs.game }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          grep -q '^- \[ \] Planen:' "$GAME/BACKLOG.md" || bash scripts/optik.sh "$GAME"
       - name: Ausgangslage testen
         id: base
         if: steps.pick.outputs.game
@@ -216,6 +225,10 @@ jobs:
           for p in scripts data main.tscn BACKLOG.md PLAN.md game.json; do
             if [ -e "$GAME/$p" ]; then git add -A -- "$GAME/$p"; fi
           done
+          # Optik-Bericht nur mitnehmen, wenn sich auch am Spiel etwas geaendert hat.
+          if ! git diff --cached --quiet && [ -s .loop/optik.md ]; then
+            cp .loop/optik.md "$GAME/OPTIK.md" && git add "$GAME/OPTIK.md"
+          fi
           git diff --cached --binary --no-renames > .loop/change.patch
           if [ -s .loop/change.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v7
@@ -259,7 +272,7 @@ jobs:
           fi
           patch="$RUNNER_TEMP/change/change.patch"
           bad=$(git apply --numstat "$patch" | cut -f3 |
-            grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|game\.json$)" || true)
+            grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|OPTIK\.md$|game\.json$)" || true)
           if [ -n "$bad" ]; then echo "::error::Verbotene Dateien: $bad"; exit 1; fi
           if git apply --summary "$patch" | grep -q 'mode 120000'; then echo "::error::Symlink"; exit 1; fi
           git apply --index "$patch"
@@ -300,7 +313,7 @@ jobs:
           patch="$RUNNER_TEMP/change/change.patch"
           if [ -s "$patch" ] && [ -d "games/$GAME" ]; then
             bad=$(git apply --numstat "$patch" | cut -f3 |
-              grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|game\.json$)" || true)
+              grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|OPTIK\.md$|game\.json$)" || true)
             if [ -z "$bad" ] && ! git apply --summary "$patch" | grep -q 'mode 120000'; then
               cp "$patch" "games/$GAME/draft.patch"
             fi
