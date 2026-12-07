@@ -22,7 +22,10 @@ var star_layers: Array[Dictionary] = []
 var flame_frame: int = 0
 var flame_timer: float = 0.0
 var damaged_timer: float = 0.0
+var boss_warning_timer: float = 0.0
+var boss_warning_label: Label = null
 var is_bot_mode: bool = false
+var magnet_lines: Array[Dictionary] = []
 
 func _ready() -> void:
 	_load_textures()
@@ -127,6 +130,9 @@ func _process(delta: float) -> void:
 	_update_stars(delta)
 	_handle_sim_requests(delta)
 	_update_hud(delta)
+	_update_magnet_lines(delta)
+
+	_update_boss_warning(delta)
 
 	var screen_name = current_screen.get_name() if current_screen else ""
 	if sim.pending_upgrades.size() > 0:
@@ -153,6 +159,70 @@ func _update_flame(delta: float) -> void:
 func _update_damaged(delta: float) -> void:
 	if damaged_timer > 0.0:
 		damaged_timer -= delta
+
+func _update_magnet_lines(delta: float) -> void:
+	if not sim.upgrades.has("player_magnet"):
+		magnet_lines.clear()
+		return
+
+	var player_y = 1280.0 - 75.0
+	var radius = sim.cfg["magnet_radius"]
+
+	for line in magnet_lines:
+		line.timer -= delta
+
+	var new_lines: Array[Dictionary] = []
+	for line in magnet_lines:
+		if line.timer > 0.0:
+			new_lines.append(line)
+	magnet_lines = new_lines
+
+	for entity in sim.entities:
+		if entity.get("type") != "crystal":
+			continue
+		var dx = sim.player_x - entity.x
+		var dy = player_y - entity.y
+		var dist = sqrt(dx * dx + dy * dy)
+		if dist < radius and dist > 1.0:
+			magnet_lines.append({"x": entity.x, "y": entity.y, "timer": 0.1})
+
+func _update_boss_warning(delta: float) -> void:
+	var was_warning = boss_warning_timer > 0.0
+	var is_warning = sim.boss_warned and not sim.boss_spawned
+
+	if is_warning:
+		boss_warning_timer += delta
+	else:
+		boss_warning_timer = 0.0
+
+	if is_warning and not was_warning:
+		_show_boss_warning_label()
+	elif not is_warning and was_warning:
+		_hide_boss_warning_label()
+
+	if boss_warning_label and boss_warning_label.is_inside_tree() and boss_warning_timer > 1.5:
+		_hide_boss_warning_label()
+
+func _show_boss_warning_label() -> void:
+	if boss_warning_label and boss_warning_label.is_inside_tree():
+		return
+	var label = Label.new()
+	label.text = "WARNUNG: BOSS NAHERT SICH"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position = Vector2(360, 640)
+	label.add_theme_font_size_override("font_size", 48)
+	label.add_theme_color_override("font_color", Color.RED)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	label.z_index = 100
+	add_child(label)
+	boss_warning_label = label
+
+func _hide_boss_warning_label() -> void:
+	if boss_warning_label and boss_warning_label.is_inside_tree():
+		boss_warning_label.queue_free()
+		boss_warning_label = null
 
 func _update_stars(delta: float) -> void:
 	for layer in star_layers:
@@ -279,6 +349,8 @@ func _draw() -> void:
 	if sim.status == "playing" or sim.pending_upgrades.size() > 0:
 		_draw_entities()
 
+	_draw_boss_warning()
+
 	if sim.status == "playing":
 		_draw_upgrade_icons()
 
@@ -323,6 +395,21 @@ func _draw_entity(entity: Dictionary) -> void:
 	var pos = Vector2(entity["x"], entity["y"]) - size / 2.0
 	draw_texture_rect(tex, Rect2(pos, size), false)
 
+func _draw_boss_warning() -> void:
+	if boss_warning_timer <= 0.0:
+		return
+	if boss_warning_timer > 2.0:
+		return
+
+	var border_thickness = 4.0
+	var blink_on = fmod(boss_warning_timer, 2.0) < 1.0
+	if blink_on:
+		var color = Color(1.0, 0.0, 0.0, 0.8)
+		draw_rect(Rect2(0, 0, 720, border_thickness), color, true)
+		draw_rect(Rect2(0, 1280 - border_thickness, 720, border_thickness), color, true)
+		draw_rect(Rect2(0, 0, border_thickness, 1280), color, true)
+		draw_rect(Rect2(720 - border_thickness, 0, border_thickness, 1280), color, true)
+
 func _draw_player() -> void:
 	var player_tex = textures["player"]
 	var flame_tex = textures["flame"]
@@ -338,6 +425,10 @@ func _draw_player() -> void:
 	var flame_rect = Rect2(flame_frame * 14, 0, 14, 31)
 	draw_texture_rect_region(flame_tex, flame_rect, Rect2(flame_pos, flame_size))
 
+	if sim.upgrades.has("player_magnet"):
+		var magnet_color = Color(0.0, 1.0, 1.0, 0.15)
+		draw_circle(Vector2(sim.player_x, y), sim.cfg["magnet_radius"], magnet_color, false)
+
 	draw_texture_rect(player_tex, Rect2(pos, player_size), false)
 
 	if damaged_timer > 0.0:
@@ -347,6 +438,11 @@ func _draw_player() -> void:
 		var shield_size = Vector2(133, 108)
 		var shield_pos = Vector2(sim.player_x, y) - shield_size / 2.0
 		draw_texture_rect(shield_tex, Rect2(shield_pos, shield_size), false)
+
+	for line in magnet_lines:
+		var alpha = line.timer / 0.1
+		var line_color = Color(0.0, 1.0, 1.0, alpha * 0.5)
+		draw_line(Vector2(line.x, line.y), Vector2(sim.player_x, y), line_color, 1.5)
 
 func _draw_upgrade_icons() -> void:
 	var base_x = 720.0 - 30.0 - 4 * 40.0
@@ -442,6 +538,7 @@ func clear_screen() -> void:
 	if current_screen:
 		current_screen.queue_free()
 		current_screen = null
+	_hide_boss_warning_label()
 	score_label = null
 	life_sprites.clear()
 	life_hit_timers.clear()
