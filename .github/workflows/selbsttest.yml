@@ -20,20 +20,20 @@ jobs:
           NVIDIA_API_KEY: CANARY-4711
         run: bash scripts/sandbox.sh bash scripts/sandbox_probe.sh
       - name: Tests in der Box
-        run: bash scripts/sandbox.sh bash scripts/check_round.sh games/tower-defense false
+        run: bash scripts/sandbox.sh bash scripts/check_round.sh games/meteor-sturm false
       - name: Fotos in der Box
         env:
           SHOTS_DIR: ${{ github.workspace }}/.loop/shots
         run: |
-          bash scripts/sandbox.sh bash -c 'godot_run="$GODOT"; "$godot_run" --headless --path games/tower-defense --import >/dev/null 2>&1
-            xvfb-run -a -s "-screen 0 720x1280x24" "$godot_run" --path games/tower-defense --rendering-driver opengl3 \
+          bash scripts/sandbox.sh bash -c 'godot_run="$GODOT"; "$godot_run" --headless --path games/meteor-sturm --import >/dev/null 2>&1
+            xvfb-run -a -s "-screen 0 720x1280x24" "$godot_run" --path games/meteor-sturm --rendering-driver opengl3 \
               --audio-driver Dummy --fixed-fps 60 --script "$PWD/scripts/ui_test.gd" >/dev/null 2>&1'
           ls -l .loop/shots
           test -s .loop/shots/1-start.jpg
       - name: Nemotron benutzt den Testknopf
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-          AUTOGK_GAME: games/tower-defense
+          AUTOGK_GAME: games/meteor-sturm
         run: |
           npm install -g opencode-ai@1.19.6
           timeout 8m opencode run "Rufe genau einmal das Werkzeug testen auf. Antworte danach nur mit der Zeile, die mit ERGEBNIS beginnt." 2>&1 | tee out.txt

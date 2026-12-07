@@ -52,13 +52,13 @@ def open_tasks(game):
 
 
 def issue_game(issue):
-    """Zu welchem Spiel gehoert ein Issue? Ohne Kennung: Tower Defense."""
+    """Zu welchem Spiel gehoert ein Issue? Ohne Kennung: Meteor-Sturm."""
     title = issue["title"]
     new = NEW_PREFIX.match(title)
     if new:
         return slugify(new.group(1))
     tag = TAG.match(title)
-    return tag.group(1) if tag else "tower-defense"
+    return tag.group(1) if tag else "meteor-sturm"
 
 
 def create(game, issue):
