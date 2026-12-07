@@ -104,6 +104,18 @@
         + (state.skipped ? ', ' + state.skipped + ' übersprungen' : '');
     }));
 
+    // Warteschlange: Platz je offenem Spiel, Knopf zum Vorziehen.
+    const response = await fetch(RAW.replace('/games/', '/queue.txt'), { cache: 'no-cache' });
+    const listed = response.ok ? (await response.text()).split(/\s+/).filter(Boolean) : [];
+    const rank = id => (listed.includes(id) ? listed.indexOf(id) : 99);
+    const waiting = cards.map(c => c.dataset.game).filter(id => states[id].todo).sort((a, b) => rank(a) - rank(b));
+    for (const card of cards) {
+      const place = waiting.indexOf(card.dataset.game);
+      card.querySelector('.queue').textContent = place < 0 ? ''
+        : 'Platz ' + (place + 1) + ' in der Warteschlange';
+      card.querySelector('.first').hidden = place < 1;
+    }
+
     const all = (await api('/actions/workflows/loop.yml/runs?per_page=12', EVERY - 5000)).workflow_runs
       .filter(r => r.conclusion !== 'skipped')
       .map(r => ({ id: r.id, status: r.status, conclusion: r.conclusion,

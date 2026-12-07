@@ -9,6 +9,8 @@ import subprocess
 import zlib
 from pathlib import Path
 
+import warteschlange
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "web"
 TEMPLATE = ROOT / "scripts" / "site" / "index.html"
@@ -53,7 +55,9 @@ def card(g):
 <p>{html.escape(g["description"])}</p>
 <progress value="{g["done"]}" max="{max(g["total"], 1)}"></progress><small class="count">{state}</small>
 <p>{play}
-<button class="second" data-feedback="{gid}">Feedback</button></p>
+<button class="second" data-feedback="{gid}">Feedback</button>
+<a class="button second first" href="https://github.com/{REPO}/issues/new?title=Vorrang%3A%20{gid}&amp;body=Dieses%20Spiel%20als%20Naechstes%20bauen" hidden>&#11014; Als Nächstes bauen</a></p>
+<small class="queue"></small>
 <p><a class="link" href="https://github.com/{REPO}/blob/main/games/{gid}/BACKLOG.md">Aufgabenliste</a></p>
 <details><summary>Letzte Änderungen</summary><ul>{changes}</ul></details></article>"""
 
@@ -84,7 +88,8 @@ def icon(size):
 
 def main():
     games = [read_game(p.name) for p in (ROOT / "games").iterdir() if (p / "game.json").exists()]
-    games.sort(key=lambda g: g["changed"], reverse=True)
+    queue = warteschlange.order(ROOT)
+    games.sort(key=lambda g: queue.index(g["id"]) if g["id"] in queue else 99)
     OUT.mkdir(parents=True, exist_ok=True)
     values = {
         "REPO": REPO,

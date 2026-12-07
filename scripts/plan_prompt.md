@@ -41,3 +41,5 @@ Direkt nach dem spielbaren Kern steht in BACKLOG.md eine eigene Aufgabe "Spielge
 Steuerung, Effekte (Fx) und Sounds (Sfx) so abstimmen, dass sich jede Aktion gut anfuehlt.
 Erst spielbar und spassig, dann Menues und Verzierung.
 Gibt es schon eine PLAN.md, ueberarbeite und verbessere sie, statt neu anzufangen.
+
+Du hast das Werkzeug `testen`: pruefe damit am Ende deine Aenderungen und behebe, was es meldet.

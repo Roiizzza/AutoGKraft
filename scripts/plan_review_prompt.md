@@ -19,3 +19,5 @@ Technische Grenzen, an die sich jede Aufgabe halten muss:
 - tests/ ist unveraenderlich. Niemand kann das Spiel von Hand ausprobieren, bevor eine Aufgabe abgehakt wird.
 
 Wichtig: Jede Aufgabe wird nur uebernommen, wenn danach das ganze Spiel laeuft und alle Tests bestehen. Der spielbare Kern (sim.gd, bot.gd, main.gd, balance.json) ist deshalb EINE Aufgabe, und keine Aufgabe laesst das Spiel halb fertig zurueck.
+
+Du hast das Werkzeug `testen`: pruefe damit am Ende deine Aenderungen und behebe, was es meldet.

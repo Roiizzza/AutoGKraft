@@ -7,14 +7,16 @@ create   : python scripts/pick_game.py create <id> <issue-datei.json>
 import json
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
+
+import warteschlange
 
 ROOT = Path(__file__).resolve().parent.parent
 GAMES = ROOT / "games"
 NEW_PREFIX = re.compile(r"^\s*neues spiel\s*:\s*(.+)$", re.I)
 TAG = re.compile(r"^\s*\[([a-z0-9-]+)\]")
+VORRANG = re.compile(r"^\s*vorrang\s*:\s*([a-z0-9-]+)\s*$", re.I)
 
 
 def slugify(name):
@@ -25,12 +27,6 @@ def slugify(name):
 
 def open_tasks(game):
     return len(re.findall(r"^- \[ \]", (GAMES / game / "BACKLOG.md").read_text("utf-8"), re.M))
-
-
-def created(game):
-    out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%ct", "--", f"games/{game}/project.godot"],
-                         cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-    return int(out[-1]) if out else 0
 
 
 def issue_game(issue):
@@ -73,13 +69,18 @@ def pick(wanted):
     commands = {i["title"].strip().lower() for i in issues}
     issues = [i for i in issues
               if not i["title"].startswith("Chat") and i["title"].strip().lower() not in ("stopp", "weiter")]
+    first = [m.group(1) for i in issues if (m := VORRANG.match(i["title"]))]
+    issues = [i for i in issues if not VORRANG.match(i["title"])]
     games = sorted(p.name for p in GAMES.iterdir() if (p / "BACKLOG.md").exists())
     game, new, number = "", False, ""
     feedback_games = [issue_game(i) for i in sorted(issues, key=lambda i: i["number"])
                       if not NEW_PREFIX.match(i["title"]) and issue_game(i) in games]
     ideas = [i for i in sorted(issues, key=lambda i: i["number"])
              if NEW_PREFIX.match(i["title"]) and issue_game(i) and issue_game(i) not in games]
-    unfinished = [g for g in games if open_tasks(g)]
+    # Ein Spiel nach dem anderen, in der Reihenfolge der Warteschlange (Vorrang zuerst).
+    queue = warteschlange.order(ROOT)
+    queue.sort(key=lambda g: g not in first)
+    unfinished = [g for g in queue if open_tasks(g)]
     if "stopp" in commands and "weiter" not in commands:
         pass  # angehalten: kein Spiel waehlen
     elif wanted in games:
@@ -89,8 +90,7 @@ def pick(wanted):
     elif ideas:
         game, new, number = issue_game(ideas[0]), True, ideas[0]["number"]
     elif unfinished:
-        # Ein Spiel erst fertig bauen: das zuletzt begonnene zuerst.
-        game = max(unfinished, key=created)
+        game = unfinished[0]
     if new:
         create(game, next(i for i in issues if i["number"] == number))
     feedback = [i for i in issues if issue_game(i) == game]

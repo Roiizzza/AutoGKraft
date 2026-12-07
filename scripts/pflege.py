@@ -12,6 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import warteschlange
+
 ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "Roiizzza/AutoGKraft")
 OWNER = REPO.split("/")[0]
@@ -74,8 +76,30 @@ def stuck():
                f"https://github.com/{REPO}/actions", state="open")
 
 
+def priority():
+    """Issue "Vorrang: <spiel>" stellt das Spiel nach vorn."""
+    issues = json.loads(gh("issue", "list", "--state", "open", "--author", OWNER, "--limit", "50",
+                           "--json", "number,title"))
+    for issue in sorted(issues, key=lambda i: i["number"]):
+        wanted = re.match(r"^\s*vorrang\s*:\s*([a-z0-9-]+)\s*$", issue["title"], re.I)
+        if wanted:
+            warteschlange.move(wanted.group(1), front=True, root=ROOT)
+            gh("issue", "close", str(issue["number"]))
+
+
+def problems(folder):
+    """Fertig-Regel: Tests und Bedien-Test muessen sauber sein."""
+    result = subprocess.run(["bash", "scripts/sandbox.sh", "bash", "scripts/run_tests.sh", f"games/{folder.name}"],
+                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    found = [line for line in result.stdout.splitlines() if line.startswith(("UI-FEHLER", "FAIL"))]
+    if result.returncode and not found:
+        found = ["FAIL: Tests nicht bestanden"]
+    return list(dict.fromkeys(found))
+
+
 def care():
     resume()
+    priority()
     stuck()
     for folder, title, lines in games():
         for line in lines:
@@ -83,19 +107,32 @@ def care():
                 task = clean(line[5:])[:60]
                 notify(f"Uebersprungen: {title}: {task}",
                        f"Diese Aufgabe ist fuenfmal gescheitert und wird ausgelassen. Der Loop arbeitet weiter.")
+        parked = folder / "stall.json"
+        if parked.exists() and (date := json.loads(parked.read_text("utf-8")).get("parked")):
+            notify(f"Zurueckgestellt: {title} ({date})", "Acht Runden ohne erledigte Aufgabe. Das Spiel stellt "
+                   "sich hinten an, damit die anderen weiterkommen.")
         if count(lines, " ") or not count(lines, "x"):
             continue
+        found = problems(folder)
         done = sum("Verbesserungsrunde" in line for line in lines)
-        if done < ROUNDS:
-            with (folder / "BACKLOG.md").open("a", encoding="utf-8", newline="\n") as backlog:
-                backlog.write(
-                    f"\n- [ ] **Verbesserungsrunde {done + 1} von {ROUNDS}**: Pruefe das fertige Spiel kritisch "
-                    "(Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, "
-                    "kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese "
-                    "Zeile ab. In dieser Runde keinen Code aendern.\n")
+        if found and sum("**Qualitaet**" in line for line in lines) < 2:
+            add_task(folder, f"**Qualitaet**: Behebe diese Befunde der Pruefung: {clean('; '.join(found))[:600]}")
+        elif done < ROUNDS:
+            add_task(folder, f"**Verbesserungsrunde {done + 1} von {ROUNDS}**: Pruefe das fertige Spiel kritisch "
+                     "(Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, "
+                     "kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese "
+                     "Zeile ab. In dieser Runde keinen Code aendern.")
+        elif found:
+            notify(f"Bitte ansehen: {title}", "Alle Aufgaben sind durch, aber die Pruefung findet noch: "
+                   + clean("; ".join(found))[:600])
         else:
-            notify(f"Fertig: {title}", f"Alle Aufgaben und {ROUNDS} Verbesserungsrunden sind durch. "
-                   f"Jetzt spielen: https://{OWNER.lower()}.github.io/{REPO.split('/')[1]}/{folder.name}/")
+            notify(f"Fertig: {title}", f"Alle Aufgaben und {ROUNDS} Verbesserungsrunden sind durch, die Pruefung "
+                   f"ist sauber. Jetzt spielen: https://{OWNER.lower()}.github.io/{REPO.split('/')[1]}/{folder.name}/")
+
+
+def add_task(folder, task):
+    with (folder / "BACKLOG.md").open("a", encoding="utf-8", newline="\n") as backlog:
+        backlog.write(f"\n- [ ] {task}\n")
 
 
 def report():

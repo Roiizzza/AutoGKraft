@@ -114,13 +114,16 @@ jobs:
           prefix=""
           if grep -q '^- \[ \] Planen:' "$GAME/BACKLOG.md"; then planning=true; prefix="plan_"; fi
           echo "planning=$planning" >> "$GITHUB_OUTPUT"
+          echo "AUTOGK_PLANNING=$planning" >> "$GITHUB_ENV"
           echo "task=$(grep -m1 '^- \[ \] ' "$GAME/BACKLOG.md" | tr -d '\r')" >> "$GITHUB_OUTPUT"
           draft=""
           # Bedienfehler, die der gespeicherte Stand schon hat, sperren die Runde nicht.
-          bash scripts/run_tests.sh "$GAME" 2>&1 | grep '^UI-FEHLER' > .loop/ui_baseline || true
+          bash scripts/sandbox.sh bash scripts/run_tests.sh "$GAME" 2>&1 | grep '^UI-FEHLER' > .loop/ui_baseline || true
           echo "UI_BASELINE=$GITHUB_WORKSPACE/.loop/ui_baseline" >> "$GITHUB_ENV"
+          # Fuer Nemotrons Testknopf (.opencode/tool/testen.js).
+          echo "AUTOGK_GAME=$GAME" >> "$GITHUB_ENV"
           if [ -s "$GAME/draft.patch" ] && git apply "$GAME/draft.patch"; then draft=true; fi
-          bash scripts/run_tests.sh "$GAME" > .loop/tests.txt 2>&1 || true
+          bash scripts/sandbox.sh bash scripts/run_tests.sh "$GAME" > .loop/tests.txt 2>&1 || true
           sed "s|{GAME}|$GAME|g" "scripts/${prefix:-agent_}prompt.md" > .loop/agent.md
           sed "s|{GAME}|$GAME|g" "scripts/${prefix}review_prompt.md" > .loop/review.md
           sed "s|{GAME}|$GAME|g" scripts/repair_prompt.md > .loop/repair.md
@@ -148,8 +151,8 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          git checkout -- opencode.json scripts "$GAME/tests"
-          bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
+          git checkout -- opencode.json .opencode scripts "$GAME/tests"
+          bash scripts/sandbox.sh bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
       - name: Nemotron kontrolliert (1)
         id: check1
         if: steps.pick.outputs.game
@@ -169,8 +172,8 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          git checkout -- opencode.json scripts "$GAME/tests"
-          bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
+          git checkout -- opencode.json .opencode scripts "$GAME/tests"
+          bash scripts/sandbox.sh bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
       - name: Nemotron kontrolliert (2)
         id: check2
         if: steps.pick.outputs.game
@@ -199,8 +202,8 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          git checkout -- opencode.json scripts "$GAME/tests"
-          bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
+          git checkout -- opencode.json .opencode scripts "$GAME/tests"
+          bash scripts/sandbox.sh bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
       - name: Nemotron repariert
         if: steps.test3.outcome == 'failure'
         env:
@@ -219,8 +222,8 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          git checkout -- opencode.json scripts "$GAME/tests"
-          bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
+          git checkout -- opencode.json .opencode scripts "$GAME/tests"
+          bash scripts/sandbox.sh bash scripts/check_round.sh "$GAME" "$PLANNING" 2>&1 | tee .loop/tests.txt
       - name: Aenderung verpacken
         id: patch
         if: steps.pick.outputs.game
@@ -319,6 +322,7 @@ jobs:
       - env:
           GAME: ${{ needs.agent.outputs.game }}
           TASK: ${{ needs.agent.outputs.task }}
+          PASSED: ${{ needs.agent.outputs.passed }}
         run: |
           [[ "$GAME" =~ ^[a-z0-9-]+$ ]] || exit 1
           patch="$RUNNER_TEMP/change/change.patch"
@@ -331,7 +335,7 @@ jobs:
           fi
           python3 scripts/progress.py "$GAME" "$TASK"
           bash scripts/save_optik.sh "$RUNNER_TEMP/optik" "$GAME"
-          git add -A games
+          git add -A games queue.txt
           if [ -d optik ]; then git add -A optik; fi
           if ! git diff --cached --quiet; then
             git config user.name "nemotron-loop"
@@ -362,12 +366,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+      - uses: ./.github/actions/godot
       - env:
           GH_TOKEN: ${{ github.token }}
           AGENT_RESULT: ${{ needs.agent.result }}
         run: |
           python3 scripts/pflege.py pflege
-          git add -A games
+          git add -A games queue.txt
           if ! git diff --cached --quiet; then
             git config user.name "nemotron-loop"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

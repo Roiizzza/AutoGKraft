@@ -42,3 +42,7 @@ Aufgabe gehoeren. Neue Bedienfehler fuehren dazu, dass deine ganze Runde verworf
 Optik: Gibt es .loop/optik.md, hat eine Bild-KI Bildschirmfotos deines Spiels geprueft. Lies den Bericht.
 Behebe klare FEHLER darin (auch zusaetzlich zur Aufgabe, wenn der Aufwand klein ist). Setze IDEEN nur um,
 wenn sie zu deiner Aufgabe passen. Die Bild-KI kann sich irren: pruefe jede Aussage am Code.
+
+WICHTIG, dein Werkzeug `testen`: Du programmierst nicht mehr blind. Rufe `testen` auf, nachdem du eine Datei
+fertig geschrieben hast, und behebe die gemeldeten Fehler sofort. Arbeite in kleinen Schritten: schreiben,
+testen, korrigieren. Hoere erst auf, wenn `testen` "ERGEBNIS: BESTANDEN" meldet. Dann hake die Aufgabe ab.
