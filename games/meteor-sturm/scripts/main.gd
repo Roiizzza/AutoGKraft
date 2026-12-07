@@ -38,6 +38,7 @@ var wave_progress_bar: Control
 func _ready() -> void:
 	_load_textures()
 	highscore = Save.read("highscore", 0)
+	Sfx.muted = Save.read("muted", false)
 
 	var config = _load_config()
 	sim = Sim.new(config, false)
@@ -767,6 +768,7 @@ func _resume_game() -> void:
 
 func _toggle_mute(btn: Button) -> void:
 	Sfx.muted = not Sfx.muted
+	Save.store("muted", Sfx.muted)
 	btn.text = "Sound: Aus" if Sfx.muted else "Sound: Ein"
 
 func show_upgrade_screen() -> void:
