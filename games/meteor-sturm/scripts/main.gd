@@ -33,6 +33,7 @@ var countdown_index: int = 0
 var in_countdown: bool = false
 var countdown_timer: float = 0.0
 var countdown_scale: float = 1.0
+var wave_progress_bar: Control
 
 func _ready() -> void:
 	_load_textures()
@@ -422,6 +423,9 @@ func _draw() -> void:
 	if sim.status == "playing" or in_countdown:
 		_draw_upgrade_icons()
 
+	if sim.status == "playing" or in_countdown:
+		_draw_wave_progress_bar()
+
 func _draw_entities() -> void:
 	for entity in sim.entities:
 		if entity["type"] == "crystal":
@@ -490,6 +494,38 @@ func _draw_boss_warning() -> void:
 		draw_rect(Rect2(0, 1280 - border_thickness, 720, border_thickness), color, true)
 		draw_rect(Rect2(0, 0, border_thickness, 1280), color, true)
 		draw_rect(Rect2(720 - border_thickness, 0, border_thickness, 1280), color, true)
+
+func _draw_wave_progress_bar() -> void:
+	if not sim:
+		return
+	var boss_time = sim.cfg["boss_time"]
+	var progress = clamp(sim.game_time / boss_time, 0.0, 1.0)
+	
+	var bar_x = 160.0
+	var bar_y = 12.0
+	var bar_w = 400.0
+	var bar_h = 16.0
+	
+	# Background with boss area marked in red (last 15% of the bar)
+	var boss_area_ratio = 0.85  # Boss phase starts at 85% of the time (153s), full bar is 180s
+	var boss_area_x = bar_x + bar_w * boss_area_ratio
+	var boss_area_w = bar_w * (1.0 - boss_area_ratio)
+	
+	# Normal background (gray)
+	draw_rect(Rect2(bar_x, bar_y, boss_area_x - bar_x, bar_h), Color(0.3, 0.3, 0.3, 0.8), true)
+	# Boss area background (red tint)
+	draw_rect(Rect2(boss_area_x, bar_y, boss_area_w, bar_h), Color(0.5, 0.1, 0.1, 0.8), true)
+	
+	# Progress fill (gray to green gradient based on progress)
+	var fill_w = bar_w * progress
+	var fill_color = Color(0.5, 0.5, 0.5).lerp(Color(0.0, 1.0, 0.0), progress)
+	draw_rect(Rect2(bar_x, bar_y, fill_w, bar_h), fill_color, true)
+	
+	# Border
+	draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color(1.0, 1.0, 1.0, 0.5), false)
+	
+	# Boss marker line at 180s (end of bar)
+	draw_rect(Rect2(bar_x + bar_w - 2, bar_y, 2, bar_h), Color(1.0, 0.0, 0.0, 1.0), true)
 
 func _draw_player() -> void:
 	var player_tex = textures["player"]
@@ -585,6 +621,7 @@ func clear_screen() -> void:
 	shield_icon = null
 	shield_cooldown_timer = 0.0
 	upgrade_icon_types.clear()
+	wave_progress_bar = null
 	game_hud = null
 
 func show_start_screen() -> void:
@@ -683,6 +720,12 @@ func show_game_hud() -> void:
 		shield_icon.visible = false
 
 	_create_upgrade_icons()
+
+	wave_progress_bar = Control.new()
+	wave_progress_bar.name = "WaveProgressBar"
+	wave_progress_bar.position = Vector2(160, 12)
+	wave_progress_bar.set_custom_minimum_size(Vector2(400, 16))
+	game_hud.add_child(wave_progress_bar)
 
 	Ui.button(game_hud, "II", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
 

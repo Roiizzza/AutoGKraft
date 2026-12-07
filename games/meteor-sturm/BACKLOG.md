@@ -53,6 +53,6 @@
 - [x] **25. Tastatur-Steuerung (Desktop-Test)** — Links/Rechts Pfeil oder A/D bewegt Schiff (800px/s). Escape = Pause. **Erledigt, wenn**: Spiel bar auf PC testbar ohne Touch.
 - [x] **26. Kristall pulsiert** — Kristalle zeichnen: Scale 1.0↔1.15 per Sinus (2Hz), Alpha 0.8↔1.0. Auffälliger ohne Partikel-Spam. **Erledigt, wenn**: Kristalle "rufen" sichtbar nach Sammeln.
 - [x] **27. Boss-Entrance-Animation** — Boss fährt von y=-210 auf y=180 in 1.5s (Ease-Out-Bounce). Währenddessen "WARNUNG" Label bleibt. **Erledigt, wenn**: Boss-Auftritt fühlt sich episch an, nicht pop-in.
-- [ ] **28. Wellen-Fortschrittsbalken im HUD** — Oben mittig: Balken 0–180s (grau→grün), Boss-Bereich rot markiert. Aktualisiert pro Frame. **Erledigt, wenn**: Spieler sieht, wann Boss kommt, Spannung steigt.
+- [x] **28. Wellen-Fortschrittsbalken im HUD** — Oben mittig: Balken 0–180s (grau→grün), Boss-Bereich rot markiert. Aktualisiert pro Frame. **Erledigt, wenn**: Spieler sieht, wann Boss kommt, Spannung steigt.
 - [ ] **29. Sound-Einstellung wird gespeichert** — Save.store("muted", Sfx.muted) beim Toggle. _ready liest Wert. **Erledigt, wenn**: Stummschaltung über Neustart hinaus erhalten.
 - [ ] **30. Upgrade-Icon Tooltip bei Hover** — Maus/Finger auf Upgrade-Icon im HUD: kleines Label mit Name + Level (24pt, 1.5s). **Erledigt, wenn**: Spieler erkennt Build ohne Upgrade-Menü zu öffnen.
