@@ -646,7 +646,7 @@ func show_upgrade_screen() -> void:
 		var y = 300 + i * 220
 		var btn = Ui.button(screen, choice["name"], Rect2(110, y, 500, 180), "blue")
 		btn.pressed.connect(sim.apply_upgrade.bind(i))
-		btn.pressed.connect(func(): Sfx.play(self, "confirm"))
+		btn.pressed.connect(func(): _on_upgrade_button_pressed(btn, choice))
 
 		var icon_tex = textures.get(choice["icon"])
 		if icon_tex:
@@ -657,6 +657,26 @@ func show_upgrade_screen() -> void:
 			btn.add_child(icon)
 
 		Ui.label(btn, choice["desc"], Vector2(120, 90), 24).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+func _on_upgrade_button_pressed(btn: Button, choice: Dictionary) -> void:
+	var tween = btn.create_tween()
+	tween.tween_property(btn, "scale", Vector2(1.05, 1.05), 0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	
+	var icon_color = _get_upgrade_icon_color(choice["icon"])
+	Fx.burst(self, Vector2(btn.position.x + 250, btn.position.y + 90), icon_color, 8)
+	
+	Sfx.play(self, "powerup")
+
+func _get_upgrade_icon_color(icon_name: String) -> Color:
+	match icon_name:
+		"powerup_bolt":
+			return Color.YELLOW
+		"powerup_shield":
+			return Color.CYAN
+		"powerup_star":
+			return Color(1.0, 0.8, 0.0)
+	return Color.WHITE
 
 func show_end_screen(is_win: bool) -> void:
 	clear_screen()

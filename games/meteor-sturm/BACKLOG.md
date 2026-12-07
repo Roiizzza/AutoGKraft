@@ -41,7 +41,7 @@
 - [x] **15. Upgrade-Status im HUD anzeigen** — Neben Schild-Icon kleine Icons für aktive Upgrades: Doppelschuss (2 Laser), Spread (3 Strahlen), Durchschlag (Pfeil durch Kreis), Feuerrate (Uhr), Magnet (U-Ring). Grau wenn nicht aktiv, farbig wenn aktiv. **Erledigt, wenn**: Spieler sieht auf einen Blick seinen Build.
 - [x] **16. Boss-Warnung visuell** — 2s vor Boss-Spawn: roter Bildschirmrand (4px, 0.5Hz blinken) + Label "WARNUNG: BOSS NAHERT SICH" (48pt, rot, mittig, 1.5s). **Erledigt, wenn**: Warnung nicht nur hörbar, sondern unübersehbar.
 - [x] **17. Magnet-Effekt sichtbar** — Wenn upgrades.magnet: leichter Ring (Radius 150px, cyan, Alpha 0.15) um Schiff zeichnen. Bei Anziehung: dünne Linie Kristall→Schiff für 0.1s. **Erledigt, wenn**: Magnet-Radius und Zug-Effekt klar erkennbar.
-- [ ] **18. Upgrade-Auswahl juice** — Button drückt: Scale 1.0→1.05 (0.05s) + Fx.burst (Icon-Farbe, 8 P) + Sfx.powerup. **Erledigt, wenn**: Wahl fühlt sich belohnend an.
+- [x] **18. Upgrade-Auswahl juice** — Button drückt: Scale 1.0→1.05 (0.05s) + Fx.burst (Icon-Farbe, 8 P) + Sfx.powerup. **Erledigt, wenn**: Wahl fühlt sich belohnend an.
 - [ ] **19. "Bereit?"-Countdown beim Start** — Nach Start-Button: 3, 2, 1, LOS! (je 0.7s, 60pt, mittig, Scale-Tween 1.2→1.0). Sim bleibt "menu" bis "LOS!". **Erledigt, wenn**: Spieler nicht kalt ins Geschehen geworfen wird.
 - [ ] **20. Stummschaltung im Pause-Menü** — PauseScreen: Checkbox/Button "Sound: Ein/Aus" toggelt Sfx.muted. Zustand wird nicht gespeichert (nur Session). **Erledigt, wenn**: Lautlos spielen per Tap möglich.
 - [ ] **21. Boss-Lebensbalken Warnphase** — Bei Boss HP < 30%: Balken blinkt rot (0.3Hz), Partikel (orange, 5 P/s) aus Boss. **Erledigt, wenn**: Endphase dramatisch spürbar.
