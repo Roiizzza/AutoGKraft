@@ -6,16 +6,19 @@ FEHLER:
 - keine
 
 IDEEN:
-- Die doppelte Titelzeile ("Meteor-Sturm" und "METEOR-STURM") ist redundant und sollte vereinheitlicht werden.
-- Der dunkle Hintergrund wirkt leer; dezenten Sternenstaub oder Weltraum-Effekte hinzufügen.
+- Den doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") zusammenfassen
+- Den dunklen Hintergrund mit mehr Sternen oder einem subtilen Nebel aufwerten
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Leere Kaestchen (gelbe Quadrate ohne Inhalt) oben rechts.
+- Fehlende Anzeige (kein Timer fuer Upgrades oder Boss sichtbar).
+- Unklares UI-Element (rotes Block-Ende der Leiste) oben links.
+
 IDEEN:
-- Schuss-Linien mit Leuchteffekt (Glow) versehen, um sie dynamischer wirken zu lassen
-- Meteoriten mit dezentem Schatten oder Umrandung für bessere Abhebung vom Hintergrund
+- Kontrast der blauen Schuss-Streifen erhoehen.
+- Text "+25.0" mit Kontur versehen fuer bessere Lesbarkeit.
 
 ## Pausenmenue
 
@@ -23,13 +26,13 @@ FEHLER:
 - keine
 
 IDEEN:
-- Titel "Pause" mit leichter Schattenwirkung versehen.
-- Buttons mit subtiler 3D-Wirkung oder Schatten fuer mehr Tiefe.
+- Buttons mit abgerundeten Ecken und leichterem Schatten für bessere Tiefe/Haptik
+- "Sound"-Button optisch von den Aktions-Buttons abheben (z.B. andere Farbe), da es ein Toggle ist
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
 IDEEN:
-- Button "Neu starten" mit abgerundeten Ecken gestalten
-- Hintergrund mit dezenten Sternen oder Nebel-Effekten beleben
+- Button "Neu starten" mit Schatten oder Rahmen versehen, um Klickbarkeit zu signalisieren.
+- Statistiktexte mit leichtem Schatten oder hinterlegtem Balken für bessere Abhebung vom Hintergrund.
