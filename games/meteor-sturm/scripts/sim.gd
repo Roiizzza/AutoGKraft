@@ -573,14 +573,17 @@ func _cull_entities() -> void:
 	for entity in entities:
 		var y = entity.y
 		var h = entity.h
-		if y < -h - 200.0 or y > 1280.0 + h + 200.0:
+		if y < -h - 200.0 or y > 1400.0:
 			continue
 		if entity.get("type") == "laser_player" and y < -100.0:
 			continue
-		if entity.get("type") == "laser_enemy" and y > 1280.0 + 100.0:
+		if entity.get("type") == "laser_enemy" and y > 1400.0:
 			continue
 		culled.append(entity)
 	entities = culled
+	
+	if entities.size() > 500:
+		entities = entities.slice(-500)
 
 func _check_win_loss() -> void:
 	if status == "won" or status == "lost":
