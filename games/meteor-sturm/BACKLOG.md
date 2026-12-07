@@ -45,3 +45,5 @@
 - [x] **19. "Bereit?"-Countdown beim Start** — Nach Start-Button: 3, 2, 1, LOS! (je 0.7s, 60pt, mittig, Scale-Tween 1.2→1.0). Sim bleibt "menu" bis "LOS!". **Erledigt, wenn**: Spieler nicht kalt ins Geschehen geworfen wird.
 - [x] **20. Stummschaltung im Pause-Menü** — PauseScreen: Checkbox/Button "Sound: Ein/Aus" toggelt Sfx.muted. Zustand wird nicht gespeichert (nur Session). **Erledigt, wenn**: Lautlos spielen per Tap möglich.
 - [x] **21. Boss-Lebensbalken Warnphase** — Bei Boss HP < 30%: Balken blinkt rot (0.3Hz), Partikel (orange, 5 P/s) aus Boss. **Erledigt, wenn**: Endphase dramatisch spürbar.
+
+- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
