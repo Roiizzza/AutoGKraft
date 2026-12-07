@@ -61,7 +61,7 @@
 
 - [x] **31. StartScreen-Hintergrund aufwerten** — Hintergrund-Sterne (3 Layer Parallax) auch auf Startbildschirm zeichnen, dezenter Nebel-Effekt (große, transparente Kreise, langsamer Scroll). **Erledigt, wenn**: Startbildschirm wirkt lebendig, nicht statisch.
 - [x] **32. Spiel-Hintergrund vertiefen** — 4. Sternen-Layer (sehr langsam, 5px/s, größere Sterne 2px) + gelegentliche Nebelwolken (große Alpha-Kreise, 30px/s). **Erledigt, wenn**: Tiefe im Spiel spürbar stärker, 60fps gehalten.
-- [ ] **33. Meteor-Schatten für Abhebung** — Meteoriten: dunklen Schatten (Ellipse, Alpha 0.3, y+15px) unter Sprite zeichnen. **Erledigt, wenn**: Meteoriten heben sich klar vom Hintergrund ab, auch bei schnellem Scrollen.
+- [x] **33. Meteor-Schatten für Abhebung** — Meteoriten: dunklen Schatten (Ellipse, Alpha 0.3, y+15px) unter Sprite zeichnen. **Erledigt, wenn**: Meteoriten heben sich klar vom Hintergrund ab, auch bei schnellem Scrollen.
 - [ ] **34. PauseScreen: Sound-Button hervorheben** — "Sound: Ein/Aus" Button andere Farbe (grey) oder mit Lautsprecher-Symbol (Text: "🔊 Ein"/"🔇 Aus"). **Erledigt, wenn**: Sound-Button optisch klar von "Weiter"/"Neu starten" unterscheidbar.
 - [ ] **35. Upgrade-Menü: Icon-Vielfalt** — Aktuell alle Upgrades bis auf Schild/Magnet nutzen powerup_bolt. Unterschiedliche Icons: Doppelschuss=powerup_bolt, Spread=powerup_star, Pierce=powerup_bolt (rot), Feuerrate=powerup_star (grün). **Erledigt, wenn**: Upgrades auf einen Blick unterscheidbar.
 - [ ] **36. Partikel-Farben verfeinern** — Meteor-Hit: gelb→orange Gradient. Kometen-Hit: cyan. Minen-Hit: rot. Boss-Explosion: mehr Partikel (80), länger (3s), Farbverlauf orange→rot. **Erledigt, wenn**: Jeder Gegnertyp fühlt sich beim Treffer einzigartig an.

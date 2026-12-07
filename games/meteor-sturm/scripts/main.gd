@@ -528,6 +528,13 @@ func _draw_entity(entity: Dictionary) -> void:
 
 	var size = Vector2(entity["w"], entity["h"]) * scale
 	var pos = Vector2(entity["x"], entity["y"]) - size / 2.0
+
+	# Draw shadow for meteorites (ellipse, alpha 0.3, y+15px offset)
+	if entity["type"] == "meteor_big" or entity["type"] == "meteor_medium" or entity["type"] == "meteor_small":
+		var shadow_w = size.x * 0.7
+		var shadow_h = size.y * 0.25
+		draw_ellipse(Vector2(entity["x"], entity["y"] + 15.0), shadow_w / 2.0, shadow_h / 2.0, Color(0.0, 0.0, 0.0, 0.3))
+
 	draw_texture_rect(tex, Rect2(pos, size), false, Color(1.0, 1.0, 1.0, alpha))
 
 func _draw_boss_warning() -> void:
