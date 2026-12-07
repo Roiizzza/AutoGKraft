@@ -26,56 +26,58 @@ func _ready() -> void:
 
 	var config = _load_config()
 	sim = Sim.new(config)
+	sim.status = "menu"
 
 	_init_stars()
 	show_start_screen()
 
 func _load_config() -> Dictionary:
-	var file = FileAccess.open("user://balance.json", FileAccess.READ)
+	var file = FileAccess.open("res://data/balance.json", FileAccess.READ)
 	if file:
-		var json = JSON.parse_string(file.get_as_text())
+		var text = file.get_as_text()
 		file.close()
-		if not json.error:
-			return json.value
+		var parsed = JSON.parse_string(text)
+		if parsed:
+			return parsed
 	return {
 		"lives": 3,
 		"player_speed": 800,
 		"player_width": 99,
-		"fire_interval": 0.25,
+		"fire_interval": 0.12,
 		"laser_speed": 1200,
 		"laser_width": 9,
-		"meteor_big_hp": 2,
-		"meteor_big_speed": 90,
-		"meteor_big_spawn": 2.8,
-		"meteor_big_score": 80,
-		"meteor_med_hp": 1,
-		"meteor_med_speed": 130,
-		"meteor_med_score": 50,
+		"meteor_big_hp": 3,
+		"meteor_big_speed": 50,
+		"meteor_big_spawn": 2.0,
+		"meteor_big_score": 100,
+		"meteor_med_hp": 2,
+		"meteor_med_speed": 70,
+		"meteor_med_score": 70,
 		"meteor_small_hp": 1,
-		"meteor_small_speed": 200,
-		"meteor_small_score": 20,
+		"meteor_small_speed": 100,
+		"meteor_small_score": 35,
 		"comet_hp": 1,
-		"comet_speed": 450,
-		"comet_dx": 180,
-		"comet_spawn": 5.5,
-		"comet_score": 60,
+		"comet_speed": 250,
+		"comet_dx": 100,
+		"comet_spawn": 8.0,
+		"comet_score": 80,
 		"mine_hp": 2,
-		"mine_speed": 70,
-		"mine_seek": 50,
-		"mine_spawn": 9.0,
-		"mine_score": 80,
-		"crystal_chance": 0.4,
-		"crystal_speed": 100,
-		"crystal_score": 20,
-		"upgrade_interval": 30.0,
+		"mine_speed": 40,
+		"mine_seek": 30,
+		"mine_spawn": 12.0,
+		"mine_score": 100,
+		"crystal_chance": 0.5,
+		"crystal_speed": 80,
+		"crystal_score": 25,
+		"upgrade_interval": 20.0,
 		"boss_time": 180.0,
-		"boss_hp": 140,
-		"boss_speed": 50,
-		"boss_score": 1500,
-		"boss_pattern_a_interval": 2.2,
-		"boss_pattern_b_interval": 4.5,
+		"boss_hp": 100,
+		"boss_speed": 30,
+		"boss_score": 3000,
+		"boss_pattern_a_interval": 3.0,
+		"boss_pattern_b_interval": 6.0,
 		"shield_cooldown": 8.0,
-		"magnet_radius": 150.0
+		"magnet_radius": 180.0
 	}
 
 func _load_textures() -> void:
@@ -290,23 +292,25 @@ func clear_screen() -> void:
 
 func show_start_screen() -> void:
 	clear_screen()
-	var screen = Ui.screen(self, "StartScreen")
+	var screen = Ui.screen(self, "Meteor-Sturm")
 	screen.name = "StartScreen"
 	current_screen = screen
 
 	Ui.label(screen, "METEOR-STURM", Vector2(360, 200), 64).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Ui.label(screen, "Ziehen zum Steuern, Schiff schießt automatisch", Vector2(360, 320), 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.button(screen, "Start", Rect2(160, 900, 400, 96), "green").pressed.connect(_start_game.bind())
+	Ui.menu_button(screen, "Start", "green").pressed.connect(_start_game.bind())
 	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 1100), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _start_game() -> void:
 	Sfx.play(self, "click")
 	clear_screen()
 	_new_game()
+	sim.status = "playing"
 
 func _new_game() -> void:
 	var config = _load_config()
 	sim = Sim.new(config)
+	sim.status = "menu"
 	show_game_hud()
 
 func show_game_hud() -> void:
@@ -328,11 +332,11 @@ func show_game_hud() -> void:
 			game_hud.add_child(sprite)
 			life_sprites.append(sprite)
 
-	Ui.button(game_hud, "⏸", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
+	Ui.button(game_hud, "II", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
 
 func show_pause_screen() -> void:
 	Sfx.play(self, "click")
-	var screen = Ui.screen(self, "PauseScreen")
+	var screen = Ui.screen(self, "Pause")
 	screen.name = "PauseScreen"
 	current_screen = screen
 
@@ -344,7 +348,7 @@ func _resume_game() -> void:
 
 func show_upgrade_screen() -> void:
 	clear_screen()
-	var screen = Ui.screen(self, "UpgradeScreen")
+	var screen = Ui.screen(self, "Upgrade wählen")
 	screen.name = "UpgradeScreen"
 	current_screen = screen
 
@@ -369,7 +373,7 @@ func show_upgrade_screen() -> void:
 
 func show_win_screen() -> void:
 	clear_screen()
-	var screen = Ui.screen(self, "WinScreen")
+	var screen = Ui.screen(self, "Gewonnen!")
 	screen.name = "WinScreen"
 	current_screen = screen
 
@@ -377,7 +381,7 @@ func show_win_screen() -> void:
 	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Ui.label(screen, "Highscore: " + str(max(highscore, sim.score)), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	Ui.button(screen, "Neu starten", Rect2(160, 900, 400, 96), "green").pressed.connect(_restart_game)
+	Ui.menu_button(screen, "Neu starten", "green").pressed.connect(_restart_game)
 
 	if sim.score > highscore:
 		highscore = sim.score
@@ -385,7 +389,7 @@ func show_win_screen() -> void:
 
 func show_lose_screen() -> void:
 	clear_screen()
-	var screen = Ui.screen(self, "LoseScreen")
+	var screen = Ui.screen(self, "Verloren")
 	screen.name = "LoseScreen"
 	current_screen = screen
 
@@ -393,11 +397,12 @@ func show_lose_screen() -> void:
 	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	Ui.button(screen, "Neu starten", Rect2(160, 900, 400, 96), "red").pressed.connect(_restart_game)
+	Ui.menu_button(screen, "Neu starten", "red").pressed.connect(_restart_game)
 
 func _restart_game() -> void:
 	Sfx.play(self, "click")
 	_new_game()
+	sim.status = "playing"
 
 func _cleanup() -> void:
 	for child in get_children():
