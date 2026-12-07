@@ -3,35 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- Abgeschnittener Text rechts ("...automatis") in der Anleitung unter dem Titel.
+- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Rand abgeschnitten (Mitte des Bildschirms).
 
 IDEEN:
-- Zeilenumbruch im Anleitungstext einfügen, damit der Satz vollständig sichtbar ist.
-- Abstand zwischen den beiden Titelzeilen vergrößern für klarere visuelle Trennung.
+- Textzeile umbrechen oder verkürzen, damit nichts abgeschnitten wird.
+- Doppelten Titel "Meteor-Sturm" / "METEOR-STURM" optisch zusammenfassen oder einen entfernen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Überlappende Meteore oben rechts.
+
 IDEEN:
-- Laserstrahlen etwas dicker oder heller gestalten für bessere Sichtbarkeit
-- Meteoren einen subtilen Schatten oder Glanz verleihen für mehr Raumeindruck
+- Leuchteffekt für die blauen Schüsse hinzufügen.
+- Konturen oder Schatten bei den Meteoren für bessere Abgrenzung.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
 IDEEN:
-- Hintergrund wirkt sehr leer; dezente Sterne oder Nebel-Effekt hinzufügen.
-- Oben rechts sind die Bedien-Icons klein und kontrastarm; größer oder heller gestalten.
+- Kontrast von "Punkte: 0" oben links erhoehen
+- Gruenen Button "Weiter" mit Schatten oder Abrundung optisch aufwerten
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren!" erscheint zweimal direkt untereinander (Bildmitte)
-- Kleiner grauer Text "Punkte: 0" oben links sichtbar (obere linke Ecke)
-- UI-Icons (Lautsprecher, Pause) über dem Game-Over-Bildschirm sichtbar (obere rechte Ecke)
+- "Verloren!" erscheint zweimal direkt hintereinander (Zentrum oben).
+- Oben links ist ein verblasster Spielstand "Punkte: 0" sichtbar, der nicht zum Endbildschirm passt (Oben links).
 
 IDEEN:
-- Den doppelten "Verloren!"-Text entfernen
-- Oben rechts befindliche Spiel-Icons während des Endbildschirms ausblenden
+- Den doppelten "Verloren!"-Text entfernen.
+- Den oberen Spielstand "Punkte: 0" im Game-Over-Screen ausblenden.
