@@ -3,35 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- Textzeile "Ziehen zum Steuern, Schiff schießt automatis" rechtsseitig abgeschnitten (Mitte des Bildschirms).
-
+- Text "Ziehen zum Steuern, Schiff schießt automatis" rechts abgeschnitten (Mitte, unter Titel)
 IDEEN:
-- Anleitungstext umbrechen oder Satz vervollständigen.
-- Einen der beiden doppelten Titel entfernen oder optisch unterscheiden.
+- Anleitungstext umbrechen oder verkürzen, damit nichts abgeschnitten wird
+- Doppelten Titel entfernen oder optisch zusammenfassen
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
-
 IDEEN:
-- Blaue Schuesse dicker oder leuchtender gestalten, damit sie besser sichtbar sind.
-- Meteoren einen einfachen Schatten oder Glanz-Effekt geben, um mehr Tiefe zu erzeugen.
+- Meteore mit einfacher Schattierung versehen, damit sie räumlicher wirken
+- Die blauen Schuss-Streifen mit einem leichten Leuchteffekt oder etwas mehr Breite versehen
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Kontrast des Textes "Punkte: 0" erhoehen
-- Hintergrund mit dezenten Sternen oder Nebel beleben
+- Text "Punkte: 0" oben links weißer machen für besseren Kontrast
+- Gruenen "Weiter"-Button mit dezentem Schatten oder Rahmen hervorheben
 
 ## Spielende (verloren)
 
 FEHLER:
-- "Verloren" Text ist doppelt hintereinander angeordnet (zentriert, oberer Bereich).
-- Oben links steht "Punkte: 0" direkt am oberen Bildrand.
+- Text "Verloren!" erscheint doppelt hintereinander (Mitte).
+- Oben links ist "Punkte: 0" klein und grau sichtbar.
+- Oben rechts sind UI-Icons (Pfeile, Pause) teilweise abgeschnitten sichtbar.
 
 IDEEN:
-- Nur ein einziges "Verloren" anzeigen.
-- Den redundanten Punktestand oben links entfernen.
+- Den doppelten "Verloren!"-Text entfernen.
+- Den Button "Neu starten" optisch hervorheben (z. B. durch Schatten oder Rahmen).
