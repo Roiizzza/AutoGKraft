@@ -3,35 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Rand abgeschnitten (Mitte des Bildschirms).
+- Text "Ziehen zum Steuern, Schiff schießt automatis" rechts abgeschnitten (Mitte des Bildschirms)
 
 IDEEN:
-- Textzeile umbrechen oder verkürzen, damit nichts abgeschnitten wird.
-- Doppelten Titel "Meteor-Sturm" / "METEOR-STURM" optisch zusammenfassen oder einen entfernen.
+- Text vollständig anzeigen oder umbrechen
+- Doppelten Titel (Meteor-Sturm / METEOR-STURM) optisch abstimmen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Überlappende Meteore oben rechts.
+- keine
 
 IDEEN:
-- Leuchteffekt für die blauen Schüsse hinzufügen.
-- Konturen oder Schatten bei den Meteoren für bessere Abgrenzung.
+- Leichter Glow oder Kontur für den Text "Punkte: 0" zur besseren Lesbarkeit
+- Subtiler Schatten oder Umrandung für die Asteroiden zur besseren Abhebung vom Hintergrund
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Kontrast von "Punkte: 0" oben links erhoehen
-- Gruenen Button "Weiter" mit Schatten oder Abrundung optisch aufwerten
+- Kontrast von "Punkte: 0" erhoehen (aktuell grau auf dunklem Grund)
+- Hintergrund hinter dem Menue leicht abdunkeln, um den Fokus zu staerken
 
 ## Spielende (verloren)
 
 FEHLER:
-- "Verloren!" erscheint zweimal direkt hintereinander (Zentrum oben).
-- Oben links ist ein verblasster Spielstand "Punkte: 0" sichtbar, der nicht zum Endbildschirm passt (Oben links).
+- "Verloren!" erscheint zweimal direkt hintereinander (zentriert).
+- Oben links "Punkte: 0" ist sehr klein und kaum lesbar.
+- Oben rechts ein graues, unklares Kästchen sichtbar.
 
 IDEEN:
 - Den doppelten "Verloren!"-Text entfernen.
-- Den oberen Spielstand "Punkte: 0" im Game-Over-Screen ausblenden.
+- Den "Neu starten"-Button mit abgerundeten Ecken oder Schatten versehen.
