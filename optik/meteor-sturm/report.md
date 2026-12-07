@@ -3,11 +3,11 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten (Mitte unter Titel)
+- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten.
 
 IDEEN:
-- Textzeile umbrechen oder verkleinern, damit "automatisch" vollständig lesbar ist
-- Start-Button leicht abrunden für moderneren Look
+- Anleitungstext umbrechen oder verkleinern, damit nichts abgeschnitten wird.
+- Doppelten Titel "Meteor-Sturm" und "METEOR-STURM" optisch abstimmen oder einen entfernen.
 
 ## Laufendes Spiel
 
@@ -15,26 +15,24 @@ FEHLER:
 - keine
 
 IDEEN:
-- Meteore mit einfachem Schatten oder Glanz versehen, um Tiefe zu erzeugen.
-- Blaue Schuss-Linien mit einem leichten Leucht-Schweif versehen, um Bewegung besser sichtbar zu machen.
+- Meteoriten mit leichtem Schatten oder Kontur versehen für mehr räumliche Tiefe.
+- Die blauen Schusslinien etwas breiter oder leuchtender gestalten, damit sie besser auffallen.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: "Punkte: 0" hat geringen Kontrast und ist schwer lesbar.
-- Oben rechts: Die beiden kleinen Icons sind unlesbar und zu klein.
+- keine
 
 IDEEN:
-- Kontrast des Punktestands erhöhen.
-- Icons oben rechts vergrößern oder klarer gestalten.
+- Text "Punkte: 0" oben links weisser machen fuer besseren Kontrast.
+- Gruenen "Weiter"-Button mit einem leichten Schatten oder Rand hervorheben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren" erscheint doppelt hintereinander in der Bildmitte.
-- Oben rechts sind Bedien-Icons am oberen Bildrand abgeschnitten.
-- Oben links ist die Spielanzeige "Punkte: 0" noch sichtbar (HUD nicht ausgeblendet).
+- Text "Verloren" ist doppelt hintereinander angeordnet (Bildmitte).
+- UI-Icons oben rechts sind am Bildrand abgeschnitten.
 
 IDEEN:
-- Den doppelten "Verloren"-Text entfernen.
-- Das HUD im Game-Over-Bildschirm ausblenden.
+- Den doppelten Titeltext entfernen und nur einmal groß zentriert anzeigen.
+- Den Button "Neu starten" mit einem dezenten Schatten oder Rahmen hervorheben.
