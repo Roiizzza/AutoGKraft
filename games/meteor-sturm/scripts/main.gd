@@ -25,7 +25,7 @@ func _ready() -> void:
 	highscore = Save.read("highscore", 0)
 
 	var config = _load_config()
-	sim = Sim.new(config)
+	sim = Sim.new(config, false)
 	sim.status = "menu"
 
 	_init_stars()
@@ -309,7 +309,7 @@ func _start_game() -> void:
 
 func _new_game() -> void:
 	var config = _load_config()
-	sim = Sim.new(config)
+	sim = Sim.new(config, false)
 	sim.status = "menu"
 	show_game_hud()
 
@@ -336,6 +336,7 @@ func show_game_hud() -> void:
 
 func show_pause_screen() -> void:
 	Sfx.play(self, "click")
+	sim.status = "paused"
 	var screen = Ui.screen(self, "Pause")
 	screen.name = "PauseScreen"
 	current_screen = screen
@@ -344,6 +345,7 @@ func show_pause_screen() -> void:
 
 func _resume_game() -> void:
 	Sfx.play(self, "back")
+	sim.status = "playing"
 	show_game_hud()
 
 func show_upgrade_screen() -> void:

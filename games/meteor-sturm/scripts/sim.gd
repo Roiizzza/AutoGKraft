@@ -35,12 +35,14 @@ var particle_requests: Array[Dictionary] = []
 var sound_requests: Array[String] = []
 var float_text_requests: Array[Dictionary] = []
 var screen_shake_requests: Array[float] = []
+var headless: bool = false
 
 var player_hitbox_w: float = 60.0
 var player_hitbox_h: float = 50.0
 var player_y: float = 1280.0 - 75.0 + 37.5
+var bot_state: Dictionary = {}
 
-func _init(config: Dictionary) -> void:
+func _init(config: Dictionary, headless_mode: bool = true) -> void:
 	cfg = config
 	rng.seed = 1
 	lives = cfg["lives"]
@@ -51,6 +53,8 @@ func _init(config: Dictionary) -> void:
 	player_hitbox_h = 50.0
 	upgrade_timer = 0.0
 	boss_timer = 0.0
+	headless = headless_mode
+	bot_state = {"last_target_x": 360.0, "target_change_timer": 0.0}
 
 func step(delta: float) -> void:
 	if pending_upgrades.size() > 0:
@@ -61,8 +65,12 @@ func step(delta: float) -> void:
 	delta = min(delta, 0.05)
 
 	_update_timers(delta)
-	_spawn_waves(delta)
+	
 	_check_upgrade_pause()
+	if pending_upgrades.size() > 0:
+		return
+	
+	_spawn_waves(delta)
 	_check_boss_spawn()
 
 	player_x = move_toward(player_x, target_x, cfg["player_speed"] * delta)
@@ -177,6 +185,8 @@ func _check_upgrade_pause() -> void:
 	if upgrade_timer >= cfg["upgrade_interval"] and not boss_spawned:
 		upgrade_timer = 0.0
 		pending_upgrades = _generate_upgrade_choices()
+		if pending_upgrades.size() > 0 and not headless:
+			status = "upgrade_pause"
 
 func _generate_upgrade_choices() -> Array[Dictionary]:
 	var available = UPGRADE_IDS.duplicate()
@@ -528,6 +538,7 @@ func _on_player_hit(entity: Dictionary) -> void:
 		shield_active = false
 		shield_cooldown_timer = cfg["shield_cooldown"]
 		sound_requests.append("shield_down")
+		player_hit_this_frame = true
 		entity.hp = 0
 		return
 
