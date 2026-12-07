@@ -461,12 +461,17 @@ func _draw_entity(entity: Dictionary) -> void:
 		return
 
 	var scale = 1.0
+	var alpha = 1.0
 	if entity["type"] == "boss":
 		scale = 2.5
+	elif entity["type"] == "crystal":
+		var t = sim.game_time
+		scale = 1.075 + 0.075 * sin(t * 4.0 * PI)
+		alpha = 0.9 + 0.1 * sin(t * 4.0 * PI)
 
 	var size = Vector2(entity["w"], entity["h"]) * scale
 	var pos = Vector2(entity["x"], entity["y"]) - size / 2.0
-	draw_texture_rect(tex, Rect2(pos, size), false)
+	draw_texture_rect(tex, Rect2(pos, size), false, Color(1.0, 1.0, 1.0, alpha))
 
 func _draw_boss_warning() -> void:
 	if boss_warning_timer <= 0.0:
