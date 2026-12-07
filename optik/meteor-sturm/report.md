@@ -6,35 +6,34 @@ FEHLER:
 - Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten.
 
 IDEEN:
-- Anleitungstext umbrechen oder verkürzen, damit er vollständig sichtbar ist.
-- Den doppelten Titel "METEOR-STURM" entfernen oder optisch vom ersten Titel unterscheiden.
+- Anleitungstext umbrechen oder verkleinern, damit das Wort vollständig lesbar ist.
+- Doppelten Titel "Meteor-Sturm" und "METEOR-STURM" optisch unterscheiden oder einen entfernen.
 
 ## Laufendes Spiel
-
-FEHLER:
-- Asteroid oben rechts ist am oberen und rechten Bildrand abgeschnitten.
-- Zwei blaue Pfeile oben rechts ueberlappen den Asteroiden.
-
-IDEEN:
-- Laserstrahlen mit einem leichten Glow-Effekt versehen.
-- Raumschiff unten durch einen dezenten Schatten vom Hintergrund abheben.
-
-## Pausenmenue
 
 FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht abdunkeln, um das Pausenmenü stärker hervorzuheben.
-- Button "Weiter" mit einem leichten Schatten oder Verlauf versehen für mehr Tiefe.
+- Sterne im Hintergrund in unterschiedlichen Größen für mehr räumliche Tiefe
+- Text "Punkte: 0" mit dezentem Schatten oder Umrandung hervorheben
+
+## Pausenmenue
+
+FEHLER:
+- Text "Punkte: 0" oben links: geringer Kontrast, schwer lesbar
+- Icons oben rechts: zu klein und unlesbar
+
+IDEEN:
+- "Punkte: 0" in Weiß statt Hellgrau für bessere Lesbarkeit
+- Button "Weiter" mit Schatten oder Rand optisch hervorheben
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren" erscheint doppelt hintereinander in der Bildmitte.
-- Oben links ist ein verblasster Text "Punkte: 35" sichtbar.
-- Oben rechts sind Spielsteuerungs-Icons (Pfeile, Pause) sichtbar, die nicht zum Game-Over-Screen passen.
+- "Verloren" erscheint zweimal direkt untereinander (Bildmitte).
+- "Punkte: 0" oben links ist sehr klein und schlecht lesbar.
 
 IDEEN:
-- Den doppelten Text "Verloren" entfernen.
-- Spielsteuerungs-Icons oben rechts auf dem Game-Over-Screen ausblenden.
+- Den doppelten "Verloren"-Text entfernen.
+- Den redundanten Score-Text oben links vom Game-Over-Screen entfernen.
