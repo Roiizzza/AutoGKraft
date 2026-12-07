@@ -505,63 +505,22 @@ func _draw_player() -> void:
 
 func _draw_upgrade_icons() -> void:
 	var base_x = 720.0 - 30.0 - 4 * 40.0
-	var icon_size = 24.0
+	var icon_size = 28.0
 	var spacing = 40.0
 	for i in range(upgrade_icon_types.size()):
 		var data = upgrade_icon_types[i]
 		var type_id = data["id"]
+		var icon_name = data["icon"]
 		var color = data["color"]
 		var is_active = sim.upgrades.has(type_id)
 		var draw_color = color if is_active else Color(0.5, 0.5, 0.5)
 		var center = Vector2(base_x - i * spacing, 30.0 + icon_size / 2.0)
 		
-		match type_id:
-			"player_double_shot":
-				_draw_double_shot_icon(center, icon_size, draw_color)
-			"player_spread":
-				_draw_spread_icon(center, icon_size, draw_color)
-			"player_pierce":
-				_draw_pierce_icon(center, icon_size, draw_color)
-			"player_fire_rate":
-				_draw_fire_rate_icon(center, icon_size, draw_color)
-			"player_magnet":
-				_draw_magnet_icon(center, icon_size, draw_color)
-
-func _draw_double_shot_icon(center: Vector2, size: float, color: Color) -> void:
-	var half = size / 2.0
-	var w = size * 0.3
-	draw_rect(Rect2(center.x - half + 4, center.y - half + 2, w, size - 4), color, true)
-	draw_rect(Rect2(center.x + half - w - 4, center.y - half + 2, w, size - 4), color, true)
-
-func _draw_spread_icon(center: Vector2, size: float, color: Color) -> void:
-	var half = size / 2.0
-	var length = size - 4
-	draw_line(center, Vector2(center.x - half + 4, center.y - half + 2), color, 2.0)
-	draw_line(center, Vector2(center.x, center.y - half + 2), color, 2.0)
-	draw_line(center, Vector2(center.x + half - 4, center.y - half + 2), color, 2.0)
-
-func _draw_pierce_icon(center: Vector2, size: float, color: Color) -> void:
-	var half = size / 2.0
-	var r = half - 2
-	draw_circle(center, r, color, false)
-	draw_line(Vector2(center.x - half + 2, center.y + half - 2), Vector2(center.x + half - 2, center.y - half + 2), color, 2.0)
-
-func _draw_fire_rate_icon(center: Vector2, size: float, color: Color) -> void:
-	var half = size / 2.0
-	var r = half - 2
-	draw_circle(center, r, color, false)
-	draw_line(center, Vector2(center.x, center.y - half + 2), color, 2.0)
-	draw_line(center, Vector2(center.x + half - 4, center.y + half / 2.0), color, 2.0)
-
-func _draw_magnet_icon(center: Vector2, size: float, color: Color) -> void:
-	var half = size / 2.0
-	var r = half - 2
-	var points: Array[Vector2] = []
-	for i in range(19):
-		var angle = -PI / 2 + i * (3 * PI / 2) / 18.0
-		points.append(Vector2(center.x + cos(angle) * r, center.y + sin(angle) * r))
-	draw_polyline(points, color, 2.0)
-	draw_line(Vector2(center.x, center.y - r), Vector2(center.x, center.y - r - 4), color, 2.0)
+		var tex = textures.get(icon_name)
+		if tex:
+			var size = Vector2(icon_size, icon_size)
+			var pos = center - size / 2.0
+			draw_texture_rect(tex, Rect2(pos, size), false, draw_color)
 
 func _update_hud(delta: float) -> void:
 	if score_label and score_label.is_inside_tree():
@@ -612,8 +571,16 @@ func show_start_screen() -> void:
 	screen.name = "StartScreen"
 	current_screen = screen
 
-	Ui.label(screen, "METEOR-STURM", Vector2(360, 200), 64).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Ziehen zum Steuern, Schiff schießt automatisch", Vector2(360, 320), 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "METEOR-STURM", Vector2(360, 150), 64).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var hint_label = Label.new()
+	hint_label.text = "Ziehen zum Steuern,\nSchiff schießt automatisch"
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint_label.add_theme_font_size_override("font_size", 28)
+	hint_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	hint_label.add_theme_constant_override("outline_size", 6)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	screen.add_child(hint_label)
 	var start_btn = Ui.menu_button(screen, "Start", "green")
 	start_btn.pressed.connect(_start_game.bind())
 	start_btn.pressed.connect(func(): Sfx.play(self, "back"))
@@ -700,11 +667,11 @@ func show_game_hud() -> void:
 func _create_upgrade_icons() -> void:
 	upgrade_icon_types.clear()
 	var upgrade_data = [
-		{"id": "player_double_shot", "color": Color.YELLOW},
-		{"id": "player_spread", "color": Color.CYAN},
-		{"id": "player_pierce", "color": Color(1.0, 0.5, 0.0)},
-		{"id": "player_fire_rate", "color": Color.GREEN},
-		{"id": "player_magnet", "color": Color.CYAN},
+		{"id": "player_double_shot", "icon": "powerup_bolt", "color": Color.YELLOW},
+		{"id": "player_spread", "icon": "powerup_bolt", "color": Color.CYAN},
+		{"id": "player_pierce", "icon": "powerup_bolt", "color": Color(1.0, 0.5, 0.0)},
+		{"id": "player_fire_rate", "icon": "powerup_bolt", "color": Color.GREEN},
+		{"id": "player_magnet", "icon": "powerup_star", "color": Color.CYAN},
 	]
 	for data in upgrade_data:
 		upgrade_icon_types.append(data)
@@ -719,6 +686,10 @@ func show_pause_screen() -> void:
 	var resume_btn = Ui.menu_button(screen, "Weiter", "green")
 	resume_btn.pressed.connect(_resume_game)
 	resume_btn.pressed.connect(func(): Sfx.play(self, "back"))
+
+	var restart_btn = Ui.menu_button(screen, "Neu starten", "yellow")
+	restart_btn.pressed.connect(_restart_game)
+	restart_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
 	var mute_text = "Sound: Aus" if Sfx.muted else "Sound: Ein"
 	var mute_btn = Ui.menu_button(screen, mute_text, "yellow")
@@ -783,21 +754,21 @@ func show_end_screen(is_win: bool) -> void:
 	clear_screen()
 	var title = "Gewonnen!" if is_win else "Verloren!"
 	var btn_color = "green" if is_win else "red"
-	var screen = Ui.screen(self, title)
+	var screen = Ui.screen(self, "")
 	screen.name = "EndScreen"
 	current_screen = screen
 
-	Ui.label(screen, title, Vector2(360, 200), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 300), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, title, Vector2(360, 100), 72).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 200), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var hs = max(highscore, sim.score) if is_win else highscore
-	Ui.label(screen, "Highscore: " + str(hs), Vector2(360, 370), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Highscore: " + str(hs), Vector2(360, 270), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var minutes = int(sim.game_time) / 60
 	var seconds = int(sim.game_time) % 60
 	var time_str = str(minutes) + ":" + str(seconds).pad_zeros(2)
-	Ui.label(screen, "Zeit: " + time_str, Vector2(360, 440), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Upgrades: " + str(sim.upgrades_taken), Vector2(360, 490), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.label(screen, "Kristalle: " + str(sim.crystals_collected), Vector2(360, 540), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Zeit: " + time_str, Vector2(360, 330), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Upgrades: " + str(sim.upgrades_taken), Vector2(360, 380), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Ui.label(screen, "Kristalle: " + str(sim.crystals_collected), Vector2(360, 430), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	var restart_btn = Ui.menu_button(screen, "Neu starten", btn_color)
 	restart_btn.pressed.connect(_restart_game)
