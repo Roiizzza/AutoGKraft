@@ -6,18 +6,18 @@ FEHLER:
 - keine
 
 IDEEN:
-- Den doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") optisch abstimmen oder einen entfernen.
-- Den Start-Button mit einem leichten Schatten oder Glanz versehen, um ihn als klickbares Element hervorzuheben.
+- Doppelte Titelzeile ("Meteor-Sturm" und "METEOR-STURM") entfernen oder zusammenfassen
+- Hintergrund mit mehr Sternen oder einem subtilen Weltraum-Effekt aufwerten
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben links: Ein brauner Meteorit ist am oberen Bildrand abgeschnitten.
-- Oben rechts: Zwei braune Meteore überlappen sich optisch.
+- Oben links: Ein brauner Kreis ist am oberen Bildrand abgeschnitten.
+- Unten Mitte: Der Text "+25.0" ist ein technischer Text mit Dezimalstelle.
 
 IDEEN:
-- Die blauen Schuss-Linien etwas breiter oder leuchtender gestalten.
-- Die grossen dunklen Hintergrund-Kreise kontrastreicher machen.
+- Kontrast der grossen dunklen Kreise im Hintergrund erhoehen.
+- Das blaue Raumschiff und die senkrechten Schuesse grafisch detaillierter gestalten.
 
 ## Pausenmenue
 
@@ -25,8 +25,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Abgerundete Ecken bei den Buttons für ein weicheres Design.
-- Etwas mehr vertikaler Abstand zwischen den Schaltflächen.
+- Buttons mit abgerundeten Ecken gestalten
+- "Sound: Ein" als Toggle-Schalter umsetzen
 
 ## Spielende (verloren)
 
@@ -34,5 +34,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Button "Neu starten" mit dezentem Schatten oder Glow versehen, um Interaktivität zu signalisieren
-- Überschrift "Verloren!" mit leichtem Leuchteffekt hervorheben
+- "Verloren!" in Rot statt Weiß für mehr emotionale Wirkung.
+- Button "Neu starten" mit leichtem Glow oder Schatten für bessere Haptik-Wirkung.
