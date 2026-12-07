@@ -3,11 +3,11 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten.
+- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten (Mitte unter Titel)
 
 IDEEN:
-- Anleitungstext umbrechen oder verkleinern, damit das Wort vollständig lesbar ist.
-- Doppelten Titel "Meteor-Sturm" und "METEOR-STURM" optisch unterscheiden oder einen entfernen.
+- Textzeile umbrechen oder verkleinern, damit "automatisch" vollständig lesbar ist
+- Start-Button leicht abrunden für moderneren Look
 
 ## Laufendes Spiel
 
@@ -15,25 +15,26 @@ FEHLER:
 - keine
 
 IDEEN:
-- Sterne im Hintergrund in unterschiedlichen Größen für mehr räumliche Tiefe
-- Text "Punkte: 0" mit dezentem Schatten oder Umrandung hervorheben
+- Meteore mit einfachem Schatten oder Glanz versehen, um Tiefe zu erzeugen.
+- Blaue Schuss-Linien mit einem leichten Leucht-Schweif versehen, um Bewegung besser sichtbar zu machen.
 
 ## Pausenmenue
 
 FEHLER:
-- Text "Punkte: 0" oben links: geringer Kontrast, schwer lesbar
-- Icons oben rechts: zu klein und unlesbar
+- Oben links: "Punkte: 0" hat geringen Kontrast und ist schwer lesbar.
+- Oben rechts: Die beiden kleinen Icons sind unlesbar und zu klein.
 
 IDEEN:
-- "Punkte: 0" in Weiß statt Hellgrau für bessere Lesbarkeit
-- Button "Weiter" mit Schatten oder Rand optisch hervorheben
+- Kontrast des Punktestands erhöhen.
+- Icons oben rechts vergrößern oder klarer gestalten.
 
 ## Spielende (verloren)
 
 FEHLER:
-- "Verloren" erscheint zweimal direkt untereinander (Bildmitte).
-- "Punkte: 0" oben links ist sehr klein und schlecht lesbar.
+- Text "Verloren" erscheint doppelt hintereinander in der Bildmitte.
+- Oben rechts sind Bedien-Icons am oberen Bildrand abgeschnitten.
+- Oben links ist die Spielanzeige "Punkte: 0" noch sichtbar (HUD nicht ausgeblendet).
 
 IDEEN:
 - Den doppelten "Verloren"-Text entfernen.
-- Den redundanten Score-Text oben links vom Game-Over-Screen entfernen.
+- Das HUD im Game-Over-Bildschirm ausblenden.
