@@ -3,38 +3,38 @@
 ## Startbildschirm
 
 FEHLER:
-- Text rechts abgeschnitten ("automatis") in der Anleitung (Mitte)
-- Titel doppelt vorhanden (oben und darunter)
+- Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand abgeschnitten (Mitte unter dem Titel).
 
 IDEEN:
-- Anleitungstext vervollständigen oder umbrechen
-- Einen der beiden Titel entfernen oder verkleinern
+- Doppelten Titel ("Meteor-Sturm" und "METEOR-STURM") zusammenfassen oder als Logo stilisieren.
+- Start-Button mit abgerundeten Ecken oder Schatten optisch hervorheben.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Oben rechts: graues Kästchen am rechten Bildrand abgeschnitten.
 
 IDEEN:
-- Leuchteffekt (Glow) für die blauen Schusslinien hinzufügen
-- Meteoriten durch leichten Schatten oder Kontur besser vom Hintergrund abheben
+- UI-Icons in der oberen Leiste vergrößern.
+- Hintergrund mit subtilen Nebel-Effekten auflockern.
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Oben rechts: winzige Symbole unlesbar/unscharf
+- Oben links: "Punkte: 0" kontrastarm (hellgrau auf dunklem Grund)
 
 IDEEN:
-- "Punkte: 0" oben links heller gestalten oder mit Textschatten versehen fuer bessere Lesbarkeit.
-- Gruenen "Weiter"-Button mit leichtem Schatten oder 3D-Effekt hervorheben.
+- "Punkte: 0" in weiß für bessere Lesbarkeit
+- Unter "Weiter" einen weiteren Button (z. B. "Hauptmenü") ergänzen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren!" erscheint doppelt hintereinander (Bildmitte)
-- Oben links "Punkte: 0" in winziger, kaum lesbarer Schrift
-- Oben rechts Ingame-Icons (Pause etc.) trotz Game-Over sichtbar
+- Text "Verloren!" erscheint zweimal hintereinander (Mitte).
+- Text "Punkte: 0" oben links ist aufgrund geringem Kontrast kaum lesbar (oben links).
+- Pause-Button und weitere Icons sind oben rechts sichtbar, obwohl das Spiel beendet ist (oben rechts).
 
 IDEEN:
-- Doppelten "Verloren!"-Text entfernen und nur einmal groß anzeigen
-- Ingame-UI-Elemente (oben links/rechts) auf Game-Over-Screen ausblenden
+- Den doppelten "Verloren!"-Text entfernen.
+- Den redundanten Punktestand oben links entfernen oder kontrastreicher gestalten.
