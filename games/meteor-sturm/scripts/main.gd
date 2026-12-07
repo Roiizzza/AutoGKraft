@@ -34,6 +34,10 @@ var in_countdown: bool = false
 var countdown_timer: float = 0.0
 var countdown_scale: float = 1.0
 var wave_progress_bar: Control
+var tooltip_label: Label = null
+var tooltip_timer: float = 0.0
+var hovered_upgrade_index: int = -1
+var mouse_position: Vector2 = Vector2(0, 0)
 
 func _ready() -> void:
 	_load_textures()
@@ -390,7 +394,9 @@ func _yield_hit_pause(duration: float) -> void:
 	await get_tree().create_timer(duration, true).timeout
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag:
+	if event is InputEventMouseMotion:
+		mouse_position = event.position
+	elif event is InputEventScreenDrag:
 		if sim.status == "playing" or in_countdown:
 			sim.target_x = event.position.x
 			sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
@@ -609,6 +615,85 @@ func _update_hud(delta: float) -> void:
 		else:
 			shield_icon.visible = false
 
+	_update_upgrade_tooltip(delta)
+
+func _update_upgrade_tooltip(delta: float) -> void:
+	if not (sim.status == "playing" or in_countdown):
+		_hide_tooltip()
+		return
+
+	var base_x = 720.0 - 30.0 - 4 * 40.0
+	var icon_size = 28.0
+	var spacing = 40.0
+	var hover_index = -1
+
+	for i in range(upgrade_icon_types.size()):
+		var center = Vector2(base_x - i * spacing, 30.0 + icon_size / 2.0)
+		var half_size = icon_size / 2.0
+		var rect = Rect2(center.x - half_size, center.y - half_size, icon_size, icon_size)
+		if rect.has_point(mouse_position):
+			hover_index = i
+			break
+
+	if hover_index >= 0:
+		if hovered_upgrade_index != hover_index:
+			hovered_upgrade_index = hover_index
+			tooltip_timer = 0.0
+		tooltip_timer += delta
+		if tooltip_timer >= 0.3:
+			_show_tooltip(hover_index)
+	else:
+		if hovered_upgrade_index >= 0:
+			hovered_upgrade_index = -1
+			tooltip_timer = 0.0
+		_hide_tooltip()
+
+func _show_tooltip(index: int) -> void:
+	if index < 0 or index >= upgrade_icon_types.size():
+		return
+	var data = upgrade_icon_types[index]
+	var type_id = data["id"]
+	var name = data["name"]
+	var level = sim.upgrades.get(type_id, 0)
+	if level == 0:
+		return
+
+	if tooltip_label and tooltip_label.is_inside_tree():
+		tooltip_label.queue_free()
+
+	var base_x = 720.0 - 30.0 - 4 * 40.0
+	var icon_size = 28.0
+	var spacing = 40.0
+	var center = Vector2(base_x - index * spacing, 30.0 + icon_size / 2.0)
+
+	tooltip_label = Label.new()
+	tooltip_label.text = name + " (Stufe " + str(level) + ")"
+	tooltip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tooltip_label.add_theme_font_size_override("font_size", 24)
+	tooltip_label.add_theme_color_override("font_color", Color.WHITE)
+	tooltip_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	tooltip_label.add_theme_constant_override("outline_size", 4)
+	tooltip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	
+	var text_size = tooltip_label.get_font().get_string_size(tooltip_label.text, tooltip_label.get_theme_font_size("font_size"))
+	tooltip_label.custom_minimum_size = text_size + Vector2(16, 8)
+	
+	var pos_x = center.x - tooltip_label.custom_minimum_size.x / 2.0
+	var pos_y = center.y - icon_size / 2.0 - tooltip_label.custom_minimum_size.y - 8.0
+	pos_x = clamp(pos_x, 8.0, 720.0 - tooltip_label.custom_minimum_size.x - 8.0)
+	pos_y = max(pos_y, 8.0)
+	
+	tooltip_label.position = Vector2(pos_x, pos_y)
+	tooltip_label.z_index = 200
+	
+	if game_hud and game_hud.is_inside_tree():
+		game_hud.add_child(tooltip_label)
+
+func _hide_tooltip() -> void:
+	if tooltip_label and tooltip_label.is_inside_tree():
+		tooltip_label.queue_free()
+		tooltip_label = null
+
 
 
 func clear_screen() -> void:
@@ -616,6 +701,7 @@ func clear_screen() -> void:
 		current_screen.queue_free()
 		current_screen = null
 	_hide_boss_warning_label()
+	_hide_tooltip()
 	score_label = null
 	life_sprites.clear()
 	life_hit_timers.clear()
@@ -624,6 +710,8 @@ func clear_screen() -> void:
 	upgrade_icon_types.clear()
 	wave_progress_bar = null
 	game_hud = null
+	hovered_upgrade_index = -1
+	tooltip_timer = 0.0
 
 func show_start_screen() -> void:
 	clear_screen()
@@ -733,11 +821,11 @@ func show_game_hud() -> void:
 func _create_upgrade_icons() -> void:
 	upgrade_icon_types.clear()
 	var upgrade_data = [
-		{"id": "player_double_shot", "icon": "powerup_bolt", "color": Color.YELLOW},
-		{"id": "player_spread", "icon": "powerup_bolt", "color": Color.CYAN},
-		{"id": "player_pierce", "icon": "powerup_bolt", "color": Color(1.0, 0.5, 0.0)},
-		{"id": "player_fire_rate", "icon": "powerup_bolt", "color": Color.GREEN},
-		{"id": "player_magnet", "icon": "powerup_star", "color": Color.CYAN},
+		{"id": "player_double_shot", "icon": "powerup_bolt", "color": Color.YELLOW, "name": "Doppelschuss"},
+		{"id": "player_spread", "icon": "powerup_bolt", "color": Color.CYAN, "name": "Breitenschuss"},
+		{"id": "player_pierce", "icon": "powerup_bolt", "color": Color(1.0, 0.5, 0.0), "name": "Durchschlag"},
+		{"id": "player_fire_rate", "icon": "powerup_bolt", "color": Color.GREEN, "name": "Schnelleres Feuer"},
+		{"id": "player_magnet", "icon": "powerup_star", "color": Color.CYAN, "name": "Magnet"},
 	]
 	for data in upgrade_data:
 		upgrade_icon_types.append(data)
