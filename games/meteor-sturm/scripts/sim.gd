@@ -250,11 +250,11 @@ func _make_upgrade_choice(id: String, level: int) -> Dictionary:
 		"player_magnet":
 			return {"id": id, "name": "Magnet", "icon": "powerup_star", "desc": "Zieht Kristalle an (150px)", "level": level}
 		"player_fire_rate":
-			return {"id": id, "name": "Schnelleres Feuer", "icon": "powerup_bolt", "desc": "Schussintervall -20% (max 3x)", "level": level}
+			return {"id": id, "name": "Schnelleres Feuer", "icon": "powerup_star", "desc": "Schussintervall -20% (max 3x)", "level": level}
 		"player_pierce":
 			return {"id": id, "name": "Durchschlag", "icon": "powerup_bolt", "desc": "Laser durchdringen 1 Gegner", "level": level}
 		"player_spread":
-			return {"id": id, "name": "Breitenschuss", "icon": "powerup_bolt", "desc": "3-Schuss-Fächer (-15°, 0°, +15°)", "level": level}
+			return {"id": id, "name": "Breitenschuss", "icon": "powerup_star", "desc": "3-Schuss-Fächer (-15°, 0°, +15°)", "level": level}
 	return {}
 
 func _check_boss_spawn() -> void:
@@ -539,7 +539,7 @@ func _on_laser_hit_enemy(laser: Dictionary, enemy: Dictionary) -> void:
 	enemy.hp -= 1
 	if enemy.hp <= 0:
 		score += enemy.score
-		float_text_requests.append({"x": enemy.x, "y": enemy.y, "text": "+" + str(enemy.score)})
+		float_text_requests.append({"x": enemy.x, "y": enemy.y, "text": "+" + str(int(enemy.score))})
 		sound_requests.append({"name": "hit"})
 		particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "yellow", "count": 12, "duration": 0.4})
 
@@ -610,7 +610,7 @@ func _on_player_hit(entity: Dictionary) -> void:
 func _on_crystal_collect(entity: Dictionary) -> void:
 	score += entity.score
 	crystals_collected += 1
-	float_text_requests.append({"x": entity.x, "y": entity.y, "text": "+" + str(entity.score)})
+	float_text_requests.append({"x": entity.x, "y": entity.y, "text": "+" + str(int(entity.score))})
 	sound_requests.append({"name": "drop"})
 	particle_requests.append({"x": entity.x, "y": entity.y, "color": "cyan", "count": 8, "duration": 0.3})
 	entity.hp = 0

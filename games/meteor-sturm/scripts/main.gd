@@ -767,11 +767,9 @@ func clear_screen() -> void:
 
 func show_start_screen() -> void:
 	clear_screen()
-	var screen = Ui.screen(self, "Meteor-Sturm")
+	var screen = Ui.screen(self, "METEOR-STURM")
 	screen.name = "StartScreen"
 	current_screen = screen
-
-	Ui.label(screen, "METEOR-STURM", Vector2(360, 150), 64).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var hint_label = Label.new()
 	hint_label.text = "Ziehen zum Steuern,\nSchiff schießt automatisch"
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -874,9 +872,9 @@ func _create_upgrade_icons() -> void:
 	upgrade_icon_types.clear()
 	var upgrade_data = [
 		{"id": "player_double_shot", "icon": "powerup_bolt", "color": Color.YELLOW, "name": "Doppelschuss"},
-		{"id": "player_spread", "icon": "powerup_bolt", "color": Color.CYAN, "name": "Breitenschuss"},
+		{"id": "player_spread", "icon": "powerup_star", "color": Color.CYAN, "name": "Breitenschuss"},
 		{"id": "player_pierce", "icon": "powerup_bolt", "color": Color(1.0, 0.5, 0.0), "name": "Durchschlag"},
-		{"id": "player_fire_rate", "icon": "powerup_bolt", "color": Color.GREEN, "name": "Schnelleres Feuer"},
+		{"id": "player_fire_rate", "icon": "powerup_star", "color": Color.GREEN, "name": "Schnelleres Feuer"},
 		{"id": "player_magnet", "icon": "powerup_star", "color": Color.CYAN, "name": "Magnet"},
 	]
 	for data in upgrade_data:
