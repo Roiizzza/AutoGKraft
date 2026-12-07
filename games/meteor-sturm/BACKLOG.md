@@ -36,3 +36,4 @@
 - [x] **13. Randfälle & Stabilität** — Keine Kristalle im Upgrade-Screen spawnen. Entities cullen (y>1400/y<-200). Entities-Array <500. Pause-Button Hitbox 48x48. Drag bei 1000px/s Bewegung. **Erledigt, wenn**: 10 Min keine Crashes, Speicher stabil <50MB, Edge-Cases gefangen.
 
 - [x] **14. Finaler Testlauf & Doku** — Start→5 Upgrades→Boss→Win→Highscore→Neustart→Lose→Highscore. PLAN.md, BACKLOG.md, game.json konsistent. **Erledigt, wenn**: Alles läuft, Tests grün, Dokumente aktuell.
+- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
