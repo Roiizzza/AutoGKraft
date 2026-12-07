@@ -3,35 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" rechts abgeschnitten (Mitte, unter Titel)
+- (abgeschnittener Text "Ziehen zum Steuern, Schiff schießt automatis" am rechten Bildrand)
 IDEEN:
-- Anleitungstext umbrechen oder verkürzen, damit nichts abgeschnitten wird
-- Doppelten Titel entfernen oder optisch zusammenfassen
+- (Anleitungstext verkürzen oder umbrechen, damit nichts abgeschnitten wird)
+- (Doppelten Titel "Meteor-Sturm" und "METEOR-STURM" prüfen und optisch vereinheitlichen)
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
 IDEEN:
-- Meteore mit einfacher Schattierung versehen, damit sie räumlicher wirken
-- Die blauen Schuss-Streifen mit einem leichten Leuchteffekt oder etwas mehr Breite versehen
+- Text "Punkte: 0" mit Schatten oder Kontur für bessere Lesbarkeit auf dunklem Grund
+- Hintergrund mit Nebel oder unterschiedlich großen Sternen für mehr Tiefe
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Oben links: Text "Punkte: 0" ist kaum lesbar (zu geringer Kontrast).
+- Oben rechts: Icons sind zu klein und unlesbar.
 
 IDEEN:
-- Text "Punkte: 0" oben links weißer machen für besseren Kontrast
-- Gruenen "Weiter"-Button mit dezentem Schatten oder Rahmen hervorheben
+- Halbtransparentes dunkles Overlay über den Hintergrund legen.
+- Schriftgröße der oberen Statusleiste erhöhen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Verloren!" erscheint doppelt hintereinander (Mitte).
-- Oben links ist "Punkte: 0" klein und grau sichtbar.
-- Oben rechts sind UI-Icons (Pfeile, Pause) teilweise abgeschnitten sichtbar.
+- Text "Verloren!" erscheint doppelt hintereinander (Mitte des Bildschirms).
+- Text "Punkte: 0" oben links ist zu klein und grau, kaum lesbar (obere linke Ecke).
 
 IDEEN:
-- Den doppelten "Verloren!"-Text entfernen.
-- Den Button "Neu starten" optisch hervorheben (z. B. durch Schatten oder Rahmen).
+- Doppelte "Verloren!"-Meldung entfernen.
+- Lesbarkeit des Punktestands oben links verbessern (weißer oder größer).
