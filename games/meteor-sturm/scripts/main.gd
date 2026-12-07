@@ -899,7 +899,7 @@ func show_pause_screen() -> void:
 	restart_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
 	var mute_text = "Sound: Aus" if Sfx.muted else "Sound: Ein"
-	var mute_btn = Ui.menu_button(screen, mute_text, "yellow")
+	var mute_btn = Ui.menu_button(screen, mute_text, "grey")
 	mute_btn.pressed.connect(_toggle_mute.bind(mute_btn))
 	mute_btn.pressed.connect(func(): Sfx.play(self, "click"))
 
