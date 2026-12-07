@@ -1,5 +1,5 @@
 diff --git a/games/krumme-kloetze/data/balance.json b/games/krumme-kloetze/data/balance.json
-index fbaff7b..fb06e61 100644
+index fbaff7b..d964e3d 100644
 --- a/games/krumme-kloetze/data/balance.json
 +++ b/games/krumme-kloetze/data/balance.json
 @@ -1,8 +1,34 @@
@@ -17,7 +17,7 @@ index fbaff7b..fb06e61 100644
 +  "fall_speed_base": 0.8,
 +  "fall_speed_max": 0.08,
 +  "level_lines": 10,
-+  "speed_increase_factor": 1.08,
++  "speed_increase_factor": 0.93,
 +  "spawn_x": 4,
 +  "spawn_y": 0,
 +  "move_repeat_delay": 0.1,
@@ -46,7 +46,7 @@ index fbaff7b..fb06e61 100644
 +}
 \ No newline at end of file
 diff --git a/games/krumme-kloetze/scripts/bot.gd b/games/krumme-kloetze/scripts/bot.gd
-index a4f3240..20b2cb9 100644
+index a4f3240..dc90927 100644
 --- a/games/krumme-kloetze/scripts/bot.gd
 +++ b/games/krumme-kloetze/scripts/bot.gd
 @@ -1,11 +1,155 @@
@@ -96,7 +96,7 @@ index a4f3240..20b2cb9 100644
 +	if best_score > -1e9:
 +		_execute_move(sim, best_rotation, best_x)
 +
-+static func _simulate_drop(sim, cells: Array[Vector2i], target_x: int) -> int:
++static func _simulate_drop(sim, cells: Array, target_x: int) -> int:
 +	var fw := int(sim.cfg["field_width"])
 +	var fh := int(sim.cfg["field_height"])
 +	var y := 0
@@ -122,7 +122,7 @@ index a4f3240..20b2cb9 100644
 +			return -1
 +	return -1
 +
-+static func _evaluate_position(sim, cells: Array[Vector2i], x: int, y: int) -> float:
++static func _evaluate_position(sim, cells: Array, x: int, y: int) -> float:
 +	var fw := int(sim.cfg["field_width"])
 +	var fh := int(sim.cfg["field_height"])
 +	
@@ -1012,10 +1012,10 @@ index 0000000..3114b09
 +	return 1 - bounds["min_y"]  # damit min_y = 1 (Zeile 1, 0-basiert unsichtbar)
 \ No newline at end of file
 diff --git a/games/krumme-kloetze/scripts/sim.gd b/games/krumme-kloetze/scripts/sim.gd
-index 7f12b75..53451aa 100644
+index 7f12b75..1eedb4c 100644
 --- a/games/krumme-kloetze/scripts/sim.gd
 +++ b/games/krumme-kloetze/scripts/sim.gd
-@@ -1,45 +1,285 @@
+@@ -1,45 +1,282 @@
  extends RefCounted
 -## Spiellogik der Vorlage: fallende Punkte auffangen. Darf komplett ersetzt werden.
 -## Vertrag (von tests/run_tests.gd genutzt): Sim.new(cfg), step(delta), score,
@@ -1048,25 +1048,24 @@ index 7f12b75..53451aa 100644
 +
 +## Naechstes Stueck
 +var next_shape_id: int = -1
- 
--var _timer := 0.0
--var _rng := RandomNumberGenerator.new()
++
 +## Gehaltenes Stueck
 +var held_shape_id: int = -1
 +var can_hold: bool = true
- 
++
 +## 7-Bag
 +var bag: Array[int] = []
- 
--func _init(config: Dictionary) -> void:
++
 +## Punkte, Level, Reihen
 +var score: int = 0
 +var level: int = 1
 +var lines_cleared: int = 0
-+
+ 
+-var _timer := 0.0
+-var _rng := RandomNumberGenerator.new()
 +## Status: "playing", "won", "lost"
 +var status: String = "playing"
-+
+ 
 +## Fall-Timer
 +var fall_timer: float = 0.0
 +var fall_interval: float = 1.0
@@ -1074,8 +1073,8 @@ index 7f12b75..53451aa 100644
 +## Move-Repeat-Timer
 +var move_repeat_timer: float = 0.0
 +var last_move_dir: int = 0
-+
-+func _init(config: Dictionary):
+ 
+ func _init(config: Dictionary) -> void:
  	cfg = config
 -	lives = int(cfg["lives"])
 -	_rng.seed = 1
@@ -1084,15 +1083,15 @@ index 7f12b75..53451aa 100644
 +	_reset_game()
 +
 +func _reset_game() -> void:
-+	var fw := int(cfg["field_width"])
-+	var fh := int(cfg["field_height"])
++	var fw: int = int(cfg["field_width"])
++	var fh: int = int(cfg["field_height"])
 +	field = []
 +	for _ in range(fh):
 +		var row: Array[int] = []
 +		row.resize(fw)
 +		row.fill(0)
 +		field.append(row)
-+	
++
 +	current_shape_id = -1
 +	current_rotation = 0
 +	current_x = 0
@@ -1109,11 +1108,11 @@ index 7f12b75..53451aa 100644
 +	_update_fall_interval()
 +	move_repeat_timer = 0.0
 +	last_move_dir = 0
-+	
++
 +	_fill_bag()
 +	_next_piece()
 +	_spawn_piece()
- 
++
 +func _fill_bag() -> void:
 +	if bag.is_empty():
 +		bag = [0, 1, 2, 3, 4, 5, 6]
@@ -1134,20 +1133,17 @@ index 7f12b75..53451aa 100644
 +	current_y = Shapes.get_spawn_y(current_shape_id, current_rotation)
 +	can_hold = true
 +	_next_piece()
-+	
+ 
 +	if _check_collision(current_shape_id, current_rotation, current_x, current_y):
 +		status = "lost"
 +		return false
 +	return true
 +
 +func _update_fall_interval() -> void:
-+	var base := float(cfg["fall_speed_base"])
-+	var max_speed := float(cfg["fall_speed_max"])
-+	var factor := float(cfg["speed_increase_factor"])
-+	var lvl_lines := int(cfg["level_lines"])
-+	
-+	var calculated := base * (factor ** float(level - 1))
-+	fall_interval = calculated if calculated > max_speed else max_speed
++	var base: float = float(cfg["fall_speed_base"])
++	var max_speed: float = float(cfg["fall_speed_max"])
++	var factor: float = float(cfg["speed_increase_factor"])
++	fall_interval = max(base * (factor ** (level - 1)), max_speed)
  
  func step(delta: float) -> void:
  	if status != "playing":
@@ -1170,14 +1166,14 @@ index 7f12b75..53451aa 100644
 -	if score >= int(cfg["goal"]):
 -		status = "won"
 -	elif lives <= 0:
-+	
++
 +	fall_timer += delta
 +	move_repeat_timer += delta
-+	
++
 +	if fall_timer >= fall_interval:
 +		fall_timer = 0.0
 +		_try_move_down()
-+	
++
 +	if last_move_dir != 0 and move_repeat_timer >= float(cfg["move_repeat_delay"]):
 +		move_repeat_timer = 0.0
 +		_try_move(last_move_dir)
@@ -1203,13 +1199,13 @@ index 7f12b75..53451aa 100644
 +func rotate() -> void:
 +	if status != "playing":
 +		return
-+	
-+	var new_rot := (current_rotation + 1) % 4
-+	var kicks := Shapes.WALL_KICKS[current_rotation]
-+	
++
++	var new_rot: int = (current_rotation + 1) % 4
++	var kicks: Array = Shapes.WALL_KICKS[current_rotation]
++
 +	for kick in kicks:
-+		var test_x := current_x + kick.x
-+		var test_y := current_y + kick.y
++		var test_x: int = current_x + kick.x
++		var test_y: int = current_y + kick.y
 +		if not _check_collision(current_shape_id, new_rot, test_x, test_y):
 +			current_rotation = new_rot
 +			current_x = test_x
@@ -1219,40 +1215,40 @@ index 7f12b75..53451aa 100644
 +func hard_drop() -> void:
 +	if status != "playing":
 +		return
-+	
-+	var drop_dist := 0
++
++	var drop_dist: int = 0
 +	while not _check_collision(current_shape_id, current_rotation, current_x, current_y + 1):
 +		current_y += 1
 +		drop_dist += 1
-+	
++
 +	score += drop_dist * int(cfg["hard_drop_bonus"])
 +	_lock_piece()
 +
 +func hold() -> void:
 +	if status != "playing" or not can_hold:
 +		return
-+	
++
 +	if held_shape_id == -1:
 +		held_shape_id = current_shape_id
 +		_spawn_piece()
 +	else:
-+		var temp := current_shape_id
++		var temp: int = current_shape_id
 +		current_shape_id = held_shape_id
 +		held_shape_id = temp
 +		current_rotation = Shapes.SPAWN_ROTATION[current_shape_id]
 +		current_x = Shapes.get_spawn_x(current_shape_id, current_rotation)
 +		current_y = Shapes.get_spawn_y(current_shape_id, current_rotation)
-+	
++
 +	can_hold = false
 +
 +func _check_collision(shape_id: int, rotation: int, x: int, y: int) -> bool:
-+	var cells := Shapes.get_cells(shape_id, rotation)
-+	var fw := int(cfg["field_width"])
-+	var fh := int(cfg["field_height"])
-+	
++	var cells: Array = Shapes.get_cells(shape_id, rotation)
++	var fw: int = int(cfg["field_width"])
++	var fh: int = int(cfg["field_height"])
++
 +	for c in cells:
-+		var fx := x + c.x
-+		var fy := y + c.y
++		var fx: int = x + c.x
++		var fy: int = y + c.y
 +		if fx < 0 or fx >= fw:
 +			return true
 +		if fy >= fh:
@@ -1262,60 +1258,60 @@ index 7f12b75..53451aa 100644
 +	return false
 +
 +func _lock_piece() -> void:
-+	var cells := Shapes.get_cells(current_shape_id, current_rotation)
-+	var fw := int(cfg["field_width"])
-+	var fh := int(cfg["field_height"])
-+	
++	var cells: Array = Shapes.get_cells(current_shape_id, current_rotation)
++	var fw: int = int(cfg["field_width"])
++	var fh: int = int(cfg["field_height"])
++
 +	for c in cells:
-+		var fx := current_x + c.x
-+		var fy := current_y + c.y
++		var fx: int = current_x + c.x
++		var fy: int = current_y + c.y
 +		if fy >= 0 and fy < fh and fx >= 0 and fx < fw:
 +			field[fy][fx] = current_shape_id + 1
-+	
++
 +	_clear_lines()
-+	
++
 +	if not _spawn_piece():
  		status = "lost"
 +
 +func _clear_lines() -> void:
-+	var fh := int(cfg["field_height"])
-+	var fw := int(cfg["field_width"])
++	var fh: int = int(cfg["field_height"])
++	var fw: int = int(cfg["field_width"])
 +	var cleared: Array[int] = []
-+	
++
 +	for y in range(fh):
-+		var full := true
++		var full: bool = true
 +		for x in range(fw):
 +			if field[y][x] == 0:
 +				full = false
 +				break
 +		if full:
 +			cleared.append(y)
-+	
++
 +	if cleared.is_empty():
 +		return
-+	
-+	var num_cleared := cleared.size()
-+	var line_score := int(cfg["line_scores"][num_cleared - 1])
++
++	var num_cleared: int = cleared.size()
++	var line_score: int = int(cfg["line_scores"][num_cleared - 1])
 +	score += line_score * level
 +	lines_cleared += num_cleared
-+	
++
 +	for y in cleared:
 +		for fy in range(y, 0, -1):
 +			for x in range(fw):
 +				field[fy][x] = field[fy - 1][x]
 +		for x in range(fw):
 +			field[0][x] = 0
-+	
-+	var new_level := int(lines_cleared / int(cfg["level_lines"])) + 1
++
++	var new_level: int = int(lines_cleared / int(cfg["level_lines"])) + 1
 +	if new_level > level:
 +		level = new_level
 +		_update_fall_interval()
-+	
++
 +	if level >= int(cfg["win_level"]) or lines_cleared >= int(cfg["win_lines"]):
 +		status = "won"
 +
 +func get_ghost_y() -> int:
-+	var gy := current_y
++	var gy: int = current_y
 +	while not _check_collision(current_shape_id, current_rotation, current_x, gy + 1):
 +		gy += 1
 +	return gy

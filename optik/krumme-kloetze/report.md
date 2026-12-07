@@ -3,27 +3,31 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
-
+- Falsche oder technische Texte ("Punkte 0/20", "Leben 3") auf dem Startbildschirm (oben).
+- Fehlende Anzeige von Menue-Buttons oder Titel (Bild weitgehend leer).
 IDEEN:
-- Einen Spiel-Titel oder ein Logo in die obere Bildschirmmitte einfügen.
-- Den blauen Balken unten als beschrifteten Start-Button gestalten.
+- Titel und Start-Button in die Bildmitte setzen.
+- Hintergrund mit Farbverlauf oder Muster statt einfarbig dunkelblau gestalten.
 
 ## Laufendes Spiel
 
 FEHLER:
-- technischer Text "Punkte 12/20 Leben 3" ohne grafische Einbettung (oben links)
-- fehlende Anzeige: kein Spielfeld-Raster oder Begrenzung sichtbar (Bildmitte)
+- Leere Spielfläche (Bildmitte): Keine Blöcke oder gefüllten Reihen sichtbar.
+- UI-Text (oben links): "Punkte 12/20 Leben 3" wirkt wie unpolierter technischer Text.
+- Einfache Geometrie: Nur Kreise und ein Rechteck statt der beschriebenen sieben Spielformen sichtbar.
 
 IDEEN:
-- Punkte und Leben in ein stilvolles UI-Panel oben packen
-- dezentes Hintergrund-Raster zur Orientierung hinzufügen
+- Dezentes Hintergrundraster für bessere Orientierung hinzufügen.
+- UI-Texte in ein dekoratives Panel einbetten.
 
 ## Spielende (verloren)
 
 FEHLER:
-- keine
+- Text "Punkte 12/20 Leben 3" wirkt wie technische Debug-Anzeige (oben links)
+- "Verloren. Tippen" ist unästhetisch und technisch formuliert (oben links)
+- Gelbe Kreise und blaues Rechteck wirken wie unbearbeitete Platzhalter-Grafiken (Bildmitte/unten)
+- Fehlende sichtbare Schaltfläche für Neustart oder Menü (gesamter Bildschirm)
 
 IDEEN:
-- Ein zentrales, deutliches "Game Over"-Grafik-Element oder -Logo hinzufügen, um den leeren Bildschirm aufzulockern.
-- Den Textblock oben links in ein optisch abgesetztes, dunkles Panel oder eine Schaltfläche integrieren.
+- Game-Over-Text zentrieren und in spielpassender Schriftart gestalten
+- Einfache geometrische Formen durch thematisch passende Blöcke oder Symbole ersetzen
