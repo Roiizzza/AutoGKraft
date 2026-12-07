@@ -32,14 +32,15 @@ var shield_cooldown_timer: float = 0.0
 var shield_active: bool = false
 var fire_timer: float = 0.0
 var particle_requests: Array[Dictionary] = []
-var sound_requests: Array[String] = []
+var sound_requests: Array[Dictionary] = []
 var float_text_requests: Array[Dictionary] = []
 var screen_shake_requests: Array[float] = []
+var hit_pause_requests: Array[float] = []
 var headless: bool = false
 
 var player_hitbox_w: float = 60.0
 var player_hitbox_h: float = 50.0
-var player_y: float = 1280.0 - 75.0 + 37.5
+var player_y: float = 1280.0 - 75.0
 var bot_state: Dictionary = {}
 
 func _init(config: Dictionary, headless_mode: bool = true) -> void:
@@ -48,7 +49,7 @@ func _init(config: Dictionary, headless_mode: bool = true) -> void:
 	lives = cfg["lives"]
 	player_x = 360.0
 	target_x = 360.0
-	player_y = 1280.0 - 75.0 + 37.5
+	player_y = 1280.0 - 75.0
 	player_hitbox_w = 60.0
 	player_hitbox_h = 50.0
 	upgrade_timer = 0.0
@@ -234,7 +235,7 @@ func _check_boss_spawn() -> void:
 	if boss_timer >= cfg["boss_time"]:
 		if not boss_warned:
 			boss_warned = true
-			sound_requests.append("warning")
+			sound_requests.append({"name": "warning"})
 		# Spawn boss after 2 seconds warning
 		if boss_timer >= cfg["boss_time"] + 2.0:
 			_spawn_boss()
@@ -270,7 +271,7 @@ func _update_auto_fire(delta: float) -> void:
 	if fire_timer >= fire_interval:
 		fire_timer = 0.0
 		_spawn_player_laser()
-		sound_requests.append("laser")
+		sound_requests.append({"name": "laser", "volume_db": -12.0})
 
 func _spawn_player_laser() -> void:
 	var has_spread = upgrades.has("player_spread")
@@ -378,7 +379,7 @@ func _boss_fire_pattern_a(entity: Dictionary) -> void:
 		}
 		next_entity_id += 1
 		entities.append(laser)
-	sound_requests.append("boss_laser")
+	sound_requests.append({"name": "boss_laser"})
 
 func _boss_fire_pattern_b(entity: Dictionary) -> void:
 	# Targeted salvo: 3 shots aimed at player + 2 mines
@@ -398,7 +399,7 @@ func _boss_fire_pattern_b(entity: Dictionary) -> void:
 		}
 		next_entity_id += 1
 		entities.append(laser)
-	sound_requests.append("boss_laser")
+	sound_requests.append({"name": "boss_laser"})
 
 	# Spawn 2 mines
 	for i in range(2):
@@ -492,27 +493,28 @@ func _on_laser_hit_enemy(laser: Dictionary, enemy: Dictionary) -> void:
 	if enemy.hp <= 0:
 		score += enemy.score
 		float_text_requests.append({"x": enemy.x, "y": enemy.y, "text": "+" + str(enemy.score)})
-		sound_requests.append("hit")
+		sound_requests.append({"name": "hit"})
 		particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "yellow", "count": 12, "duration": 0.4})
 
 		if enemy.type == "meteor_big":
 			_spawn_meteor_at("meteor_medium", 43, 43, cfg["meteor_med_hp"], cfg["meteor_med_speed"], cfg["meteor_med_score"], enemy.x - 20.0, enemy.y)
 			_spawn_meteor_at("meteor_medium", 43, 43, cfg["meteor_med_hp"], cfg["meteor_med_speed"], cfg["meteor_med_score"], enemy.x + 20.0, enemy.y)
-			sound_requests.append("break")
+			sound_requests.append({"name": "break"})
 			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "gray", "count": 20, "duration": 0.6})
 		elif enemy.type == "meteor_medium":
 			_spawn_meteor_at("meteor_small", 28, 28, cfg["meteor_small_hp"], cfg["meteor_small_speed"], cfg["meteor_small_score"], enemy.x - 15.0, enemy.y)
 			_spawn_meteor_at("meteor_small", 28, 28, cfg["meteor_small_hp"], cfg["meteor_small_speed"], cfg["meteor_small_score"], enemy.x + 15.0, enemy.y)
-			sound_requests.append("break")
+			sound_requests.append({"name": "break"})
 			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "gray", "count": 20, "duration": 0.6})
 		elif enemy.type == "boss":
 			status = "won"
-			sound_requests.append("confirm")
+			sound_requests.append({"name": "confirm"})
 			particle_requests.append({"x": enemy.x, "y": enemy.y, "color": "orange", "count": 50, "duration": 2.0})
 
 		# Crystal drop chance
 		if enemy.type.begins_with("meteor_") and rng.randf_range(0.0, 1.0) < cfg["crystal_chance"]:
 			_spawn_crystal(enemy.x, enemy.y)
+			sound_requests.append({"name": "drop"})
 
 	laser.pierce -= 1
 	if laser.pierce < 0:
@@ -537,7 +539,7 @@ func _on_player_hit(entity: Dictionary) -> void:
 	if shield_active:
 		shield_active = false
 		shield_cooldown_timer = cfg["shield_cooldown"]
-		sound_requests.append("shield_down")
+		sound_requests.append({"name": "shield_down"})
 		player_hit_this_frame = true
 		entity.hp = 0
 		return
@@ -547,20 +549,21 @@ func _on_player_hit(entity: Dictionary) -> void:
 	player_hit_this_frame = true
 
 	lives -= 1
-	sound_requests.append("lose")
+	sound_requests.append({"name": "lose"})
 	screen_shake_requests.append(14.0)
+	hit_pause_requests.append(0.05)
 	particle_requests.append({"x": player_x, "y": 1280.0 - 75.0, "color": "red", "count": 10, "duration": 0.3})
 
 	if lives <= 0:
 		status = "lost"
-		sound_requests.append("gameover")
+		sound_requests.append({"name": "gameover"})
 
 	entity.hp = 0
 
 func _on_crystal_collect(entity: Dictionary) -> void:
 	score += entity.score
 	float_text_requests.append({"x": entity.x, "y": entity.y, "text": "+" + str(entity.score)})
-	sound_requests.append("drop")
+	sound_requests.append({"name": "drop"})
 	particle_requests.append({"x": entity.x, "y": entity.y, "color": "cyan", "count": 8, "duration": 0.3})
 	entity.hp = 0
 
@@ -584,7 +587,7 @@ func _check_win_loss() -> void:
 
 	if lives <= 0:
 		status = "lost"
-		sound_requests.append("gameover")
+		sound_requests.append({"name": "gameover"})
 
 func apply_upgrade(index: int) -> void:
 	if index < 0 or index >= pending_upgrades.size():
@@ -601,11 +604,11 @@ func apply_upgrade(index: int) -> void:
 	if id == "player_shield":
 		shield_active = true
 		shield_cooldown_timer = 0.0
-		sound_requests.append("shield_up")
+		sound_requests.append({"name": "shield_up"})
 
 	pending_upgrades = []
 	status = "playing"
-	sound_requests.append("powerup")
+	sound_requests.append({"name": "powerup"})
 
 func get_upgrade_choices() -> Array[Dictionary]:
 	return pending_upgrades

@@ -46,7 +46,7 @@ static func _choose_best_upgrade(sim: Sim) -> int:
 
 static func _find_best_x(sim: Sim) -> float:
 	var player_x = sim.player_x
-	var player_y = 1280.0 - 75.0 + 37.5
+	var player_y = 1280.0 - 75.0
 	var best_x = player_x
 	var best_score = -1e9
 

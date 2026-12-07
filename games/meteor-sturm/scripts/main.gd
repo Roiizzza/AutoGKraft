@@ -43,41 +43,41 @@ func _load_config() -> Dictionary:
 		"lives": 3,
 		"player_speed": 800,
 		"player_width": 99,
-		"fire_interval": 0.12,
+		"fire_interval": 0.25,
 		"laser_speed": 1200,
 		"laser_width": 9,
 		"meteor_big_hp": 3,
-		"meteor_big_speed": 50,
-		"meteor_big_spawn": 2.0,
-		"meteor_big_score": 100,
+		"meteor_big_speed": 120,
+		"meteor_big_spawn": 1.5,
+		"meteor_big_score": 70,
 		"meteor_med_hp": 2,
-		"meteor_med_speed": 70,
-		"meteor_med_score": 70,
+		"meteor_med_speed": 180,
+		"meteor_med_score": 45,
 		"meteor_small_hp": 1,
-		"meteor_small_speed": 100,
-		"meteor_small_score": 35,
+		"meteor_small_speed": 260,
+		"meteor_small_score": 15,
 		"comet_hp": 1,
-		"comet_speed": 250,
-		"comet_dx": 100,
-		"comet_spawn": 8.0,
-		"comet_score": 80,
+		"comet_speed": 500,
+		"comet_dx": 200,
+		"comet_spawn": 5.0,
+		"comet_score": 60,
 		"mine_hp": 2,
-		"mine_speed": 40,
-		"mine_seek": 30,
-		"mine_spawn": 12.0,
-		"mine_score": 100,
-		"crystal_chance": 0.5,
-		"crystal_speed": 80,
-		"crystal_score": 25,
-		"upgrade_interval": 20.0,
+		"mine_speed": 80,
+		"mine_seek": 60,
+		"mine_spawn": 8.0,
+		"mine_score": 90,
+		"crystal_chance": 0.3,
+		"crystal_speed": 100,
+		"crystal_score": 15,
+		"upgrade_interval": 30.0,
 		"boss_time": 180.0,
-		"boss_hp": 100,
-		"boss_speed": 30,
-		"boss_score": 3000,
-		"boss_pattern_a_interval": 3.0,
-		"boss_pattern_b_interval": 6.0,
-		"shield_cooldown": 8.0,
-		"magnet_radius": 180.0
+		"boss_hp": 150,
+		"boss_speed": 50,
+		"boss_score": 1200,
+		"boss_pattern_a_interval": 2.0,
+		"boss_pattern_b_interval": 4.0,
+		"shield_cooldown": 10.0,
+		"magnet_radius": 150.0
 	}
 
 func _load_textures() -> void:
@@ -166,11 +166,16 @@ func _handle_sim_requests() -> void:
 			Fx.float_text(current_screen, Vector2(req["x"], req["y"]), req["text"], Color.YELLOW)
 	sim.float_text_requests.clear()
 
-	for sound in sim.sound_requests:
-		Sfx.play(self, sound)
-		if sound == "lose":
+	for sound_req in sim.sound_requests:
+		var sound_name = sound_req["name"]
+		Sfx.play(self, sound_name)
+		if sound_name == "lose":
 			damaged_timer = 0.15
 	sim.sound_requests.clear()
+
+	for pause_dur in sim.hit_pause_requests:
+		_yield_hit_pause(pause_dur)
+	sim.hit_pause_requests.clear()
 
 func _parse_color(name: String) -> Color:
 	match name:
@@ -180,6 +185,9 @@ func _parse_color(name: String) -> Color:
 		"orange": return Color(1.0, 0.5, 0.0)
 		"red": return Color.RED
 	return Color.WHITE
+
+func _yield_hit_pause(duration: float) -> void:
+	await get_tree().create_timer(duration, true).timeout
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:
@@ -262,7 +270,7 @@ func _draw_player() -> void:
 	var pos = Vector2(sim.player_x, y) - player_size / 2.0
 
 	var flame_size = Vector2(14, 31)
-	var flame_pos = Vector2(sim.player_x, y + 40) - flame_size / 2.0
+	var flame_pos = Vector2(sim.player_x, y + 22.0)
 	var flame_rect = Rect2(flame_frame * 14, 0, 14, 31)
 	draw_texture_rect_region(flame_tex, Rect2(flame_pos, flame_size), flame_rect)
 
@@ -298,7 +306,9 @@ func show_start_screen() -> void:
 
 	Ui.label(screen, "METEOR-STURM", Vector2(360, 200), 64).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Ui.label(screen, "Ziehen zum Steuern, Schiff schießt automatisch", Vector2(360, 320), 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ui.menu_button(screen, "Start", "green").pressed.connect(_start_game.bind())
+	var start_btn = Ui.menu_button(screen, "Start", "green")
+	start_btn.pressed.connect(_start_game.bind())
+	start_btn.pressed.connect(func(): Sfx.play(self, "back"))
 	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 1100), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func _start_game() -> void:
@@ -335,16 +345,17 @@ func show_game_hud() -> void:
 	Ui.button(game_hud, "II", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
 
 func show_pause_screen() -> void:
-	Sfx.play(self, "click")
+	Sfx.play(self, "back")
 	sim.status = "paused"
 	var screen = Ui.screen(self, "Pause")
 	screen.name = "PauseScreen"
 	current_screen = screen
 
-	Ui.menu_button(screen, "Weiter", "green").pressed.connect(_resume_game)
+	var resume_btn = Ui.menu_button(screen, "Weiter", "green")
+	resume_btn.pressed.connect(_resume_game)
+	resume_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
 func _resume_game() -> void:
-	Sfx.play(self, "back")
 	sim.status = "playing"
 	show_game_hud()
 
@@ -362,6 +373,7 @@ func show_upgrade_screen() -> void:
 		var y = 300 + i * 220
 		var btn = Ui.button(screen, choice["name"], Rect2(110, y, 500, 180), "blue")
 		btn.pressed.connect(sim.apply_upgrade.bind(i))
+		btn.pressed.connect(func(): Sfx.play(self, "confirm"))
 
 		var icon_tex = textures.get(choice["icon"])
 		if icon_tex:
@@ -383,7 +395,9 @@ func show_win_screen() -> void:
 	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Ui.label(screen, "Highscore: " + str(max(highscore, sim.score)), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	Ui.menu_button(screen, "Neu starten", "green").pressed.connect(_restart_game)
+	var restart_btn = Ui.menu_button(screen, "Neu starten", "green")
+	restart_btn.pressed.connect(_restart_game)
+	restart_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
 	if sim.score > highscore:
 		highscore = sim.score
@@ -399,10 +413,11 @@ func show_lose_screen() -> void:
 	Ui.label(screen, "Punkte: " + str(sim.score), Vector2(360, 420), 48).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Ui.label(screen, "Highscore: " + str(highscore), Vector2(360, 500), 36).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	Ui.menu_button(screen, "Neu starten", "red").pressed.connect(_restart_game)
+	var restart_btn = Ui.menu_button(screen, "Neu starten", "red")
+	restart_btn.pressed.connect(_restart_game)
+	restart_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
 func _restart_game() -> void:
-	Sfx.play(self, "click")
 	_new_game()
 	sim.status = "playing"
 

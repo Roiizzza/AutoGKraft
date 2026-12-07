@@ -7,7 +7,7 @@
 
 ## Etappe 2: Spielgefuehl & Juice
 
-- [ ] **2. Spielgefuehl: Partikel, Screen-Shake, Float-Text, Sounds (KIT)** — Fx.burst: Meteor-Hit (gelb 12 P, 0.4s), Break (grau 20 P, 0.6s), Crystal-Collect (cyan 8 P, 0.3s), Boss-Explosion (orange 50 P, 2s). Fx.shake(14px, 0.3s decay) bei Player-Hit. Fx.float_text +Score (36pt, 1.5s). Sfx.play: laser/hit/break/drop/powerup/lose/shield_up/down/warning/boss_laser/gameover/confirm/back. Laser -12dB. **Erledigt, wenn**: Alle 14 Effekte/Sounds bei Events feuern, 0 Errors, Spiel fühlt sich "wuchtig" an (Hit-Pause 0.05s + Shake).
+- [x] **2. Spielgefuehl: Partikel, Screen-Shake, Float-Text, Sounds (KIT)** — Fx.burst: Meteor-Hit (gelb 12 P, 0.4s), Break (grau 20 P, 0.6s), Crystal-Collect (cyan 8 P, 0.3s), Boss-Explosion (orange 50 P, 2s). Fx.shake(14px, 0.3s decay) bei Player-Hit. Fx.float_text +Score (36pt, 1.5s). Sfx.play: laser/hit/break/drop/powerup/lose/shield_up/down/warning/boss_laser/gameover/confirm/back. Laser -12dB. **Erledigt, wenn**: Alle 14 Effekte/Sounds bei Events feuern, 0 Errors, Spiel fühlt sich "wuchtig" an (Hit-Pause 0.05s + Shake).
 
 - [ ] **3. Schaden-Visuals & Schild-Anzeige** — player_damaged Overlay 0.15s bei Hit. Schild aktiv: shield Sprite (133x108) über Player. Schild blockt: Sfx.shield_down, Sprite weg, 10s CD (Icon grau). Leben-Icons: bei Hit Alpha 0.3→1.0 in 0.5s. **Erledigt, wenn**: Treffer fühlt sich wuchtig an (0.05s Hit-Pause), Schild sichtbar blockt, CD klar erkennbar.
 
