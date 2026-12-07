@@ -124,6 +124,20 @@ func _init_stars() -> void:
 			})
 		star_layers.append(layer)
 
+	# Fog layer (layer 3): large transparent circles, very slow scroll
+	var fog_layer = {
+		"speed": 5.0,
+		"stars": []
+	}
+	for j in range(15):
+		fog_layer.stars.append({
+			"x": sim.rng.randf_range(0.0, 720.0),
+			"y": sim.rng.randf_range(0.0, 1280.0),
+			"size": sim.rng.randf_range(80.0, 150.0),
+			"alpha": sim.rng.randf_range(0.02, 0.06)
+		})
+	star_layers.append(fog_layer)
+
 func _process(delta: float) -> void:
 	if hit_pause_timer > 0.0:
 		hit_pause_timer -= delta
@@ -151,6 +165,10 @@ func _process(delta: float) -> void:
 	_update_boss_warning_particles(delta)
 
 	_update_countdown(delta)
+
+	# Update stars on start screen too
+	if sim.status == "menu" or sim.status == "paused":
+		_update_stars(delta)
 
 	var screen_name = current_screen.get_name() if current_screen else ""
 	if sim.pending_upgrades.size() > 0:
@@ -418,9 +436,14 @@ func _draw() -> void:
 			for y in range(0, 1280, 256):
 				draw_texture(bg, Vector2(x, y))
 
-	for layer in star_layers:
-		for star in layer.stars:
-			draw_circle(Vector2(star.x, star.y), star.size, Color.WHITE)
+	for i in range(star_layers.size()):
+		var layer = star_layers[i]
+		if i == 3:  # Fog layer
+			for star in layer.stars:
+				draw_circle(Vector2(star.x, star.y), star.size, Color(1.0, 1.0, 1.0, star.alpha))
+		else:
+			for star in layer.stars:
+				draw_circle(Vector2(star.x, star.y), star.size, Color.WHITE)
 
 	if sim.status == "playing" or sim.pending_upgrades.size() > 0 or in_countdown:
 		_draw_entities()

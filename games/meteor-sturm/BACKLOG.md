@@ -59,7 +59,7 @@
 
 - [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **31. StartScreen-Hintergrund aufwerten** — Hintergrund-Sterne (3 Layer Parallax) auch auf Startbildschirm zeichnen, dezenter Nebel-Effekt (große, transparente Kreise, langsamer Scroll). **Erledigt, wenn**: Startbildschirm wirkt lebendig, nicht statisch.
+- [x] **31. StartScreen-Hintergrund aufwerten** — Hintergrund-Sterne (3 Layer Parallax) auch auf Startbildschirm zeichnen, dezenter Nebel-Effekt (große, transparente Kreise, langsamer Scroll). **Erledigt, wenn**: Startbildschirm wirkt lebendig, nicht statisch.
 - [ ] **32. Spiel-Hintergrund vertiefen** — 4. Sternen-Layer (sehr langsam, 5px/s, größere Sterne 2px) + gelegentliche Nebelwolken (große Alpha-Kreise, 30px/s). **Erledigt, wenn**: Tiefe im Spiel spürbar stärker, 60fps gehalten.
 - [ ] **33. Meteor-Schatten für Abhebung** — Meteoriten: dunklen Schatten (Ellipse, Alpha 0.3, y+15px) unter Sprite zeichnen. **Erledigt, wenn**: Meteoriten heben sich klar vom Hintergrund ab, auch bei schnellem Scrollen.
 - [ ] **34. PauseScreen: Sound-Button hervorheben** — "Sound: Ein/Aus" Button andere Farbe (grey) oder mit Lautsprecher-Symbol (Text: "🔊 Ein"/"🔇 Aus"). **Erledigt, wenn**: Sound-Button optisch klar von "Weiter"/"Neu starten" unterscheidbar.
