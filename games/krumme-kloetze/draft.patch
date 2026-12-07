@@ -923,7 +923,7 @@ index d7569ff..ba6e792 100644
 \ No newline at end of file
 diff --git a/games/krumme-kloetze/scripts/shapes.gd b/games/krumme-kloetze/scripts/shapes.gd
 new file mode 100644
-index 0000000..0681122
+index 0000000..3114b09
 --- /dev/null
 +++ b/games/krumme-kloetze/scripts/shapes.gd
 @@ -0,0 +1,83 @@
@@ -943,18 +943,18 @@ index 0000000..0681122
 +]
 +
 +## Farben pro Formtyp (pastell, ARGB)
-+const SHAPE_COLORS: Array[Color] = [
-+	Color("#ff6b6b"),  # rot
-+	Color("#4ecdc4"),  # turquoise
-+	Color("#ffe66d"),  # gelb
-+	Color("#95e1d3"),  # mint
-+	Color("#f38181"),  # koralle
-+	Color("#aa96da"),  # lila
-+	Color("#fcbad3"),  # rosa
++const SHAPE_COLORS: Array = [
++	Color(1.0, 107/255, 107/255),    # rot #ff6b6b
++	Color(78/255, 205/255, 196/255),  # turquoise #4ecdc4
++	Color(1.0, 230/255, 109/255),     # gelb #ffe66d
++	Color(149/255, 225/255, 211/255), # mint #95e1d3
++	Color(243/255, 129/255, 129/255), # koralle #f38181
++	Color(170/255, 150/255, 218/255), # lila #aa96da
++	Color(252/255, 186/255, 211/255), # rosa #fcbad3
 +]
 +
 +## Spawn-Orientierung: 0 = 0 Grad, 1 = 90, 2 = 180, 3 = 270
-+const SPAWN_ROTATION: Array[int] = [0, 0, 0, 0, 0, 0, 0]
++const SPAWN_ROTATION: Array = [0, 0, 0, 0, 0, 0, 0]
 +
 +## Wall-Kick-Tabellen: fuer jede Rotation (0->1, 1->2, 2->3, 3->0) Liste von Versuchen (dx, dy).
 +## Standard SRS-ahnlich, aber vereinfacht fuer unsere Formen.
@@ -966,7 +966,7 @@ index 0000000..0681122
 +]
 +
 +## Rotiert Zellen 90 Grad im Uhrzeigersinn um (0,0).
-+static func rotate_cells(cells: Array[Vector2i]) -> Array[Vector2i]:
++static func rotate_cells(cells: Array) -> Array:
 +	var result: Array[Vector2i] = []
 +	for c in cells:
 +		result.append(Vector2i(-c.y, c.x))
@@ -981,12 +981,12 @@ index 0000000..0681122
 +	return rots
 +
 +## Gibt Zellen der Form in gegebener Rotation (0-3) zurueck.
-+static func get_cells(shape_id: int, rotation: int) -> Array[Vector2i]:
++static func get_cells(shape_id: int, rotation: int) -> Array:
 +	var rots := get_rotations(shape_id)
 +	return rots[rotation % 4]
 +
 +## Gibt Bounding Box der Zellen zurueck (min_x, max_x, min_y, max_y).
-+static func get_bounds(cells: Array[Vector2i]) -> Dictionary:
++static func get_bounds(cells: Array) -> Dictionary:
 +	var min_x := 0
 +	var max_x := 0
 +	var min_y := 0
@@ -1012,14 +1012,15 @@ index 0000000..0681122
 +	return 1 - bounds["min_y"]  # damit min_y = 1 (Zeile 1, 0-basiert unsichtbar)
 \ No newline at end of file
 diff --git a/games/krumme-kloetze/scripts/sim.gd b/games/krumme-kloetze/scripts/sim.gd
-index 7f12b75..428229a 100644
+index 7f12b75..53451aa 100644
 --- a/games/krumme-kloetze/scripts/sim.gd
 +++ b/games/krumme-kloetze/scripts/sim.gd
-@@ -1,45 +1,283 @@
+@@ -1,45 +1,285 @@
  extends RefCounted
 -## Spiellogik der Vorlage: fallende Punkte auffangen. Darf komplett ersetzt werden.
 -## Vertrag (von tests/run_tests.gd genutzt): Sim.new(cfg), step(delta), score,
 -## status ("playing" | "won" | "lost"). Ohne Zufall mit unbekanntem Seed.
++class_name Sim
 +
 +## Reine Spiellogik: 10x20 Feld, 7-Bag, Fallen, Bewegen, Drehen, Hard Drop, Reihen loeschen, Punkte, Level.
 +## Vertrag: Sim.new(cfg), step(delta), move(dir), rotate(), hard_drop(), hold().
@@ -1056,7 +1057,8 @@ index 7f12b75..428229a 100644
  
 +## 7-Bag
 +var bag: Array[int] = []
-+
+ 
+-func _init(config: Dictionary) -> void:
 +## Punkte, Level, Reihen
 +var score: int = 0
 +var level: int = 1
@@ -1072,8 +1074,8 @@ index 7f12b75..428229a 100644
 +## Move-Repeat-Timer
 +var move_repeat_timer: float = 0.0
 +var last_move_dir: int = 0
- 
- func _init(config: Dictionary) -> void:
++
++func _init(config: Dictionary):
  	cfg = config
 -	lives = int(cfg["lives"])
 -	_rng.seed = 1
@@ -1144,7 +1146,8 @@ index 7f12b75..428229a 100644
 +	var factor := float(cfg["speed_increase_factor"])
 +	var lvl_lines := int(cfg["level_lines"])
 +	
-+	fall_interval = max(base * powf(factor, float(level - 1)), max_speed)
++	var calculated := base * (factor ** float(level - 1))
++	fall_interval = calculated if calculated > max_speed else max_speed
  
  func step(delta: float) -> void:
  	if status != "playing":
@@ -1320,13 +1323,13 @@ index 7f12b75..428229a 100644
 +func get_field() -> Array:
 +	return field
 +
-+func get_current_cells() -> Array[Vector2i]:
++func get_current_cells() -> Array:
 +	return Shapes.get_cells(current_shape_id, current_rotation)
 +
-+func get_next_cells() -> Array[Vector2i]:
++func get_next_cells() -> Array:
 +	return Shapes.get_cells(next_shape_id, Shapes.SPAWN_ROTATION[next_shape_id])
 +
-+func get_held_cells() -> Array[Vector2i]:
++func get_held_cells() -> Array:
 +	if held_shape_id == -1:
 +		return []
 +	return Shapes.get_cells(held_shape_id, Shapes.SPAWN_ROTATION[held_shape_id])

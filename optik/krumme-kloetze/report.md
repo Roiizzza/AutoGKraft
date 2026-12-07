@@ -3,31 +3,27 @@
 ## Startbildschirm
 
 FEHLER:
-- Technischer Text "Punkte 0/20" (oben links)
-- Fehlende Anzeige von Menü oder Titel (Bildmitte)
-- Unbeschrifteter gelber Kreis (oben)
-- Isoliertes blaues Rechteck ohne Kontext (unten)
+- keine
+
 IDEEN:
-- Spiel-Titel und Start-Button in die Bildmitte einfügen.
-- UI-Elemente oben optisch gruppieren oder absetzen.
+- Einen Spiel-Titel oder ein Logo in die obere Bildschirmmitte einfügen.
+- Den blauen Balken unten als beschrifteten Start-Button gestalten.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Fehlende Anzeige: Kein Spielfeld-Raster sichtbar (Bildmitte).
-- Fehlende Anzeige: Keine der sieben spezifischen Spielformen sichtbar (nur einfache Grundformen).
+- technischer Text "Punkte 12/20 Leben 3" ohne grafische Einbettung (oben links)
+- fehlende Anzeige: kein Spielfeld-Raster oder Begrenzung sichtbar (Bildmitte)
 
 IDEEN:
-- Dezentes Spielfeld-Raster im Hintergrund hinzufügen.
-- Kontrast der Spielsteine zum Hintergrund erhöhen.
+- Punkte und Leben in ein stilvolles UI-Panel oben packen
+- dezentes Hintergrund-Raster zur Orientierung hinzufügen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Technischer Text "Punkte 12/20 Leben 3" oben links statt dedizierter Endscreen-Anzeige.
-- Text "Verloren. Tippen" oben links, aber keine sichtbare Schaltfläche oder klickbarer Bereich.
-- Fehlplatzierte Spielsteine (zwei gelbe Kreise, blaues Rechteck) im Hintergrund des Endscreens.
+- keine
 
 IDEEN:
-- Grossen zentralen "Game Over"-Titel hinzufügen.
-- Deutlichen Button zum Neustarten oder Hauptmenü einfügen.
+- Ein zentrales, deutliches "Game Over"-Grafik-Element oder -Logo hinzufügen, um den leeren Bildschirm aufzulockern.
+- Den Textblock oben links in ein optisch abgesetztes, dunkles Panel oder eine Schaltfläche integrieren.
