@@ -1,0 +1,23 @@
+name: Wochenbericht
+
+on:
+  schedule:
+    - cron: "0 7 * * 0" # sonntags
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  bericht:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/pflege.py bericht

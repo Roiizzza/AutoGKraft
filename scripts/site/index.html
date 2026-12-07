@@ -28,6 +28,10 @@ ul{padding-left:18px}
 .live.good{background:#1d5a37;color:#c8f5d8}
 .live.bad{background:#6a2a2a;color:#ffd5d5}
 @keyframes pulse{50%{opacity:.2}}
+.optik img{aspect-ratio:9/16;max-width:320px;display:block}
+.optik h4{margin:14px 0 6px}
+.findings{white-space:pre-wrap;font-size:14px;color:#dbe7df}
+summary{cursor:pointer;margin:8px 0}
 #open{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;box-shadow:0 4px 18px #000a;white-space:nowrap}
 dialog{width:min(92vw,520px);border:0;border-radius:16px;background:#1f3b2c;color:#eef3ef;padding:18px}
 dialog::backdrop{background:#000b}
@@ -40,7 +44,8 @@ border:1px solid #4d6b5a;background:#12211a;color:inherit;font:16px system-ui}
 <h1>AutoGKraft Spiele</h1>
 <div id="live" class="live idle">Status wird geladen …</div>
 <p><a class="button second" href="https://github.com/{{REPO}}/actions">Protokoll auf GitHub</a>
-<a class="button second" href="https://github.com/{{REPO}}/issues?q=is%3Aissue+Chat">Meine Chats</a></p>
+<a class="button second" href="https://github.com/{{REPO}}/issues?q=is%3Aissue+Chat">Meine Chats</a>
+<a id="switch" class="button second" href="https://github.com/{{REPO}}/issues/new?title=Stopp&amp;body=Loop%20anhalten">⏸ Loop anhalten</a></p>
 {{GAMES}}
 <footer><p>Nur private und Hobby-Nutzung.
 <a href="https://github.com/{{REPO}}/blob/main/LICENSE">Lizenz</a></p></footer>
@@ -116,5 +121,6 @@ if (!Speech) {
 }
 </script>
 <script src="live.js"></script>
+<script src="optik.js"></script>
 </body>
 </html>

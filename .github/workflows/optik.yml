@@ -31,3 +31,30 @@ jobs:
           name: optik
           path: .loop/
           include-hidden-files: true
+
+  speichern:
+    needs: optik
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          name: optik
+          path: ${{ runner.temp }}/optik
+      - env:
+          GAME: ${{ inputs.game }}
+        run: |
+          bash scripts/save_optik.sh "$RUNNER_TEMP/optik" "$GAME"
+          [ -d optik ] || exit 0
+          git add -A optik
+          if ! git diff --cached --quiet; then
+            git config user.name "nemotron-loop"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qm "Optik-Pruefung: $GAME"
+            git pull -q --rebase
+            git push -q
+          fi

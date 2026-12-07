@@ -94,6 +94,16 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
           grep -q '^- \[ \] Planen:' "$GAME/BACKLOG.md" || bash scripts/optik.sh "$GAME"
+      - uses: actions/upload-artifact@v7
+        if: steps.pick.outputs.game
+        continue-on-error: true
+        with:
+          name: optik
+          path: |
+            .loop/optik.md
+            .loop/shots
+          include-hidden-files: true
+          if-no-files-found: ignore
       - name: Ausgangslage testen
         id: base
         if: steps.pick.outputs.game
@@ -225,10 +235,6 @@ jobs:
           for p in scripts data main.tscn BACKLOG.md PLAN.md game.json; do
             if [ -e "$GAME/$p" ]; then git add -A -- "$GAME/$p"; fi
           done
-          # Optik-Bericht nur mitnehmen, wenn sich auch am Spiel etwas geaendert hat.
-          if ! git diff --cached --quiet && [ -s .loop/optik.md ]; then
-            cp .loop/optik.md "$GAME/OPTIK.md" && git add "$GAME/OPTIK.md"
-          fi
           git diff --cached --binary --no-renames > .loop/change.patch
           if [ -s .loop/change.patch ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v7
@@ -272,7 +278,7 @@ jobs:
           fi
           patch="$RUNNER_TEMP/change/change.patch"
           bad=$(git apply --numstat "$patch" | cut -f3 |
-            grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|OPTIK\.md$|game\.json$)" || true)
+            grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|game\.json$)" || true)
           if [ -n "$bad" ]; then echo "::error::Verbotene Dateien: $bad"; exit 1; fi
           if git apply --summary "$patch" | grep -q 'mode 120000'; then echo "::error::Symlink"; exit 1; fi
           git apply --index "$patch"
@@ -305,6 +311,11 @@ jobs:
         with:
           name: change
           path: ${{ runner.temp }}/change
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: optik
+          path: ${{ runner.temp }}/optik
       - env:
           GAME: ${{ needs.agent.outputs.game }}
           TASK: ${{ needs.agent.outputs.task }}
@@ -313,13 +324,15 @@ jobs:
           patch="$RUNNER_TEMP/change/change.patch"
           if [ -s "$patch" ] && [ -d "games/$GAME" ]; then
             bad=$(git apply --numstat "$patch" | cut -f3 |
-              grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|OPTIK\.md$|game\.json$)" || true)
+              grep -vE "^games/$GAME/(scripts/|data/|main\.tscn$|BACKLOG\.md$|PLAN\.md$|game\.json$)" || true)
             if [ -z "$bad" ] && ! git apply --summary "$patch" | grep -q 'mode 120000'; then
               cp "$patch" "games/$GAME/draft.patch"
             fi
           fi
           python3 scripts/progress.py "$GAME" "$TASK"
+          bash scripts/save_optik.sh "$RUNNER_TEMP/optik" "$GAME"
           git add -A games
+          if [ -d optik ]; then git add -A optik; fi
           if ! git diff --cached --quiet; then
             git config user.name "nemotron-loop"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -337,8 +350,34 @@ jobs:
       id-token: write
     uses: ./.github/workflows/publish.yml
 
+  pflege:
+    needs: [agent, apply, record]
+    if: ${{ !cancelled() && needs.agent.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          AGENT_RESULT: ${{ needs.agent.result }}
+        run: |
+          python3 scripts/pflege.py pflege
+          git add -A games
+          if ! git diff --cached --quiet; then
+            git config user.name "nemotron-loop"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qm "Neue Verbesserungsrunde"
+            git pull -q --rebase
+            git push -q
+          fi
+
   next:
-    needs: [agent, apply, record, publish]
+    needs: [agent, apply, record, publish, pflege]
     # Weiterbauen, bis keine Aufgabe mehr offen ist; nach drei Fehlschlaegen pausieren.
     if: ${{ !cancelled() && needs.agent.result != 'skipped' }}
     runs-on: ubuntu-latest

@@ -2,9 +2,9 @@
 // Ohne Anmeldung erlaubt GitHub 60 API-Abfragen pro Stunde, daher Zwischenspeicher und langer Takt.
 (() => {
   const repo = document.body.dataset.repo;
-  const API = 'https://api.github.com/repos/' + repo + '/actions';
+  const API = 'https://api.github.com/repos/' + repo;
   const RAW = 'https://raw.githubusercontent.com/' + repo + '/main/games/';
-  const EVERY = 150000;
+  const EVERY = 200000;
   const banner = document.getElementById('live');
   const cards = [...document.querySelectorAll('article[data-game]')];
 
@@ -24,7 +24,7 @@
 
   // Nur die benoetigten Felder behalten.
   async function jobs(run, maxAge) {
-    const data = await api('/runs/' + run.id + '/jobs?per_page=20', maxAge);
+    const data = await api('/actions/runs/' + run.id + '/jobs?per_page=20', maxAge);
     return data.jobs.map(j => ({ name: j.name, status: j.status, conclusion: j.conclusion,
       steps: (j.steps || []).map(s => ({ name: s.name, status: s.status })) }));
   }
@@ -104,7 +104,7 @@
         + (state.skipped ? ', ' + state.skipped + ' übersprungen' : '');
     }));
 
-    const all = (await api('/workflows/loop.yml/runs?per_page=12', EVERY - 5000)).workflow_runs
+    const all = (await api('/actions/workflows/loop.yml/runs?per_page=12', EVERY - 5000)).workflow_runs
       .filter(r => r.conclusion !== 'skipped')
       .map(r => ({ id: r.id, status: r.status, conclusion: r.conclusion,
         started: r.run_started_at, updated_at: r.updated_at }));
@@ -136,11 +136,25 @@
       }
     }
 
+    // Stopp-Schalter: ein offenes Issue "Stopp" des Besitzers haelt den Loop an.
+    const owner = repo.split('/')[0];
+    const commands = (await api('/issues?state=open&per_page=30', 600000))
+      .filter(i => i.user.login === owner).map(i => i.title.trim().toLowerCase());
+    const stopped = commands.includes('stopp') && !commands.includes('weiter');
+    const toggle = document.getElementById('switch');
+    toggle.textContent = stopped ? '▶ Loop fortsetzen' : '⏸ Loop anhalten';
+    toggle.href = 'https://github.com/' + repo + '/issues/new?title='
+      + (stopped ? 'Weiter&body=Loop%20fortsetzen' : 'Stopp&body=Loop%20anhalten');
+
     const title = id => {
       const card = cards.find(c => c.dataset.game === id);
       return card ? card.querySelector('h3').textContent : id;
     };
-    if (active) {
+    if (stopped) {
+      banner.className = 'live bad';
+      banner.textContent = active ? 'Angehalten: die laufende Runde wird noch beendet.'
+        : 'Angehalten. Mit „Loop fortsetzen“ geht es weiter.';
+    } else if (active) {
       banner.className = 'live busy';
       banner.textContent = working ? 'Läuft: ' + title(working) + ' – ' + activity(activeJobs, false)
         : 'Eine Runde läuft: ' + activity(activeJobs, false);

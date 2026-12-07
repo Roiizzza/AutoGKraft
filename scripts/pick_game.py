@@ -70,7 +70,9 @@ def create(game, issue):
 
 def pick(wanted):
     issues = json.loads((ROOT / ".loop" / "issues.json").read_text("utf-8"))
-    issues = [i for i in issues if not i["title"].startswith("Chat")]
+    commands = {i["title"].strip().lower() for i in issues}
+    issues = [i for i in issues
+              if not i["title"].startswith("Chat") and i["title"].strip().lower() not in ("stopp", "weiter")]
     games = sorted(p.name for p in GAMES.iterdir() if (p / "BACKLOG.md").exists())
     game, new, number = "", False, ""
     feedback_games = [issue_game(i) for i in sorted(issues, key=lambda i: i["number"])
@@ -78,7 +80,9 @@ def pick(wanted):
     ideas = [i for i in sorted(issues, key=lambda i: i["number"])
              if NEW_PREFIX.match(i["title"]) and issue_game(i) and issue_game(i) not in games]
     unfinished = [g for g in games if open_tasks(g)]
-    if wanted in games:
+    if "stopp" in commands and "weiter" not in commands:
+        pass  # angehalten: kein Spiel waehlen
+    elif wanted in games:
         game = wanted
     elif feedback_games:
         game = feedback_games[0]
