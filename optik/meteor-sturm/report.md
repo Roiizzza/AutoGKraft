@@ -3,36 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Ziehen zum Steuern, Schiff schießt automatis" rechts oben abgeschnitten (unlesbar).
+- Abgeschnittener Text rechts ("...automatis") in der Anleitung unter dem Titel.
 
 IDEEN:
-- Zeilenumbruch im Anleitungstext einfügen, damit nichts abgeschnitten wird.
-- Abgerundete Ecken beim grünen Start-Button hinzufügen.
+- Zeilenumbruch im Anleitungstext einfügen, damit der Satz vollständig sichtbar ist.
+- Abstand zwischen den beiden Titelzeilen vergrößern für klarere visuelle Trennung.
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
-
 IDEEN:
-- Text "Punkte: 0" mit leichtem Schatten für besseren Kontrast (oben links)
-- Laserstrahlen mit Glow-Effekt versehen (zentral)
+- Laserstrahlen etwas dicker oder heller gestalten für bessere Sichtbarkeit
+- Meteoren einen subtilen Schatten oder Glanz verleihen für mehr Raumeindruck
 
 ## Pausenmenue
 
 FEHLER:
 - keine
-
 IDEEN:
-- Text "Punkte: 0" oben links heller machen fuer besseren Kontrast
-- Gruenen Button "Weiter" mit Schatten oder Rand hervorheben
+- Hintergrund wirkt sehr leer; dezente Sterne oder Nebel-Effekt hinzufügen.
+- Oben rechts sind die Bedien-Icons klein und kontrastarm; größer oder heller gestalten.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Der Text "Verloren!" erscheint zweimal hintereinander in der Bildmitte.
-- Oben links ist ein kleines, graues "Punkte: 0" sichtbar.
-- Oben rechts sind Bedien-Icons am oberen Bildrand abgeschnitten.
+- Text "Verloren!" erscheint zweimal direkt untereinander (Bildmitte)
+- Kleiner grauer Text "Punkte: 0" oben links sichtbar (obere linke Ecke)
+- UI-Icons (Lautsprecher, Pause) über dem Game-Over-Bildschirm sichtbar (obere rechte Ecke)
+
 IDEEN:
-- Den doppelten "Verloren!"-Text entfernen.
-- Den kleinen Hintergrund-Text "Punkte: 0" oben links ausblenden.
+- Den doppelten "Verloren!"-Text entfernen
+- Oben rechts befindliche Spiel-Icons während des Endbildschirms ausblenden
