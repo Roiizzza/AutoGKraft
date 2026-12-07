@@ -56,3 +56,5 @@
 - [x] **28. Wellen-Fortschrittsbalken im HUD** — Oben mittig: Balken 0–180s (grau→grün), Boss-Bereich rot markiert. Aktualisiert pro Frame. **Erledigt, wenn**: Spieler sieht, wann Boss kommt, Spannung steigt.
 - [x] **29. Sound-Einstellung wird gespeichert** — Save.store("muted", Sfx.muted) beim Toggle. _ready liest Wert. **Erledigt, wenn**: Stummschaltung über Neustart hinaus erhalten.
 - [x] **30. Upgrade-Icon Tooltip bei Hover** — Maus/Finger auf Upgrade-Icon im HUD: kleines Label mit Name + Level (24pt, 1.5s). **Erledigt, wenn**: Spieler erkennt Build ohne Upgrade-Menü zu öffnen.
+
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
