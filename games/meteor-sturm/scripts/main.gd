@@ -24,6 +24,7 @@ var flame_timer: float = 0.0
 var damaged_timer: float = 0.0
 var boss_warning_timer: float = 0.0
 var boss_warning_label: Label = null
+var boss_warning_particle_timer: float = 0.0
 var is_bot_mode: bool = false
 var magnet_lines: Array[Dictionary] = []
 var countdown_label: Label
@@ -139,6 +140,7 @@ func _process(delta: float) -> void:
 	_update_magnet_lines(delta)
 
 	_update_boss_warning(delta)
+	_update_boss_warning_particles(delta)
 
 	_update_countdown(delta)
 
@@ -197,19 +199,43 @@ func _update_magnet_lines(delta: float) -> void:
 func _update_boss_warning(delta: float) -> void:
 	var was_warning = boss_warning_timer > 0.0
 	var is_warning = sim.boss_warned and not sim.boss_spawned
+	var boss_low_hp = false
 
-	if is_warning:
+	for entity in sim.entities:
+		if entity.get("is_boss", false):
+			var hp_ratio = entity.hp / entity.max_hp
+			if hp_ratio < 0.3:
+				boss_low_hp = true
+			break
+
+	if is_warning or boss_low_hp:
 		boss_warning_timer += delta
 	else:
 		boss_warning_timer = 0.0
 
 	if is_warning and not was_warning:
 		_show_boss_warning_label()
-	elif not is_warning and was_warning:
+	elif not is_warning and was_warning and not boss_low_hp:
 		_hide_boss_warning_label()
 
 	if boss_warning_label and boss_warning_label.is_inside_tree() and boss_warning_timer > 1.5:
 		_hide_boss_warning_label()
+
+func _update_boss_warning_particles(delta: float) -> void:
+	for entity in sim.entities:
+		if entity.get("is_boss", false):
+			var hp_ratio = entity.hp / entity.max_hp
+			if hp_ratio < 0.3:
+				boss_warning_particle_timer += delta
+				var spawn_interval = 0.2
+				while boss_warning_particle_timer >= spawn_interval:
+					boss_warning_particle_timer -= spawn_interval
+					var px = entity.x + sim.rng.randf_range(-entity.w / 4.0, entity.w / 4.0)
+					var py = entity.y + sim.rng.randf_range(-entity.h / 4.0, entity.h / 4.0)
+					_spawn_particles(Vector2(px, py), Color(1.0, 0.5, 0.0), 1, 0.8)
+			else:
+				boss_warning_particle_timer = 0.0
+			break
 
 func _update_countdown(delta: float) -> void:
 	if not in_countdown:
@@ -402,7 +428,15 @@ func _draw_entities() -> void:
 			var bar_x = entity.x - bar_w / 2.0
 			var bar_y = entity.y - entity.h / 2.0 - 20.0
 			var hp_ratio = entity.hp / entity.max_hp
-			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color.RED, true)
+			var bar_bg_color = Color.RED
+			if hp_ratio < 0.3:
+				var blink_period = 3.33
+				var blink_on = fmod(boss_warning_timer, blink_period) < blink_period / 2.0
+				if blink_on:
+					bar_bg_color = Color(1.0, 0.0, 0.0, 1.0)
+				else:
+					bar_bg_color = Color(0.5, 0.0, 0.0, 1.0)
+			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), bar_bg_color, true)
 			draw_rect(Rect2(bar_x, bar_y, bar_w * hp_ratio, bar_h), Color.GREEN, true)
 			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color.WHITE, false)
 
