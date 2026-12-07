@@ -130,6 +130,8 @@ func _process(delta: float) -> void:
 	if (sim.status == "playing" or sim.countdown_active) and sim.status != "paused":
 		if is_bot_mode:
 			Bot.act(sim)
+		else:
+			_handle_keyboard_input(delta)
 		sim.step(min(delta, 0.05))
 
 	_update_flame(delta)
@@ -165,6 +167,17 @@ func _update_flame(delta: float) -> void:
 	if flame_timer >= 0.08:
 		flame_timer = 0.0
 		flame_frame = (flame_frame + 1) % 2
+
+func _handle_keyboard_input(delta: float) -> void:
+	if not (sim.status == "playing" or in_countdown):
+		return
+	var move_speed = sim.cfg["player_speed"]
+	var move_amount = move_speed * delta
+	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
+		sim.target_x -= move_amount
+	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
+		sim.target_x += move_amount
+	sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
 
 func _update_damaged(delta: float) -> void:
 	if damaged_timer > 0.0:
@@ -380,11 +393,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if sim.status == "playing" or in_countdown:
 			sim.target_x = event.position.x
 			sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		if sim.status == "playing":
-			show_pause_screen()
-		elif current_screen.get_name() == "PauseScreen":
-			_resume_game()
+	elif event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ESCAPE:
+			if sim.status == "playing":
+				show_pause_screen()
+			elif current_screen and current_screen.get_name() == "PauseScreen":
+				_resume_game()
 
 func _draw() -> void:
 	var bg = textures["background"]
