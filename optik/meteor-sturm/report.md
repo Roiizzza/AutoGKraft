@@ -6,16 +6,17 @@ FEHLER:
 - keine
 
 IDEEN:
-- Doppelte Titelanzeige ("Meteor-Sturm" und "METEOR-STURM") zusammenführen oder entfernen.
-- Hintergrund mit subtilen Weltraum-Elementen (z. B. Nebel oder mehr Sterne) aufwerten.
+- Hintergrund mit dezenten Sternen oder Nebel aufwerten
+- Start-Button mit Schatten oder Verlauf hervorheben
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
+
 IDEEN:
-- Gelbe Symbole oben rechts beschriften (z.B. als Leben anzeigen).
-- Blaue Schuesse mit Leuchteffekt (Glow) versehen.
+- Hintergrund mit mehr Sternen oder subtilen Nebelwolken für Tiefe
+- Meteore mit leichtem Schatten oder Kontur für bessere Abhebung vom Hintergrund
 
 ## Pausenmenue
 
@@ -23,14 +24,16 @@ FEHLER:
 - keine
 
 IDEEN:
-- Der "Pause"-Button oben rechts ist im Pausenmenü redundant.
-- Der Text "Punkte: 0" im Hintergrund könnte ausgeblendet oder abgedunkelt werden.
+- Kontrast des Texts "Punkte: 0" oben links erhoehen.
+- Button "Sound: Ein" optisch von den Aktions-Buttons abheben (z.B. andere Farbe oder Symbol).
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben rechts sind UI-Icons am oberen Bildrand abgeschnitten.
+- Text "Punkte: 0" oben links ist sehr schwach kontrastiert und kaum lesbar.
+- UI-Symbole oben rechts (Lautsprecher, Pause) sind am Bildrand abgeschnitten.
+- Text "Highscore" ist englisch, alle anderen Texte sind deutsch (sprachliche Inkonsistenz).
 
 IDEEN:
-- Kontrast des dunklen Hintergrunds leicht erhöhen für bessere Lesbarkeit.
-- Überschrift "Verloren!" in einer spieltypischen Schriftart gestalten.
+- "Punkte: 0" oben links entfernen oder Kontrast erhoehen.
+- "Highscore" ins Deutsche uebersetzen (z.B. "Rekord").
