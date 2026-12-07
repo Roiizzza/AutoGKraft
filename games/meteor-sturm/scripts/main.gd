@@ -26,6 +26,12 @@ var boss_warning_timer: float = 0.0
 var boss_warning_label: Label = null
 var is_bot_mode: bool = false
 var magnet_lines: Array[Dictionary] = []
+var countdown_label: Label
+var countdown_sequence: Array[String]
+var countdown_index: int = 0
+var in_countdown: bool = false
+var countdown_timer: float = 0.0
+var countdown_scale: float = 1.0
 
 func _ready() -> void:
 	_load_textures()
@@ -120,7 +126,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 
-	if sim.status == "playing":
+	if (sim.status == "playing" or sim.countdown_active) and sim.status != "paused":
 		if is_bot_mode:
 			Bot.act(sim)
 		sim.step(min(delta, 0.05))
@@ -133,6 +139,8 @@ func _process(delta: float) -> void:
 	_update_magnet_lines(delta)
 
 	_update_boss_warning(delta)
+
+	_update_countdown(delta)
 
 	var screen_name = current_screen.get_name() if current_screen else ""
 	if sim.pending_upgrades.size() > 0:
@@ -202,6 +210,23 @@ func _update_boss_warning(delta: float) -> void:
 
 	if boss_warning_label and boss_warning_label.is_inside_tree() and boss_warning_timer > 1.5:
 		_hide_boss_warning_label()
+
+func _update_countdown(delta: float) -> void:
+	if not in_countdown:
+		return
+	countdown_timer += delta
+	countdown_scale = lerp(countdown_scale, 1.0, delta * 10.0)
+	if countdown_timer >= 0.7:
+		countdown_timer = 0.0
+		countdown_index += 1
+		countdown_scale = 1.2
+		if countdown_index >= countdown_sequence.size():
+			_finish_countdown()
+			return
+		if is_instance_valid(countdown_label):
+			countdown_label.text = countdown_sequence[countdown_index]
+	if is_instance_valid(countdown_label):
+		countdown_label.scale = Vector2(countdown_scale, countdown_scale)
 
 func _show_boss_warning_label() -> void:
 	if boss_warning_label and boss_warning_label.is_inside_tree():
@@ -322,11 +347,11 @@ func _yield_hit_pause(duration: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:
-		if sim.status == "playing":
+		if sim.status == "playing" or in_countdown:
 			sim.target_x = event.position.x
 			sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
 	elif event is InputEventScreenTouch and event.pressed:
-		if sim.status == "playing":
+		if sim.status == "playing" or in_countdown:
 			sim.target_x = event.position.x
 			sim.target_x = clamp(sim.target_x, sim.cfg["player_width"] / 2.0, 720.0 - sim.cfg["player_width"] / 2.0)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
@@ -346,12 +371,12 @@ func _draw() -> void:
 		for star in layer.stars:
 			draw_circle(Vector2(star.x, star.y), star.size, Color.WHITE)
 
-	if sim.status == "playing" or sim.pending_upgrades.size() > 0:
+	if sim.status == "playing" or sim.pending_upgrades.size() > 0 or in_countdown:
 		_draw_entities()
 
 	_draw_boss_warning()
 
-	if sim.status == "playing":
+	if sim.status == "playing" or in_countdown:
 		_draw_upgrade_icons()
 
 func _draw_entities() -> void:
@@ -564,13 +589,46 @@ func _start_game() -> void:
 	Sfx.play(self, "click")
 	clear_screen()
 	_new_game()
-	sim.status = "playing"
+	show_game_hud()
+	show_countdown_overlay()
 
 func _new_game() -> void:
 	var config = _load_config()
 	sim = Sim.new(config, false)
 	sim.status = "menu"
-	show_game_hud()
+
+func show_countdown_overlay() -> void:
+	var layer = CanvasLayer.new()
+	layer.layer = 10
+	layer.name = "CountdownOverlay"
+	add_child(layer)
+
+	countdown_label = Label.new()
+	countdown_label.text = "3"
+	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	countdown_label.position = Vector2(360, 640)
+	countdown_label.add_theme_font_size_override("font_size", 60)
+	countdown_label.add_theme_color_override("font_color", Color.WHITE)
+	countdown_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	countdown_label.add_theme_constant_override("outline_size", 6)
+	countdown_label.z_index = 100
+	layer.add_child(countdown_label)
+
+	countdown_sequence = ["3", "2", "1", "LOS!"]
+	countdown_index = 0
+	countdown_timer = 0.0
+	countdown_scale = 1.0
+	in_countdown = true
+	sim.countdown_active = true
+
+func _finish_countdown() -> void:
+	sim.countdown_active = false
+	sim.status = "playing"
+	in_countdown = false
+	if is_instance_valid(countdown_label):
+		countdown_label.get_parent().queue_free()
+	countdown_label = null
 
 func show_game_hud() -> void:
 	clear_screen()

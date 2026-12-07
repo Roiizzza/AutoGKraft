@@ -37,6 +37,7 @@ var float_text_requests: Array[Dictionary] = []
 var screen_shake_requests: Array[float] = []
 var hit_pause_requests: Array[float] = []
 var headless: bool = false
+var countdown_active: bool = false
 
 var player_hitbox_w: float = 60.0
 var player_hitbox_h: float = 50.0
@@ -60,10 +61,14 @@ func _init(config: Dictionary, headless_mode: bool = true) -> void:
 func step(delta: float) -> void:
 	if pending_upgrades.size() > 0:
 		return
-	if status != "playing":
+	if status != "playing" and not countdown_active:
 		return
 
 	delta = min(delta, 0.05)
+
+	if countdown_active:
+		_countdown_step(delta)
+		return
 
 	_update_timers(delta)
 	
@@ -85,6 +90,16 @@ func step(delta: float) -> void:
 	shield_cooldown_timer = max(0.0, shield_cooldown_timer - delta)
 	if shield_cooldown_timer <= 0.0 and not shield_active and upgrades.has("player_shield"):
 		shield_active = true
+
+func _countdown_step(delta: float) -> void:
+	_update_timers(delta)
+	_spawn_waves(delta)
+	_check_boss_spawn()
+
+	player_x = move_toward(player_x, target_x, cfg["player_speed"] * delta)
+	player_x = clamp(player_x, cfg["player_width"] / 2.0, 720.0 - cfg["player_width"] / 2.0)
+	_update_entities(delta)
+	_cull_entities()
 
 func _update_timers(delta: float) -> void:
 	wave_timer += delta
