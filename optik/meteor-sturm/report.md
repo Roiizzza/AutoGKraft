@@ -4,20 +4,18 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Doppelte Titelzeile ("Meteor-Sturm" und "METEOR-STURM") entfernen oder zusammenfassen
-- Hintergrund mit mehr Sternen oder einem subtilen Weltraum-Effekt aufwerten
+- Hintergrund mit mehr Sternen oder Nebel beleben
+- Start-Button mit abgerundeten Ecken oder Schatten versehen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben links: Ein brauner Kreis ist am oberen Bildrand abgeschnitten.
-- Unten Mitte: Der Text "+25.0" ist ein technischer Text mit Dezimalstelle.
+- Abgeschnitten: Ein brauner Kreis ist oben links am Bildrand teilweise abgeschnitten.
 
 IDEEN:
-- Kontrast der grossen dunklen Kreise im Hintergrund erhoehen.
-- Das blaue Raumschiff und die senkrechten Schuesse grafisch detaillierter gestalten.
+- Kontrast der großen dunklen Hintergrund-Kreise erhöhen, damit sie besser vom Weltraum-Hintergrund abheben.
+- Dem "+25"-Text einen leichten Schatten oder Kontur geben, für bessere Lesbarkeit auf dem dunklen Grund.
 
 ## Pausenmenue
 
@@ -25,14 +23,13 @@ FEHLER:
 - keine
 
 IDEEN:
-- Buttons mit abgerundeten Ecken gestalten
-- "Sound: Ein" als Toggle-Schalter umsetzen
+- Beim Button "Sound: Ein" ein Symbol (z. B. Lautsprecher) hinzufügen, um die Funktion optisch klarer zu machen.
+- Hintergrund leicht abdunkeln oder das Spielgeschehen verschwommen einblenden, um mehr Tiefe zu erzeugen.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
-
 IDEEN:
-- "Verloren!" in Rot statt Weiß für mehr emotionale Wirkung.
-- Button "Neu starten" mit leichtem Glow oder Schatten für bessere Haptik-Wirkung.
+- Button "Neu starten" mit abgerundeten Ecken gestalten
+- Zeilenabstand zwischen den Statistiken erhoehen
