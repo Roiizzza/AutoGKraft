@@ -3,8 +3,8 @@
 ## Startbildschirm
 
 FEHLER:
-- Zu dunkel / unterbelichtet: Hintergrund und 3D-Elemente (Höhlenkulisse, Objekt rechts) sind kaum erkennbar (Ort: ganzer Bildbereich, besonders Mitte und rechts)
+- Zu dunkler Hintergrund, Szenerie und Objekte kaum erkennbar (im gesamten Bild)
 
 IDEEN:
-- Hintergrundbeleuchtung erhöhen, um die Höhlenkulisse sichtbarer zu machen
-- Start-Button mit einem leichten Glow oder Schatten versehen, um ihn stärker hervorzuheben
+- Hintergrund leicht aufhellen oder Umgebungsbeleuchtung erhöhen
+- Dezenten Schatten oder Kontur hinter Titel und Button hinzufügen für besseren Kontrast
