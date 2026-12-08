@@ -3,54 +3,51 @@
 ## Startbildschirm
 
 FEHLER:
-- Text unten links ("V: Kamera (First Person)...") ist kaum lesbar (zu dunkel und klein)
-- HUD-Elemente ("Abschüsse 0 / 50", "Welle 1") sind im Menü-Hintergrund sichtbar
+- (oben links) Grüner Fortschrittsbalken am oberen Bildrand abgeschnitten.
+- (unten) Doppelte, sehr kleine und kaum lesbare Steuerungstexte am unteren Bildrand.
 
 IDEEN:
-- Menü-Hintergrund abdunkeln oder unscharf stellen für bessere Text-Lesbarkeit
-- Den kaum lesbaren, doppelten Steuerungstext unten links entfernen
+- Hintergrund stärker abdunkeln oder verschwimmen, um die Lesbarkeit des weißen Textes zu verbessern.
+- Den "Start"-Button optisch hervorheben (z. B. mit Schatten oder Farbverlauf).
 
 ## Laufendes Spiel
 
 FEHLER:
-- Schwebende weiße Würfel in der Luft (oben rechts und Mitte)
-- Einfarbiger, leerer Himmel (oberer Bereich)
-- Visier-Overlay verdeckt Spielgeschehen (rechte Seite)
-- Technischer Text "Abschüsse 3 / 50" (oben links)
+- Einfarbiger Himmel (Oberer Bildbereich)
+- Schwebende weiße Würfel in der Luft (Oberer Bildbereich)
+- Technischer Steuerungstext im Spielbild (Untere linke Ecke)
+- Visier/UI-Element überlagert die Spielwelt (Rechte obere Ecke)
 
 IDEEN:
-- Himmel mit Textur oder Farbverlauf versehen
-- Visier halbtransparenter gestalten
+- Himmel mit Farbverlauf oder Wolken gestalten
+- Technischen Steuerungstext entfernen oder ausblenden
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- einfarbiger Himmel (oberer Bildbereich)
-- schwebende Dinge (graue Würfel in der Luft, oberer/mittlerer Bereich)
-- technische Texte im Spielbild (untere Ecke: "V: Kamera (Third Person) ...")
+- Einfarbiger, leerer Himmel (oberer Bildbereich)
+- Schwebende graue Würfel ohne sichtbare Stütze (oberer Bildbereich Mitte)
+- Technischer Debug-Text am unteren Bildschirmrand ("V: Kamera (Third Person) Leertaste/Klick: Schießen Shift: Rennen")
 
 IDEEN:
-- Himmel mit Farbverlauf oder Wolken gestalten
-- Steuerungstexte entfernen oder in ein Menü auslagern
+- Himmel mit Wolken oder Höhlen-Atmosphäre gestalten, statt einfarbig
+- Schwebende Würfel als Kristalle texturieren oder mit Leuchteffekt versehen
 
 ## Pausenmenue
 
 FEHLER:
-- (technische Steuerungstexte unten links: "V: Kamera (First Person) Leertaste/Klick: Schießen - Shift: Rennen")
-- (Spiel-HUD im Hintergrund oben links sichtbar: "Abschüsse 3 / 50", "Welle 1")
+- Technischer Entwickler-Text ("V: Kamera...") unten im Bild sichtbar (gehört nicht ins Pausenmenü)
 
 IDEEN:
-- (Menü-Hintergrund abdunkeln oder unscharf stellen für besseren Fokus)
-- (Buttons mit passenden Icons ergänzen, z.B. Lautsprecher bei "Ton")
+- Hintergrund hinter dem Menü stärker abdunkeln oder unscharf stellen für bessere Lesbarkeit
+- Buttons mit passenden Symbolen/Icons ergänzen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel / geringer Kontrast: Texte oben links ("Abschüsse 3 / 50") und unten links (Steuerung) sind grau auf sehr dunklem Grund, schwer lesbar.
-- Technischer Text: Unten links werden Tastenbelegungen ("V: Kamera (First Person)...") wie Debug-Informationen angezeigt.
-- Unlesbare Anzeige: Das rechte HUD-Element (vermutlich Minimap) ist fast vollständig schwarz und nicht erkennbar.
-- Verdeckung: Der Button "Neu starten" überdeckt Teile der 3D-Szene im Hintergrund.
+- Zu dunkel: Der Hintergrund ist fast vollständig schwarz und kaum erkennbar (Ort: Zentrum/Hintergrund).
+- Technische Texte: Unten links sind Entwickler-Steuerungshinweise sichtbar ("V: Kamera...") (Ort: unten links).
 
 IDEEN:
-- Kontrast der UI-Texte erhöhen (z. B. weiße Schrift oder dunkler Hintergrund hinter den Texten).
-- Steuerungshinweise unten entfernen oder in ein separates Menü auslagern.
+- Hintergrund leicht aufhellen oder einen sanften Glow um den Text/Button legen, um Kontrast zu verbessern.
+- Den Entwickler-Text unten links entfernen oder durch ein stimmiges UI-Element ersetzen.
