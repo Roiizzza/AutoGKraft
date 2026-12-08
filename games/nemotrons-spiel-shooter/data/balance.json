@@ -1,45 +1,169 @@
 {
-  "arena_half": 22.0,
+  "levels": [
+    {
+      "arena_half": 22.0,
+      "walls": [
+        {"x": 0.0, "z": -6.0, "w": 7.0, "d": 1.0},
+        {"x": -9.0, "z": 5.0, "w": 1.0, "d": 8.0},
+        {"x": 9.0, "z": 5.0, "w": 1.0, "d": 8.0},
+        {"x": -13.0, "z": -12.0, "w": 4.0, "d": 1.0},
+        {"x": -15.0, "z": -10.0, "w": 1.0, "d": 4.0},
+        {"x": 13.0, "z": -12.0, "w": 4.0, "d": 1.0},
+        {"x": 15.0, "z": -10.0, "w": 1.0, "d": 4.0},
+        {"x": 0.0, "z": 14.0, "w": 6.0, "d": 1.0}
+      ],
+      "spawns": [[-19, -19], [19, -19], [-19, 19], [19, 19], [0, -20], [0, 20], [-20, 0], [20, 0]],
+      "spawn_interval": 3.0,
+      "max_alive": 3,
+      "theme": "tag"
+    },
+    {
+      "arena_half": 18.0,
+      "walls": [
+        {"x": 0.0, "z": -4.0, "w": 6.0, "d": 1.0},
+        {"x": -8.0, "z": 6.0, "w": 1.0, "d": 8.0},
+        {"x": 8.0, "z": 6.0, "w": 1.0, "d": 8.0},
+        {"x": -11.0, "z": -10.0, "w": 3.0, "d": 1.0},
+        {"x": -13.0, "z": -8.0, "w": 1.0, "d": 3.0},
+        {"x": 11.0, "z": -10.0, "w": 3.0, "d": 1.0},
+        {"x": 13.0, "z": -8.0, "w": 1.0, "d": 3.0},
+        {"x": 0.0, "z": 12.0, "w": 5.0, "d": 1.0},
+        {"x": -6.0, "z": -2.0, "w": 2.0, "d": 2.0}
+      ],
+      "spawns": [[-16, -16], [16, -16], [-16, 16], [16, 16], [0, -17], [0, 17], [-17, 0], [17, 0]],
+      "spawn_interval": 2.5,
+      "max_alive": 4,
+      "theme": "nebel"
+    },
+    {
+      "arena_half": 16.0,
+      "walls": [
+        {"x": -5.0, "z": -5.0, "w": 1.0, "d": 5.0},
+        {"x": 5.0, "z": -5.0, "w": 1.0, "d": 5.0},
+        {"x": -5.0, "z": 5.0, "w": 1.0, "d": 5.0},
+        {"x": 5.0, "z": 5.0, "w": 1.0, "d": 5.0},
+        {"x": 0.0, "z": 0.0, "w": 2.0, "d": 2.0}
+      ],
+      "spawns": [[-14, -14], [14, -14], [-14, 14], [14, 14], [0, -15], [0, 15], [-15, 0], [15, 0]],
+      "spawn_interval": 2.0,
+      "max_alive": 5,
+      "theme": "nacht"
+    }
+  ],
   "wall_height": 2.4,
   "wall_model": "shooter/wall-high",
-  "walls": [
-    {"x": 0.0, "z": -6.0, "w": 7.0, "d": 1.0},
-    {"x": -9.0, "z": 5.0, "w": 1.0, "d": 8.0},
-    {"x": 9.0, "z": 5.0, "w": 1.0, "d": 8.0},
-    {"x": -13.0, "z": -12.0, "w": 4.0, "d": 1.0},
-    {"x": -15.0, "z": -10.0, "w": 1.0, "d": 4.0},
-    {"x": 13.0, "z": -12.0, "w": 4.0, "d": 1.0},
-    {"x": 15.0, "z": -10.0, "w": 1.0, "d": 4.0},
-    {"x": 0.0, "z": 14.0, "w": 6.0, "d": 1.0}
-  ],
-  "spawns": [[-19, -19], [19, -19], [-19, 19], [19, 19], [0, -20], [0, 20], [-20, 0], [20, 0]],
-  "player_hp": 100,
-  "player_speed": 6.0,
-  "sprint_factor": 1.5,
+  "player_hp": 200.0,
+  "player_speed": 4.5,
+  "sprint_factor": 1.3,
   "player_radius": 0.4,
-  "fire_interval": 0.18,
-  "damage": 34,
-  "range": 45.0,
+  "fire_interval": 0.35,
+  "damage": 14.0,
+  "range": 40.0,
   "enemy_types": [
-    {"name": "Läufer", "hp": 60, "speed": 3.0, "radius": 0.5, "damage": 8, "weight": 3, "from_wave": 1,
-      "color": "#d9534f", "height": 1.9},
-    {"name": "Drohne", "hp": 30, "speed": 4.4, "radius": 0.4, "damage": 5, "weight": 2, "from_wave": 2,
-      "model": "shooter/enemy-flying", "height": 1.0, "fly": 1.2},
-    {"name": "Brocken", "hp": 160, "speed": 2.0, "radius": 0.75, "damage": 15, "weight": 1, "from_wave": 3,
-      "color": "#7a3fa0", "height": 2.6}
+    {
+      "name": "Krabbler",
+      "hp": 90.0,
+      "speed": 3.0,
+      "radius": 0.45,
+      "damage": 4.0,
+      "weight": 4,
+      "from_wave": 1,
+      "model": "plattformer/character",
+      "height": 1.7,
+      "color": "#cc4444",
+      "behavior": "seek"
+    },
+    {
+      "name": "Splitter-Drohne",
+      "hp": 55.0,
+      "speed": 4.5,
+      "radius": 0.35,
+      "damage": 3.0,
+      "weight": 2,
+      "from_wave": 2,
+      "model": "shooter/enemy-flying",
+      "height": 1.0,
+      "fly": 1.5,
+      "behavior": "fly"
+    },
+    {
+      "name": "Kristall-Golem",
+      "hp": 300.0,
+      "speed": 1.6,
+      "radius": 0.85,
+      "damage": 12.0,
+      "weight": 1,
+      "from_wave": 3,
+      "model": "plattformer/character",
+      "height": 2.8,
+      "color": "#00ffff33",
+      "behavior": "strafe"
+    },
+    {
+      "name": "Boss: Kristall-Wächter",
+      "hp": 1500.0,
+      "speed": 1.0,
+      "radius": 1.6,
+      "damage": 15.0,
+      "weight": 0,
+      "from_wave": 10,
+      "model": "custom/kristall_waechter",
+      "height": 3.5,
+      "behavior": "boss"
+    }
   ],
-  "enemy_hit_interval": 0.8,
+  "enemy_hit_interval": 1.0,
   "spawn_interval": 1.5,
   "spawn_interval_min": 0.5,
-  "max_alive": 10,
+  "max_alive": 8,
   "kills_per_wave": 10,
-  "wave_speed_bonus": 0.06,
+  "wave_speed_bonus": 0.08,
   "kills_to_win": 50,
+  "boss_at": 50,
+  "pierce": 0,
+  "regen": 2.0,
   "perks": [
-    {"id": "dmg", "name": "Durchschlag", "text": "+25 % Schaden", "stat": "damage", "mul": 1.25},
-    {"id": "rate", "name": "Schnellfeuer", "text": "15 % schneller schießen", "stat": "fire_interval", "mul": 0.85},
-    {"id": "speed", "name": "Turnschuhe", "text": "+12 % Tempo", "stat": "player_speed", "mul": 1.12},
-    {"id": "hp", "name": "Panzerung", "text": "+25 Leben", "stat": "hp_max", "add": 25},
-    {"id": "range", "name": "Zielfernrohr", "text": "mehr Reichweite", "stat": "range", "mul": 1.2}
+    {
+      "id": "dmg",
+      "name": "Splitter-Schärfe",
+      "text": "+25 % Schaden",
+      "stat": "damage",
+      "mul": 1.25
+    },
+    {
+      "id": "rate",
+      "name": "Schnell-Lader",
+      "text": "15 % schneller schießen",
+      "stat": "fire_interval",
+      "mul": 0.85
+    },
+    {
+      "id": "speed",
+      "name": "Phasen-Schritt",
+      "text": "+12 % Tempo",
+      "stat": "player_speed",
+      "mul": 1.12
+    },
+    {
+      "id": "hp",
+      "name": "Kern-Rüstung",
+      "text": "+30 Leben",
+      "stat": "hp_max",
+      "add": 30
+    },
+    {
+      "id": "pierce",
+      "name": "Durchdringung",
+      "text": "Schuss trifft 2 Ziele",
+      "stat": "pierce",
+      "add": 1
+    },
+    {
+      "id": "regen",
+      "name": "Essenz-Fluss",
+      "text": "2 HP/s Regeneration",
+      "stat": "regen",
+      "add": 2.0
+    }
   ]
 }

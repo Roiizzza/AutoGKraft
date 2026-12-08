@@ -8,11 +8,22 @@ static func act(sim) -> void:
 		sim.choose_perk(0)
 	var target: Dictionary = {}
 	var best := INF
+	var boss_type: int = -1
+	for i in range(sim.cfg["enemy_types"].size()):
+		if sim.cfg["enemy_types"][i]["name"] == "Boss: Kristall-Wächter":
+			boss_type = i
+			break
+	# Prioritize boss
 	for e: Dictionary in sim.enemies:
-		var d: float = sim.player_pos.distance_to(e["pos"])
-		if d < best:
-			best = d
+		if boss_type >= 0 and e["type"] == boss_type:
 			target = e
+			break
+	if target.is_empty():
+		for e: Dictionary in sim.enemies:
+			var d: float = sim.player_pos.distance_to(e["pos"])
+			if d < best:
+				best = d
+				target = e
 	sim.sprint = false
 	if target.is_empty():
 		sim.fire = false

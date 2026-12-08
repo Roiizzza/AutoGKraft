@@ -36,9 +36,11 @@ var _moving := false
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
-	World.build(self, "tag")
-	Level.build(self, config)
-	_scatter_props()
+	var level0: Dictionary = config["levels"][0].duplicate(true)
+	level0["wall_height"] = config["wall_height"]
+	level0["wall_model"] = config["wall_model"]
+	World.build(self, level0["theme"])
+	Level.build(self, level0)
 	rig = Rig.new()
 	add_child(rig)
 	rig.set_hero(Models.make("plattformer/character", 1.7))
@@ -50,10 +52,11 @@ func _ready() -> void:
 	hud.add_text("wave", Vector2(24, 100), 24)
 	hud.add_pause(_pause)
 	hud.crosshair(true)
-	minimap = Minimap.new(float(config["arena_half"]))
+	minimap = Minimap.new(float(level0["arena_half"]))
 	hud.add_child(minimap)
 	input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])
 	sim = Sim.new(config)
+	_scatter_props()
 	_show_start()
 
 
@@ -61,7 +64,8 @@ func _ready() -> void:
 func _scatter_props() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var half := float(config["arena_half"])
+	var level_cfg: Dictionary = config["levels"][sim.level_index]
+	var half := float(level_cfg["arena_half"])
 	var list: Array = []
 	for i in 40:
 		list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
@@ -71,6 +75,23 @@ func _scatter_props() -> void:
 		list.append({"model": "shooter/cloud", "x": rng.randf_range(-45, 45), "y": rng.randf_range(26, 34),
 			"z": side * rng.randf_range(35, 60), "h": 9.0, "ry": rng.randf_range(0, 360)})
 	Level.props(self, list)
+	
+	# Kristall-Kern in der Mitte
+	var kern := Models.make("custom/kristall_kern", 2.5)
+	kern.position = Vector3(0, 1.25, 0)
+	add_child(kern)
+	
+	# 8 Kristall-Cluster
+	for i in 8:
+		var angle := rng.randf_range(0, 360)
+		var dist := rng.randf_range(half * 0.3, half * 0.8)
+		var x := sin(deg_to_rad(angle)) * dist
+		var z := cos(deg_to_rad(angle)) * dist
+		var cluster := Models.make("plattformer/brick", rng.randf_range(0.8, 1.2))
+		Models.tint(cluster, Color("#00ffff44"))
+		cluster.position = Vector3(x, 0.5, z)
+		cluster.rotation.y = rng.randf_range(0, 360)
+		add_child(cluster)
 
 
 func _show_start() -> void:
@@ -252,4 +273,5 @@ func _update_hud() -> void:
 	var dots: Array = []
 	for e: Dictionary in sim.enemies:
 		dots.append({"pos": e["pos"], "color": Color("#ff5a4d")})
-	minimap.set_data(sim.player_pos, sim.yaw, config["walls"], dots)
+	var level_cfg: Dictionary = config["levels"][sim.level_index]
+	minimap.set_data(sim.player_pos, sim.yaw, level_cfg["walls"], dots)

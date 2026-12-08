@@ -1,0 +1,8 @@
+# Kristall-Kern: pulsierender Oktaeder mit 3 rotierenden Ringen
+# Hoehe ~2.5m im Spiel, hier Basis-Hoehe ~2.0 (skaliert per Models.make)
+# Oktaeder: zwei Kegel Basis-an-Basis
+kern_oben = cone(0, 0.7, 2.0) | mat("kern", color=(0,0.5,0.5), emissive=(0,1,1), emissive_strength=2.0, roughness=0.2, metallic=0.8) | move(0,0,2.0)
+kern_unten = cone(0.7, 0, 2.0) | mat("kern2", color=(0,0.5,0.5), emissive=(0,1,1), emissive_strength=2.0, roughness=0.2, metallic=0.8) | move(0,0,2.0)
+ring1 = torus(1.2, 0.08) | mat("ring1", color=(0,0.8,1), emissive=(0,1,1), emissive_strength=1.5, roughness=0.1, metallic=0.9) | rot(90,0,0) | move(0,0,2.0)
+ring2 = torus(1.0, 0.06) | mat("ring2", color=(0,0.6,1), emissive=(0,0.8,1), emissive_strength=1.2, roughness=0.1, metallic=0.9) | rot(0,0,45) | rot(90,0,0) | move(0,0,2.0)
+ring3 = torus(0.8, 0.05) | mat("ring3", color=(0,0.4,1), emissive=(0,0.6,1), emissive_strength=1.0, roughness=0.1, metallic=0.9) | rot(0,45,0) | rot(90,0,0) | move(0,0,2.0)
