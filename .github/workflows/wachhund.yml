@@ -2,6 +2,11 @@ name: Wachhund
 
 # Zweites Sicherheitsnetz: Steht der Loop still, obwohl noch Aufgaben offen sind, wird er neu gestartet.
 on:
+  # Verlaesslich: nach jedem beendeten Loop-Lauf (auch bei Fehler, Abbruch, Zeitlimit) wird geprueft.
+  workflow_run:
+    workflows: ["Nemotron-Loop"]
+    types: [completed]
+  # Zusaetzlich der Zeitplan (GitHub fuehrt ihn nicht zuverlaessig aus).
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
@@ -28,5 +33,8 @@ jobs:
           if ! grep -qs '^- \[ \] ' games/*/BACKLOG.md; then echo "Keine offenen Aufgaben."; exit 0; fi
           busy="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow loop.yml --limit 20 --json status --jq '[.[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending")] | length')"
           if [ "${busy:-0}" -gt 0 ]; then echo "Loop laeuft ($busy aktive Laeufe)."; exit 0; fi
+          sleep 20 # dem Loop Zeit lassen, seinen Nachfolger selbst zu starten
+          busy="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow loop.yml --limit 20 --json status --jq '[.[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending")] | length')"
+          if [ "${busy:-0}" -gt 0 ]; then echo "Loop laeuft jetzt ($busy aktive Laeufe)."; exit 0; fi
           echo "::warning::Loop stand still, starte neu."
           gh workflow run loop.yml --repo "$GITHUB_REPOSITORY" -f streak=3
