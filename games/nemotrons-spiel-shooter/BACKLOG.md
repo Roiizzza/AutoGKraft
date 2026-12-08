@@ -105,4 +105,30 @@
    `main.gd` `_show_start`: `World.build` mit `ambient_color=#ffffff`, `ambient_energy=1.5`, `sun_energy=2.0` für helleren Hintergrund.  
    *Erledigt, wenn:* Startmenü gut sichtbar, Optik-Fehler "Hintergrund sehr dunkel" behoben.
 
-- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+## Verbesserungsrunde 3 – Polish-Aufgaben
+
+- [ ] **Aufgabe 5.1: Startbildschirm-Helligkeit prüfen und nachjustieren (Optik-Bericht)**
+  `main.gd` `_show_start`: Trotz Aufgabe 4.9 meldet optik.md noch "Zu dunkel". Prüfen ob `World.build` Override in `_show_start` greift (evtl. Timing: World.build wird in `_start` wieder überschrieben). Fix: `World.build` in `_show_start` mit `ambient_energy=2.5`, `sun_energy=3.0` + sicherstellen dass es nicht sofort zurückgesetzt wird.
+  *Erledigt, wenn:* Startmenü im Optik-Check nicht mehr "zu dunkel" gemeldet wird.
+
+- [ ] **Aufgabe 5.2: Minimap – Boss und Spielerpfeil deutlicher**
+  `main.gd` `_update_hud`: Boss-Punkt in Magenta (`#ff00ff`), Spieler als Dreieck statt Punkt, Wände dezenter. `minimap.set_data` unterstützt `boss_pos` und `player_yaw` für Pfeil.
+  *Erledigt, wenn:* Boss auf Minimap klar erkennbar, Spieler-Richtung als Pfeil sichtbar.
+
+- [ ] **Aufgabe 5.3: Level-Themen visuell stärker unterscheiden**
+  `main.gd` `_rebuild_level` / `_scatter_props`: Level 1 (Tag) = warm/hell, Level 2 (Nebel) = `World.build(..., "nebel", {"fog_density": 0.03, "fog_color": "#88aaff"})` + weniger Sonnenlicht, Level 3 (Nacht) = `World.build(..., "nacht", {"ambient_color": "#222244", "sun_energy": 0.3})` + mehr Kristall-Deko. Props pro Level anpassen (Tag: Gras, Nebel: Moos-Steine, Nacht: leuchtende Kristalle).
+  *Erledigt, wenn:* Drei Level sich atmosphärisch deutlich unterscheiden (Farbe, Nebel, Licht, Deko).
+
+- [ ] **Aufgabe 5.4: Perk-Karten mit Icons und Farbcodes**
+  `main.gd` `_perk_chosen` / Perk-Auswahl: Perks haben `id` (dmg, rate, speed, hp, pierce, regen). In `Perks.show_menu` (Kit) oder eigenes Overlay: jedem Perk Icon (Schwert, Uhr, Flügel, Herz, Pfeil, Tropfen) und Randfarbe (Rot/Gelb/Grün/Blau/Magenta/Cyan) geben.
+  *Erledigt, wenn:* Perk-Auswahl visuell übersichtlich, man Perks ohne Lesen wiedererkennt.
+
+- [ ] **Aufgabe 5.5: Bestzeit (Speedrun) speichern und anzeigen**
+  `main.gd` `_show_end` + `Save`: Bei Sieg (`status="won"`) `time` Sekunden in `Save.store("best_time", min(existing, time))`. Startbildschirm: "Bestzeit: %d:%02d" (Minuten:Sekunden) unter Bestwert.
+  *Erledigt, wenn:* Nach Sieg Bestzeit gespeichert, Startmenü zeigt sie an, motiviert zu schnellerem Spielen.
+
+- [ ] **Aufgabe 5.6: Touch-Feuern ohne 0.3s Wartezeit bei Tap (nur Hold=Autofeuer)**
+  `main.gd` `_gather_input`: Aktuell `sim.fire = fire_now and _fire_hold_time >= 0.3`. Tap feuert erst nach 0.3s. Ändern: Tap feuert sofort einmal, Hold >0.3s wird Autofeuer. Logik: `if fire_now and not _fire_pressed_prev: sim.fire = true` (einzelner Schuss), `elif _fire_hold_time >= 0.3: sim.fire = true` (Autofeuer).
+  *Erledigt, wenn:* Tippen feuert sofort, Halten feuert kontinuierlich, kein Verzögerungs-Gefühl.
