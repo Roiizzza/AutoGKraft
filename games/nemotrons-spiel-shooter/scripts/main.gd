@@ -87,8 +87,9 @@ func _scatter_props() -> void:
 	elif theme == "nebel":
 		# Level 2: Nebel - Moos-Steine, weniger Wolken
 		for i in 30:
+			var h := rng.randf_range(0.5, 1.5)
 			list.append({"model": "plattformer/brick", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
-				"h": rng.randf_range(0.5, 1.5), "ry": rng.randf_range(0, 360)})
+				"h": h, "y": h * 0.5, "ry": rng.randf_range(0, 360)})
 		for i in 5:
 			var side := 1.0 if i % 2 == 0 else -1.0
 			list.append({"model": "shooter/cloud", "x": rng.randf_range(-45, 45), "y": rng.randf_range(20, 28),
@@ -96,8 +97,9 @@ func _scatter_props() -> void:
 	elif theme == "nacht":
 		# Level 3: Nacht - leuchtende Kristalle, keine Wolken
 		for i in 20:
+			var h := rng.randf_range(0.8, 2.0)
 			list.append({"model": "plattformer/brick", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
-				"h": rng.randf_range(0.8, 2.0), "ry": rng.randf_range(0, 360)})
+				"h": h, "y": h * 0.5, "ry": rng.randf_range(0, 360)})
 	
 	Level.props(self, list)
 	
@@ -112,15 +114,16 @@ func _scatter_props() -> void:
 		var dist := rng.randf_range(half * 0.3, half * 0.8)
 		var x := sin(deg_to_rad(angle)) * dist
 		var z := cos(deg_to_rad(angle)) * dist
+		var h := rng.randf_range(0.8, 1.2)
 		var cluster: Node3D
 		if theme == "tag":
-			cluster = Models.make("plattformer/brick", rng.randf_range(0.8, 1.2))
+			cluster = Models.make("plattformer/brick", h)
 			Models.tint(cluster, Color("#00ffff44"))
 		elif theme == "nebel":
-			cluster = Models.make("plattformer/brick", rng.randf_range(0.8, 1.2))
+			cluster = Models.make("plattformer/brick", h)
 			Models.tint(cluster, Color("#88aaff44"))
 		else: # nacht
-			cluster = Models.make("plattformer/brick", rng.randf_range(0.8, 1.2))
+			cluster = Models.make("plattformer/brick", h)
 			Models.tint(cluster, Color("#ff00ff44"))
 			var mesh_inst := cluster.find_child("*", true, false)
 			while mesh_inst:
@@ -131,7 +134,7 @@ func _scatter_props() -> void:
 						mat.emission = Color("#ff00ff")
 						mat.emission_energy_multiplier = 1.0
 				mesh_inst = mesh_inst.find_child("*", true, false)
-		cluster.position = Vector3(x, 0.5, z)
+		cluster.position = Vector3(x, h * 0.5, z)
 		cluster.rotation.y = rng.randf_range(0, 360)
 		add_child(cluster)
 
@@ -153,23 +156,43 @@ func _show_start() -> void:
 	start_btn.add_theme_font_size_override("font_size", 40)
 	start_btn.custom_minimum_size = Vector2(300, 80)
 	start_btn.pressed.connect(_start)
-	World.build(self, "tag", {"ambient": 0.9, "sun_energy": 1.6})
+	World.build(self, "tag", {"exposure": 1.2, "ambient": 0.9, "sun_energy": 1.6, "fog_density": 0.002})
+	_add_start_clouds()
 
 
 func _show_end(title: String) -> void:
 	input.capture(false)
 	_hud_set_visible(false)
 	menu = Ui.screen(self, title)
-	var level_name: String = config["levels"][sim.level_index]["theme"]
+	var theme_name: String = config["levels"][sim.level_index]["theme"]
+	var display_name: String = _theme_display_name(theme_name)
 	if sim.status == "won":
-		Ui.label(menu, "Gewonnen! %d Abschüsse, Welle %d, Level %d (%s)" % [sim.score, sim.wave, sim.level_index + 1, level_name], Vector2.ZERO, 36)
+		Ui.label(menu, "Gewonnen! %d Abschüsse, Welle %d, Level %d: %s" % [sim.score, sim.wave, sim.level_index + 1, display_name], Vector2.ZERO, 36)
 	else:
-		Ui.label(menu, "Verloren! %d Abschüsse, Welle %d, Level %d (%s)" % [sim.score, sim.wave, sim.level_index + 1, level_name], Vector2.ZERO, 36)
+		Ui.label(menu, "Verloren! %d Abschüsse, Welle %d, Level %d: %s" % [sim.score, sim.wave, sim.level_index + 1, display_name], Vector2.ZERO, 36)
 	var restart_btn := Ui.menu_button(menu, "Neu starten", "green")
 	restart_btn.add_theme_font_size_override("font_size", 40)
 	restart_btn.custom_minimum_size = Vector2(300, 80)
 	restart_btn.pressed.connect(_start)
+	World.build(self, "tag", {"exposure": 1.1, "ambient": 0.8, "sun_energy": 1.4, "fog_density": 0.003})
 
+
+func _theme_display_name(theme: String) -> String:
+	match theme:
+		"tag": return "Tag"
+		"nebel": return "Nebel"
+		"nacht": return "Nacht"
+		_: return theme.capitalize()
+
+func _add_start_clouds() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	for i in 12:
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var cloud := Models.make("shooter/cloud", rng.randf_range(6.0, 10.0))
+		cloud.position = Vector3(rng.randf_range(-50, 50), rng.randf_range(28, 40), side * rng.randf_range(40, 70))
+		cloud.rotation.y = rng.randf_range(0, 360)
+		add_child(cloud)
 
 func _start() -> void:
 	_close_menu()
@@ -408,7 +431,7 @@ func _play_events() -> void:
 				Sfx.play(self, "confirm")
 			"level_up":
 				_rebuild_level(e["level"])
-				hud.toast("Level %d: %s!" % [e["level"] + 1, config["levels"][e["level"]]["theme"]])
+				hud.toast("Level %d: %s!" % [e["level"] + 1, _theme_display_name(config["levels"][e["level"]]["theme"])])
 				Sfx.play(self, "powerup", -2.0)
 			"boss_spawn":
 				hud.toast("Boss: Kristall-Wächter!")
