@@ -64,3 +64,4 @@
   *Erledigt, wenn:* Alle Dateien konsistenz, Commit-Titel fertig, `PLAN.md` Zahlen = echte Bot-Messwerte.
 
 **Gesamt: 12 Aufgaben** (max 30), alle atomar, in Abhängigkeitsreihenfolge. **Core = 1 Aufgabe (1.1), Spielgefühl direkt danach (2.1).** Nach Aufgabe 1.1 läuft das Spiel **komplett** (Win/Lose, 3 Level, Boss, Perks, Highscore, Freischaltung, Touch+Tastatur).
+- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
