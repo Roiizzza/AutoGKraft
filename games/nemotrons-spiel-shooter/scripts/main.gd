@@ -32,6 +32,8 @@ var look_pitch := 0.0
 var autoplay := false # true: Eingaben kommen vom Bot (Tests, Screenshots)
 var _clock := 0.0
 var _moving := false
+var _fire_hold_time := 0.0
+var _fire_pressed_prev := false
 
 
 func _ready() -> void:
@@ -48,6 +50,8 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
+	hud.add_bar("boss", Rect2(340, 300, 600, 22), Color("#ff00ff"))
+	hud.set_bar("boss", 0.0)
 	hud.add_text("kills", Vector2(24, 60), 30)
 	hud.add_text("wave", Vector2(24, 100), 24)
 	hud.add_pause(_pause)
@@ -96,18 +100,24 @@ func _scatter_props() -> void:
 
 func _show_start() -> void:
 	input.capture(false)
-	menu = Ui.info_screen(self, "Arena", ["WASD: laufen    Maus: umsehen", "Leertaste oder Klick: schießen",
-		"V: Kamera wechseln    Shift: rennen", "Am Wellenende wählst du eine Verbesserung."],
-		"Start", _start)
+	menu = Ui.screen(self, "Kristall-Kavernen")
 	var best: int = Save.read("best", 0)
+	var title_label := Ui.label(menu, "Kristall-Kavernen", Vector2.ZERO, 48)
+	title_label.add_theme_color_override("font_color", Color("#ffcc00"))
 	if best > 0:
-		Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 26)
+		var best_label := Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 48)
+		best_label.add_theme_color_override("font_color", Color("#ffcc00"))
+	Ui.menu_button(menu, "Start", "green").pressed.connect(_start)
 
 
 func _show_end(title: String) -> void:
 	input.capture(false)
 	menu = Ui.screen(self, title)
-	Ui.label(menu, "Abschüsse: %d   Welle: %d" % [sim.score, sim.wave], Vector2.ZERO, 28)
+	var level_name: String = config["levels"][sim.level_index]["theme"]
+	if sim.status == "won":
+		Ui.label(menu, "Gewonnen! %d Abschüsse, Welle %d, Level %d (%s)" % [sim.score, sim.wave, sim.level_index + 1, level_name], Vector2.ZERO, 28)
+	else:
+		Ui.label(menu, "Verloren! %d Abschüsse, Welle %d, Level %d (%s)" % [sim.score, sim.wave, sim.level_index + 1, level_name], Vector2.ZERO, 28)
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
 
 
@@ -119,6 +129,9 @@ func _start() -> void:
 	enemy_nodes.clear()
 	look_yaw = 0.0
 	look_pitch = 0.0
+	_fire_hold_time = 0.0
+	_fire_pressed_prev = false
+	_remove_boss_hud()
 	hud.toast("Los!")
 
 
@@ -129,10 +142,6 @@ func _pause() -> void:
 	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
-	var sound := Ui.menu_button(menu, "Ton: Ein" if not Sfx.muted else "Ton: Aus", "grey")
-	sound.pressed.connect(func():
-		Sfx.muted = not Sfx.muted
-		sound.text = "Ton: Ein" if not Sfx.muted else "Ton: Aus")
 
 
 func _close_menu() -> void:
@@ -191,11 +200,26 @@ func _gather_input() -> void:
 		rig.toggle()
 	if input.pause_pressed:
 		_pause()
-	sim.move = input.move
+	
+	var move_input: Vector2 = input.move
+	if move_input.length() < 0.15:
+		move_input = Vector2.ZERO
+	
+	sim.move = move_input
 	sim.yaw = look_yaw
 	sim.sprint = input.sprint
-	sim.fire = input.fire
-	_moving = input.move.length() > 0.1
+	
+	var fire_now: bool = input.fire
+	if fire_now:
+		if not _fire_pressed_prev:
+			_fire_hold_time = 0.0
+		_fire_hold_time += 0.016
+	else:
+		_fire_hold_time = 0.0
+	_fire_pressed_prev = fire_now
+	
+	sim.fire = fire_now and _fire_hold_time >= 0.3
+	_moving = move_input.length() > 0.1
 
 
 func _play_events() -> void:
@@ -205,12 +229,12 @@ func _play_events() -> void:
 				var fwd := Vector3(sim.forward().x, 0, sim.forward().y)
 				var from := Vector3(sim.player_pos.x, 1.3, sim.player_pos.y) + fwd * 0.9
 				var target: Vector2 = e["to"]
-				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y))
+				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y), Color("#00ffff"))
 				rig.kick()
 				Sfx.play(self, "blaster", -8.0)
 			"hit":
 				var pos: Vector2 = e["pos"]
-				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 8)
+				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 12)
 				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), Color("#ffe14d"))
 				hud.hit_marker()
 				Sfx.play(self, "enemy_hurt", -6.0)
@@ -218,32 +242,129 @@ func _play_events() -> void:
 					Actors.flash(enemy_nodes[e["id"]])
 			"kill":
 				var pos: Vector2 = e["pos"]
-				Fx3d.explosion(self, Vector3(pos.x, 1.0, pos.y), Color("#ff6a4d"))
+				Fx3d.explosion(self, Vector3(pos.x, 1.0, pos.y), Color("#00ffff"))
+				Fx3d.ring(self, Vector3(pos.x, 1.0, pos.y), Color("#ffcc00"), 2.0)
+				rig.shake(0.1)
 				Sfx.play(self, "enemy_destroy")
 				if enemy_nodes.has(e["id"]):
 					enemy_nodes[e["id"]].queue_free()
 					enemy_nodes.erase(e["id"])
 			"hurt":
 				hud.hurt()
-				rig.shake(0.05)
-				Sfx.play(self, "drop")
+				rig.shake(0.08)
+				Sfx.play(self, "drop", -4.0)
 			"wave":
-				Sfx.play(self, "powerup")
+				Sfx.play(self, "powerup", -2.0)
 				hud.toast("Welle %d!" % e["n"])
+			"boss_shot":
+				var from_pos: Vector3 = Vector3(e["from"].x, 2.5, e["from"].y)
+				var to_pos: Vector3 = Vector3(e["to"].x, 1.5, e["to"].y)
+				Fx3d.tracer(self, from_pos, to_pos, Color("#ff00ff"))
+				Sfx.play(self, "blaster_repeater", -4.0)
+			"boss_phase":
+				var boss_id: int = -1
+				for id in enemy_nodes:
+					var node: Node3D = enemy_nodes[id]
+					var type_idx: int = 0
+					for i in range(config["enemy_types"].size()):
+						if config["enemy_types"][i]["name"] == "Boss: Kristall-Wächter":
+							type_idx = i
+							break
+					if node.get_meta("enemy_type", -1) == type_idx:
+						boss_id = id
+						break
+				if boss_id != -1:
+					Fx3d.ring(self, enemy_nodes[boss_id].position, Color("#ff00ff"), 4.0)
+				Sfx.play(self, "powerup")
+			"boss_defeated":
+				hud.toast("Boss besiegt!")
+				Sfx.play(self, "confirm")
+			"level_up":
+				_rebuild_level(e["level"])
+				hud.toast("Level %d: %s!" % [e["level"] + 1, config["levels"][e["level"]]["theme"]])
+				Sfx.play(self, "powerup", -2.0)
+			"boss_spawn":
+				hud.toast("Boss: Kristall-Wächter!")
+				Sfx.play(self, "powerup")
+				_add_boss_hud()
 	sim.events.clear()
+
+
+func _add_boss_hud() -> void:
+	hud.set_bar("boss", 1.0)
+
+
+func _remove_boss_hud() -> void:
+	hud.set_bar("boss", 0.0)
+
+
+func _rebuild_level(new_level_index: int) -> void:
+	var level_cfg: Dictionary = config["levels"][new_level_index].duplicate(true)
+	level_cfg["wall_height"] = config["wall_height"]
+	level_cfg["wall_model"] = config["wall_model"]
+	World.build(self, level_cfg["theme"])
+	Level.build(self, level_cfg)
+	
+	for node in get_children():
+		if node is Node3D and node != rig and node != rig.hero() and node != rig.viewmodel():
+			var is_prop := false
+			for child in node.get_children():
+				if child is MeshInstance3D:
+					is_prop = true
+					break
+			if is_prop:
+				node.queue_free()
+	
+	_scatter_props()
+	
+	for node: Node3D in enemy_nodes.values():
+		node.queue_free()
+	enemy_nodes.clear()
+	
+	if minimap:
+		minimap.queue_free()
+	minimap = Minimap.new(float(level_cfg["arena_half"]))
+	hud.add_child(minimap)
+	
+	_remove_boss_hud()
 
 
 func _make_enemy(e: Dictionary) -> Node3D:
 	var type: Dictionary = config["enemy_types"][e["type"]]
+	var node: Node3D
 	if type.has("model"):
-		return Models.make(String(type["model"]), float(type["height"]))
-	var node := Actors.make_enemy(Color(String(type["color"])))
-	node.scale = Vector3.ONE * float(type["height"]) / 1.95
+		var model_path: String = String(type["model"])
+		var height: float = float(type["height"])
+		if model_path == "plattformer/character" and type["name"] == "Kristall-Golem":
+			node = Models.make(model_path, height)
+			Models.tint(node, Color("#00ffff33"))
+			var mesh_inst := node.find_child("*", true, false)
+			while mesh_inst:
+				if mesh_inst is MeshInstance3D:
+					var mat: StandardMaterial3D = mesh_inst.get_active_material(0) as StandardMaterial3D
+					if mat:
+						mat.emission_enabled = true
+						mat.emission = Color("#00ffff33")
+						mat.emission_energy_multiplier = 1.5
+				mesh_inst = mesh_inst.find_child("*", true, false)
+		elif model_path.begins_with("custom/"):
+			node = Models.make(model_path, height)
+		else:
+			node = Models.make(model_path, height)
+	else:
+		node = Actors.make_enemy(Color(String(type["color"])))
+		node.scale = Vector3.ONE * float(type["height"]) / 1.95
 	return node
 
 
 func _sync_enemies() -> void:
 	var alive := {}
+	var boss_type_idx: int = -1
+	for i in range(config["enemy_types"].size()):
+		if config["enemy_types"][i]["name"] == "Boss: Kristall-Wächter":
+			boss_type_idx = i
+			break
+	
 	for e: Dictionary in sim.enemies:
 		var id: int = e["id"]
 		alive[id] = true
@@ -251,6 +372,7 @@ func _sync_enemies() -> void:
 			var made := _make_enemy(e)
 			add_child(made)
 			enemy_nodes[id] = made
+			made.set_meta("enemy_type", e["type"])
 		var node: Node3D = enemy_nodes[id]
 		var type: Dictionary = config["enemy_types"][e["type"]]
 		var pos: Vector2 = e["pos"]
@@ -258,6 +380,27 @@ func _sync_enemies() -> void:
 		node.position = Vector3(pos.x, lift + absf(sin(_clock * 8.0 + id)) * 0.06 * (0.0 if type.has("fly") else 1.0), pos.y)
 		var to_player: Vector2 = sim.player_pos - pos
 		node.rotation.y = atan2(-to_player.x, -to_player.y)
+		
+		if e["type"] == boss_type_idx:
+			var phase: int = int(e.get("phase", 0))
+			var phase_t: float = float(e.get("phase_t", 0.0))
+			if phase == 0:
+				Models.tint(node, Color("#ffffff"))
+			else:
+				Models.tint(node, Color("#ff00ff"))
+			var mesh_inst := node.find_child("*", true, false)
+			while mesh_inst:
+				if mesh_inst is MeshInstance3D:
+					var mat: StandardMaterial3D = mesh_inst.get_active_material(0) as StandardMaterial3D
+					if mat:
+						if phase == 0:
+							mat.emission_enabled = false
+						else:
+							mat.emission_enabled = true
+							mat.emission = Color("#ff00ff")
+							mat.emission_energy_multiplier = 2.0
+				mesh_inst = mesh_inst.find_child("*", true, false)
+	
 	for id in enemy_nodes.keys():
 		if not alive.has(id):
 			enemy_nodes[id].queue_free()

@@ -41,7 +41,7 @@
 
 ## Etappe 2: Spielgefühl – 1 Aufgabe (direkt nach Core)
 
-- [ ] **Aufgabe 2.1: Spielgefühl – Tempo, Steuerung, Effekte abstimmen**  
+- [x] **Aufgabe 2.1: Spielgefühl – Tempo, Steuerung, Effekte abstimmen**  
   `balance.json`: `player_speed`, `fire_interval`, `damage`, `enemy_hit_interval`, `spawn_interval*`, `wave_speed_bonus` tunen: **erste 15 s → 3 Kills** (Bot 11 s), **Welle 2 (15 s) Drohne spürbar**, **Welle 3 (30 s) Golem fordernd fair**, **Boss ~60 s** (Phase 0 30s, Phase 1 30s). `main.gd`: `rig.shake(0.08)` Treffer, `rig.kick()` Schuss, Partikel `tracer`/`burst`/`explosion`/`ring` sichtbar. Touch: `Input3D` Deadzone 0.15, Autofeuer Hold >0.3 s. Perk-Wirkung sofort spürbar (Schaden +25% → Kill-Time -20%, Pierce → 2 Ziele).  
   *Betrifft:* `balance.json`, `main.gd`, `sim.gd`  
   *Erledigt, wenn:* **Spiel "knackig", kein Input-Lag, Treffer spürbar (Shake+Hit-Marker+Sound), Bot gewinnt Level 1 in 180–240 s, 5× deterministisch, erste 15 s 3 Kills.**
