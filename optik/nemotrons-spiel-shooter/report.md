@@ -3,31 +3,30 @@
 ## Startbildschirm
 
 FEHLER:
-- Zu dunkel: Hintergrund und 3D-Objekte kaum erkennbar (zentraler Hintergrund)
-- Abgeschnitten: Blaues Element am oberen Bildrand (oben rechts)
-
+- (zu dunkler Hintergrund, Szenerie kaum erkennbar)
+- (oben rechts grafisches Element abgeschnitten)
 IDEEN:
-- Hintergrund heller gestalten oder Kontrast erhöhen, damit die Kulisse besser sichtbar ist.
-- Abgeschnittenes blaues Element oben rechts vollständig einblenden oder vom Bildrand wegrücken.
+- (Hintergrundbeleuchtung erhöhen für bessere Sichtbarkeit)
+- (abgeschnittenes Element oben rechts komplett ins Bild rücken)
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger Himmel (oberer Bildbereich)
+- Schwebende graue Würfel im oberen Bildbereich (ohne sichtbare Stütze).
+- Einfarbiger, leerer Himmel im oberen Bereich.
 
 IDEEN:
-- Boden mit dezenter Textur oder Muster versehen
-- Schattenkonturen weicher gestalten für mehr Raumeindruck
+- Himmel mit Wolken oder Farbverlauf gestalten.
+- Boden mit Texturen oder Details versehen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Schwebende graue Würfel im oberen Bildbereich ohne sichtbare Verankerung.
-- Einfarbiger, leerer Himmel ohne Wolken oder Details im oberen Bildbereich.
-
+- einfarbiger Himmel (oberer Bildbereich)
+- schwebende graue Würfel (oberer Bildbereich links/mitte)
 IDEEN:
-- Himmel mit einfachem Farbverlauf oder Nebel gestalten, um mehr Tiefe zu erzeugen.
-- Schatten unter den Roboterfiguren weicher zeichnen für besseren Bodenkontakt.
+- Himmel mit Farbverlauf oder Wolken gestalten
+- Schatten der schwebenden Würfel auf dem Boden hinzufügen
 
 ## Pausenmenue
 
@@ -35,15 +34,15 @@ FEHLER:
 - keine
 
 IDEEN:
-- Halbtransparentes dunkles Overlay über dem Spielhintergrund legen, um die Lesbarkeit der Buttons zu erhöhen.
-- Den Menü-Buttons einen dezenten Schatten oder Außenkontur geben, damit sie sich stärker vom Hintergrund abheben.
+- Einen semi-transparenten dunklen Overlay über den Spielhintergrund legen, damit die Menübuttons stärker hervortreten.
+- Die Ecken der Buttons abrunden für ein weicheres, modernes Erscheinungsbild.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: Der Hintergrund ist fast vollständig schwarz und kaum erkennbar (ganzes Bild).
-- Technischer Text: "(tag)" im Satz "Level 1 (tag)" wirkt wie unfertiger Debug-Text (Mitte oben).
+- Hintergrund ist zu dunkel, Details der Umgebung kaum erkennbar (ganzer Bildbereich)
+- Text enthÃ¤lt technischen Platzhalter "(tag)" (Zeile unter der großen Überschrift)
 
 IDEEN:
-- Hintergrund leicht aufhellen oder ein halbtransparentes Dunkle-Overlay nutzen, um Kontrast und Stimmung zu verbessern.
-- Den technischen Zusatz "(tag)" entfernen oder durch spielrelevante Information ersetzen.
+- Hintergrund leicht aufhellen oder semi-transparentes Overlay nutzen
+- Platzhaltertext "(tag)" entfernen oder ersetzen
