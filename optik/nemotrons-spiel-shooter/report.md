@@ -3,8 +3,8 @@
 ## Startbildschirm
 
 FEHLER:
-- Zu dunkel; Hintergrund und Objekte kaum erkennbar (ganzes Bild)
+- Zu dunkel (Hintergrund und Szenerie kaum erkennbar)
 
 IDEEN:
-- Hintergrund heller gestalten oder Kontrast erhöhen
-- Leichten Glow-Effekt auf Titel und Button hinzufügen
+- Hintergrund leicht aufhellen oder Kontrast erhöhen
+- Titel und Button mit leuchtendem Effekt oder Abhebung versehen
