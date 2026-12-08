@@ -72,6 +72,11 @@ def main(game, shots, report):
         if answer:
             parts.append(f"## {screen}\n\n{answer}\n")
             print(f"== {screen} ({model})\n{answer}")
+    gates = Path(shots) / "gates.txt"
+    measured = gates.read_text("utf-8").strip() if gates.exists() else ""
+    if measured:
+        parts.append("## Messwerte aus den Fotos (automatisch, zuerst beheben)\n\n" + measured + "\n")
+        print(measured)
     if not parts:
         sys.exit("Keine Bewertung erhalten")
     Path(report).write_text("# Optik-Pruefung durch die Bild-KI\n\n" + "\n".join(parts), "utf-8", newline="\n")

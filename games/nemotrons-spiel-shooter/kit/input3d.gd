@@ -7,6 +7,7 @@ extends RefCounted
 ## input.capture(true) sperrt die Maus fuer den Blick (nur Desktop); false gibt sie frei.
 
 const Touch = preload("res://kit/touch.gd")
+const Settings = preload("res://kit/settings.gd")
 const SENSITIVITY := 0.003
 
 var move := Vector2.ZERO
@@ -43,7 +44,10 @@ func take_look() -> Vector2:
 
 func event(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_look += e.relative * SENSITIVITY
+		var look: Vector2 = e.relative * SENSITIVITY * float(Settings.value("sens"))
+		if bool(Settings.value("invert_y")):
+			look.y = -look.y
+		_look += look
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_V:
 			cam_pressed = true

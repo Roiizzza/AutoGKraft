@@ -2,6 +2,8 @@ extends RefCounted
 ## Soundeffekte aus assets/sounds. Aufruf: Sfx.play(self, "click")
 ## Namen: click, confirm, error, drop, hit, break, powerup, lose, back, pluck
 
+const Settings = preload("res://kit/settings.gd")
+
 static var muted := false
 
 
@@ -13,7 +15,7 @@ static func play(parent: Node, sound: String, volume_db := 0.0) -> void:
 		return
 	var player := AudioStreamPlayer.new()
 	player.stream = load(path)
-	player.volume_db = volume_db
+	player.volume_db = volume_db + linear_to_db(maxf(float(Settings.value("sfx")), 0.0001))
 	parent.add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()

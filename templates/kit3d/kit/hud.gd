@@ -104,6 +104,7 @@ func crosshair(on: bool) -> void:
 
 func toast(text: String, seconds := 1.6) -> void:
 	_toast.text = text
+	_toast.set_meta("toast", true) # kurze Einblendung, darf Knoepfe kurz verdecken
 	_toast_time = seconds
 
 

@@ -12,11 +12,11 @@ const COLORS := [Color("#d0694a"), Color("#4f86c6"), Color("#6fae5b"), Color("#d
 
 static func grid_texture() -> ImageTexture:
 	var image := Image.create(64, 64, true, Image.FORMAT_RGB8)
-	image.fill(Color("#cfd5db"))
+	image.fill(Color("#8d949c"))
 	for i in 64:
 		for line in [0, 1, 63]:
-			image.set_pixel(i, line, Color("#b5bdc7"))
-			image.set_pixel(line, i, Color("#b5bdc7"))
+			image.set_pixel(i, line, Color("#767e88"))
+			image.set_pixel(line, i, Color("#767e88"))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
 
@@ -53,6 +53,7 @@ static func box(root: Node3D, center: Vector3, size: Vector3, mat: Material, sol
 
 
 static func ground(root: Node3D, size: float, color: Color) -> void:
+	color.v = minf(color.v, 0.42) # ein weisser Boden brennt im Licht aus
 	box(root, Vector3(0, -0.5, 0), Vector3(size, 1.0, size), material(color, grid_texture(), 0.25), false)
 
 

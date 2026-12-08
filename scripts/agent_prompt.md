@@ -51,3 +51,7 @@ wenn sie zu deiner Aufgabe passen. Die Bild-KI kann sich irren: pruefe jede Auss
 WICHTIG, dein Werkzeug `testen`: Du programmierst nicht mehr blind. Rufe `testen` auf, nachdem du eine Datei
 fertig geschrieben hast, und behebe die gemeldeten Fehler sofort. Arbeite in kleinen Schritten: schreiben,
 testen, korrigieren. Hoere erst auf, wenn `testen` "ERGEBNIS: BESTANDEN" meldet. Dann hake die Aufgabe ab.
+
+Qualitaet vor Menge: Eine Aufgabe ist erst fertig, wenn sie sichtbar gut aussieht, nicht nur laeuft. Lies bei jeder Aufgabe .loop/optik.md, falls es existiert, und
+beachte den Abschnitt "Messwerte" zuerst. Kein Modell, das nach `Models.make` als pinker Wuerfel erscheint. Keine Endlosschleifen: jede while-Schleife braucht einen Zaehler.
+Pro Runde nur diese eine Aufgabe, schreibe frueh Dateien (nicht erst nach langem Nachdenken) und rufe `testen` auf.

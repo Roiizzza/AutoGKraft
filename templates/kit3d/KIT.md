@@ -75,3 +75,20 @@ city_placement-a, city_placement-b, city_removal-a, city_rotate, city_toggle.
 - Neue Ideen zuerst in `data/balance.json` (Zahlen, Listen), dann in `sim.gd`, zuletzt in `main.gd`.
 
 > Eigene Modelle per Skript (Boss, Waffe, Gebaeude): siehe FORMA.md (`data/models/<name>.forma`, danach `Models.make("custom/<name>", hoehe)`).
+
+## Qualitaet: was jedes Spiel erfuellen muss
+
+Der Baukasten liefert schon: Startmenue mit Knopf "Einstellungen" (Lautstaerke, Empfindlichkeit, Sichtfeld, Grafikstufe, Bildrate,
+Kamerawackeln), Pause, Entwicklermenue (Lastanzeige, Zeitlupe, Drahtgitter, Gott-Modus wenn `sim.god` existiert; eigene Hooks per
+`var dev_hooks := {"Boss rufen": Callable}` in main.gd). Du musst sie nicht bauen, nur dein Spiel darin sauber aussehen lassen.
+Lies Einstellungen mit `Settings.value("sens")`; `World.build` wendet Grafikstufe und Lautstaerke selbst an.
+
+Nach jeder Runde misst die Pipeline Fotos und Last. Diese Befunde stehen in .loop/optik.md unter "Messwerte" und sind Pflicht-Aufgaben:
+- Bild ueberbelichtet (mehr als 20 % fast weiss): nie `sun_energy` ueber 1.6 oder `ambient` ueber 0.9 (wird ohnehin begrenzt); Boden nicht weiss.
+- Bild fast einfarbig oder eine Farbe fuellt mehr als die Haelfte: ein Modell steht vor der Kamera oder ist zu gross. `Models.make(pfad, hoehe)`:
+  die Hoehe ist die echte Hoehe in Metern (Mensch 1.8, Gegner 0.6 bis 3, Boss hoechstens 6, Waffe in der Hand wird automatisch auf 0.45 m begrenzt).
+- Zu viele Zeichenaufrufe (ueber 1200), Dreiecke (ueber 900000) oder Knoten (ueber 3500): gleiche Dinge mit MultiMesh, tote Gegner und
+  Geschosse mit `queue_free()` freigeben, Partikel-Mengen klein halten.
+- Knoepfe mindestens 56x56 Pixel, Text mindestens Schriftgroesse 18, nichts liegt uebereinander, kein Menue laenger als der Bildschirm.
+- Dein Spiel braucht ein klares Ziel in den ersten 30 Sekunden (`Hud.add_hint`), Rueckmeldung bei jeder Aktion (Ton + Effekt + Zahl),
+  eine spuerbare Steigerung und einen Sieg- und Verlustbildschirm mit Statistik (`Ui.screen`).

@@ -49,3 +49,12 @@ Erst spielbar und spassig, dann Menues und Verzierung.
 Gibt es schon eine PLAN.md, ueberarbeite und verbessere sie, statt neu anzufangen.
 
 Du hast das Werkzeug `testen`: pruefe damit am Ende deine Aenderungen und behebe, was es meldet.
+
+Qualitaetsleiter (ersetzt keine Regel oben, ergaenzt sie): Das Spiel soll wie ein kleines fertiges Spiel wirken, nicht wie ein Prototyp.
+Plane in dieser Reihenfolge und nenne jeweils die Pruefung:
+1. Spielbarer Kern und Spielgefuehl (Etappe 1). 2. Inhalte mit Steigerung und eigener Identitaet: eigene Modelle per FORMA, eigene Stimmung je Level (Etappe 2).
+3. Bedienung und Menues (Etappe 3): Startmenue mit Bestwert, Hinweise in den ersten 30 s, Sieg- und Verlustbildschirm mit Statistik, Handy-Steuerung geprueft
+   (Daumenbereiche, 56 px Knoepfe), Einstellungen kommen vom Baukasten und muessen im Spiel stimmen (Empfindlichkeit, Lautstaerke wirken wirklich).
+4. Leistung (Etappe 4): Obergrenzen aus KIT.md "Qualitaet" einhalten (1200 Zeichenaufrufe, 900000 Dreiecke, 3500 Knoten), tote Objekte freigeben.
+5. Feinschliff: Bildmessung bestehen (.loop/optik.md "Messwerte" leer), keine Ueberbelichtung, nichts verdeckt die Sicht, Lesbarkeit aller Anzeigen.
+Eine Aufgabe, die nur sagt "verbessere X", ist zu vage: nenne Datei, Zahl und Erkennungszeichen.

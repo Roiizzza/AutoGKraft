@@ -8,6 +8,7 @@ extends Node3D
 ## rig.update(pos, yaw, delta, y) mit y = Hoehe ueber dem Boden (Sprung). rig.hero() gibt die Figur zurueck.
 
 const Actors = preload("res://kit/actors.gd")
+const Settings = preload("res://kit/settings.gd")
 
 const EYE := 1.6
 const THIRD_DISTANCE := 3.6
@@ -31,7 +32,7 @@ func _ready() -> void:
 	_arm.position = Vector3(0, EYE, 0)
 	add_child(_arm)
 	camera = Camera3D.new()
-	camera.fov = 75.0
+	camera.fov = float(Settings.value("fov"))
 	camera.current = true
 	_arm.add_child(camera)
 	_hero = Actors.make_hero()
@@ -53,7 +54,7 @@ func toggle() -> void:
 
 
 func shake(amount: float) -> void:
-	_shake = maxf(_shake, amount)
+	_shake = maxf(_shake, amount * float(Settings.value("shake")))
 
 
 func kick(amount := 0.03) -> void:
@@ -76,9 +77,23 @@ func set_viewmodel(node: Node3D) -> void:
 	var visible_before := _viewmodel.visible
 	_viewmodel.queue_free()
 	_viewmodel = node as Node3D
-	_viewmodel.position = Vector3(0.25, -0.25, -0.6)
+	_viewmodel.position = Vector3(0.22, -0.22, -0.55)
 	_viewmodel.visible = visible_before
 	camera.add_child(_viewmodel)
+	if camera.is_inside_tree():
+		_fit_viewmodel()
+	else:
+		camera.tree_entered.connect(_fit_viewmodel, CONNECT_ONE_SHOT)
+
+
+## Die Waffe darf hoechstens 0.45 m lang sein, sonst verdeckt sie das halbe Bild.
+func _fit_viewmodel() -> void:
+	var to_camera := camera.global_transform.affine_inverse()
+	var longest := 0.0
+	for mesh: MeshInstance3D in _viewmodel.find_children("*", "MeshInstance3D", true, false):
+		longest = maxf(longest, (to_camera * mesh.global_transform * mesh.get_aabb()).get_longest_axis_size())
+	if longest > 0.45:
+		_viewmodel.scale *= 0.45 / longest
 
 
 func update(pos: Vector2, yaw: float, delta: float, y := 0.0) -> void:

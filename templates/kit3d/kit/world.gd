@@ -3,6 +3,8 @@ extends RefCounted
 ## Stimmungen: tag, abend, nacht, nebel, wueste. Eigene Farben: World.build(self, "tag", {"fog": Color(..)})
 ## Schluessel: sky_top, horizon, ground, sun, sun_energy, sun_rotation (Grad), ambient, fog, fog_density, exposure
 
+const Settings = preload("res://kit/settings.gd")
+
 const PRESETS := {
 	"tag": {"sky_top": "#2f63b0", "horizon": "#9db4c8", "ground": "#2a3440", "sun": "#fff1d6", "sun_energy": 1.0,
 		"sun_rotation": Vector3(-50, -35, 0), "ambient": 0.35, "fog": "#9db4c8", "fog_density": 0.004},
@@ -19,7 +21,17 @@ const PRESETS := {
 
 static func build(root: Node3D, preset := "tag", overrides := {}) -> void:
 	var p: Dictionary = PRESETS.get(preset, PRESETS["tag"]).duplicate()
-	p.merge(overrides, true)
+	# Haeufige Schreibweisen werden verstanden; Unbekanntes wird gemeldet statt still ignoriert.
+	var alias := {"ambient_energy": "ambient", "fog_color": "fog", "sky": "sky_top", "light": "sun_energy", "sun_color": "sun"}
+	for key: String in overrides:
+		var target: String = alias.get(key, key)
+		if target in p or target == "exposure":
+			p[target] = overrides[key]
+		else:
+			push_warning("WORLD-HINWEIS: unbekannter Schluessel '%s' (erlaubt: %s)" % [key, ", ".join(p.keys())])
+	# Grenzen gegen ueberbelichtete Bilder: nichts darf das Bild "ausbrennen".
+	p["sun_energy"] = clampf(float(p["sun_energy"]), 0.0, 1.6)
+	p["ambient"] = clampf(float(p["ambient"]), 0.0, 0.9)
 	var sky_material := ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color(p["sky_top"])
 	sky_material.sky_horizon_color = Color(p["horizon"])
@@ -36,9 +48,11 @@ static func build(root: Node3D, preset := "tag", overrides := {}) -> void:
 	env.fog_enabled = true
 	env.fog_light_color = Color(p["fog"])
 	env.fog_density = float(p["fog_density"])
+	env.tonemap_exposure = clampf(float(p.get("exposure", 0.9)), 0.6, 1.2)
 	env.glow_enabled = true
-	env.glow_intensity = 0.4
-	env.glow_bloom = 0.1
+	env.glow_intensity = 0.3
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.2
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	root.add_child(world_env)
@@ -49,3 +63,4 @@ static func build(root: Node3D, preset := "tag", overrides := {}) -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 80.0
 	root.add_child(sun)
+	Settings.apply(root)

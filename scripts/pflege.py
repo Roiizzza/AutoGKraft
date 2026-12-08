@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pick_game
 import warteschlange
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,6 +95,10 @@ def problems(folder):
     found = [line for line in result.stdout.splitlines() if line.startswith(("UI-FEHLER", "FAIL"))]
     if result.returncode and not found:
         found = ["FAIL: Tests nicht bestanden"]
+    # Messwerte der Foto-Pruefung (ueberbelichtet, verdeckt, zu viele Zeichenaufrufe ...) zaehlen auch.
+    report = ROOT / "optik" / folder.name / "report.md"
+    if report.exists():
+        found += [line.strip() for line in report.read_text("utf-8").splitlines() if line.startswith("BILD-FEHLER")]
     return list(dict.fromkeys(found))
 
 
@@ -122,12 +127,40 @@ def care():
                      "(Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, "
                      "kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese "
                      "Zeile ab. In dieser Runde keinen Code aendern.")
-        elif found:
-            notify(f"Bitte ansehen: {title}", "Alle Aufgaben sind durch, aber die Pruefung findet noch: "
-                   + clean("; ".join(found))[:600])
         else:
-            notify(f"Fertig: {title}", f"Alle Aufgaben und {ROUNDS} Verbesserungsrunden sind durch, die Pruefung "
-                   f"ist sauber. Jetzt spielen: https://{OWNER.lower()}.github.io/{REPO.split('/')[1]}/{folder.name}/")
+            if found:
+                notify(f"Bitte ansehen: {title}", "Alle Aufgaben sind durch, aber die Pruefung findet noch: "
+                       + clean("; ".join(found))[:600])
+            else:
+                notify(f"Fertig: {title}", f"Alle Aufgaben und {ROUNDS} Verbesserungsrunden sind durch, die Pruefung "
+                       f"ist sauber. Jetzt spielen: https://{OWNER.lower()}.github.io/{REPO.split('/')[1]}/{folder.name}/")
+            next_game()
+
+
+GENRE_CYCLE = ["shooter", "plattformer", "rennen", "aufbau"]
+MAX_GAMES = 60
+
+
+def next_game():
+    """Endlosschleife: Ist ein Spiel fertig und sonst nichts offen, beginnt automatisch das naechste (andere Gattung)."""
+    all_games = list(games())
+    if any(count(lines, " ") for _, _, lines in all_games) or len(all_games) >= MAX_GAMES:
+        return
+    three_d = [folder for folder, _, _ in all_games if (folder / "kit" / "world.gd").exists()]
+    number = len(three_d) + 1
+    genre = GENRE_CYCLE[len(three_d) % len(GENRE_CYCLE)]
+    names = ", ".join(title for _, title, _ in all_games)
+    body = (f"Genre: {genre}\n\nFreie Hand: Denk dir selbst eine Spielidee aus (Thema, Welt, Gegner oder Hindernisse, Regeln) "
+            f"und baue sie so ausgereift wie du kannst. Bereits vorhanden und NICHT zu wiederholen: {names}.\n"
+            "Anspruch: wie ein kleines fertiges Handyspiel aus dem Store. Pflicht: Startmenue, Einstellungen, Pause, Sieg- und "
+            "Verlustbildschirm, klare Bedienung auf Handy und Computer, ausgewogene Schwierigkeit, Steigerung, Sound, Effekte, "
+            "eigene Modelle per FORMA.md, gute Lesbarkeit der Anzeigen, flache Last (siehe KIT.md Abschnitt Qualitaet).")
+    name = f"spiel-{number}-{genre}"
+    while (ROOT / "games" / name).exists():
+        number += 1
+        name = f"spiel-{number}-{genre}"
+    pick_game.create(name, {"title": f"Neues 3D-Spiel: Spiel {number}", "body": body})
+    notify("Naechstes Spiel gestartet", f"{name} ({genre}) wurde angelegt. Der Loop plant und baut es jetzt.")
 
 
 def add_task(folder, task):

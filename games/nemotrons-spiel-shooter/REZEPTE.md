@@ -82,3 +82,10 @@ in `PLAN.md` unter "Steigerung".
 - Events nicht leeren (`sim.events.clear()` am Ende von `_play_events`), dann wiederholen sich Toene.
 - Ein Menue offen lassen, waehrend `sim.step()` laeuft.
 - Eine Aufgabe gross anfangen: baue erst die Daten, dann die Regeln, dann die Darstellung; teste dazwischen.
+
+## 12. Das Bild besteht die Messung
+1. `.loop/optik.md` lesen, Abschnitt "Messwerte" zuerst abarbeiten.
+2. Ueberbelichtet: Stimmung wechseln (`World.build(self, "abend")`) statt Zahlen zu raten; Bodenfarbe in den Level-Daten dunkler.
+3. Etwas verdeckt die Sicht: Hoehen der Modelle pruefen (`Models.make(pfad, hoehe)`), Kameraabstand im Rig, Gegner nicht auf Kamerahoehe.
+4. Zu schwer fuers Handy: Gegner mit `MultiMeshInstance3D`, Mauern aus einem Mesh, Schatten nur von der Sonne, Partikel unter 200.
+5. Pruefen: Entwicklermenue, Lastanzeige einschalten; Zielwerte stehen oben in KIT.md.
