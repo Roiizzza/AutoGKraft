@@ -3,20 +3,20 @@
 ## Startbildschirm
 
 FEHLER:
-- Technische Texte und HUD-Elemente ("Abschüsse 0 / 50", "Welle 1", Steuerungshinweise unten links) sind im Startmenü sichtbar (oben links, unten links).
-- Der Titel "Kristall-Kavernen" erscheint doppelt (weiß und gelb) im Zentrum.
+- Zu dunkel (Hintergrund/Szene kaum erkennbar).
+- Ingame-UI ("Abschüsse 0 / 50", "Welle 1", Pause-Icon, Steuerungstipp) auf Startbildschirm sichtbar (oben links, oben rechts, unten links).
+- Titel "Kristall-Kavernen" doppelt vorhanden (weiß und gelb, Mitte).
+
 IDEEN:
-- Hintergrund stärker abdunkeln oder unscharf stellen, damit der Menü-Text besser kontrastiert.
-- Den doppelten gelben Titel entfernen oder durch einen echten Untertitel ersetzen.
+- Hintergrund aufhellen oder abdunkeln für besseren Kontrast.
+- Ingame-UI-Elemente im Startmenü ausblenden.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger grauer Hintergrund (obere Bildbereich), wirkt leer.
-- Lila Kugel scheint in die graue Wand zu ragen oder schwebt ohne Bodenkontakt.
-- Horizontaler grauer Balken durch die Bildmitte überlagert das Spielgeschehen.
-- Große Waffe im Vordergrund verdeckt einen Großteil des Sichtfelds.
+- Technischer Text/Steuerungshinweise dauerhaft im unteren Bildrand sichtbar ("V: Kamera (First Person) Leertaste/Klick Schießen Shift Rennen").
+- Einfarbiger, leerer Hintergrund/Himmel im oberen Bildbereich.
 
 IDEEN:
-- Schatten unter die lila Kugel setzen, um sie optisch zu verankern.
-- Den horizontalen Balken entfernen oder die Vordergrundwaffe verkleinern/transparenter machen.
+- Texturen und Materialien für Boden und Wände hinzufügen, um die eintönige graue Fläche zu unterbrechen.
+- Schatten und Beleuchtung für Objekte (Waffe, Gegner) hinzufügen, um räumliche Tiefe zu erzeugen.
