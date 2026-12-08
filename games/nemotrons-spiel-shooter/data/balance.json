@@ -13,9 +13,9 @@
         {"x": 0.0, "z": 14.0, "w": 6.0, "d": 1.0}
       ],
       "spawns": [[-19, -19], [19, -19], [-19, 19], [19, 19], [0, -20], [0, 20], [-20, 0], [20, 0]],
-      "spawn_interval": 3.0,
-      "max_alive": 3,
-      "theme": "tag"
+  "spawn_interval": 1.5,
+  "max_alive": 5,
+  "theme": "tag"
     },
     {
       "arena_half": 18.0,
@@ -31,9 +31,9 @@
         {"x": -6.0, "z": -2.0, "w": 2.0, "d": 2.0}
       ],
       "spawns": [[-16, -16], [16, -16], [-16, 16], [16, 16], [0, -17], [0, 17], [-17, 0], [17, 0]],
-      "spawn_interval": 2.5,
-      "max_alive": 4,
-      "theme": "nebel"
+  "spawn_interval": 1.2,
+  "max_alive": 6,
+  "theme": "nebel"
     },
     {
       "arena_half": 16.0,
@@ -45,27 +45,27 @@
         {"x": 0.0, "z": 0.0, "w": 2.0, "d": 2.0}
       ],
       "spawns": [[-14, -14], [14, -14], [-14, 14], [14, 14], [0, -15], [0, 15], [-15, 0], [15, 0]],
-      "spawn_interval": 2.0,
-      "max_alive": 5,
-      "theme": "nacht"
+  "spawn_interval": 1.0,
+  "max_alive": 7,
+  "theme": "nacht"
     }
   ],
   "wall_height": 2.4,
   "wall_model": "shooter/wall-high",
-  "player_hp": 200.0,
-  "player_speed": 4.5,
-  "sprint_factor": 1.3,
+  "player_hp": 250.0,
+  "player_speed": 5.5,
+  "sprint_factor": 1.4,
   "player_radius": 0.4,
   "fire_interval": 0.35,
-  "damage": 14.0,
-  "range": 40.0,
+  "damage": 15.0,
+  "range": 45.0,
   "enemy_types": [
     {
       "name": "Krabbler",
-      "hp": 90.0,
+      "hp": 110.0,
       "speed": 3.0,
       "radius": 0.45,
-      "damage": 4.0,
+      "damage": 2.0,
       "weight": 4,
       "from_wave": 1,
       "model": "plattformer/character",
@@ -75,10 +75,10 @@
     },
     {
       "name": "Splitter-Drohne",
-      "hp": 55.0,
+      "hp": 80.0,
       "speed": 4.5,
       "radius": 0.35,
-      "damage": 3.0,
+      "damage": 1.5,
       "weight": 2,
       "from_wave": 2,
       "model": "shooter/enemy-flying",
@@ -89,9 +89,9 @@
     {
       "name": "Kristall-Golem",
       "hp": 300.0,
-      "speed": 1.6,
+      "speed": 1.8,
       "radius": 0.85,
-      "damage": 12.0,
+      "damage": 6.0,
       "weight": 1,
       "from_wave": 3,
       "model": "plattformer/character",
@@ -101,10 +101,10 @@
     },
     {
       "name": "Boss: Kristall-Wächter",
-      "hp": 1500.0,
-      "speed": 1.0,
+      "hp": 1400.0,
+      "speed": 0.9,
       "radius": 1.6,
-      "damage": 15.0,
+      "damage": 7.0,
       "weight": 0,
       "from_wave": 10,
       "model": "custom/kristall_waechter",
@@ -112,14 +112,14 @@
       "behavior": "boss"
     }
   ],
-  "enemy_hit_interval": 1.0,
+  "enemy_hit_interval": 1.2,
   "spawn_interval": 1.5,
   "spawn_interval_min": 0.5,
   "max_alive": 8,
   "kills_per_wave": 10,
   "wave_speed_bonus": 0.08,
   "kills_to_win": 50,
-  "boss_at": 50,
+  "boss_at": 15,
   "pierce": 0,
   "regen": 2.0,
   "perks": [

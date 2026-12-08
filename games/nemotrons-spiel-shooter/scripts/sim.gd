@@ -107,8 +107,6 @@ func step(delta: float) -> void:
 	if hp <= 0.0:
 		hp = 0.0
 		status = "lost"
-	elif score >= int(cfg["kills_to_win"]):
-		status = "won"
 	elif boss_spawned:
 		if boss_defeated:
 			if level_index < 2:
