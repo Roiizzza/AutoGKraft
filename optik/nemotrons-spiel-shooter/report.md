@@ -3,50 +3,41 @@
 ## Startbildschirm
 
 FEHLER:
-- HUD-Texte "Abschüsse 0 / 50" und "Welle 1" sind im Startmenü oben links sichtbar.
-- Kleiner Steuerungstext am unteren linken Rand dupliziert die mittigen Hinweise und wirkt wie versehentliches Overlay.
+- Unten links: Textzeile "V: Kamera (First Person) Leertaste/Klick: Schießen Shift: Rennen" ist am unteren Bildrand abgeschnitten.
+- Oben links: Spielanzeigen "Abschüsse 0 / 50" und "Welle 1" sind im Startmenü sichtbar (falscher Kontext).
+- Oben rechts: Pause-Symbol ist im Startmenü sichtbar.
+
 IDEEN:
-- Hintergrund abdunkeln oder unscharf stellen für bessere Menü-Lesbarkeit.
-- Spiel-HUD im Startmenü ausblenden.
+- Einen dunklen, halbtransparenten Filter über den Hintergrund legen, um die Lesbarkeit von Text und Button zu verbessern.
+- Die Steuerungstexte optisch gruppieren (z. B. in einer Box oder mit größeren Abständen), statt als einzelne Zeilen anzuordnen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Schwebende graue Blöcke ohne sichtbare Stütze oben links und in der Bildmitte.
-- Einfarbiger, leerer Himmel im oberen Bildbereich.
-- Technischer Steuerungstext unten links ("V: Kamera (First Person) ...").
+- Schwebende graue Würfel in der Luft (oben links/mitte).
+- Große blaue Kanone im Vordergrund verdeckt die zentrale Sicht (Zentrum).
+- Einfarbiger, leerer Himmel (oberer Bildbereich).
+- Technische Steuerungstexte sichtbar im Spiel (unten links).
 
 IDEEN:
-- Schwebende Blöcke mit Texturen versehen oder entfernen.
-- Steuerungstext unten links entfernen oder in ein Menü auslagern.
+- Waffenmodell kleiner oder seitlich versetzt platzieren, um die Sicht zu befreien.
+- Schwebende Würfel mit Textur versehen oder am Boden verankern.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Schwebender weisser Wuerfel oben rechts im Bild.
-- Einfarbiger grauer Himmel ohne Details.
+- Schwebender weißer Würfel oben rechts (schwebendes Ding).
+- Einfarbiger, leerer Himmel im Hintergrund (leerer oder einfarbiger Himmel).
+- Technischer Steuerungstext am unteren Bildschirmrand ("V: Kamera...").
 
 IDEEN:
-- Himmel mit Farbverlauf oder Wolken gestalten.
-- Boden mit mehr Textur-Details versehen.
+- Himmel mit Wolken oder Farbverlauf gestalten.
+- Schwebenden Würfel auf eine Plattform stellen oder entfernen.
 
 ## Pausenmenue
 
 FEHLER:
-- Technischer Text (Steuerungshinweise) unten links im Menü sichtbar
-- Pause-Symbol (II) oben rechts im Menü noch sichtbar
-
+- keine
 IDEEN:
-- Hintergrund im Menü stärker abdunkeln oder unscharf stellen
-- Buttons mit passenden Symbolen (z. B. Lautsprecher für Ton) ergänzen
-
-## Spielende (verloren)
-
-FEHLER:
-- Zu dunkel (Gesamtbild, besonders Hintergrund)
-- Unlesbarer Text auf dunklem Grund (Steuerungshinweise unten links)
-- Schlechter Kontrast bei UI-Text oben links ("Abschüsse 7 / 50")
-
-IDEEN:
-- Semi-transparentes dunkles Overlay über dem Spielhintergrund einfügen
-- Textfarbe der Steuerungshinweise unten links aufhellen
+- Hintergrund stärker abdunkeln oder unscharf stellen, um den Fokus auf das Menü zu lenken
+- Steuerungstext unten links vergrößern oder kontrastreicher gestalten
