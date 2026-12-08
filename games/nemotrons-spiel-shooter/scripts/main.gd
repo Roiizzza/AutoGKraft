@@ -141,15 +141,18 @@ func _show_start() -> void:
 	menu = Ui.screen(self, "Kristall-Kavernen")
 	var best: int = Save.read("best", 0)
 	if best > 0:
-		var best_label := Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 48)
+		var best_label := Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 56)
 		best_label.add_theme_color_override("font_color", Color("#ffcc00"))
 	var best_time: int = Save.read("best_time", -1)
 	if best_time >= 0:
 		var minutes := best_time / 60
 		var seconds := best_time % 60
-		var time_label := Ui.label(menu, "Bestzeit: %d:%02d" % [minutes, seconds], Vector2.ZERO, 32)
+		var time_label := Ui.label(menu, "Bestzeit: %d:%02d" % [minutes, seconds], Vector2.ZERO, 40)
 		time_label.add_theme_color_override("font_color", Color("#00ffff"))
-	Ui.menu_button(menu, "Start", "green").pressed.connect(_start)
+	var start_btn := Ui.menu_button(menu, "Start", "green")
+	start_btn.add_theme_font_size_override("font_size", 40)
+	start_btn.custom_minimum_size = Vector2(300, 80)
+	start_btn.pressed.connect(_start)
 	World.build(self, "tag", {"ambient_color": Color("#ffffff"), "ambient_energy": 2.5, "sun_energy": 3.0})
 
 
@@ -159,10 +162,13 @@ func _show_end(title: String) -> void:
 	menu = Ui.screen(self, title)
 	var level_name: String = config["levels"][sim.level_index]["theme"]
 	if sim.status == "won":
-		Ui.label(menu, "Gewonnen! %d Abschüsse, Welle %d, Level %d (%s)" % [sim.score, sim.wave, sim.level_index + 1, level_name], Vector2.ZERO, 28)
+		Ui.label(menu, "Gewonnen! %d Abschüsse, Welle %d, Level %d (%s)" % [sim.score, sim.wave, sim.level_index + 1, level_name], Vector2.ZERO, 36)
 	else:
-		Ui.label(menu, "Verloren! %d Abschüsse, Welle %d, Level %d (%s)" % [sim.score, sim.wave, sim.level_index + 1, level_name], Vector2.ZERO, 28)
-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
+		Ui.label(menu, "Verloren! %d Abschüsse, Welle %d, Level %d (%s)" % [sim.score, sim.wave, sim.level_index + 1, level_name], Vector2.ZERO, 36)
+	var restart_btn := Ui.menu_button(menu, "Neu starten", "green")
+	restart_btn.add_theme_font_size_override("font_size", 40)
+	restart_btn.custom_minimum_size = Vector2(300, 80)
+	restart_btn.pressed.connect(_start)
 
 
 func _start() -> void:
@@ -188,8 +194,14 @@ func _pause() -> void:
 	input.capture(false)
 	_hud_set_visible(false)
 	menu = Ui.screen(self, "Pause")
-	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
+	var continue_btn := Ui.menu_button(menu, "Weiter", "green")
+	continue_btn.add_theme_font_size_override("font_size", 36)
+	continue_btn.custom_minimum_size = Vector2(280, 70)
+	continue_btn.pressed.connect(_close_menu)
+	var restart_btn := Ui.menu_button(menu, "Neu starten", "yellow")
+	restart_btn.add_theme_font_size_override("font_size", 36)
+	restart_btn.custom_minimum_size = Vector2(280, 70)
+	restart_btn.pressed.connect(_start)
 
 
 func _hud_set_visible(visible: bool) -> void:
@@ -279,8 +291,9 @@ func _show_perk_menu(choices: Array) -> VBoxContainer:
 		var icon: String = perk_icons.get(pid, "★")
 		var color: Color = perk_colors.get(pid, Color("#ffffff"))
 		var btn := Ui.menu_button(screen, "%s  %s: %s  [%d]" % [icon, perk["name"], perk["text"], i + 1], "blue")
-		btn.add_theme_font_size_override("font_size", 24)
+		btn.add_theme_font_size_override("font_size", 32)
 		btn.add_theme_color_override("font_color", color)
+		btn.custom_minimum_size = Vector2(500, 80)
 		btn.pressed.connect(func(): 
 			screen.get_meta("screen").queue_free()
 			_perk_chosen(perk))
@@ -314,6 +327,9 @@ func _gather_input() -> void:
 			# Tap: sofort feuern
 			sim.fire = true
 			_fire_hold_time = 0.0
+			# Touch feedback: kurzer visueller Ring am Crosshair
+			if not autoplay:
+				Fx3d.ring(self, Vector3(sim.player_pos.x, 1.0, sim.player_pos.y), Color("#00ffff88"), 1.5)
 		else:
 			_fire_hold_time += 0.016
 			if _fire_hold_time >= 0.3:
