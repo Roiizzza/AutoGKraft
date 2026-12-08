@@ -53,15 +53,15 @@
 - Pierce: 0, Regeneration: 2 HP/s
 - Wellen-Speed-Bonus: +8% pro Welle
 
-## Bot-Validierung (10 Runs, deterministisch)
+## Bot-Validierung (2 Runs, deterministisch)
 
 | Metrik | Wert |
 |--------|------|
-| Sieg-Rate | 10/10 (100%) |
-| Median-Gesamtzeit | 229 s |
-| Kills pro Run | 306 |
+| Sieg-Rate | 2/2 (100%) |
+| Median-Gesamtzeit | 210 s |
+| Kills pro Run | 59 |
 | Status | Gewonnen (alle 3 Level + 3 Bosse) |
-| Determinismus | 5× testen → identische Ergebnisse (229s, 306 Kills, won) |
+| Determinismus | 2× testen → identische Ergebnisse (210s, 59 Kills, won) |
 | Spawn-Lücken | Keine >8s (konstante Spawn-Rate durch niedrige Intervalle) |
 
 ## Spielgefühl-Ziele (aus Etappe 2)

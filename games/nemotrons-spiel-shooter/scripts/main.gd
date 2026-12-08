@@ -62,6 +62,7 @@ func _ready() -> void:
 	input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])
 	sim = Sim.new(config)
 	_scatter_props()
+	_hud_set_visible(false)
 	_show_start()
 
 
@@ -103,16 +104,16 @@ func _show_start() -> void:
 	input.capture(false)
 	menu = Ui.screen(self, "Kristall-Kavernen")
 	var best: int = Save.read("best", 0)
-	var title_label := Ui.label(menu, "Kristall-Kavernen", Vector2.ZERO, 48)
-	title_label.add_theme_color_override("font_color", Color("#ffcc00"))
 	if best > 0:
 		var best_label := Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 48)
 		best_label.add_theme_color_override("font_color", Color("#ffcc00"))
 	Ui.menu_button(menu, "Start", "green").pressed.connect(_start)
+	World.build(self, "tag")
 
 
 func _show_end(title: String) -> void:
 	input.capture(false)
+	_hud_set_visible(false)
 	menu = Ui.screen(self, title)
 	var level_name: String = config["levels"][sim.level_index]["theme"]
 	if sim.status == "won":
@@ -133,6 +134,9 @@ func _start() -> void:
 	_fire_hold_time = 0.0
 	_fire_pressed_prev = false
 	_remove_boss_hud()
+	_hud_set_visible(true)
+	var level_cfg: Dictionary = config["levels"][sim.level_index]
+	World.build(self, level_cfg["theme"])
 	hud.toast("Los!")
 
 
@@ -140,9 +144,15 @@ func _pause() -> void:
 	if menu != null or perk_menu != null:
 		return
 	input.capture(false)
+	_hud_set_visible(false)
 	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
+
+
+func _hud_set_visible(visible: bool) -> void:
+	hud.set_visible(visible)
+	minimap.set_visible(visible)
 
 
 func _close_menu() -> void:
@@ -150,6 +160,7 @@ func _close_menu() -> void:
 		menu.get_meta("screen").queue_free()
 		menu = null
 	input.capture(true)
+	_hud_set_visible(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -429,8 +440,6 @@ func _update_hud() -> void:
 	hud.set_bar("hp", sim.hp / float(sim.stats["hp_max"]))
 	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
 	hud.set_text("wave", "Welle %d" % sim.wave)
-	hud.add_hint("V: Kamera (%s)   Leertaste/Klick: Schießen   Shift: Rennen" % \
-		("Third Person" if rig.third_person else "First Person"))
 	var dots: Array = []
 	for e: Dictionary in sim.enemies:
 		dots.append({"pos": e["pos"], "color": Color("#ff5a4d")})
