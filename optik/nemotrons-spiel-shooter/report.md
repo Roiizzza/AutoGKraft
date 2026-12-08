@@ -3,30 +3,20 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: Ingame-HUD ("Abschüsse 0 / 50", "Welle 1") ist im Startmenü sichtbar.
-- Unten links: Kleiner technischer Text ("V: Kamera (First Person)...") am unteren Bildrand sichtbar.
+- (unlesbarer Text auf sehr dunklem Grund; unten links: "V: Kamera (First Person) Leertaste/Klick: Schießen Shift: Rennen")
 
 IDEEN:
-- Hintergrund im Menü abdunkeln oder unscharf stellen, um den Fokus auf die UI-Elemente zu legen.
-- "Start"-Button optisch hervorheben (z. B. durch Schatten oder Glow-Effekt).
+- (Hintergrund hinter den Menütexten abdunkeln für besseren Kontrast)
+- (Den redundanten, kleinen Steuerungstext unten links entfernen oder vergrößern)
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger grauer Himmel (oberer Bildbereich).
-- Weiße Würfel schweben ohne Stütze in der Luft (oben links).
-- Große blaue Kanone im Vordergrund verdeckt stark das Sichtfeld (rechts Mitte).
-IDEEN:
-- Himmel mit Farbverlauf oder Textur gestalten.
-- Kanone verkleinern oder zur Seite schieben für bessere Übersicht.
-
-## Laufendes Spiel (zweite Kameraansicht)
-
-FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich)
-- Schwebender weißer Würfel in der Luft (oben rechts)
-- Technische Steuerungstexte im Spielbild (untere linke Ecke: "V: Kamera...")
+- Grüner Fortschrittsbalken oben links ist am oberen Bildrand abgeschnitten.
+- Vier graue Würfel schweben in der Luft im oberen Bildbereich.
+- Der Himmel ist einfarbig und leer (oberer Bildbereich).
+- Unten links ist entwicklertechnischer Text ("V: Kamera...") im Spielbild sichtbar.
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten
-- Schwebenden Würfel entfernen oder auf den Boden stellen
+- Himmel mit Wolken oder Farbverlauf gestalten, statt einfarbig.
+- Steuerungstexte unten entfernen oder in ein Menü auslagern.
