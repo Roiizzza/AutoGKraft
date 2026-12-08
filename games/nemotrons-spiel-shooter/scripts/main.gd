@@ -153,7 +153,7 @@ func _show_start() -> void:
 	start_btn.add_theme_font_size_override("font_size", 40)
 	start_btn.custom_minimum_size = Vector2(300, 80)
 	start_btn.pressed.connect(_start)
-	World.build(self, "tag", {"ambient_color": Color("#ffffff"), "ambient_energy": 2.5, "sun_energy": 3.0})
+	World.build(self, "tag", {"ambient": 0.9, "sun_energy": 1.6})
 
 
 func _show_end(title: String) -> void:
@@ -440,9 +440,9 @@ func _rebuild_level(new_level_index: int) -> void:
 	if theme == "tag":
 		World.build(self, theme)
 	elif theme == "nebel":
-		World.build(self, theme, {"fog_density": 0.03, "fog_color": Color("#88aaff"), "sun_energy": 0.8})
+		World.build(self, theme, {"fog_density": 0.03, "fog": Color("#88aaff"), "sun_energy": 0.8})
 	elif theme == "nacht":
-		World.build(self, theme, {"ambient_color": Color("#222244"), "sun_energy": 0.3, "ambient_energy": 0.5})
+		World.build(self, theme, {"ambient": 0.25, "sun_energy": 0.3})
 	else:
 		World.build(self, theme)
 	
