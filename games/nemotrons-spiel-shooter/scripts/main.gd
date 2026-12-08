@@ -13,7 +13,7 @@ const Rig = preload("res://kit/rig.gd")
 const Actors = preload("res://kit/actors.gd")
 const Models = preload("res://kit/models.gd")
 const Hud = preload("res://kit/hud.gd")
-const Minimap = preload("res://kit/minimap.gd")
+const Minimap = preload("res://scripts/minimap.gd")
 const Input3D = preload("res://kit/input3d.gd")
 const Perks = preload("res://kit/perks.gd")
 const Fx3d = preload("res://kit/fx3d.gd")
@@ -72,14 +72,33 @@ func _scatter_props() -> void:
 	rng.seed = 7
 	var level_cfg: Dictionary = config["levels"][sim.level_index]
 	var half := float(level_cfg["arena_half"])
+	var theme: String = level_cfg["theme"]
 	var list: Array = []
-	for i in 40:
-		list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
-			"h": 0.35, "ry": rng.randf_range(0, 360)})
-	for i in 10:
-		var side := 1.0 if i % 2 == 0 else -1.0
-		list.append({"model": "shooter/cloud", "x": rng.randf_range(-45, 45), "y": rng.randf_range(26, 34),
-			"z": side * rng.randf_range(35, 60), "h": 9.0, "ry": rng.randf_range(0, 360)})
+	
+	if theme == "tag":
+		# Level 1: Tag - warm/hell, Gras
+		for i in 40:
+			list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
+				"h": 0.35, "ry": rng.randf_range(0, 360)})
+		for i in 10:
+			var side := 1.0 if i % 2 == 0 else -1.0
+			list.append({"model": "shooter/cloud", "x": rng.randf_range(-45, 45), "y": rng.randf_range(26, 34),
+				"z": side * rng.randf_range(35, 60), "h": 9.0, "ry": rng.randf_range(0, 360)})
+	elif theme == "nebel":
+		# Level 2: Nebel - Moos-Steine, weniger Wolken
+		for i in 30:
+			list.append({"model": "plattformer/brick", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
+				"h": rng.randf_range(0.5, 1.5), "ry": rng.randf_range(0, 360)})
+		for i in 5:
+			var side := 1.0 if i % 2 == 0 else -1.0
+			list.append({"model": "shooter/cloud", "x": rng.randf_range(-45, 45), "y": rng.randf_range(20, 28),
+				"z": side * rng.randf_range(35, 60), "h": 6.0, "ry": rng.randf_range(0, 360)})
+	elif theme == "nacht":
+		# Level 3: Nacht - leuchtende Kristalle, keine Wolken
+		for i in 20:
+			list.append({"model": "plattformer/brick", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
+				"h": rng.randf_range(0.8, 2.0), "ry": rng.randf_range(0, 360)})
+	
 	Level.props(self, list)
 	
 	# Kristall-Kern in der Mitte
@@ -87,14 +106,31 @@ func _scatter_props() -> void:
 	_kern.position = Vector3(0, 1.25, 0)
 	add_child(_kern)
 	
-	# 8 Kristall-Cluster
+	# 8 Kristall-Cluster (thematisch angepasst)
 	for i in 8:
 		var angle := rng.randf_range(0, 360)
 		var dist := rng.randf_range(half * 0.3, half * 0.8)
 		var x := sin(deg_to_rad(angle)) * dist
 		var z := cos(deg_to_rad(angle)) * dist
-		var cluster := Models.make("plattformer/brick", rng.randf_range(0.8, 1.2))
-		Models.tint(cluster, Color("#00ffff44"))
+		var cluster: Node3D
+		if theme == "tag":
+			cluster = Models.make("plattformer/brick", rng.randf_range(0.8, 1.2))
+			Models.tint(cluster, Color("#00ffff44"))
+		elif theme == "nebel":
+			cluster = Models.make("plattformer/brick", rng.randf_range(0.8, 1.2))
+			Models.tint(cluster, Color("#88aaff44"))
+		else: # nacht
+			cluster = Models.make("plattformer/brick", rng.randf_range(0.8, 1.2))
+			Models.tint(cluster, Color("#ff00ff44"))
+			var mesh_inst := cluster.find_child("*", true, false)
+			while mesh_inst:
+				if mesh_inst is MeshInstance3D:
+					var mat: StandardMaterial3D = mesh_inst.get_active_material(0) as StandardMaterial3D
+					if mat:
+						mat.emission_enabled = true
+						mat.emission = Color("#ff00ff")
+						mat.emission_energy_multiplier = 1.0
+				mesh_inst = mesh_inst.find_child("*", true, false)
 		cluster.position = Vector3(x, 0.5, z)
 		cluster.rotation.y = rng.randf_range(0, 360)
 		add_child(cluster)
@@ -107,8 +143,14 @@ func _show_start() -> void:
 	if best > 0:
 		var best_label := Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 48)
 		best_label.add_theme_color_override("font_color", Color("#ffcc00"))
+	var best_time: int = Save.read("best_time", -1)
+	if best_time >= 0:
+		var minutes := best_time / 60
+		var seconds := best_time % 60
+		var time_label := Ui.label(menu, "Bestzeit: %d:%02d" % [minutes, seconds], Vector2.ZERO, 32)
+		time_label.add_theme_color_override("font_color", Color("#00ffff"))
 	Ui.menu_button(menu, "Start", "green").pressed.connect(_start)
-	World.build(self, "tag", {"ambient_color": Color("#ffffff"), "ambient_energy": 1.5, "sun_energy": 2.0})
+	World.build(self, "tag", {"ambient_color": Color("#ffffff"), "ambient_energy": 2.5, "sun_energy": 3.0})
 
 
 func _show_end(title: String) -> void:
@@ -178,11 +220,16 @@ func _process(delta: float) -> void:
 		_play_events()
 		if not sim.perk_choices.is_empty() and not autoplay:
 			input.capture(false)
-			perk_menu = Perks.show_menu(self, sim.perk_choices, _perk_chosen)
+			perk_menu = _show_perk_menu(sim.perk_choices)
 		if sim.status != "playing":
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
 			if sim.score > int(Save.read("best", 0)):
 				Save.store("best", sim.score)
+			if sim.status == "won":
+				var current_time: int = int(sim.time)
+				var best_time: int = Save.read("best_time", -1)
+				if best_time < 0 or current_time < best_time:
+					Save.store("best_time", current_time)
 			_show_end("Gewonnen!" if sim.status == "won" else "Verloren")
 	input.end_frame()
 	
@@ -206,6 +253,38 @@ func _perk_chosen(perk: Dictionary) -> void:
 	rig.kick()
 	hud.toast("%s: %s" % [perk["name"], perk["text"]], 2.5)
 	Sfx.play(self, "powerup", 0.0)
+
+
+func _show_perk_menu(choices: Array) -> VBoxContainer:
+	var screen := Ui.screen(self, "Wähle eine Verbesserung")
+	var perk_icons: Dictionary = {
+		"dmg": "⚔",
+		"rate": "⏱",
+		"speed": "👟",
+		"hp": "❤",
+		"pierce": "🔱",
+		"regen": "💧"
+	}
+	var perk_colors: Dictionary = {
+		"dmg": Color("#ff4444"),
+		"rate": Color("#ffcc00"),
+		"speed": Color("#44ff44"),
+		"hp": Color("#4488ff"),
+		"pierce": Color("#ff44ff"),
+		"regen": Color("#00ffff")
+	}
+	for i in range(choices.size()):
+		var perk: Dictionary = choices[i]
+		var pid: String = perk["id"]
+		var icon: String = perk_icons.get(pid, "★")
+		var color: Color = perk_colors.get(pid, Color("#ffffff"))
+		var btn := Ui.menu_button(screen, "%s  %s: %s  [%d]" % [icon, perk["name"], perk["text"], i + 1], "blue")
+		btn.add_theme_font_size_override("font_size", 24)
+		btn.add_theme_color_override("font_color", color)
+		btn.pressed.connect(func(): 
+			screen.get_meta("screen").queue_free()
+			_perk_chosen(perk))
+	return screen
 
 
 func _gather_input() -> void:
@@ -232,13 +311,21 @@ func _gather_input() -> void:
 	var fire_now: bool = input.fire
 	if fire_now:
 		if not _fire_pressed_prev:
+			# Tap: sofort feuern
+			sim.fire = true
 			_fire_hold_time = 0.0
-		_fire_hold_time += 0.016
+		else:
+			_fire_hold_time += 0.016
+			if _fire_hold_time >= 0.3:
+				# Hold >0.3s: Autofeuer
+				sim.fire = true
+			else:
+				sim.fire = false
 	else:
 		_fire_hold_time = 0.0
+		sim.fire = false
 	_fire_pressed_prev = fire_now
 	
-	sim.fire = fire_now and _fire_hold_time >= 0.3
 	_moving = move_input.length() > 0.1
 
 
@@ -331,7 +418,18 @@ func _rebuild_level(new_level_index: int) -> void:
 	var level_cfg: Dictionary = config["levels"][new_level_index].duplicate(true)
 	level_cfg["wall_height"] = config["wall_height"]
 	level_cfg["wall_model"] = config["wall_model"]
-	World.build(self, level_cfg["theme"])
+	
+	# Themen-spezifische World-Einstellungen
+	var theme: String = level_cfg["theme"]
+	if theme == "tag":
+		World.build(self, theme)
+	elif theme == "nebel":
+		World.build(self, theme, {"fog_density": 0.03, "fog_color": Color("#88aaff"), "sun_energy": 0.8})
+	elif theme == "nacht":
+		World.build(self, theme, {"ambient_color": Color("#222244"), "sun_energy": 0.3, "ambient_energy": 0.5})
+	else:
+		World.build(self, theme)
+	
 	Level.build(self, level_cfg)
 	
 	for node in get_children():
@@ -441,7 +539,17 @@ func _update_hud() -> void:
 	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
 	hud.set_text("wave", "Welle %d" % sim.wave)
 	var dots: Array = []
+	var boss_pos: Vector2 = Vector2.ZERO
+	var boss_type_idx: int = -1
+	for i in range(config["enemy_types"].size()):
+		if config["enemy_types"][i]["name"] == "Boss: Kristall-Wächter":
+			boss_type_idx = i
+			break
 	for e: Dictionary in sim.enemies:
-		dots.append({"pos": e["pos"], "color": Color("#ff5a4d")})
+		if e["type"] == boss_type_idx:
+			boss_pos = e["pos"]
+			dots.append({"pos": e["pos"], "color": Color("#ff00ff")})
+		else:
+			dots.append({"pos": e["pos"], "color": Color("#ff5a4d")})
 	var level_cfg: Dictionary = config["levels"][sim.level_index]
-	minimap.set_data(sim.player_pos, sim.yaw, level_cfg["walls"], dots)
+	minimap.set_data(sim.player_pos, sim.yaw, level_cfg["walls"], dots, boss_pos, sim.yaw)
