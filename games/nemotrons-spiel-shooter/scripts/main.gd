@@ -108,7 +108,7 @@ func _show_start() -> void:
 		var best_label := Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 48)
 		best_label.add_theme_color_override("font_color", Color("#ffcc00"))
 	Ui.menu_button(menu, "Start", "green").pressed.connect(_start)
-	World.build(self, "tag")
+	World.build(self, "tag", {"ambient_color": Color("#ffffff"), "ambient_energy": 1.5, "sun_energy": 2.0})
 
 
 func _show_end(title: String) -> void:

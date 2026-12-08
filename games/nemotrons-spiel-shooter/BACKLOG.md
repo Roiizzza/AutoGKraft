@@ -98,5 +98,9 @@
   *Erledigt, wenn:* Wechsel flüssig, kein harter Cut, Spieler merkt "neue Arena".
 
 - [x] **Aufgabe 4.8: Perk-Auswahl-Feedback verstärken**  
-  `main.gd` `_perk_chosen`: `Fx3d.ring` an Spieler, `rig.kick()`, `hud.toast` zeigt Perk-Name+Text 2.5s, `Sfx.play("powerup", 0)` lauter.  
-  *Erledigt, wenn:* Perk-Wahl fühlt sich "belohnend" an, nicht nur Text.
+   `main.gd` `_perk_chosen`: `Fx3d.ring` an Spieler, `rig.kick()`, `hud.toast` zeigt Perk-Name+Text 2.5s, `Sfx.play("powerup", 0)` lauter.  
+   *Erledigt, wenn:* Perk-Wahl fühlt sich "belohnend" an, nicht nur Text.
+
+- [x] **Aufgabe 4.9: Startbildschirm-Hintergrund aufhellen (Optik-Bericht)**  
+   `main.gd` `_show_start`: `World.build` mit `ambient_color=#ffffff`, `ambient_energy=1.5`, `sun_energy=2.0` für helleren Hintergrund.  
+   *Erledigt, wenn:* Startmenü gut sichtbar, Optik-Fehler "Hintergrund sehr dunkel" behoben.
