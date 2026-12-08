@@ -3,51 +3,42 @@
 ## Startbildschirm
 
 FEHLER:
-- (oben links) Grüner Fortschrittsbalken am oberen Bildrand abgeschnitten.
-- (unten) Doppelte, sehr kleine und kaum lesbare Steuerungstexte am unteren Bildrand.
+- Oben links: Spiel-HUD-Texte ("Abschüsse 0 / 50", "Welle 1") auf dem Startbildschirm sichtbar.
+- Unten links: Steuerungshinweise ("V: Kamera...", "Shift: Rennen") als technischer Text eingeblendet.
+- Titel "Kristall-Kavernen" erscheint zweimal direkt untereinander (weiß und gelb).
+- Oben rechts: Pause-Symbol sichtbar, das auf einem Startbildschirm unpassend ist.
 
 IDEEN:
-- Hintergrund stärker abdunkeln oder verschwimmen, um die Lesbarkeit des weißen Textes zu verbessern.
-- Den "Start"-Button optisch hervorheben (z. B. mit Schatten oder Farbverlauf).
+- Hintergrund abdunkeln oder unscharf stellen, um die Menü-Lesbarkeit zu erhöhen.
+- Doppelten Titel entfernen oder einen als Untertitel gestalten.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger Himmel (Oberer Bildbereich)
-- Schwebende weiße Würfel in der Luft (Oberer Bildbereich)
-- Technischer Steuerungstext im Spielbild (Untere linke Ecke)
-- Visier/UI-Element überlagert die Spielwelt (Rechte obere Ecke)
-
+- einfarbiger Himmel (oberer Bildbereich)
+- schwebende weiße Würfel ohne sichtbare Verankerung oder Schatten (oberer Bildbereich)
 IDEEN:
-- Himmel mit Farbverlauf oder Wolken gestalten
-- Technischen Steuerungstext entfernen oder ausblenden
+- Himmel mit Wolken oder Textur versehen
+- schwebenden Würfeln Schatten oder Lichteffekte hinzufügen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich)
-- Schwebende graue Würfel ohne sichtbare Stütze (oberer Bildbereich Mitte)
-- Technischer Debug-Text am unteren Bildschirmrand ("V: Kamera (Third Person) Leertaste/Klick: Schießen Shift: Rennen")
+- Schwebende graue Würfel in der Luft (oben Mitte).
+- Einfarbiger, leerer Himmel (oberer Bereich).
+- Technische Steuerungstexte im unteren linken Eck ("V: Kamera (Third Person)...").
+- Doppelte Zahlenanzeige "14" über dem zentralen Objekt (Mitte).
 
 IDEEN:
-- Himmel mit Wolken oder Höhlen-Atmosphäre gestalten, statt einfarbig
-- Schwebende Würfel als Kristalle texturieren oder mit Leuchteffekt versehen
+- Himmel mit Farbverlauf oder Wolken gestalten.
+- Technische Steuerungstexte entfernen oder ausblenden.
 
 ## Pausenmenue
 
 FEHLER:
-- Technischer Entwickler-Text ("V: Kamera...") unten im Bild sichtbar (gehört nicht ins Pausenmenü)
+- Unten links ist der Steuerungstext ("V: Kamera...") sehr klein und kontrastarm, kaum lesbar.
+- Oben rechts ist ein zweiter Pause-Button sichtbar, obwohl das Pausenmenü bereits geöffnet ist.
 
 IDEEN:
-- Hintergrund hinter dem Menü stärker abdunkeln oder unscharf stellen für bessere Lesbarkeit
-- Buttons mit passenden Symbolen/Icons ergänzen
-
-## Spielende (verloren)
-
-FEHLER:
-- Zu dunkel: Der Hintergrund ist fast vollständig schwarz und kaum erkennbar (Ort: Zentrum/Hintergrund).
-- Technische Texte: Unten links sind Entwickler-Steuerungshinweise sichtbar ("V: Kamera...") (Ort: unten links).
-
-IDEEN:
-- Hintergrund leicht aufhellen oder einen sanften Glow um den Text/Button legen, um Kontrast zu verbessern.
-- Den Entwickler-Text unten links entfernen oder durch ein stimmiges UI-Element ersetzen.
+- Ein dunkles, halbtransparentes Overlay über den Spielhintergrund legen, um die Menü-Elemente besser hervorzuheben.
+- Die Buttons mit einem leichten Schatten oder Verlauf versehen, um sie dreidimensionaler wirken zu lassen.
