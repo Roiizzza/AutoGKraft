@@ -3,42 +3,20 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: Spiel-HUD-Texte ("Abschüsse 0 / 50", "Welle 1") auf dem Startbildschirm sichtbar.
-- Unten links: Steuerungshinweise ("V: Kamera...", "Shift: Rennen") als technischer Text eingeblendet.
-- Titel "Kristall-Kavernen" erscheint zweimal direkt untereinander (weiß und gelb).
-- Oben rechts: Pause-Symbol sichtbar, das auf einem Startbildschirm unpassend ist.
-
+- Technische Texte und HUD-Elemente ("Abschüsse 0 / 50", "Welle 1", Steuerungshinweise unten links) sind im Startmenü sichtbar (oben links, unten links).
+- Der Titel "Kristall-Kavernen" erscheint doppelt (weiß und gelb) im Zentrum.
 IDEEN:
-- Hintergrund abdunkeln oder unscharf stellen, um die Menü-Lesbarkeit zu erhöhen.
-- Doppelten Titel entfernen oder einen als Untertitel gestalten.
+- Hintergrund stärker abdunkeln oder unscharf stellen, damit der Menü-Text besser kontrastiert.
+- Den doppelten gelben Titel entfernen oder durch einen echten Untertitel ersetzen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- einfarbiger Himmel (oberer Bildbereich)
-- schwebende weiße Würfel ohne sichtbare Verankerung oder Schatten (oberer Bildbereich)
-IDEEN:
-- Himmel mit Wolken oder Textur versehen
-- schwebenden Würfeln Schatten oder Lichteffekte hinzufügen
-
-## Laufendes Spiel (zweite Kameraansicht)
-
-FEHLER:
-- Schwebende graue Würfel in der Luft (oben Mitte).
-- Einfarbiger, leerer Himmel (oberer Bereich).
-- Technische Steuerungstexte im unteren linken Eck ("V: Kamera (Third Person)...").
-- Doppelte Zahlenanzeige "14" über dem zentralen Objekt (Mitte).
+- Einfarbiger grauer Hintergrund (obere Bildbereich), wirkt leer.
+- Lila Kugel scheint in die graue Wand zu ragen oder schwebt ohne Bodenkontakt.
+- Horizontaler grauer Balken durch die Bildmitte überlagert das Spielgeschehen.
+- Große Waffe im Vordergrund verdeckt einen Großteil des Sichtfelds.
 
 IDEEN:
-- Himmel mit Farbverlauf oder Wolken gestalten.
-- Technische Steuerungstexte entfernen oder ausblenden.
-
-## Pausenmenue
-
-FEHLER:
-- Unten links ist der Steuerungstext ("V: Kamera...") sehr klein und kontrastarm, kaum lesbar.
-- Oben rechts ist ein zweiter Pause-Button sichtbar, obwohl das Pausenmenü bereits geöffnet ist.
-
-IDEEN:
-- Ein dunkles, halbtransparentes Overlay über den Spielhintergrund legen, um die Menü-Elemente besser hervorzuheben.
-- Die Buttons mit einem leichten Schatten oder Verlauf versehen, um sie dreidimensionaler wirken zu lassen.
+- Schatten unter die lila Kugel setzen, um sie optisch zu verankern.
+- Den horizontalen Balken entfernen oder die Vordergrundwaffe verkleinern/transparenter machen.
