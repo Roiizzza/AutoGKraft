@@ -406,9 +406,13 @@ jobs:
           if [ "$APPLIED" = "success" ]; then STREAK=0; else STREAK=$((STREAK + 1)); fi
           if [ -z "$PICKED" ] && [ "$AGENT" = "success" ]; then echo "Nichts zu tun."; exit 0; fi
           if ! grep -qs '^- \[ \] ' games/*/BACKLOG.md; then echo "Alles abgearbeitet."; exit 0; fi
-          if [ "$STREAK" -ge 3 ]; then echo "::warning::Drei Fehlschlaege, Pause bis zum Zeitplan."; exit 0; fi
+          # Nie stehen bleiben: nach drei Fehlschlaegen nur langsamer weitermachen (20 Minuten Pause, dann der naechste Versuch).
+          if [ "$STREAK" -ge 3 ]; then echo "::warning::Drei Fehlschlaege, 20 Minuten Pause, dann weiter."; STREAK=3; sleep 1200; fi
           # Ein fest gewaehltes Spiel nur behalten, solange es offene Aufgaben hat.
           if [[ ! "$WANTED" =~ ^[a-z0-9-]+$ ]] || ! grep -qs '^- \[ \] ' "games/$WANTED/BACKLOG.md"; then
             WANTED=""
           fi
-          gh workflow run loop.yml --repo "$GITHUB_REPOSITORY" -f streak="$STREAK" -f game="$WANTED"
+          for try in 1 2 3 4 5; do
+            gh workflow run loop.yml --repo "$GITHUB_REPOSITORY" -f streak="$STREAK" -f game="$WANTED" && break
+            echo "::warning::Start fehlgeschlagen (Versuch $try), neuer Versuch in 60 s"; sleep 60
+          done

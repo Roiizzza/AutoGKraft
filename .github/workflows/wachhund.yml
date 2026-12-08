@@ -1,0 +1,32 @@
+name: Wachhund
+
+# Zweites Sicherheitsnetz: Steht der Loop still, obwohl noch Aufgaben offen sind, wird er neu gestartet.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: wachhund
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! grep -qs '^- \[ \] ' games/*/BACKLOG.md; then echo "Keine offenen Aufgaben."; exit 0; fi
+          busy="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow loop.yml --limit 20 --json status --jq '[.[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending")] | length')"
+          if [ "${busy:-0}" -gt 0 ]; then echo "Loop laeuft ($busy aktive Laeufe)."; exit 0; fi
+          echo "::warning::Loop stand still, starte neu."
+          gh workflow run loop.yml --repo "$GITHUB_REPOSITORY" -f streak=3
