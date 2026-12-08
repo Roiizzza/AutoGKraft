@@ -65,3 +65,5 @@
 - [x] **34. PauseScreen: Sound-Button hervorheben** — "Sound: Ein/Aus" Button andere Farbe (grey) oder mit Lautsprecher-Symbol (Text: "🔊 Ein"/"🔇 Aus"). **Erledigt, wenn**: Sound-Button optisch klar von "Weiter"/"Neu starten" unterscheidbar.
 - [x] **35. Upgrade-Menü: Icon-Vielfalt** — Aktuell alle Upgrades bis auf Schild/Magnet nutzen powerup_bolt. Unterschiedliche Icons: Doppelschuss=powerup_bolt, Spread=powerup_star, Pierce=powerup_bolt (rot), Feuerrate=powerup_star (grün). **Erledigt, wenn**: Upgrades auf einen Blick unterscheidbar.
 - [x] **36. Partikel-Farben verfeinern** — Meteor-Hit: gelb→orange Gradient. Kometen-Hit: cyan. Minen-Hit: rot. Boss-Explosion: mehr Partikel (80), länger (3s), Farbverlauf orange→rot. **Erledigt, wenn**: Jeder Gegnertyp fühlt sich beim Treffer einzigartig an.
+
+- [ ] **Qualitaet**: Behebe diese Befunde der Pruefung: UI-FEHLER: Knopf 'II' ist fuers Handy zu klein (mindestens 56x56 Pixel); UI-FEHLER: Knopf 'II' ragt aus dem Bild (Menue zu lang: weniger Knoepfe oder kleinere Abstaende); UI-FEHLER: Zwei Bedienelemente liegen uebereinander: '2' und 'Sound: Ein'
