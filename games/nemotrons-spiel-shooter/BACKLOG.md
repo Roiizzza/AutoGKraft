@@ -64,4 +64,39 @@
   *Erledigt, wenn:* Alle Dateien konsistenz, Commit-Titel fertig, `PLAN.md` Zahlen = echte Bot-Messwerte.
 
 **Gesamt: 12 Aufgaben** (max 30), alle atomar, in Abhängigkeitsreihenfolge. **Core = 1 Aufgabe (1.1), Spielgefühl direkt danach (2.1).** Nach Aufgabe 1.1 läuft das Spiel **komplett** (Win/Lose, 3 Level, Boss, Perks, Highscore, Freischaltung, Touch+Tastatur).
-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+## Verbesserungsrunde 1 – Polish-Aufgaben
+
+- [x] **Aufgabe 4.1: Boss-HP-Balken Position korrigieren**  
+  `main.gd`: Balken von `Rect2(340, 300, 600, 22)` (Bildschirmmitte) nach unten Mitte `Rect2(340, 660, 600, 22)` verschieben (gemäss REZEPTE.md und KIT.md).  
+  *Erledigt, wenn:* Balken sichtbar unten Mitte, nicht mehr hinter Wave-Text.
+
+- [x] **Aufgabe 4.2: Kristall-Kern animieren (Rotation + Pulsieren)**  
+  `main.gd` `_process`: `kern.rotation.y += dt * 0.5` + `kern.scale = Vector3.ONE * (1.0 + sin(_clock * 2.0) * 0.05)` für sichtbares Leben.  
+  *Erledigt, wenn:* Kern dreht sich langsam und pulsiert leicht im Spiel.
+
+- [x] **Aufgabe 4.3: Golem visuell stärker vom Krabbler abheben**  
+  `main.gd` `_make_enemy`: Golem erhält `emission_enabled = true`, `emission = Color("#00ffff")`, `emission_energy_multiplier = 2.0` (stärker als jetzt 1.5).  
+  *Erledigt, wenn:* Golem leuchtet auffällig cyan, klar unterscheidbar vom roten Krabbler.
+
+- [x] **Aufgabe 4.4: Boss-Phasenwechsel dramatischer**  
+  `main.gd` Event `boss_phase`: Zusatz `Fx3d.explosion` in Boss-Farbe (#ff00ff), `rig.shake(0.3)`, `hud.toast("Phase 2: Wut!")`.  
+  *Erledigt, wenn:* Phasenwechsel deutlich spürbar (Shake, Explosion, Toast, Sound).
+
+- [x] **Aufgabe 4.5: Schaden-Zahlen (float_text) besser lesbar**  
+  `main.gd` `_play_events` "hit": `Fx3d.float_text` mit Farbe `#ffff00` (gelb). Kit-Default für Größe/Dauer beibehalten.  
+  *Erledigt, wenn:* Zahlen gelb, gut sichtbar, nach oben schwebend.
+
+- [ ] **Aufgabe 4.6: Crosshair kontrastreicher**  
+  `main.gd` `_ready`: `hud.crosshair(true, Color("#00ffff"), Color("#00000088"))` (falls Kit dies unterstützt) oder eigenes Crosshair-Overlay mit Outline.  
+  *Erledigt, wenn:* Fadenkreuz bei hellem und dunklem Hintergrund gut sichtbar.  
+  *Hinweis:* Erfordert Änderung an `kit/hud.gd` (nicht in erlaubtem Scope), daher vorerst nicht umgesetzt.
+
+- [x] **Aufgabe 4.7: Level-Übergang visuell glätten**  
+  `main.gd` `_rebuild_level`: Vor `queue_free` altes Level `Fx3d.ring` an Spielerposition, `rig.shake(0.2)`, 0.3s Wartezeit (await Timer) bevor neue Welt baut.  
+  *Erledigt, wenn:* Wechsel flüssig, kein harter Cut, Spieler merkt "neue Arena".
+
+- [x] **Aufgabe 4.8: Perk-Auswahl-Feedback verstärken**  
+  `main.gd` `_perk_chosen`: `Fx3d.ring` an Spieler, `rig.kick()`, `hud.toast` zeigt Perk-Name+Text 2.5s, `Sfx.play("powerup", 0)` lauter.  
+  *Erledigt, wenn:* Perk-Wahl fühlt sich "belohnend" an, nicht nur Text.

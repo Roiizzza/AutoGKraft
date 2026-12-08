@@ -34,6 +34,7 @@ var _clock := 0.0
 var _moving := false
 var _fire_hold_time := 0.0
 var _fire_pressed_prev := false
+var _kern: Node3D
 
 
 func _ready() -> void:
@@ -50,7 +51,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
-	hud.add_bar("boss", Rect2(340, 300, 600, 22), Color("#ff00ff"))
+	hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#ff00ff"))
 	hud.set_bar("boss", 0.0)
 	hud.add_text("kills", Vector2(24, 60), 30)
 	hud.add_text("wave", Vector2(24, 100), 24)
@@ -81,9 +82,9 @@ func _scatter_props() -> void:
 	Level.props(self, list)
 	
 	# Kristall-Kern in der Mitte
-	var kern := Models.make("custom/kristall_kern", 2.5)
-	kern.position = Vector3(0, 1.25, 0)
-	add_child(kern)
+	_kern = Models.make("custom/kristall_kern", 2.5)
+	_kern.position = Vector3(0, 1.25, 0)
+	add_child(_kern)
 	
 	# 8 Kristall-Cluster
 	for i in 8:
@@ -173,6 +174,12 @@ func _process(delta: float) -> void:
 				Save.store("best", sim.score)
 			_show_end("Gewonnen!" if sim.status == "won" else "Verloren")
 	input.end_frame()
+	
+	# Kristall-Kern animieren (Rotation + Pulsieren)
+	if _kern:
+		_kern.rotation.y += dt * 0.5
+		_kern.scale = Vector3.ONE * (1.0 + sin(_clock * 2.0) * 0.05)
+	
 	rig.pitch = look_pitch
 	rig.update(sim.player_pos, sim.yaw, dt)
 	Models.play(rig.hero(), "walk" if _moving else "idle")
@@ -184,8 +191,10 @@ func _perk_chosen(perk: Dictionary) -> void:
 	sim.choose_perk(sim.perk_choices.find(perk))
 	perk_menu = null
 	input.capture(true)
-	hud.toast(String(perk["name"]))
-	Sfx.play(self, "powerup")
+	Fx3d.ring(self, Vector3(sim.player_pos.x, 0.5, sim.player_pos.y), Color("#ffcc00"), 2.0)
+	rig.kick()
+	hud.toast("%s: %s" % [perk["name"], perk["text"]], 2.5)
+	Sfx.play(self, "powerup", 0.0)
 
 
 func _gather_input() -> void:
@@ -235,7 +244,7 @@ func _play_events() -> void:
 			"hit":
 				var pos: Vector2 = e["pos"]
 				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 12)
-				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), Color("#ffe14d"))
+				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), Color("#ffff00"))
 				hud.hit_marker()
 				Sfx.play(self, "enemy_hurt", -6.0)
 				if enemy_nodes.has(e["id"]):
@@ -274,8 +283,12 @@ func _play_events() -> void:
 						boss_id = id
 						break
 				if boss_id != -1:
-					Fx3d.ring(self, enemy_nodes[boss_id].position, Color("#ff00ff"), 4.0)
-				Sfx.play(self, "powerup")
+					var boss_node: Node3D = enemy_nodes[boss_id]
+					Fx3d.explosion(self, boss_node.position, Color("#ff00ff"))
+					Fx3d.ring(self, boss_node.position, Color("#ff00ff"), 5.0)
+					rig.shake(0.3)
+					hud.toast("Phase 2: Wut!")
+				Sfx.play(self, "powerup", 0.0)
 			"boss_defeated":
 				hud.toast("Boss besiegt!")
 				Sfx.play(self, "confirm")
@@ -299,6 +312,11 @@ func _remove_boss_hud() -> void:
 
 
 func _rebuild_level(new_level_index: int) -> void:
+	# Visueller Übergang: Ring, Shake, kurze Pause
+	Fx3d.ring(self, Vector3(sim.player_pos.x, 0.5, sim.player_pos.y), Color("#00ffff"), 3.0)
+	rig.shake(0.2)
+	await get_tree().create_timer(0.3).timeout
+	
 	var level_cfg: Dictionary = config["levels"][new_level_index].duplicate(true)
 	level_cfg["wall_height"] = config["wall_height"]
 	level_cfg["wall_model"] = config["wall_model"]
@@ -344,8 +362,8 @@ func _make_enemy(e: Dictionary) -> Node3D:
 					var mat: StandardMaterial3D = mesh_inst.get_active_material(0) as StandardMaterial3D
 					if mat:
 						mat.emission_enabled = true
-						mat.emission = Color("#00ffff33")
-						mat.emission_energy_multiplier = 1.5
+						mat.emission = Color("#00ffff")
+						mat.emission_energy_multiplier = 2.0
 				mesh_inst = mesh_inst.find_child("*", true, false)
 		elif model_path.begins_with("custom/"):
 			node = Models.make(model_path, height)
