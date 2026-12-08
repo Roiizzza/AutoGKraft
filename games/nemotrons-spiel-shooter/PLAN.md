@@ -22,18 +22,18 @@
 
 | Name | HP | Speed | Radius | Schaden | Ab Welle | Verhalten | Modell |
 |------|-----|-------|--------|---------|----------|-----------|--------|
-| Krabbler | 60 | 3.5 | 0.45 | 3 | 1 | Seek (Boden) | Kenney Character |
-| Splitter-Drohne | 40 | 5.0 | 0.35 | 2.5 | 2 | Fly (ignoriert Wände) | Kenney Enemy-Flying |
-| Kristall-Golem | 180 | 2.0 | 0.85 | 10 | 3 | Strafe (Distanz 6-8m) | Kenney Character (skaliert, getönt) |
-| Kristall-Wächter (Boss) | 800 | 1.0 | 1.6 | 15 | 10 | Phase 0: Rammen 30s, Phase 1: Strafe + Schuss alle 2s | FORMA custom/kristall_waechter |
+| Krabbler | 110 | 3.0 | 0.45 | 2 | 1 | Seek (Boden) | Kenney Character |
+| Splitter-Drohne | 80 | 4.5 | 0.35 | 1.5 | 2 | Fly (ignoriert Wände) | Kenney Enemy-Flying |
+| Kristall-Golem | 300 | 1.8 | 0.85 | 6 | 3 | Strafe (Distanz 6-8m) | Kenney Character (skaliert 2.8, getönt #00ffff33) |
+| Kristall-Wächter (Boss) | 1400 | 0.9 | 1.6 | 7 | 10 | Phase 0: Rammen 30s, Phase 1: Strafe + Schuss alle 2s | FORMA custom/kristall_waechter |
 
 ## Level-Design
 
 | Level | Arena | Spawn-Intervall | Max Gegner | Thema | Boss bei Kill |
 |-------|-------|-----------------|------------|-------|---------------|
-| 1 | 44×44, 8 Wände | 0.8s | 6 | Tag | 100 |
-| 2 | 36×36, 9 Wände | 0.6s | 7 | Nebel | 100 |
-| 3 | 32×32, 5 Wände | 0.5s | 8 | Nacht | 100 |
+| 1 | 44×44, 8 Wände | 1.5s | 5 | Tag | 15 |
+| 2 | 36×36, 9 Wände | 1.2s | 6 | Nebel | 15 |
+| 3 | 32×32, 5 Wände | 1.0s | 7 | Nacht | 15 |
 
 ## Perks (6 zur Auswahl, 3 pro Angebot)
 
@@ -48,8 +48,8 @@
 
 ## Spieler-Werte (Basis)
 
-- HP: 200, Speed: 5.5, Sprint: ×1.4
-- Feuerintervall: 0.25s, Schaden: 20, Reichweite: 45
+- HP: 250, Speed: 5.5, Sprint: ×1.4
+- Feuerintervall: 0.35s, Schaden: 15, Reichweite: 45
 - Pierce: 0, Regeneration: 2 HP/s
 - Wellen-Speed-Bonus: +8% pro Welle
 
