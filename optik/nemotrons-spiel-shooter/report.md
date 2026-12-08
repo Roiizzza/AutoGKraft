@@ -3,8 +3,9 @@
 ## Startbildschirm
 
 FEHLER:
-- Hintergrund ist sehr dunkel, Details kaum erkennbar (zentraler Bereich)
+- Hintergrund ist sehr dunkel / unterbelichtet, Details kaum erkennbar
+- Objekt im Vordergrund rechts ist stark unscharf und dunkel (wirkt wie unfertiges Asset)
 
 IDEEN:
-- Hintergrund leicht aufhellen oder Kontrast erhöhen für bessere Sichtbarkeit der Umgebung
-- Leichten Glow-Effekt um Titel und Button hinzufügen
+- Hintergrund heller machen oder Kontrast erhöhen für bessere Sichtbarkeit der Kulisse
+- Vordergrund-Objekt rechts entfernen oder schärfer darstellen
