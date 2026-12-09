@@ -655,6 +655,8 @@ func _play_events() -> void:
 				Sfx.play(self, "enemy_attack", -6.0)
 			"teleport_telegraph":
 				Fx3d.ring(self, Vector3(e["pos"].x, 0.5, e["pos"].y), Color("#ff6bcc"), 2.0)
+			"spawn_telegraph":
+				Fx3d.ring(self, Vector3(e["pos"].x, 0.2, e["pos"].y), Color(1, 1, 1, 0.5), 1.2)
 			"boss_summon":
 				Sfx.play(self, "enemy_attack", -3.0)
 			"boss_shield_throw":

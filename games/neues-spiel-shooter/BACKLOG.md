@@ -76,7 +76,7 @@
 
 - [x] **Verbesserung 10: Harvester-Regenerations-Anzeige** – Wenn Perk "Harvester-Stabilisator" aktiv (`sim._harvester_regen_active`), am Harvester goldenen Ring (`Fx3d.ring` radius 3, alle 0.5s) und Partikel (`Fx3d.burst` gold, 6 Partikel) zeigen. Klare Rückmeldung, dass Harvester heilt.
 
-- [ ] **Verbesserung 11: Gegner-Spawn-Telegraph** – 0.8s bevor ein Gegner spawned, `Fx3d.ring` an Spawnposition (weiß, radius 1.2, alpha 0.5, pulsiert). In sim.gd Event `spawn_telegraph` mit Position feuern; in main.gd Ring zeichnen. Spieler kann sich positionieren.
+- [x] **Verbesserung 11: Gegner-Spawn-Telegraph** – 0.8s bevor ein Gegner spawned, `Fx3d.ring` an Spawnposition (weiß, radius 1.2, alpha 0.5, pulsiert). In sim.gd Event `spawn_telegraph` mit Position feuern; in main.gd Ring zeichnen. Spieler kann sich positionieren.
 
 - [ ] **Verbesserung 12: Schadenszahlen farbkodiert** – In `_play_events` Event `hit`: `float_text` Farbe nach Kontext: Schildtreffer cyan (`#4dd0e1`), Kritisch (Schaden > max_hp * 0.25) orange (`#ffaa00`), normal gelb (`#ffe14d`). In sim.gd bei `hit` Event `crit: bool` und `shielded: bool` mitsenden.
 

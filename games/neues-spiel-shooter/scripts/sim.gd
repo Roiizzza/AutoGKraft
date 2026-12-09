@@ -50,6 +50,7 @@ var _wave_timer := 0.0
 var _boss_spawned := false
 var _harvester_regen_active := false
 var _harvester_regen_end: float = 0.0
+var _spawn_telegraphs: Array = []
 
 func _init(config: Dictionary) -> void:
 	cfg = config
@@ -93,6 +94,7 @@ func _init(config: Dictionary) -> void:
 	_harvester_regen_active = false
 	_harvester_regen_end = 0.0
 	
+	_spawn_telegraphs.clear()
 	events.append({"t": "level_start", "level": 1, "name": level_cfg["name"]})
 
 func forward() -> Vector2:
@@ -647,6 +649,7 @@ func _load_next_level() -> void:
 	boss_active = false
 	boss_phase = 0
 	boss_phase_timer = 0.0
+	_spawn_telegraphs.clear()
 	
 	events.append({"t": "level_start", "level": level + 1, "name": level_cfg["name"]})
 	
@@ -660,6 +663,26 @@ func _spawn_enemies(delta: float) -> void:
 	if enemies.size() >= max_alive:
 		return
 	
+	for i in range(_spawn_telegraphs.size() - 1, -1, -1):
+		var tel: Dictionary = _spawn_telegraphs[i]
+		tel["timer"] -= delta
+		if tel["timer"] <= 0.0:
+			events.append({"t": "spawn_telegraph", "pos": tel["pos"]})
+			var etype: Dictionary = tel["etype"]
+			enemies.append({
+				"id": _next_id,
+				"type": tel["type_index"],
+				"pos": tel["pos"],
+				"hp": tel["hp"],
+				"cd": float(etype.get("attack_interval", 1.0)),
+				"stealth_active": false,
+				"stealth_timer": float(etype.get("stealth_duration", 2.0)),
+				"teleport_timer": float(etype.get("teleport_interval", 5.0)),
+				"is_boss_minion": false
+			})
+			_next_id += 1
+			_spawn_telegraphs.remove_at(i)
+	
 	if _spawner.due(delta, enemies.size(), max_alive, wave):
 		var spawn_pos: Vector2 = _spawner.point(_level_cfg["spawns"])
 		var etype: Dictionary = _spawner.pick_type(_level_cfg["enemy_types"], wave)
@@ -669,15 +692,10 @@ func _spawn_enemies(delta: float) -> void:
 		if wave > 1:
 			hp = int(hp * (1.0 + (wave - 1) * 0.1))
 		
-		enemies.append({
-			"id": _next_id,
-			"type": type_index,
+		_spawn_telegraphs.append({
 			"pos": spawn_pos,
+			"timer": 0.8,
+			"type_index": type_index,
 			"hp": hp,
-			"cd": float(etype.get("attack_interval", 1.0)),
-			"stealth_active": false,
-			"stealth_timer": float(etype.get("stealth_duration", 2.0)),
-			"teleport_timer": float(etype.get("teleport_interval", 5.0)),
-			"is_boss_minion": false
+			"etype": etype
 		})
-		_next_id += 1
