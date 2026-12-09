@@ -3,8 +3,10 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler "rechtss" statt "rechts" im Text "Unten rechtss: Dash" (Mitte des Bildschirms, unter den Steuerungshinweisen).
+- (ganzer Bildschirm, insbesondere untere Hälfte und Ränder) zu dunkel
+- (oberer Bereich) leerer oder einfarbiger Himmel
+- (zentral unter dem Haupttitel) falsche oder technische Texte (Doppeltitel "Sternenstaub-Jäger" erscheint zweimal)
 
 IDEEN:
-- Hintergrund leicht aufhellen, um die 3D-Umgebung besser erkennbar zu machen.
-- Doppelte Nennung des Spielnamens (großer Titel und kleiner Untertitel) vermeiden.
+- Einen animierten Sternenhimmel oder Weltraum-Hintergrund hinzufügen, um die Atmosphäre zu verbessern
+- Den doppelten Titel entfernen oder den kleineren Text als Untertitel optisch absetzen
