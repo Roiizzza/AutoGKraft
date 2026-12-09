@@ -1,45 +1,165 @@
 {
-  "arena_half": 22.0,
-  "wall_height": 2.4,
-  "wall_model": "shooter/wall-high",
-  "walls": [
-    {"x": 0.0, "z": -6.0, "w": 7.0, "d": 1.0},
-    {"x": -9.0, "z": 5.0, "w": 1.0, "d": 8.0},
-    {"x": 9.0, "z": 5.0, "w": 1.0, "d": 8.0},
-    {"x": -13.0, "z": -12.0, "w": 4.0, "d": 1.0},
-    {"x": -15.0, "z": -10.0, "w": 1.0, "d": 4.0},
-    {"x": 13.0, "z": -12.0, "w": 4.0, "d": 1.0},
-    {"x": 15.0, "z": -10.0, "w": 1.0, "d": 4.0},
-    {"x": 0.0, "z": 14.0, "w": 6.0, "d": 1.0}
+  "dash_cooldown": 3.0,
+  "dash_distance": 8.0,
+  "dash_invuln_time": 0.2,
+  "shield_regen": 5.0,
+  "shield_regen_delay": 3.0,
+  "harvester_damage_per_enemy": 15.0,
+  "harvester_max_hp": 500,
+  "player_start_stats": {
+    "hp_max": 100,
+    "shield_max": 0,
+    "damage": 12,
+    "fire_interval": 0.18,
+    "range": 25.0,
+    "player_speed": 7.0,
+    "harvester_regen": 0
+  },
+  "auto_fire_cone_deg": 90.0,
+  "auto_fire_range": 25.0,
+  "levels": [
+    {
+      "name": "Tag",
+      "world": "tag",
+      "arena_half": 25.0,
+      "wall_height": 4.0,
+      "walls": [
+        {"x": 0.0, "z": -8.0, "w": 10.0, "d": 1.0},
+        {"x": -12.0, "z": 5.0, "w": 1.0, "d": 12.0},
+        {"x": 12.0, "z": 5.0, "w": 1.0, "d": 12.0},
+        {"x": -15.0, "z": -15.0, "w": 5.0, "d": 1.0},
+        {"x": 15.0, "z": -15.0, "w": 5.0, "d": 1.0},
+        {"x": 0.0, "z": 16.0, "w": 8.0, "d": 1.0}
+      ],
+      "spawns": [[-22, -22], [22, -22], [-22, 22], [22, 22], [0, -23], [0, 23], [-23, 0], [23, 0]],
+      "harvester_hp": 500,
+      "kills_per_wave": 8,
+      "kills_to_win": 40,
+      "waves": 5,
+      "spawn_interval": 1.5,
+      "spawn_interval_min": 0.5,
+      "spawn_shrink": 0.93,
+      "max_alive": 12,
+      "enemy_types": [
+        {"name": "Schwärmer", "hp": 40, "speed": 5.0, "radius": 0.35, "damage": 4, "weight": 4, "from_wave": 1, "color": "#ff6b6b", "height": 1.0},
+        {"name": "Spucker", "hp": 60, "speed": 3.0, "radius": 0.45, "damage": 8, "weight": 2, "from_wave": 2, "color": "#6bff6b", "height": 1.2, "model": "shooter/enemy-flying", "fly": 1.0, "ranged": true, "projectile_speed": 12.0, "projectile_damage": 6, "attack_interval": 2.0}
+      ],
+      "boss": {
+        "name": "Sandwurm",
+        "hp": 2000,
+        "speed": 4.0,
+        "radius": 2.5,
+        "height": 3.0,
+        "damage": 25,
+        "color": "#c08040",
+        "from_wave": 5,
+        "phases": [
+          {"name": "emerge_charge", "duration": 4.0, "telegraph": 1.5},
+          {"name": "burst", "duration": 3.0, "telegraph": 1.0, "salvo": 5, "salvo_interval": 0.3},
+          {"name": "enraged", "speed_mul": 2.0, "hp_threshold": 0.3}
+        ]
+      }
+    },
+    {
+      "name": "Abend",
+      "world": "abend",
+      "arena_half": 22.0,
+      "wall_height": 4.0,
+      "walls": [
+        {"x": -10.0, "z": -10.0, "w": 1.0, "d": 15.0},
+        {"x": 10.0, "z": -10.0, "w": 1.0, "d": 15.0},
+        {"x": -5.0, "z": 12.0, "w": 12.0, "d": 1.0},
+        {"x": -14.0, "z": -5.0, "w": 1.0, "d": 8.0},
+        {"x": 14.0, "z": -5.0, "w": 1.0, "d": 8.0},
+        {"x": 0.0, "z": 0.0, "w": 6.0, "d": 6.0}
+      ],
+      "spawns": [[-20, -20], [20, -20], [-20, 20], [20, 20], [0, -21], [0, 21], [-21, 0], [21, 0]],
+      "harvester_hp": 600,
+      "kills_per_wave": 10,
+      "kills_to_win": 60,
+      "waves": 6,
+      "spawn_interval": 1.3,
+      "spawn_interval_min": 0.4,
+      "spawn_shrink": 0.92,
+      "max_alive": 15,
+      "enemy_types": [
+        {"name": "Schwärmer", "hp": 40, "speed": 5.0, "radius": 0.35, "damage": 4, "weight": 3, "from_wave": 1, "color": "#ff6b6b", "height": 1.0},
+        {"name": "Spucker", "hp": 75, "speed": 3.0, "radius": 0.45, "damage": 10, "weight": 2, "from_wave": 1, "color": "#6bff6b", "height": 1.2, "model": "shooter/enemy-flying", "fly": 1.0, "ranged": true, "projectile_speed": 12.0, "projectile_damage": 8, "attack_interval": 2.0},
+        {"name": "Schildträger", "hp": 120, "speed": 2.5, "radius": 0.6, "damage": 10, "weight": 1.5, "from_wave": 1, "color": "#6b9bff", "height": 1.8, "shield_front": true, "shield_reduction": 0.5},
+        {"name": "Splitter", "hp": 30, "speed": 6.0, "radius": 0.3, "damage": 6, "weight": 3, "from_wave": 3, "color": "#ffcc6b", "height": 0.9, "on_death_projectiles": 3, "projectile_damage": 6, "projectile_speed": 10.0}
+      ],
+      "boss": {
+        "name": "Kristallwächter",
+        "hp": 2500,
+        "speed": 2.0,
+        "radius": 2.0,
+        "height": 4.0,
+        "damage": 30,
+        "color": "#9b6bff",
+        "from_wave": 6,
+        "phases": [
+          {"name": "shield_throw", "duration": 6.0, "telegraph": 1.5, "shields": 3, "shield_duration": 4.0},
+          {"name": "shard_aura", "hp_threshold": 0.5, "duration": 4.0, "telegraph": 1.5, "projectiles": 8, "aura_interval": 3.0, "projectile_damage": 12, "projectile_speed": 15.0},
+          {"name": "enraged", "hp_threshold": 0.2, "speed_mul": 1.5}
+        ]
+      }
+    },
+    {
+      "name": "Nebel",
+      "world": "nebel",
+      "arena_half": 20.0,
+      "wall_height": 4.0,
+      "walls": [
+        {"x": -15.0, "z": -15.0, "w": 8.0, "d": 1.0},
+        {"x": -15.0, "z": 15.0, "w": 8.0, "d": 1.0},
+        {"x": 15.0, "z": -15.0, "w": 8.0, "d": 1.0},
+        {"x": 15.0, "z": 15.0, "w": 8.0, "d": 1.0},
+        {"x": -8.0, "z": -8.0, "w": 1.0, "d": 10.0},
+        {"x": 8.0, "z": 8.0, "w": 1.0, "d": 10.0},
+        {"x": 0.0, "z": 0.0, "w": 4.0, "d": 4.0}
+      ],
+      "spawns": [[-18, -18], [18, -18], [-18, 18], [18, 18], [0, -19], [0, 19], [-19, 0], [19, 0]],
+      "harvester_hp": 700,
+      "kills_per_wave": 12,
+      "kills_to_win": 84,
+      "waves": 7,
+      "spawn_interval": 1.1,
+      "spawn_interval_min": 0.3,
+      "spawn_shrink": 0.9,
+      "max_alive": 18,
+      "enemy_types": [
+        {"name": "Schwärmer", "hp": 45, "speed": 5.5, "radius": 0.35, "damage": 5, "weight": 2, "from_wave": 1, "color": "#ff6b6b", "height": 1.0},
+        {"name": "Spucker", "hp": 80, "speed": 3.0, "radius": 0.45, "damage": 12, "weight": 2, "from_wave": 1, "color": "#6bff6b", "height": 1.2, "model": "shooter/enemy-flying", "fly": 1.0, "ranged": true, "projectile_speed": 14.0, "projectile_damage": 10, "attack_interval": 1.8},
+        {"name": "Schildträger", "hp": 130, "speed": 2.5, "radius": 0.6, "damage": 12, "weight": 1, "from_wave": 1, "color": "#6b9bff", "height": 1.8, "shield_front": true, "shield_reduction": 0.5},
+        {"name": "Splitter", "hp": 35, "speed": 6.5, "radius": 0.3, "damage": 8, "weight": 2, "from_wave": 2, "color": "#ffcc6b", "height": 0.9, "on_death_projectiles": 3, "projectile_damage": 8, "projectile_speed": 12.0},
+        {"name": "Schatten", "hp": 80, "speed": 4.5, "radius": 0.4, "damage": 12, "weight": 2, "from_wave": 2, "color": "#9b6bff", "height": 1.2, "stealth": true, "stealth_duration": 2.0, "stealth_cooldown": 4.0, "stealth_alpha": 0.3},
+        {"name": "Teleporter", "hp": 100, "speed": 3.5, "radius": 0.5, "damage": 15, "weight": 1, "from_wave": 4, "color": "#ff6bcc", "height": 1.4, "teleport": true, "teleport_interval": 5.0, "teleport_stun": 0.5}
+      ],
+      "boss": {
+        "name": "Leerenfürst",
+        "hp": 3500,
+        "speed": 3.5,
+        "radius": 1.8,
+        "height": 3.5,
+        "damage": 40,
+        "color": "#4b0082",
+        "from_wave": 7,
+        "phases": [
+          {"name": "teleport_salvo", "duration": 5.0, "telegraph": 1.5, "salvo": 3, "salvo_interval": 0.4, "projectile_speed": 18.0, "projectile_damage": 15},
+          {"name": "summon_shades", "hp_threshold": 0.5, "duration": 4.0, "telegraph": 1.5, "shades": 3},
+          {"name": "void_beam", "hp_threshold": 0.2, "telegraph": 2.0, "duration": 3.0, "damage_per_sec": 50, "width": 4.0, "range": 30.0}
+        ]
+      }
+    }
   ],
-  "spawns": [[-19, -19], [19, -19], [-19, 19], [19, 19], [0, -20], [0, 20], [-20, 0], [20, 0]],
-  "player_hp": 100,
-  "player_speed": 6.0,
-  "sprint_factor": 1.5,
-  "player_radius": 0.4,
-  "fire_interval": 0.18,
-  "damage": 34,
-  "range": 45.0,
-  "enemy_types": [
-    {"name": "Läufer", "hp": 60, "speed": 3.0, "radius": 0.5, "damage": 8, "weight": 3, "from_wave": 1,
-      "color": "#d9534f", "height": 1.9},
-    {"name": "Drohne", "hp": 30, "speed": 4.4, "radius": 0.4, "damage": 5, "weight": 2, "from_wave": 2,
-      "model": "shooter/enemy-flying", "height": 1.0, "fly": 1.2},
-    {"name": "Brocken", "hp": 160, "speed": 2.0, "radius": 0.75, "damage": 15, "weight": 1, "from_wave": 3,
-      "color": "#7a3fa0", "height": 2.6}
-  ],
-  "enemy_hit_interval": 0.8,
-  "spawn_interval": 1.5,
-  "spawn_interval_min": 0.5,
-  "max_alive": 10,
-  "kills_per_wave": 10,
-  "wave_speed_bonus": 0.06,
-  "kills_to_win": 50,
   "perks": [
-    {"id": "dmg", "name": "Durchschlag", "text": "+25 % Schaden", "stat": "damage", "mul": 1.25},
-    {"id": "rate", "name": "Schnellfeuer", "text": "15 % schneller schießen", "stat": "fire_interval", "mul": 0.85},
-    {"id": "speed", "name": "Turnschuhe", "text": "+12 % Tempo", "stat": "player_speed", "mul": 1.12},
-    {"id": "hp", "name": "Panzerung", "text": "+25 Leben", "stat": "hp_max", "add": 25},
-    {"id": "range", "name": "Zielfernrohr", "text": "mehr Reichweite", "stat": "range", "mul": 1.2}
+    {"id": "plasma", "name": "Plasma-Läufe", "text": "+20% Schaden", "stat": "damage", "mul": 1.2},
+    {"id": "rapid", "name": "Schnellfeuer", "text": "Feuerintervall ×0.88", "stat": "fire_interval", "mul": 0.88},
+    {"id": "afterburner", "name": "Nachbrenner", "text": "+15% Geschwindigkeit", "stat": "player_speed", "mul": 1.15},
+    {"id": "hull", "name": "Verstärkte Hülle", "text": "+30 Max. Leben", "stat": "hp_max", "add": 30},
+    {"id": "range", "name": "Reichweiten-Modul", "text": "+25% Reichweite", "stat": "range", "mul": 1.25},
+    {"id": "shield", "name": "Energieschild", "text": "Schild +50, lädt 5/s außer Kampf", "stat": "shield_max", "add": 50},
+    {"id": "dash_charge", "name": "Dash-Ladung", "text": "Cooldown ×0.8, Distanz +1m", "stat": "dash", "mul_cd": 0.8, "add_dist": 1.0},
+    {"id": "harvester_regen", "name": "Harvester-Stabilisator", "text": "Harvester +10/s für 10s", "stat": "harvester_regen", "add": 10, "duration": 10.0}
   ]
 }

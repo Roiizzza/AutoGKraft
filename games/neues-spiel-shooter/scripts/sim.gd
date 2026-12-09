@@ -1,159 +1,671 @@
 extends RefCounted
-## Spiellogik: Arena-Schuetze mit Gegnertypen, Wellen und Verbesserungen. Darf komplett ersetzt werden.
-## Die Sim ist die Wahrheit, main.gd zeigt sie nur in 3D. Alles passiert auf dem Boden (x, z),
-## yaw=0 schaut nach -z. Hoehe und Blickneigung sind reine Darstellung.
-## Vertrag (von tests/run_tests.gd genutzt): Sim.new(cfg), step(delta), score,
-## status ("playing" | "won" | "lost"). Deterministisch (fester Seed).
-## Eingaben (setzen main.gd und bot.gd): move (x rechts, y vorwaerts), yaw, fire, sprint.
-## events: Liste fuer Ton und Effekte (shot, hit, kill, hurt, wave), main.gd leert sie nach dem Lesen.
-## Zwischen den Wellen bietet die Sim Verbesserungen an: perk_choices ist dann nicht leer und die Zeit
-## steht, bis choose_perk(index) aufgerufen wird.
 
 const Collide = preload("res://kit/collide.gd")
 const Nav = preload("res://kit/nav.gd")
 const Spawner = preload("res://kit/spawner.gd")
 const Perks = preload("res://kit/perks.gd")
 
-var cfg: Dictionary
-var stats: Dictionary # aenderbare Werte (Perks wirken hier)
+var cfg: Dictionary = {}
+var stats: Dictionary = {}
 var status := "playing"
-var score := 0 # Abschuesse
+var score := 0
 var time := 0.0
-var hp: float
+var hp: float = 0.0
+var shield: float = 0.0
+var max_shield: float = 0.0
+var last_damage_time: float = -10.0
+var dash_cd: float = 0.0
+var dash_invuln: float = 0.0
 var player_pos := Vector2.ZERO
 var yaw := 0.0
 var move := Vector2.ZERO
-var fire := false
 var sprint := false
+var fire := false
+var dash := false
 var wave := 1
-var enemies: Array[Dictionary] = []
-var events: Array[Dictionary] = []
+var level := 0
+var kills_in_level := 0
+var harvester_hp: float = 0.0
+var harvester_max_hp: float = 0.0
+var harvester_regen_timer: float = 0.0
+var enemies: Array = []
+var projectiles: Array = []
+var events: Array = []
 var perk_choices: Array = []
+var boss: Dictionary = {}
+var boss_active := false
+var boss_phase := 0
+var boss_phase_timer: float = 0.0
+var level_transition_timer: float = 0.0
 
-var _spawner: Spawner
-var _nav: Nav
+var _spawner: Spawner = null
+var _nav: Nav = null
 var _fire_cd := 0.0
 var _next_id := 1
-
+var _next_proj_id := 1
+var _level_cfg: Dictionary = {}
+var _rng: RandomNumberGenerator = null
+var _kills_this_wave := 0
+var _wave_timer := 0.0
+var _boss_spawned := false
+var _harvester_regen_active := false
+var _harvester_regen_end: float = 0.0
 
 func _init(config: Dictionary) -> void:
 	cfg = config
-	stats = {"damage": float(cfg["damage"]), "fire_interval": float(cfg["fire_interval"]),
-		"player_speed": float(cfg["player_speed"]), "hp_max": float(cfg["player_hp"]), "range": float(cfg["range"])}
+	_rng = RandomNumberGenerator.new()
+	_rng.seed = 42
+	
+	var level_cfg: Dictionary = cfg["levels"][0]
+	_level_cfg = level_cfg
+	
+	var start_stats: Dictionary = cfg["player_start_stats"].duplicate()
+	stats = start_stats
 	hp = float(stats["hp_max"])
-	_spawner = Spawner.new(1, float(cfg["spawn_interval"]), float(cfg["spawn_interval_min"]))
-	_nav = Nav.new(float(cfg["arena_half"]), 1.0, cfg["walls"], 0.7)
-
+	max_shield = float(stats.get("shield_max", 0))
+	shield = max_shield
+	
+	harvester_max_hp = float(level_cfg["harvester_hp"])
+	harvester_hp = harvester_max_hp
+	
+	var spawn_interval: float = level_cfg.get("spawn_interval", 1.5)
+	var spawn_interval_min: float = level_cfg.get("spawn_interval_min", 0.5)
+	var spawn_shrink: float = level_cfg.get("spawn_shrink", 0.93)
+	_spawner = Spawner.new(123, spawn_interval, spawn_interval_min, spawn_shrink)
+	
+	_nav = Nav.new(float(level_cfg["arena_half"]), 1.0, level_cfg["walls"], 0.6)
+	
+	dash_cd = 0.0
+	dash_invuln = 0.0
+	player_pos = Vector2.ZERO
+	yaw = 0.0
+	wave = 1
+	level = 0
+	kills_in_level = 0
+	_kills_this_wave = 0
+	_wave_timer = 0.0
+	_boss_spawned = false
+	boss_active = false
+	boss_phase = 0
+	boss_phase_timer = 0.0
+	level_transition_timer = 0.0
+	_harvester_regen_active = false
+	_harvester_regen_end = 0.0
+	
+	events.append({"t": "level_start", "level": 1, "name": level_cfg["name"]})
 
 func forward() -> Vector2:
 	return Vector2(-sin(yaw), -cos(yaw))
 
-
 func right() -> Vector2:
 	return Vector2(cos(yaw), -sin(yaw))
-
 
 func choose_perk(index: int) -> void:
 	if index < 0 or index >= perk_choices.size():
 		return
 	var perk: Dictionary = perk_choices[index]
 	Perks.apply(stats, perk)
-	if perk["stat"] == "hp_max":
-		hp += float(perk["add"])
 	events.append({"t": "perk", "name": perk["name"]})
-	perk_choices = []
-
+	
+	if perk["stat"] == "hp_max" and perk.has("add"):
+		hp = minf(hp + float(perk["add"]), float(stats["hp_max"]))
+	elif perk["stat"] == "shield_max" and perk.has("add"):
+		max_shield = float(stats["shield_max"])
+		shield = max_shield
+	elif perk["stat"] == "dash" and perk.has("mul_cd"):
+		pass
+	elif perk["stat"] == "harvester_regen" and perk.has("add"):
+		_harvester_regen_active = true
+		_harvester_regen_end = time + float(perk["duration"])
+	
+	perk_choices.clear()
 
 func step(delta: float) -> void:
-	if status != "playing" or not perk_choices.is_empty():
+	if status != "playing":
 		return
+	
 	time += delta
-	_move_player(delta)
-	_fire_cd = maxf(0.0, _fire_cd - delta)
-	if fire and _fire_cd <= 0.0:
-		_fire_cd = float(stats["fire_interval"])
-		_shoot()
-	if _spawner.due(delta, enemies.size(), int(cfg["max_alive"]), wave):
-		_spawn()
-	_move_enemies(delta)
-	if events.size() > 200:
-		events = events.slice(events.size() - 100)
-	if hp <= 0.0:
-		hp = 0.0
+	
+	_update_dash(delta)
+	_update_shield(delta)
+	_update_harvester_regen(delta)
+	_handle_input(delta)
+	_update_fire(delta)
+	_check_level_complete(delta)
+	
+	if level_transition_timer > 0.0:
+		return
+	
+	_spawn_enemies(delta)
+	_update_enemies(delta)
+	_update_projectiles(delta)
+	_update_boss(delta)
+	_check_wave_progress(delta)
+	_check_harvester()
+	
+	if harvester_hp <= 0.0:
 		status = "lost"
-	elif score >= int(cfg["kills_to_win"]):
+	elif level >= 2 and not boss_active and kills_in_level >= int(_level_cfg["kills_to_win"]):
 		status = "won"
 
+func _update_dash(delta: float) -> void:
+	if dash_cd > 0.0:
+		dash_cd -= delta
+	if dash_invuln > 0.0:
+		dash_invuln -= delta
+	if dash and dash_cd <= 0.0:
+		var dash_dist: float = float(stats.get("dash_distance", 8.0))
+		var dash_dir: Vector2 = forward() if move.length() < 0.1 else move.normalized()
+		var new_pos: Vector2 = player_pos + dash_dir * dash_dist
+		new_pos = Collide.push_out(new_pos, 0.5, _level_cfg["walls"], float(_level_cfg["arena_half"]))
+		player_pos = new_pos
+		dash_cd = float(stats.get("dash_cooldown", 3.0))
+		dash_invuln = float(cfg.get("dash_invuln_time", 0.2))
+		events.append({"t": "dash", "pos": player_pos})
 
-func _move_player(delta: float) -> void:
-	var input := move.limit_length(1.0)
-	var speed := float(stats["player_speed"]) * (float(cfg["sprint_factor"]) if sprint else 1.0)
-	player_pos += (right() * input.x + forward() * input.y) * speed * delta
-	player_pos = Collide.push_out(player_pos, float(cfg["player_radius"]), cfg["walls"], float(cfg["arena_half"]))
-
-
-func _spawn() -> void:
-	var type := _spawner.pick_type(cfg["enemy_types"], wave)
-	enemies.append({"id": _next_id, "type": cfg["enemy_types"].find(type), "pos": _spawner.point(cfg["spawns"]),
-		"hp": float(type["hp"]), "cd": 0.0, "wp": Vector2.ZERO, "wp_t": 0.0})
-	_next_id += 1
-
-
-func _move_enemies(delta: float) -> void:
-	var bonus := 1.0 + float(cfg["wave_speed_bonus"]) * (wave - 1)
-	for e in enemies:
-		var type: Dictionary = cfg["enemy_types"][e["type"]]
-		var radius := float(type["radius"])
-		var reach := radius + float(cfg["player_radius"]) + 0.15
-		var to_player: Vector2 = player_pos - e["pos"]
-		var dist := to_player.length()
-		if dist > reach:
-			var goal: Vector2 = player_pos
-			if not type.has("fly"):
-				e["wp_t"] = float(e["wp_t"]) - delta
-				if e["wp_t"] <= 0.0:
-					e["wp"] = _nav.step_toward(e["pos"], player_pos)
-					e["wp_t"] = 0.3
-				goal = e["wp"]
-			var dir: Vector2 = (goal - e["pos"]).normalized()
-			e["pos"] += dir * minf(float(type["speed"]) * bonus * delta, dist - reach)
-			if not type.has("fly"):
-				e["pos"] = Collide.push_out(e["pos"], radius, cfg["walls"], float(cfg["arena_half"]))
-		e["cd"] = maxf(0.0, float(e["cd"]) - delta)
-		if dist <= reach + 0.1 and float(e["cd"]) <= 0.0:
-			e["cd"] = float(cfg["enemy_hit_interval"])
-			hp -= float(type["damage"])
-			events.append({"t": "hurt", "pos": e["pos"]})
-	# Gegner schieben sich auseinander, damit sie keinen Klumpen bilden.
-	for i in enemies.size():
-		for j in range(i + 1, enemies.size()):
-			var gap: Vector2 = enemies[j]["pos"] - enemies[i]["pos"]
-			var d := gap.length()
-			var min_d: float = float(cfg["enemy_types"][enemies[i]["type"]]["radius"]) + float(cfg["enemy_types"][enemies[j]["type"]]["radius"])
-			if d < min_d and d > 0.001:
-				var push := gap / d * (min_d - d) * 0.5
-				enemies[i]["pos"] -= push
-				enemies[j]["pos"] += push
-
-
-func _shoot() -> void:
-	var circles: Array = []
-	for e: Dictionary in enemies:
-		circles.append({"pos": e["pos"], "radius": cfg["enemy_types"][e["type"]]["radius"]})
-	var hit := Collide.ray_cast(player_pos, forward(), cfg["walls"], circles, float(stats["range"]))
-	events.append({"t": "shot", "from": player_pos, "to": player_pos + forward() * float(hit["t"]), "hit": hit["index"] >= 0})
-	var index: int = hit["index"]
-	if index < 0:
+func _update_shield(delta: float) -> void:
+	if max_shield <= 0.0:
 		return
-	var e: Dictionary = enemies[index]
-	e["hp"] = float(e["hp"]) - float(stats["damage"])
-	events.append({"t": "hit", "id": e["id"], "pos": e["pos"], "dmg": int(stats["damage"])})
-	if float(e["hp"]) <= 0.0:
-		events.append({"t": "kill", "id": e["id"], "pos": e["pos"], "type": e["type"]})
-		enemies.remove_at(index)
-		score += 1
-		var new_wave := 1 + score / int(cfg["kills_per_wave"])
-		if new_wave != wave:
-			wave = new_wave
-			events.append({"t": "wave", "n": wave})
-			perk_choices = Perks.pick(cfg["perks"], 3, _spawner.rng)
+	if shield < max_shield and time - last_damage_time >= float(cfg.get("shield_regen_delay", 3.0)):
+		shield = minf(shield + float(cfg.get("shield_regen", 5.0)) * delta, max_shield)
+
+func _update_harvester_regen(delta: float) -> void:
+	if _harvester_regen_active and time < _harvester_regen_end:
+		harvester_hp = minf(harvester_hp + 10.0 * delta, harvester_max_hp)
+	elif _harvester_regen_active and time >= _harvester_regen_end:
+		_harvester_regen_active = false
+
+func _handle_input(delta: float) -> void:
+	if move.length() > 0.0:
+		var speed: float = float(stats["player_speed"])
+		if sprint:
+			speed *= 1.5
+		var wish_dir: Vector2 = move.normalized()
+		var new_pos: Vector2 = player_pos + wish_dir * speed * delta
+		new_pos = Collide.push_out(new_pos, 0.5, _level_cfg["walls"], float(_level_cfg["arena_half"]))
+		player_pos = new_pos
+
+func _update_fire(delta: float) -> void:
+	_fire_cd -= delta
+	if fire and _fire_cd <= 0.0:
+		_fire_cd = float(stats["fire_interval"])
+		var range_m: float = float(stats["range"])
+		var damage: int = int(stats["damage"])
+		
+		var best_target: Dictionary = {}
+		var best_dist: float = INF
+		for e: Dictionary in enemies:
+			if not _is_targetable(e):
+				continue
+			var d: float = player_pos.distance_to(e["pos"])
+			if d < best_dist and d <= range_m:
+				best_dist = d
+				best_target = e
+		if boss_active and not boss.is_empty():
+			if _is_targetable(boss):
+				var d: float = player_pos.distance_to(boss["pos"])
+				if d < best_dist and d <= range_m:
+					best_dist = d
+					best_target = boss
+		
+		if not best_target.is_empty():
+			var hit_pos: Vector2 = best_target["pos"]
+			var hit: bool = true
+			events.append({"t": "shot", "from": player_pos, "to": hit_pos, "hit": hit})
+			
+			var actual_dmg: int = damage
+			if best_target == boss:
+				_hurt_boss(actual_dmg)
+			else:
+				_hurt_enemy(best_target["id"], actual_dmg, hit_pos)
+		else:
+			events.append({"t": "shot", "from": player_pos, "to": player_pos + forward() * range_m, "hit": false})
+
+func _is_targetable(e: Dictionary) -> bool:
+	if not e.has("type"):
+		return true
+	var etype: Dictionary = _level_cfg["enemy_types"][e["type"]]
+	if etype.get("stealth", false) and e.get("stealth_active", false):
+		return false
+	return true
+
+func _hurt_enemy(enemy_id: int, dmg: int, hit_pos: Vector2) -> void:
+	for i in range(enemies.size()):
+		if enemies[i]["id"] == enemy_id:
+			enemies[i]["hp"] -= dmg
+			events.append({"t": "hit", "id": enemy_id, "pos": hit_pos, "dmg": dmg})
+			if enemies[i]["hp"] <= 0:
+				var etype: Dictionary = _level_cfg["enemy_types"][enemies[i]["type"]]
+				events.append({"t": "kill", "id": enemy_id, "pos": enemies[i]["pos"], "type": etype["name"]})
+				_on_enemy_killed(enemies[i])
+				enemies.remove_at(i)
+			break
+
+func _on_enemy_killed(enemy: Dictionary) -> void:
+	score += 1
+	kills_in_level += 1
+	_kills_this_wave += 1
+	
+	var etype: Dictionary = _level_cfg["enemy_types"][enemy["type"]]
+	if etype.get("on_death_projectiles", 0) > 0:
+		var count: int = etype["on_death_projectiles"]
+		var proj_dmg: int = etype.get("projectile_damage", 6)
+		var proj_speed: float = etype.get("projectile_speed", 10.0)
+		for j in range(count):
+			var angle: float = (j / float(count)) * 2.0 * PI
+			var dir: Vector2 = Vector2(cos(angle), sin(angle))
+			projectiles.append({
+				"id": _next_proj_id,
+				"pos": enemy["pos"],
+				"vel": dir * proj_speed,
+				"damage": proj_dmg,
+				"from_enemy": true,
+				"life": 3.0
+			})
+			_next_proj_id += 1
+
+func _hurt_boss(dmg: int) -> void:
+	boss["hp"] -= dmg
+	events.append({"t": "boss_hit", "pos": boss["pos"]})
+	if boss["hp"] <= 0:
+		events.append({"t": "boss_dead", "pos": boss["pos"], "name": boss["name"]})
+		boss_active = false
+		boss.clear()
+
+func _update_enemies(delta: float) -> void:
+	var half: float = float(_level_cfg["arena_half"])
+	var arena_limit: float = half - 1.0
+	
+	for i in range(enemies.size() - 1, -1, -1):
+		var e: Dictionary = enemies[i]
+		var etype: Dictionary = _level_cfg["enemy_types"][e["type"]]
+		
+		if etype.get("fly", 0.0) > 0.0:
+			_update_flying_enemy(e, etype, delta)
+		else:
+			_update_ground_enemy(e, etype, delta, arena_limit)
+		
+		_update_enemy_attack(e, etype, delta)
+		_update_enemy_special(e, etype, delta)
+		
+		if e["hp"] <= 0:
+			_on_enemy_killed(e)
+			enemies.remove_at(i)
+
+func _update_ground_enemy(e: Dictionary, etype: Dictionary, delta: float, arena_limit: float) -> void:
+	var speed: float = float(etype["speed"])
+	var target_pos: Vector2 = Vector2.ZERO
+	
+	if boss_active and e.get("is_boss_minion", false):
+		target_pos = boss["pos"]
+	else:
+		target_pos = Vector2.ZERO
+	
+	var to_target: Vector2 = target_pos - e["pos"]
+	var dist: float = to_target.length()
+	
+	if dist > 0.5:
+		var step_pos: Vector2 = _nav.step_toward(e["pos"], target_pos)
+		var move_dir: Vector2 = (step_pos - e["pos"]).normalized()
+		e["pos"] += move_dir * speed * delta
+		e["pos"] = Collide.push_out(e["pos"], float(etype["radius"]), _level_cfg["walls"], arena_limit)
+	
+	var harv_dist: float = e["pos"].length()
+	if harv_dist <= 3.0:
+		harvester_hp -= float(cfg.get("harvester_damage_per_enemy", 15.0)) * delta
+		if harvester_hp > 0:
+			events.append({"t": "harvester_hurt", "hp": harvester_hp})
+
+func _update_flying_enemy(e: Dictionary, etype: Dictionary, delta: float) -> void:
+	var speed: float = float(etype["speed"])
+	var target_pos: Vector2 = player_pos
+	var to_target: Vector2 = target_pos - e["pos"]
+	var dist: float = to_target.length()
+	
+	if dist > 2.0:
+		e["pos"] += to_target.normalized() * speed * delta
+	else:
+		var strafe_dir: Vector2 = Vector2(-to_target.y, to_target.x).normalized()
+		e["pos"] += strafe_dir * speed * 0.5 * delta
+
+func _update_enemy_attack(e: Dictionary, etype: Dictionary, delta: float) -> void:
+	if etype.get("ranged", false):
+		e["cd"] -= delta
+		if e["cd"] <= 0.0:
+			e["cd"] = float(etype.get("attack_interval", 2.0))
+			var proj_speed: float = float(etype.get("projectile_speed", 12.0))
+			var proj_dmg: int = etype.get("projectile_damage", 6)
+			var to_player: Vector2 = player_pos - e["pos"]
+			if to_player.length() > 0.01:
+				projectiles.append({
+					"id": _next_proj_id,
+					"pos": e["pos"],
+					"vel": to_player.normalized() * proj_speed,
+					"damage": proj_dmg,
+					"from_enemy": true,
+					"life": 5.0
+				})
+				_next_proj_id += 1
+				events.append({"t": "enemy_shot", "from": e["pos"], "to": player_pos})
+	else:
+		var harv_dist: float = e["pos"].length()
+		if harv_dist <= 1.5:
+			e["cd"] -= delta
+			if e["cd"] <= 0.0:
+				e["cd"] = 1.0
+				harvester_hp -= float(etype["damage"]) * delta * 10.0
+				if harvester_hp > 0:
+					events.append({"t": "harvester_hurt", "hp": harvester_hp})
+
+func _update_enemy_special(e: Dictionary, etype: Dictionary, delta: float) -> void:
+	if etype.get("stealth", false):
+		e["stealth_timer"] -= delta
+		if e["stealth_timer"] <= 0.0:
+			e["stealth_active"] = not e["stealth_active"]
+			if e["stealth_active"]:
+				e["stealth_timer"] = float(etype.get("stealth_duration", 2.0))
+			else:
+				e["stealth_timer"] = float(etype.get("stealth_cooldown", 4.0))
+	
+	if etype.get("teleport", false):
+		e["teleport_timer"] -= delta
+		if e["teleport_timer"] <= 0.0:
+			e["teleport_timer"] = float(etype.get("teleport_interval", 5.0))
+			var behind_pos: Vector2 = player_pos - forward() * 5.0
+			behind_pos = Collide.push_out(behind_pos, float(etype["radius"]), _level_cfg["walls"], float(_level_cfg["arena_half"]))
+			e["pos"] = behind_pos
+			events.append({"t": "teleport", "pos": e["pos"]})
+			e["stun_timer"] = float(etype.get("teleport_stun", 0.5))
+
+func _update_projectiles(delta: float) -> void:
+	for i in range(projectiles.size() - 1, -1, -1):
+		var p: Dictionary = projectiles[i]
+		p["pos"] += p["vel"] * delta
+		p["life"] -= delta
+		
+		if p["life"] <= 0.0:
+			projectiles.remove_at(i)
+			continue
+		
+		if p["from_enemy"]:
+			var dist: float = p["pos"].distance_to(player_pos)
+			if dist <= 0.6 and dash_invuln <= 0.0:
+				_hurt_player(p["damage"])
+				projectiles.remove_at(i)
+		else:
+			for e: Dictionary in enemies:
+				var etype: Dictionary = _level_cfg["enemy_types"][e["type"]]
+				var dist: float = p["pos"].distance_to(e["pos"])
+				if dist <= float(etype["radius"]) + 0.3:
+					_hurt_enemy(e["id"], p["damage"], p["pos"])
+					projectiles.remove_at(i)
+					break
+			if boss_active and not boss.is_empty():
+				var dist: float = p["pos"].distance_to(boss["pos"])
+				if dist <= float(boss.get("radius", 2.0)) + 0.3:
+					_hurt_boss(p["damage"])
+					projectiles.remove_at(i)
+
+func _hurt_player(dmg: int) -> void:
+	if dash_invuln > 0.0:
+		return
+	if shield > 0.0:
+		var absorbed: float = minf(shield, dmg)
+		shield -= absorbed
+		dmg -= int(absorbed)
+		if absorbed > 0:
+			events.append({"t": "shield_hit", "pos": player_pos})
+	if dmg > 0:
+		hp -= dmg
+		last_damage_time = time
+		events.append({"t": "hurt", "pos": player_pos})
+	if hp <= 0.0:
+		status = "lost"
+
+func _update_boss(delta: float) -> void:
+	if not boss_active:
+		return
+	
+	var boss_cfg: Dictionary = _level_cfg["boss"]
+	boss_phase_timer -= delta
+	
+	if boss_phase == 0 and boss["hp"] <= boss_cfg["hp"] * 0.5 and boss_cfg["phases"].size() > 1:
+		boss_phase = 1
+		boss_phase_timer = float(boss_cfg["phases"][1].get("duration", 4.0))
+		events.append({"t": "boss_phase", "phase": 2})
+	elif boss_phase == 1 and boss["hp"] <= boss_cfg["hp"] * 0.2 and boss_cfg["phases"].size() > 2:
+		boss_phase = 2
+		boss_phase_timer = float(boss_cfg["phases"][2].get("duration", 3.0))
+		events.append({"t": "boss_phase", "phase": 3})
+	
+	var phase_cfg: Dictionary = boss_cfg["phases"][boss_phase]
+	
+	match boss_cfg["name"]:
+		"Sandwurm":
+			_update_boss_sandwurm(phase_cfg, delta)
+		"Kristallwächter":
+			_update_boss_kristallwaechter(phase_cfg, delta)
+		"Leerenfürst":
+			_update_boss_leerenfuerst(phase_cfg, delta)
+
+func _update_boss_sandwurm(phase_cfg: Dictionary, delta: float) -> void:
+	var speed: float = float(_level_cfg["boss"]["speed"])
+	var target_pos: Vector2 = player_pos
+	
+	if boss_phase == 0:
+		if boss_phase_timer <= 0.0:
+			boss_phase_timer = float(phase_cfg.get("duration", 4.0))
+			events.append({"t": "boss_shot", "from": boss["pos"], "to": player_pos, "count": 1})
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+	elif boss_phase == 1:
+		if boss_phase_timer <= 0.0:
+			boss_phase_timer = float(phase_cfg.get("salvo_interval", 0.3))
+			var salvo: int = phase_cfg.get("salvo", 5)
+			events.append({"t": "boss_shot", "from": boss["pos"], "to": player_pos, "count": salvo})
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+	else:
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * 2.0 * delta
+
+func _update_boss_kristallwaechter(phase_cfg: Dictionary, delta: float) -> void:
+	var speed: float = float(_level_cfg["boss"]["speed"])
+	var target_pos: Vector2 = player_pos
+	
+	if boss_phase == 0:
+		if boss_phase_timer <= 0.0:
+			boss_phase_timer = float(phase_cfg.get("shield_duration", 4.0))
+			events.append({"t": "boss_shield_throw"})
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * 0.5 * delta
+	elif boss_phase == 1:
+		if boss_phase_timer <= 0.0:
+			boss_phase_timer = float(phase_cfg.get("aura_interval", 3.0))
+			var proj_count: int = phase_cfg.get("projectiles", 8)
+			events.append({"t": "boss_shard_aura", "from": boss["pos"], "count": proj_count, "damage": phase_cfg.get("projectile_damage", 12), "speed": phase_cfg.get("projectile_speed", 15.0)})
+			for i in range(proj_count):
+				var angle: float = (i / float(proj_count)) * 2.0 * PI
+				var dir: Vector2 = Vector2(cos(angle), sin(angle))
+				projectiles.append({
+					"id": _next_proj_id,
+					"pos": boss["pos"],
+					"vel": dir * float(phase_cfg.get("projectile_speed", 15.0)),
+					"damage": phase_cfg.get("projectile_damage", 12),
+					"from_enemy": true,
+					"life": 4.0
+				})
+				_next_proj_id += 1
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+	else:
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * 1.5 * delta
+
+func _update_boss_leerenfuerst(phase_cfg: Dictionary, delta: float) -> void:
+	var speed: float = float(_level_cfg["boss"]["speed"])
+	var target_pos: Vector2 = player_pos
+	
+	if boss_phase == 0:
+		if boss_phase_timer <= 0.0:
+			boss_phase_timer = float(phase_cfg.get("duration", 5.0))
+			var salvo: int = phase_cfg.get("salvo", 3)
+			events.append({"t": "boss_shot", "from": boss["pos"], "to": player_pos, "count": salvo})
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+	elif boss_phase == 1:
+		if boss_phase_timer <= 0.0:
+			boss_phase_timer = float(phase_cfg.get("duration", 4.0))
+			var shades: int = phase_cfg.get("shades", 3)
+			events.append({"t": "boss_summon", "count": shades})
+			for i in range(shades):
+				var spawn_pos: Vector2 = boss["pos"] + Vector2(_rng.randf_range(-3.0, 3.0), _rng.randf_range(-3.0, 3.0))
+				spawn_pos = Collide.push_out(spawn_pos, 0.5, _level_cfg["walls"], float(_level_cfg["arena_half"]))
+				enemies.append({
+					"id": _next_id,
+					"type": _find_enemy_type_index("Schatten"),
+					"pos": spawn_pos,
+					"hp": 80,
+					"cd": 0.0,
+					"stealth_active": false,
+					"stealth_timer": 2.0,
+					"is_boss_minion": true
+				})
+				_next_id += 1
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+	else:
+		if boss_phase_timer <= 0.0:
+			boss_phase_timer = float(phase_cfg.get("duration", 3.0))
+			events.append({"t": "boss_void_beam", "from": boss["pos"], "to": player_pos, "width": phase_cfg.get("width", 4.0)})
+			var beam_dir: Vector2 = (target_pos - boss["pos"]).normalized()
+			var perp: Vector2 = Vector2(-beam_dir.y, beam_dir.x)
+			for i in range(5):
+				var offset: float = (i - 2) * float(phase_cfg.get("width", 4.0)) / 4.0
+				var check_pos: Vector2 = boss["pos"] + beam_dir * 10.0 + perp * offset
+				if check_pos.distance_to(player_pos) < float(phase_cfg.get("width", 4.0)) / 2.0 + 0.5:
+					_hurt_player(int(phase_cfg.get("damage_per_sec", 50)) * 0.1)
+		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+
+func _find_enemy_type_index(name: String) -> int:
+	for i in range(_level_cfg["enemy_types"].size()):
+		if _level_cfg["enemy_types"][i]["name"] == name:
+			return i
+	return 0
+
+func _check_wave_progress(delta: float) -> void:
+	if boss_active:
+		return
+	
+	var kills_per_wave: int = int(_level_cfg["kills_per_wave"])
+	if _kills_this_wave >= kills_per_wave:
+		wave += 1
+		_kills_this_wave = 0
+		_wave_timer = 0.0
+		events.append({"t": "wave", "n": wave})
+		
+		if wave > int(_level_cfg["waves"]) and not _boss_spawned:
+			_spawn_boss()
+			_boss_spawned = true
+		elif wave <= int(_level_cfg["waves"]):
+			perk_choices = Perks.pick(cfg["perks"], 3, _rng)
+
+func _spawn_boss() -> void:
+	var boss_cfg: Dictionary = _level_cfg["boss"]
+	boss = {
+		"id": _next_id,
+		"name": boss_cfg["name"],
+		"hp": boss_cfg["hp"],
+		"max_hp": boss_cfg["hp"],
+		"pos": _spawner.point(_level_cfg["spawns"]),
+		"speed": boss_cfg["speed"],
+		"radius": boss_cfg["radius"],
+		"height": boss_cfg["height"],
+		"damage": boss_cfg["damage"],
+		"color": boss_cfg["color"],
+		"phase": 0
+	}
+	_next_id += 1
+	boss_active = true
+	boss_phase = 0
+	boss_phase_timer = float(boss_cfg["phases"][0].get("telegraph", 1.5))
+	events.append({"t": "boss_spawn", "name": boss_cfg["name"], "max_hp": boss_cfg["hp"]})
+
+func _check_harvester() -> void:
+	if harvester_hp <= 0.0:
+		status = "lost"
+
+func _check_level_complete(delta: float) -> void:
+	if level_transition_timer > 0.0:
+		level_transition_timer -= delta
+		if level_transition_timer <= 0.0:
+			_load_next_level()
+		return
+	
+	if level < 2 and kills_in_level >= int(_level_cfg["kills_to_win"]) and not boss_active:
+		level += 1
+		level_transition_timer = 2.0
+		wave = 1
+		_kills_this_wave = 0
+		kills_in_level = 0
+		_boss_spawned = false
+		events.append({"t": "level_complete", "level": level})
+		
+		enemies.clear()
+		projectiles.clear()
+
+func _load_next_level() -> void:
+	var level_cfg: Dictionary = cfg["levels"][level]
+	_level_cfg = level_cfg
+	
+	_nav = Nav.new(float(level_cfg["arena_half"]), 1.0, level_cfg["walls"], 0.6)
+	
+	var spawn_interval: float = level_cfg.get("spawn_interval", 1.5)
+	var spawn_interval_min: float = level_cfg.get("spawn_interval_min", 0.5)
+	var spawn_shrink: float = level_cfg.get("spawn_shrink", 0.93)
+	_spawner = Spawner.new(123 + level * 100, spawn_interval, spawn_interval_min, spawn_shrink)
+	
+	harvester_max_hp = float(level_cfg["harvester_hp"])
+	harvester_hp = harvester_max_hp
+	
+	wave = 1
+	_kills_this_wave = 0
+	_boss_spawned = false
+	boss_active = false
+	boss_phase = 0
+	boss_phase_timer = 0.0
+	
+	events.append({"t": "level_start", "level": level + 1, "name": level_cfg["name"]})
+	
+	perk_choices = Perks.pick(cfg["perks"], 3, _rng)
+
+func _spawn_enemies(delta: float) -> void:
+	if boss_active or level_transition_timer > 0.0:
+		return
+	
+	var max_alive: int = int(_level_cfg.get("max_alive", 12))
+	if enemies.size() >= max_alive:
+		return
+	
+	if _spawner.due(delta, enemies.size(), max_alive, wave):
+		var spawn_pos: Vector2 = _spawner.point(_level_cfg["spawns"])
+		var etype: Dictionary = _spawner.pick_type(_level_cfg["enemy_types"], wave)
+		var type_index: int = _find_enemy_type_index(etype["name"])
+		
+		var hp: int = int(etype["hp"])
+		if wave > 1:
+			hp = int(hp * (1.0 + (wave - 1) * 0.1))
+		
+		enemies.append({
+			"id": _next_id,
+			"type": type_index,
+			"pos": spawn_pos,
+			"hp": hp,
+			"cd": float(etype.get("attack_interval", 1.0)),
+			"stealth_active": false,
+			"stealth_timer": float(etype.get("stealth_duration", 2.0)),
+			"teleport_timer": float(etype.get("teleport_interval", 5.0)),
+			"is_boss_minion": false
+		})
+		_next_id += 1
