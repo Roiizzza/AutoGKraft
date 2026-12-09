@@ -1,0 +1,101 @@
+harvester_base = cyl(3.0, 0.5, segs=16) | move(0, 0, 0.25)
+mat(harvester_base, color=(0.4, 0.35, 0.2), roughness=0.5, metallic=0.3)
+
+harvester_lower_core = cyl(1.5, 1.2, segs=16) | move(0, 0, 1.1)
+mat(harvester_lower_core, color=(0.5, 0.4, 0.25), roughness=0.4, metallic=0.4, emissive=(0.1, 0.08, 0.0), emissive_strength=0.5)
+
+harvester_middle_core = cyl(1.2, 1.5, segs=16) | move(0, 0, 2.5)
+mat(harvester_middle_core, color=(0.6, 0.5, 0.2), roughness=0.3, metallic=0.5, emissive=(0.2, 0.15, 0.0), emissive_strength=0.8)
+
+harvester_upper_core = cyl(0.9, 1.2, segs=16) | move(0, 0, 4.0)
+mat(harvester_upper_core, color=(0.7, 0.6, 0.2), roughness=0.2, metallic=0.6, emissive=(0.3, 0.2, 0.0), emissive_strength=1.0)
+
+harvester_rotor_ring = torus(1.0, 0.1, segs=24) | move(0, 0, 3.2) | rot(90, 0, 0)
+mat(harvester_rotor_ring, color=(0.9, 0.8, 0.3), roughness=0.1, metallic=0.8, emissive=(0.8, 0.7, 0.2), emissive_strength=2.0)
+
+harvester_rotor_blade_0 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 0)
+mat(harvester_rotor_blade_0, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+
+harvester_rotor_blade_1 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 60)
+mat(harvester_rotor_blade_1, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+
+harvester_rotor_blade_2 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 120)
+mat(harvester_rotor_blade_2, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+
+harvester_rotor_blade_3 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 180)
+mat(harvester_rotor_blade_3, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+
+harvester_rotor_blade_4 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 240)
+mat(harvester_rotor_blade_4, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+
+harvester_rotor_blade_5 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 300)
+mat(harvester_rotor_blade_5, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+
+harvester_core_center = sphere(0.5) | move(0, 0, 3.2)
+mat(harvester_core_center, color=(0.9, 0.8, 0.2), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=3.0)
+
+harvester_antenna = cyl(0.08, 3.0, segs=8) | move(0, 0, 5.1)
+mat(harvester_antenna, color=(0.6, 0.5, 0.3), roughness=0.3, metallic=0.7)
+
+harvester_antenna_tip = sphere(0.15) | move(0, 0, 6.6)
+mat(harvester_antenna_tip, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=3.0)
+
+harvester_energy_beam = cyl(0.5, 50.0, segs=12) | move(0, 0, 25.5)
+mat(harvester_energy_beam, color=(1.0, 0.85, 0.1), roughness=0.0, metallic=1.0, alpha=0.3, emissive=(1.0, 0.8, 0.0), emissive_strength=5.0)
+
+harvester_energy_core = cyl(0.8, 2.0, segs=12) | move(0, 0, 0.5)
+mat(harvester_energy_core, color=(0.8, 0.7, 0.2), roughness=0.1, metallic=0.9, emissive=(0.7, 0.6, 0.1), emissive_strength=2.0)
+
+harvester_support_strut_0 = box(0.3, 4.0, 0.3) | move(2.5, 0, 2.0) | rot(0, 0, -15)
+mat(harvester_support_strut_0, color=(0.45, 0.4, 0.25), roughness=0.5, metallic=0.3)
+
+harvester_support_strut_1 = box(0.3, 4.0, 0.3) | move(-2.5, 0, 2.0) | rot(0, 0, 15)
+mat(harvester_support_strut_1, color=(0.45, 0.4, 0.25), roughness=0.5, metallic=0.3)
+
+harvester_support_strut_2 = box(0.3, 4.0, 0.3) | move(0, 2.5, 2.0) | rot(15, 0, 0)
+mat(harvester_support_strut_2, color=(0.45, 0.4, 0.25), roughness=0.5, metallic=0.3)
+
+harvester_support_strut_3 = box(0.3, 4.0, 0.3) | move(0, -2.5, 2.0) | rot(-15, 0, 0)
+mat(harvester_support_strut_3, color=(0.45, 0.4, 0.25), roughness=0.5, metallic=0.3)
+
+harvester_panel_0 = box(2.0, 0.1, 1.5) | move(0, -1.5, 1.5) | rot(-10, 0, 0)
+mat(harvester_panel_0, color=(0.3, 0.25, 0.15), roughness=0.6, metallic=0.2)
+
+harvester_panel_1 = box(2.0, 0.1, 1.5) | move(0, 1.5, 1.5) | rot(10, 0, 0)
+mat(harvester_panel_1, color=(0.3, 0.25, 0.15), roughness=0.6, metallic=0.2)
+
+harvester_panel_2 = box(0.1, 1.5, 2.0) | move(-1.5, 0, 1.5) | rot(0, 0, 10)
+mat(harvester_panel_2, color=(0.3, 0.25, 0.15), roughness=0.6, metallic=0.2)
+
+harvester_panel_3 = box(0.1, 1.5, 2.0) | move(1.5, 0, 1.5) | rot(0, 0, -10)
+mat(harvester_panel_3, color=(0.3, 0.25, 0.15), roughness=0.6, metallic=0.2)
+
+harvester_detail_ring_0 = torus(1.6, 0.05, segs=16) | move(0, 0, 1.8) | rot(90, 0, 0)
+mat(harvester_detail_ring_0, color=(0.7, 0.6, 0.2), roughness=0.2, metallic=0.7, emissive=(0.3, 0.25, 0.0), emissive_strength=1.0)
+
+harvester_detail_ring_1 = torus(1.3, 0.04, segs=16) | move(0, 0, 3.8) | rot(90, 0, 0)
+mat(harvester_detail_ring_1, color=(0.8, 0.7, 0.3), roughness=0.2, metallic=0.8, emissive=(0.4, 0.35, 0.1), emissive_strength=1.5)
+
+harvester_light_0 = sphere(0.12) | move(1.2, 0, 1.0)
+mat(harvester_light_0, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=4.0)
+
+harvester_light_1 = sphere(0.12) | move(-1.2, 0, 1.0)
+mat(harvester_light_1, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=4.0)
+
+harvester_light_2 = sphere(0.12) | move(0, 1.2, 1.0)
+mat(harvester_light_2, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=4.0)
+
+harvester_light_3 = sphere(0.12) | move(0, -1.2, 1.0)
+mat(harvester_light_3, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=4.0)
+
+harvester_light_4 = sphere(0.1) | move(0.9, 0, 3.5)
+mat(harvester_light_4, color=(1.0, 0.95, 0.5), roughness=0.0, metallic=1.0, emissive=(1.0, 0.95, 0.4), emissive_strength=3.0)
+
+harvester_light_5 = sphere(0.1) | move(-0.9, 0, 3.5)
+mat(harvester_light_5, color=(1.0, 0.95, 0.5), roughness=0.0, metallic=1.0, emissive=(1.0, 0.95, 0.4), emissive_strength=3.0)
+
+harvester_light_6 = sphere(0.1) | move(0, 0.9, 3.5)
+mat(harvester_light_6, color=(1.0, 0.95, 0.5), roughness=0.0, metallic=1.0, emissive=(1.0, 0.95, 0.4), emissive_strength=3.0)
+
+harvester_light_7 = sphere(0.1) | move(0, -0.9, 3.5)
+mat(harvester_light_7, color=(1.0, 0.95, 0.5), roughness=0.0, metallic=1.0, emissive=(1.0, 0.95, 0.4), emissive_strength=3.0)

@@ -1,0 +1,77 @@
+kristallwaechter_torso = box(2.5, 3.0, 1.8) | move(0, 0, 2.5)
+mat(kristallwaechter_torso, color=(0.4, 0.3, 0.6), roughness=0.2, metallic=0.8, emissive=(0.1, 0.05, 0.2), emissive_strength=0.5)
+
+kristallwaechter_head = box(1.2, 1.0, 1.2) | move(0, 0, 4.8)
+mat(kristallwaechter_head, color=(0.5, 0.4, 0.7), roughness=0.1, metallic=0.9, emissive=(0.15, 0.1, 0.3), emissive_strength=0.8)
+
+kristallwaechter_eye_left = sphere(0.15) | move(-0.35, -0.5, 5.2)
+mat(kristallwaechter_eye_left, color=(0.2, 0.9, 1.0), roughness=0.0, metallic=1.0, emissive=(0.2, 0.9, 1.0), emissive_strength=3.0)
+
+kristallwaechter_eye_right = sphere(0.15) | move(0.35, -0.5, 5.2)
+mat(kristallwaechter_eye_right, color=(0.2, 0.9, 1.0), roughness=0.0, metallic=1.0, emissive=(0.2, 0.9, 1.0), emissive_strength=3.0)
+
+kristallwaechter_shoulder_L = box(1.5, 1.2, 1.0) | move(-2.0, 0, 4.0)
+mat(kristallwaechter_shoulder_L, color=(0.45, 0.35, 0.65), roughness=0.2, metallic=0.8)
+
+kristallwaechter_shoulder_R = box(1.5, 1.2, 1.0) | move(2.0, 0, 4.0)
+mat(kristallwaechter_shoulder_R, color=(0.45, 0.35, 0.65), roughness=0.2, metallic=0.8)
+
+kristallwaechter_arm_L_upper = cyl(0.5, 1.5, segs=8) | rot(90, 0, 30) | move(-2.8, 0, 3.5)
+mat(kristallwaechter_arm_L_upper, color=(0.5, 0.4, 0.7), roughness=0.2, metallic=0.8)
+
+kristallwaechter_arm_L_lower = cyl(0.4, 1.3, segs=8) | rot(90, 0, 30) | move(-3.8, 0, 2.5)
+mat(kristallwaechter_arm_L_lower, color=(0.55, 0.45, 0.75), roughness=0.2, metallic=0.8)
+
+kristallwaechter_arm_R_upper = cyl(0.5, 1.5, segs=8) | rot(90, 0, -30) | move(2.8, 0, 3.5)
+mat(kristallwaechter_arm_R_upper, color=(0.5, 0.4, 0.7), roughness=0.2, metallic=0.8)
+
+kristallwaechter_arm_R_lower = cyl(0.4, 1.3, segs=8) | rot(90, 0, -30) | move(3.8, 0, 2.5)
+mat(kristallwaechter_arm_R_lower, color=(0.55, 0.45, 0.75), roughness=0.2, metallic=0.8)
+
+kristallwaechter_leg_L = cyl(0.6, 2.0, segs=8) | move(-0.8, 0, 0.5)
+mat(kristallwaechter_leg_L, color=(0.4, 0.3, 0.6), roughness=0.2, metallic=0.8)
+
+kristallwaechter_leg_R = cyl(0.6, 2.0, segs=8) | move(0.8, 0, 0.5)
+mat(kristallwaechter_leg_R, color=(0.4, 0.3, 0.6), roughness=0.2, metallic=0.8)
+
+kristallwaechter_crystal_back_0 = cone(0.4, 0.0, 1.5, segs=6) | move(0, 1.2, 2.5) | rot(20, 0, 0)
+mat(kristallwaechter_crystal_back_0, color=(0.6, 0.5, 0.9), roughness=0.05, metallic=0.95, emissive=(0.2, 0.1, 0.4), emissive_strength=1.0)
+
+kristallwaechter_crystal_back_1 = cone(0.35, 0.0, 1.2, segs=6) | move(-0.6, 1.2, 2.0) | rot(25, 15, 0)
+mat(kristallwaechter_crystal_back_1, color=(0.55, 0.45, 0.85), roughness=0.05, metallic=0.95, emissive=(0.2, 0.1, 0.4), emissive_strength=1.0)
+
+kristallwaechter_crystal_back_2 = cone(0.35, 0.0, 1.2, segs=6) | move(0.6, 1.2, 2.0) | rot(25, -15, 0)
+mat(kristallwaechter_crystal_back_2, color=(0.55, 0.45, 0.85), roughness=0.05, metallic=0.95, emissive=(0.2, 0.1, 0.4), emissive_strength=1.0)
+
+kristallwaechter_crystal_back_3 = cone(0.3, 0.0, 1.0, segs=6) | move(0, 1.2, 1.5) | rot(30, 0, 0)
+mat(kristallwaechter_crystal_back_3, color=(0.6, 0.5, 0.9), roughness=0.05, metallic=0.95, emissive=(0.2, 0.1, 0.4), emissive_strength=1.0)
+
+kristallwaechter_crack_0 = box(0.05, 2.0, 0.8) | move(-1.0, 0, 2.5) | rot(0, 0, 15)
+mat(kristallwaechter_crack_0, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+
+kristallwaechter_crack_1 = box(0.05, 1.8, 0.6) | move(1.1, 0, 2.2) | rot(0, 0, -12)
+mat(kristallwaechter_crack_1, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+
+kristallwaechter_crack_2 = box(0.05, 1.5, 0.5) | move(0, 0, 4.0) | rot(0, 10, 0)
+mat(kristallwaechter_crack_2, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+
+kristallwaechter_crack_3 = box(0.04, 1.2, 1.0) | move(-1.5, 0, 1.0) | rot(0, 0, 8)
+mat(kristallwaechter_crack_3, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+
+kristallwaechter_crack_4 = box(0.04, 1.2, 1.0) | move(1.5, 0, 1.0) | rot(0, 0, -8)
+mat(kristallwaechter_crack_4, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+
+kristallwaechter_shard_0 = cone(0.2, 0.0, 0.8, segs=6) | move(-2.0, -0.5, 4.5) | rot(-30, 0, 20)
+mat(kristallwaechter_shard_0, color=(0.7, 0.6, 0.95), roughness=0.1, metallic=0.9, emissive=(0.2, 0.1, 0.3), emissive_strength=0.8)
+
+kristallwaechter_shard_1 = cone(0.18, 0.0, 0.7, segs=6) | move(2.1, -0.5, 4.3) | rot(-25, 0, -15)
+mat(kristallwaechter_shard_1, color=(0.7, 0.6, 0.95), roughness=0.1, metallic=0.9, emissive=(0.2, 0.1, 0.3), emissive_strength=0.8)
+
+kristallwaechter_shard_2 = cone(0.15, 0.0, 0.6, segs=6) | move(-1.8, 0.5, 3.8) | rot(-40, 10, 25)
+mat(kristallwaechter_shard_2, color=(0.7, 0.6, 0.95), roughness=0.1, metallic=0.9, emissive=(0.2, 0.1, 0.3), emissive_strength=0.8)
+
+kristallwaechter_shard_3 = cone(0.15, 0.0, 0.6, segs=6) | move(1.9, 0.5, 3.6) | rot(-40, -10, -20)
+mat(kristallwaechter_shard_3, color=(0.7, 0.6, 0.95), roughness=0.1, metallic=0.9, emissive=(0.2, 0.1, 0.3), emissive_strength=0.8)
+
+kristallwaechter_core = sphere(0.6) | move(0, 0, 3.0)
+mat(kristallwaechter_core, color=(0.3, 0.2, 0.5), roughness=0.0, metallic=1.0, emissive=(0.5, 0.3, 0.8), emissive_strength=2.5)

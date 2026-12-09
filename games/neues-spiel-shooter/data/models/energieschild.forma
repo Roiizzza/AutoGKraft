@@ -1,0 +1,68 @@
+energieschild_dome = sphere(2.5, segs=24) | scale(1.0, 0.5, 1.0) | move(0, 1.25, 0)
+mat(energieschild_dome, color=(0.2, 0.6, 1.0), roughness=0.0, metallic=1.0, alpha=0.15, emissive=(0.2, 0.7, 1.0), emissive_strength=2.0)
+
+energieschild_hex_plate_0 = box(2.5, 0.05, 2.5) | move(0, 0.5, 0) | rot(90, 0, 0)
+mat(energieschild_hex_plate_0, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.3, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_hex_plate_1 = box(2.2, 0.05, 2.2) | move(0, 0.8, 0) | rot(90, 0, 30)
+mat(energieschild_hex_plate_1, color=(0.35, 0.85, 1.0), roughness=0.0, metallic=1.0, alpha=0.25, emissive=(0.35, 0.85, 1.0), emissive_strength=2.3)
+
+energieschild_hex_plate_2 = box(1.9, 0.05, 1.9) | move(0, 1.1, 0) | rot(90, 0, 60)
+mat(energieschild_hex_plate_2, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.2, emissive=(0.4, 0.9, 1.0), emissive_strength=2.2)
+
+energieschild_hex_plate_3 = box(1.6, 0.05, 1.6) | move(0, 1.4, 0) | rot(90, 0, 90)
+mat(energieschild_hex_plate_3, color=(0.45, 0.95, 1.0), roughness=0.0, metallic=1.0, alpha=0.2, emissive=(0.45, 0.95, 1.0), emissive_strength=2.0)
+
+energieschild_hex_ring_0 = torus(2.0, 0.03, segs=24) | move(0, 0.5, 0) | rot(90, 0, 0)
+mat(energieschild_hex_ring_0, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.4, emissive=(0.4, 0.9, 1.0), emissive_strength=3.0)
+
+energieschild_hex_ring_1 = torus(1.5, 0.025, segs=24) | move(0, 1.2, 0) | rot(90, 0, 0)
+mat(energieschild_hex_ring_1, color=(0.5, 0.95, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.5, 0.95, 1.0), emissive_strength=2.8)
+
+energieschild_hex_ring_2 = torus(1.0, 0.02, segs=24) | move(0, 1.9, 0) | rot(90, 0, 0)
+mat(energieschild_hex_ring_2, color=(0.6, 1.0, 1.0), roughness=0.0, metallic=1.0, alpha=0.3, emissive=(0.6, 1.0, 1.0), emissive_strength=2.5)
+
+energieschild_vertical_0 = box(0.02, 2.5, 0.8) | move(2.2, 0, 0)
+mat(energieschild_vertical_0, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_vertical_1 = box(0.02, 2.5, 0.8) | move(-2.2, 0, 0)
+mat(energieschild_vertical_1, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_vertical_2 = box(0.02, 2.5, 0.8) | move(0, 0, 2.2) | rot(0, 0, 90)
+mat(energieschild_vertical_2, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_vertical_3 = box(0.02, 2.5, 0.8) | move(0, 0, -2.2) | rot(0, 0, 90)
+mat(energieschild_vertical_3, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_vertical_4 = box(0.02, 2.5, 0.8) | move(1.55, 0, 1.55) | rot(0, 0, 45)
+mat(energieschild_vertical_4, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_vertical_5 = box(0.02, 2.5, 0.8) | move(-1.55, 0, 1.55) | rot(0, 0, -45)
+mat(energieschild_vertical_5, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_vertical_6 = box(0.02, 2.5, 0.8) | move(-1.55, 0, -1.55) | rot(0, 0, 45)
+mat(energieschild_vertical_6, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_vertical_7 = box(0.02, 2.5, 0.8) | move(1.55, 0, -1.55) | rot(0, 0, -45)
+mat(energieschild_vertical_7, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+
+energieschild_center_core = sphere(0.3) | move(0, 1.25, 0)
+mat(energieschild_center_core, color=(0.6, 0.9, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 1.0, 1.0), emissive_strength=4.0)
+
+energieschild_particle_0 = sphere(0.08) | move(1.8, 0.8, 0.5)
+mat(energieschild_particle_0, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+
+energieschild_particle_1 = sphere(0.06) | move(-1.5, 1.5, -1.0)
+mat(energieschild_particle_1, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+
+energieschild_particle_2 = sphere(0.07) | move(0.5, 2.2, 1.8)
+mat(energieschild_particle_2, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+
+energieschild_particle_3 = sphere(0.05) | move(-0.8, 0.5, -2.0)
+mat(energieschild_particle_3, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+
+energieschild_particle_4 = sphere(0.06) | move(2.0, 1.8, -0.8)
+mat(energieschild_particle_4, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+
+energieschild_particle_5 = sphere(0.07) | move(-1.8, 1.2, 1.5)
+mat(energieschild_particle_5, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)

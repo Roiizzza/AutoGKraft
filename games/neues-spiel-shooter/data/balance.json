@@ -55,6 +55,7 @@
         "damage": 25,
         "color": "#c08040",
         "from_wave": 5,
+        "model": "custom/sandwurm",
         "phases": [
           {"name": "emerge_charge", "duration": 4.0, "telegraph": 1.5},
           {"name": "burst", "duration": 3.0, "telegraph": 1.0, "salvo": 5, "salvo_interval": 0.3},
@@ -99,6 +100,7 @@
         "damage": 30,
         "color": "#9b6bff",
         "from_wave": 6,
+        "model": "custom/kristallwaechter",
         "phases": [
           {"name": "shield_throw", "duration": 6.0, "telegraph": 1.5, "shields": 3, "shield_duration": 4.0},
           {"name": "shard_aura", "hp_threshold": 0.5, "duration": 4.0, "telegraph": 1.5, "projectiles": 8, "aura_interval": 3.0, "projectile_damage": 12, "projectile_speed": 15.0},
@@ -146,6 +148,7 @@
         "damage": 40,
         "color": "#4b0082",
         "from_wave": 7,
+        "model": "custom/leerenfuerst",
         "phases": [
           {"name": "teleport_salvo", "duration": 5.0, "telegraph": 1.5, "salvo": 3, "salvo_interval": 0.4, "projectile_speed": 18.0, "projectile_damage": 15},
           {"name": "summon_shades", "hp_threshold": 0.5, "duration": 4.0, "telegraph": 1.5, "shades": 3},

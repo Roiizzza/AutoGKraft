@@ -84,9 +84,7 @@ func _create_harvester() -> void:
 	_harvester_node = Node3D.new()
 	add_child(_harvester_node)
 	
-	var core_model := Models.make("shooter/blaster", 2.0)
-	Models.tint(core_model, Color("#ffd600"))
-	core_model.rotation.x = PI / 2
+	var core_model := Models.make("custom/harvester", 6.0)
 	_harvester_core = core_model
 	_harvester_node.add_child(_harvester_core)
 	
@@ -522,11 +520,14 @@ func _remove_boss_bar() -> void:
 
 func _sync_harvester(dt: float) -> void:
 	_harvester_core.rotation.y += dt * 1.5
-	_harvester_core.rotation.x = PI / 2 + sin(_clock * 2.0) * 0.1
 	
 	var beam_height := 50.0 + sin(_clock * 3.0) * 2.0
 	_harvester_beam.position = Vector3(0, beam_height * 0.5, 0)
 	_harvester_beam.scale = Vector3(0.08 + sin(_clock * 4.0) * 0.01, beam_height, 0.08 + sin(_clock * 4.0) * 0.01)
+	
+	for child in _harvester_core.get_children():
+		if child.name.begins_with("harvester_rotor_blade"):
+			child.rotation.z += dt * 8.0
 	
 	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
 		_harvester_low_warn += dt

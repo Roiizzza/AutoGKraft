@@ -22,7 +22,7 @@
 - [x] **Aufgabe 6: Level 3 Arena, neue Gegner, Endboss Leerenfürst (balance.json, sim.gd, main.gd)**
   balance.json: level 2 arena_half 20, Plattformen mit Löchern, Schatten (W2, stealth: 2s unsichtbar/4s, alpha 0.3, kein Auto-Aim-Lock), Teleporter (W4, alle 5s hinter Spieler + 0.5s Stun). kills_per_wave 12, kills_to_win 84, harvester_hp 700. Boss leerenfuerst hp 3500, radius 1.8, height 3.5. Sim: Stealth, Teleport, Boss Phase 1 (Teleport+3er Salve), Phase 2 (<50%: 3 Schatten beschwören), Phase 3 (<20%: Leerenstrahl Telegraph 2s, 50 Dmg/s, 4m Breite). Main: World.build("nebel"), Props Nebel/Partikel, Kenney-Platzhalter Boss, Leerenstrahl-Telegraph (Fx3d.ring/welle), rig.shake(0.3). **Erledigt, wenn:** `testen` läuft, Bot gewinnt Level 3, Schatten/Teleporter/Mechanik funktioniert, Leerenfürst 3 Phasen spielbar, Leerenstrahl telegraphiert+ausweichbar.
 
-- [ ] **Aufgabe 7: FORMA-Modelle erstellen (5 Dateien, ersetzen Platzhalter)**
+- [x] **Aufgabe 7: FORMA-Modelle erstellen (5 Dateien, ersetzen Platzhalter)**
   sandwurm.forma (Segmentiert 12 Segmente, Kiefer, Partikel, ~3000 Tris), kristallwaechter.forma (Golem Facetten, Risse, ~2500 Tris), leerenfuerst.forma (Torso 6 Tentakel, Aura, ~3500 Tris), harvester.forma (Kern rotierend, Strahl nach oben, ~2000 Tris), energieschild.forma (Halbkugel Hexagon, emissiv cyan, ~800 Tris). **Erledigt, wenn:** `testen` ohne FORMA-Fehler, Models.make zeigt alle 5 korrekt, <5000 Tris each, Harvester-Strahl gold/emissiv nach oben sichtbar.
 
 - [ ] **Aufgabe 8: Level-Stimmungen finalisieren (World, Props, Licht, Harvester-Strahl)**
