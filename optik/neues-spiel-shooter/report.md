@@ -3,50 +3,50 @@
 ## Startbildschirm
 
 FEHLER:
-- Text unten links ("V: Kamera (First Person)...") ist sehr klein und am unteren Bildrand schlecht lesbar.
-- Texte links oben ("Abschüsse 0 / 50", "Welle 1") haben geringen Kontrast zum dunklen Hintergrund.
+- Oben links sind Spielstatusanzeigen ("Abschüsse 0 / 50", "Welle 1") auf dem Startbildschirm sichtbar (falsche Anzeige).
+- Unten links ist Steuerungstext doppelt vorhanden (zentral und am unteren Bildrand).
 
 IDEEN:
-- Kontrast der UI-Texte erhöhen (z. B. heller oder mit semi-transparentem Hintergrund).
-- Den redundanten Steuerungstext am unteren Bildrand entfernen oder zentral bündeln.
+- Hintergrund stärker abdunkeln oder unschärfer stellen, um den Fokus auf die Buttons zu lenken.
+- Buttons einen leichten Schatten oder Glow-Effekt geben, um sie besser vom dunklen Hintergrund abzuheben.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel ohne Wolken oder Sterne (oberer Bildbereich).
-- Technischer Text im Spielbild (untere linke Ecke: "V: Kamera...").
-
+- leerer, einfarbiger Himmel (oberer Bildbereich)
+- abgeschnittener grüner Balken (oben links)
 IDEEN:
-- Himmel mit Sternen oder Weltraum-Nebel gestalten.
-- Steuerungshinweise aus dem Spielbild entfernen.
+- Himmel mit Sternen oder Weltraum-Nebel gestalten
+- Boden mit Texturen oder Schatten versehen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Oben links: Grüner Balken ist am oberen Bildrand abgeschnitten.
-- Unten links: Technische Steuerungstexte ("V: Kamera...", "Shift: Rennen") sind im Spielbild sichtbar.
-- Hintergrund: Der Himmel ist einfarbig und leer ohne Details.
+- Einfarbiger Himmel (oberer Bildbereich)
+- Technische Texte (untere linke Ecke: "V: Kamera...")
+- Abgeschnittener grüner Balken (obere linke Ecke)
+- Gelber Strahl überlappt Charaktergesicht (Bildmitte)
 
 IDEEN:
-- Himmel mit Sternen oder Nebel ergänzen für mehr Weltraumatmosphäre.
-- Steuerungstexte entfernen oder nur im Menü anzeigen.
+- Himmel mit Wolken oder Sternen gestalten
+- Debug-Texte unten links entfernen
 
 ## Pausenmenue
 
 FEHLER:
-- (Gesamtbild) Zu dunkler Hintergrund, Spielszenen kaum erkennbar.
-- (unten links) Technische Steuerungstexte ("V: Kamera...") sichtbar.
+- Oben links: Grüner Fortschrittsbalken ist am linken Bildrand abgeschnitten.
+- Unten links: Steuerungstext ("V: Kamera...") ist zu klein und kontrastarm, kaum lesbar.
+
 IDEEN:
-- Halbtransparentes dunkles Overlay über dem Hintergrund hinzufügen.
-- Steuerungshinweise im Pausenmenü ausblenden.
+- Halbtransparentes dunkles Overlay hinter dem Menü hinzufügen für besseren Kontrast.
+- Schriftgröße und Kontrast der Steuerungshinweise unten links verbessern.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel / unterbelichtet: Hintergrund und UI-Elemente (z. B. "Abschüsse 6 / 50" oben links, Steuerung unten links) sind kaum erkennbar.
-- Technischer Text im Spielbild: Unten links sichtbar ("V: Kamera (First Person) Leertaste/Klick: Schießen Shift: Rennen").
-- Unlesbarer Text wegen geringem Kontrast: Steuerungshinweise unten links auf dunklem Grund.
+- Zu dunkel / unterbelichtet: Gesamtszene und UI-Texte (außer grünem Button) sind sehr dunkel, besonders oben links und unten links.
+- Unlesbarer Text: Steuerungshinweise unten links ("V: Kamera...") sind aufgrund des geringen Kontrasts kaum erkennbar.
 
 IDEEN:
-- Semi-transparentes dunkles Overlay über dem Spiel hinter dem Menü einfügen, um die Lesbarkeit zu verbessern.
-- Steuerungstexte vom Game-over-Screen entfernen oder in ein separates Menü auslagern.
+- Kontrast der UI-Texte erhöhen (z. B. weißer Text mit dunklem Untergrund oder Schatten).
+- Einen leichten Glow oder Umrandung um den zentralen Text und Button hinzufügen, um den Fokus zu stärken.
