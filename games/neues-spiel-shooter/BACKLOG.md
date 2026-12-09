@@ -70,4 +70,20 @@
 
 - [x] **Verbesserung 8: Minimap zeigt Arena-Rand** – In `_update_hud` an `minimap.set_data` zusätzlich `arena_half` übergeben; Minimap zeichnet grauen Kreis für Rand. Spieler sieht Begrenzung, navigiert besser.
 
-- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [ ] **Verbesserung 9: Boss-Lebensbalken Phasen-Markierungen** – Im Boss-Balken kleine Kerben bei 50% und 20% HP (Phasenübergänge) anzeigen. In `_create_boss_bar` zwei dünne Linien (Color.WHITE, alpha 0.6) an relativer Position zeichnen; in `_update_hud` mit zeichnen. Spieler sieht sofort, wann nächste Phase kommt.
+
+- [ ] **Verbesserung 10: Harvester-Regenerations-Anzeige** – Wenn Perk "Harvester-Stabilisator" aktiv (`sim._harvester_regen_active`), am Harvester goldenen Ring (`Fx3d.ring` radius 3, alle 0.5s) und Partikel (`Fx3d.burst` gold, 6 Partikel) zeigen. Klare Rückmeldung, dass Harvester heilt.
+
+- [ ] **Verbesserung 11: Gegner-Spawn-Telegraph** – 0.8s bevor ein Gegner spawned, `Fx3d.ring` an Spawnposition (weiß, radius 1.2, alpha 0.5, pulsiert). In sim.gd Event `spawn_telegraph` mit Position feuern; in main.gd Ring zeichnen. Spieler kann sich positionieren.
+
+- [ ] **Verbesserung 12: Schadenszahlen farbkodiert** – In `_play_events` Event `hit`: `float_text` Farbe nach Kontext: Schildtreffer cyan (`#4dd0e1`), Kritisch (Schaden > max_hp * 0.25) orange (`#ffaa00`), normal gelb (`#ffe14d`). In sim.gd bei `hit` Event `crit: bool` und `shielded: bool` mitsenden.
+
+- [ ] **Verbesserung 13: Hardcore-Modus visuell kennzeichnen** – Wenn `config["hardcore"] == true`: HUD-Rand rot leuchten lassen (`hud.set_border_color(Color("#ff3333"))`), Startmenü zeigt "HARDCORE" Badge, Harvester-Kern rot statt gold tinten. Spieler sieht sofort, dass er im Hardcore spielt.
+
+- [ ] **Verbesserung 14: Combo/Zerstörungs-Serie Anzeige** – Bei Kills innerhalb 1.5s Combo-Zähler erhöhen; in HUD rechts `Combo x{N}` (weiß, 24pt) anzeigen, nach 1.5s ohne Kill ausblenden. `Sfx.play(self, "plat_coin", -6.0)` bei Combo ≥3. Arcade-Gefühl stärken.
+
+- [ ] **Verbesserung 15: Level-Abschluss-Fanfare** – Bei `level_complete` Event: `Fx3d.ring` groß (gold, radius 15, 2s), `rig.shake(0.15)`, `hud.toast("Level %d gemeistert!" % level, 4.0)`, `Sfx.play(self, "confirm", 0.0)` + `Sfx.play(self, "powerup", -3.0)` verzögert 0.3s. Befriedigender Übergang.
+
+- [ ] **Verbesserung 16: Kamera-Fokus auf Boss bei Spawn** – Bei `boss_spawn` Event: `rig.look_at_target(boss["pos"], 2.0)` für 2s Kamera kurz auf Boss zentrieren (wenn Rig das unterstützt), sonst `rig.kick()` stärker (0.4) + `hud.toast` länger. Dramatischer Boss-Auftritt.
