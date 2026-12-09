@@ -866,7 +866,7 @@ func show_game_hud() -> void:
 	wave_progress_bar.set_custom_minimum_size(Vector2(400, 16))
 	game_hud.add_child(wave_progress_bar)
 
-	Ui.button(game_hud, "II", Rect2(672, 0, 48, 48), "grey").pressed.connect(show_pause_screen)
+	Ui.button(game_hud, "II", Rect2(664, 0, 56, 56), "grey").pressed.connect(show_pause_screen)
 
 func _create_upgrade_icons() -> void:
 	upgrade_icon_types.clear()
@@ -884,22 +884,24 @@ func show_pause_screen() -> void:
 	Sfx.play(self, "back")
 	sim.status = "paused"
 	clear_screen()
-	var screen = Ui.screen(self, "Pause")
-	screen.name = "PauseScreen"
-	current_screen = screen
+	var column = Ui.screen(self, "Pause")
+	var screen_root = column.get_meta("screen")
+	screen_root.name = "PauseScreen"
+	current_screen = column
 
-	var resume_btn = Ui.menu_button(screen, "Weiter", "green")
+	var resume_btn = Ui.menu_button(column, "Weiter", "green")
 	resume_btn.pressed.connect(_resume_game)
 	resume_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
-	var restart_btn = Ui.menu_button(screen, "Neu starten", "yellow")
+	var restart_btn = Ui.menu_button(column, "Neu starten", "yellow")
 	restart_btn.pressed.connect(_restart_game)
 	restart_btn.pressed.connect(func(): Sfx.play(self, "back"))
 
-	var mute_text = "Sound: Aus" if Sfx.muted else "Sound: Ein"
-	var mute_btn = Ui.menu_button(screen, mute_text, "grey")
+	var mute_text = "Ton: Aus" if Sfx.muted else "Ton: Ein"
+	var mute_btn = Ui.button(screen_root, mute_text, Rect2(260, 1150, 200, 56), "grey")
 	mute_btn.pressed.connect(_toggle_mute.bind(mute_btn))
 	mute_btn.pressed.connect(func(): Sfx.play(self, "click"))
+	mute_btn.name = "MuteButton"
 
 func _resume_game() -> void:
 	sim.status = "playing"
@@ -908,7 +910,7 @@ func _resume_game() -> void:
 func _toggle_mute(btn: Button) -> void:
 	Sfx.muted = not Sfx.muted
 	Save.store("muted", Sfx.muted)
-	btn.text = "Sound: Aus" if Sfx.muted else "Sound: Ein"
+	btn.text = "Ton: Aus" if Sfx.muted else "Ton: Ein"
 
 func show_upgrade_screen() -> void:
 	clear_screen()
