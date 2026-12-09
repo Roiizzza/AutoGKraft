@@ -1,0 +1,45 @@
+{
+  "arena_half": 22.0,
+  "wall_height": 2.4,
+  "wall_model": "shooter/wall-high",
+  "walls": [
+    {"x": 0.0, "z": -6.0, "w": 7.0, "d": 1.0},
+    {"x": -9.0, "z": 5.0, "w": 1.0, "d": 8.0},
+    {"x": 9.0, "z": 5.0, "w": 1.0, "d": 8.0},
+    {"x": -13.0, "z": -12.0, "w": 4.0, "d": 1.0},
+    {"x": -15.0, "z": -10.0, "w": 1.0, "d": 4.0},
+    {"x": 13.0, "z": -12.0, "w": 4.0, "d": 1.0},
+    {"x": 15.0, "z": -10.0, "w": 1.0, "d": 4.0},
+    {"x": 0.0, "z": 14.0, "w": 6.0, "d": 1.0}
+  ],
+  "spawns": [[-19, -19], [19, -19], [-19, 19], [19, 19], [0, -20], [0, 20], [-20, 0], [20, 0]],
+  "player_hp": 100,
+  "player_speed": 6.0,
+  "sprint_factor": 1.5,
+  "player_radius": 0.4,
+  "fire_interval": 0.18,
+  "damage": 34,
+  "range": 45.0,
+  "enemy_types": [
+    {"name": "Läufer", "hp": 60, "speed": 3.0, "radius": 0.5, "damage": 8, "weight": 3, "from_wave": 1,
+      "color": "#d9534f", "height": 1.9},
+    {"name": "Drohne", "hp": 30, "speed": 4.4, "radius": 0.4, "damage": 5, "weight": 2, "from_wave": 2,
+      "model": "shooter/enemy-flying", "height": 1.0, "fly": 1.2},
+    {"name": "Brocken", "hp": 160, "speed": 2.0, "radius": 0.75, "damage": 15, "weight": 1, "from_wave": 3,
+      "color": "#7a3fa0", "height": 2.6}
+  ],
+  "enemy_hit_interval": 0.8,
+  "spawn_interval": 1.5,
+  "spawn_interval_min": 0.5,
+  "max_alive": 10,
+  "kills_per_wave": 10,
+  "wave_speed_bonus": 0.06,
+  "kills_to_win": 50,
+  "perks": [
+    {"id": "dmg", "name": "Durchschlag", "text": "+25 % Schaden", "stat": "damage", "mul": 1.25},
+    {"id": "rate", "name": "Schnellfeuer", "text": "15 % schneller schießen", "stat": "fire_interval", "mul": 0.85},
+    {"id": "speed", "name": "Turnschuhe", "text": "+12 % Tempo", "stat": "player_speed", "mul": 1.12},
+    {"id": "hp", "name": "Panzerung", "text": "+25 Leben", "stat": "hp_max", "add": 25},
+    {"id": "range", "name": "Zielfernrohr", "text": "mehr Reichweite", "stat": "range", "mul": 1.2}
+  ]
+}

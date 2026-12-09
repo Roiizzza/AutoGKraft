@@ -1,0 +1,54 @@
+# Backlog
+
+## Etappe 1: Spielbarer Kern (1 Aufgabe = kompletter Durchlauf läuft)
+
+- [ ] **Aufgabe 1: Kompletter spielbarer Kern – sim.gd, bot.gd, main.gd, balance.json**
+  Ersetzt Vorlage durch "Sternenstaub-Jäger": Harvester in Mitte (500 HP), Spieler schützt ihn über 3 Level (5/6/7 Wellen). Eingaben: move (Tap-to-move Vector2), yaw, fire, dash. Sim: player_pos, hp, shield, dash_cd, harvester_hp, wave, level, enemies[], events[]. Harvester verliert 15 HP/s pro Feind ≤3m. Events: shot, hit, kill, hurt, shield_hit, dash, wave, level_complete, boss_spawn, boss_dead, perk. balance.json: 3 Levels mit arena_half, walls, spawns, enemy_types, harvester_hp, kills_per_wave, kills_to_win, perks, dash_cooldown 3.0, dash_distance 8.0, shield_regen 5, player_start_stats, harvester_damage_per_enemy 15. Bot: Nav.step_toward zu Ziel, zielt nächstes Feind, dash bei Gefahr <3m, priorisiert Harvester-Bedrohung (Feinde ≤8m), wählt Perk 0. Main: Rig (Verfolger), Harvester-Node (rotierender Kern, Kenney-Modell), Auto-Feuer (nächstes Ziel 90° Kegel 25m), Tap-to-move (links), Einfinger-Dash-Knopf (rechts unten 120×120px), Minimap, HUD (Spieler-HP/Schild, Harvester-HP 600px gold, Welle/Kills, Dash-Cooldown-Ring), Hint-System (0–5s "Schütze Harvester!", 5–15s "Tippe links: Bewegen", 15–30s "Tippe rechts unten: Dash"), Perk-Menü (3 Karten 64px), Pause/Sieg/Verlust (Ui.screen). FORMA-Modelle für Bosses/Harvester als Platzhalter (Kenney getintet). **Erledigt, wenn:** `testen` läuft (Bot gewinnt alle 3 Level, deterministisch, ≥20s), Harvester-HP sinkt sichtbar bei Feinden ≤3m, Dash funktioniert (3s CD, 0.2s Unverwundbarkeit, 8m), Auto-Feuer trifft, Perk-Wahl wirkt, Level-Wechsel funktioniert, Sieg/Verlust korrekt, Hints erscheinen in ersten 30s, Minimap zeigt alle Typen.
+
+- [ ] **Aufgabe 2: Spielgefühl – Bewegung, Kampf, Effekte, Sounds justieren (balance.json, main.gd)**
+  balance.json: player_speed 7.0, fire_interval 0.18, damage 12, dash_cooldown 3.0, dash_distance 8.0, enemy speed/hp Basiswerte. Main.gd: Fx3d.tracer bei Schuss, burst+float_text+flash bei Treffer, explosion bei Kill. Sfx: blaster, enemy_hurt, enemy_destroy, drop, jump_a. Hud.hit_marker, hud.hurt, rig.shake(0.05). Harvester <20%: roter Puls + enemy_attack/ hit alle 2s. **Erledigt, wenn:** `testen` läuft, manuell: Bewegung flüssig (6–8 m/s), Dash 8m in 0.2s, Feuerintervall ~0.18s, jedes Feedback (Bild+Ton) bei Schuss/Treffer/Kill/Meet spürbar, Harvester-Warnung bei <20% HP klar hörbar/sichtbar.
+
+## Etappe 2: Inhalte – Level 2 & 3, Bosses, FORMA
+
+- [ ] **Aufgabe 3: Level 1 Arena, Basis-Gegner, Boss Sandwurm (balance.json, sim.gd, main.gd)**
+  balance.json: level 0 arena_half 25, 6 walls, 8 spawns, Schwärmer (W1), Spucker (W2, fly 1.0), kills_per_wave 8, kills_to_win 40, harvester_hp 500. Boss sandwurm hp 2000, radius 2.5, behavior "burrow". Sim: Spawn-Logik, Boss alle 4s untertauchen → an Spieler auftauchen + 5er Salve, Telegraph-Ring 1.5s. Main: World.build("tag"), Props, Kenney-Modelle, Sandwurm als Kenney-Platzhalter (getintet), Boss-HP-Balken rot, Telegraph-Ring, Sfx enemy_attack. **Erledigt, wenn:** `testen` läuft, Bot gewinnt Level 1, Gegner spawnen korrekt, Harvester nimmt Schaden, Sandwurm Muster spielbar (Telegraph 1.5s).
+
+- [ ] **Aufgabe 4: Perk-System (8 Perks, Stats, UI, Anwendung in sim.gd/main.gd)**
+  balance.json: perks Array (Plasma-Läufe +20% Dmg, Schnellfeuer ×0.88 Intervall, Nachbrenner +15% Speed, Verstärkte Hülle +30 HP, Reichweiten-Modul +25% Range, Energieschild +50 Shield/5s Regen, Dash-Ladung ×0.8 CD/+1m Dist, Harvester-Stabilisator +10/s 10s). Sim: stats Dict, Perks.apply modifiziert stats, shield_max >0 aktiviert Schild mit Regeneration nur >3s kein Schaden. Events: perk{name}. Main: Perks.show_menu 3 Karten (64px, Icon+Tooltip), Toast+Sound powerup. **Erledigt, wenn:** `testen` läuft, Bot wählt Perk 0, alle 8 Perks wirken messbar auf Stats, Schild regeneriert nur außer Kampf.
+
+- [ ] **Aufgabe 5: Level 2 Arena, neue Gegner, Boss Kristallwächter (balance.json, sim.gd, main.gd)**
+  balance.json: level 1 arena_half 22, Kristallwände, Schildträger (W1, Front 50% Reduktion, HP 120), Splitter (W3, on_death 3 Projektile radial 6 Dmg), Spucker HP erhöht. kills_per_wave 10, kills_to_win 60, harvester_hp 600. Boss kristallwaechter hp 2500, radius 2.0, height 4.0. Sim: Schildträger Winkel-Logik, Splitter on_death, Boss Phase 1 (3 Schilde 4s), Phase 2 (<50% HP: Splitter-Aura 8 Projektile/3s), Telegraph-Ringe 1.5s. Main: World.build("abend"), Props lila, Kenney-Platzhalter für Boss, Boss-HP-Balken. **Erledigt, wenn:** `testen` läuft, Bot gewinnt Level 2, Schildträger/Splitter/Spawner/Mechanik korrekt, Boss beide Phasen spielbar.
+
+- [ ] **Aufgabe 6: Level 3 Arena, neue Gegner, Endboss Leerenfürst (balance.json, sim.gd, main.gd)**
+  balance.json: level 2 arena_half 20, Plattformen mit Löchern, Schatten (W2, stealth: 2s unsichtbar/4s, alpha 0.3, kein Auto-Aim-Lock), Teleporter (W4, alle 5s hinter Spieler + 0.5s Stun). kills_per_wave 12, kills_to_win 84, harvester_hp 700. Boss leerenfuerst hp 3500, radius 1.8, height 3.5. Sim: Stealth, Teleport, Boss Phase 1 (Teleport+3er Salve), Phase 2 (<50%: 3 Schatten beschwören), Phase 3 (<20%: Leerenstrahl Telegraph 2s, 50 Dmg/s, 4m Breite). Main: World.build("nebel"), Props Nebel/Partikel, Kenney-Platzhalter Boss, Leerenstrahl-Telegraph (Fx3d.ring/welle), rig.shake(0.3). **Erledigt, wenn:** `testen` läuft, Bot gewinnt Level 3, Schatten/Teleporter/Mechanik funktioniert, Leerenfürst 3 Phasen spielbar, Leerenstrahl telegraphiert+ausweichbar.
+
+- [ ] **Aufgabe 7: FORMA-Modelle erstellen (5 Dateien, ersetzen Platzhalter)**
+  sandwurm.forma (Segmentiert 12 Segmente, Kiefer, Partikel, ~3000 Tris), kristallwaechter.forma (Golem Facetten, Risse, ~2500 Tris), leerenfuerst.forma (Torso 6 Tentakel, Aura, ~3500 Tris), harvester.forma (Kern rotierend, Strahl nach oben, ~2000 Tris), energieschild.forma (Halbkugel Hexagon, emissiv cyan, ~800 Tris). **Erledigt, wenn:** `testen` ohne FORMA-Fehler, Models.make zeigt alle 5 korrekt, <5000 Tris each, Harvester-Strahl gold/emissiv nach oben sichtbar.
+
+- [ ] **Aufgabe 8: Level-Stimmungen finalisieren (World, Props, Licht, Harvester-Strahl)**
+  L1 Tag: sun_energy 1.3, ambient 0.4, fog 0.0, grass/cloud. L2 Abend: sun_energy 0.9, ambient 0.3, fog 0.05, sun_color #ffaa66, Props lila/orange. L3 Nebel: sun_energy 0.4, ambient 0.15, fog 0.15, fog_color #222244, Bodennebel, Leeren-Partikel lila. Harvester-Strahl: Fx3d.tracer dauerhaft gold/emissiv nach oben. **Erledigt, wenn:** `testen` läuft, manuell: 3 Level eindeutig unterscheidbar, keine Überbelichtung, Harvester-Strahl sichtbar, Partikel <200.
+
+- [ ] **Aufgabe 9: HUD final – Harvester/Boss-Balken, Minimap differenziert, Perk-Icons**
+  Main: Harvester-Balken gold 600px oben Mitte (immer). <20%: rot pulsierend + Warnton. Boss-Balken rot (nur boss_spawn/boss_dead). Minimap: Harvester=Stern gold, Spieler=Pfeil cyan, Feinde=Punkte rot, Boss=Kreis rot groß, Schatten=lila pulsierend, Teleporter=Dreieck pink. Perk-Karten: Icon + Name + Tooltip. **Erledigt, wenn:** `testen` läuft, Balken korrekt (Harvester 500→0, Boss 2000→0), Minimap alle Typen unterscheidbar, Boss-Balken nur im Kampf, Perk-Icons sichtbar.
+
+## Etappe 3: Sound, Steuerung, Feinschliff
+
+- [ ] **Aufgabe 10: Sound-Design – alle Events vertont & balanciert (main.gd)**
+  _play_events: shot (blaster -8dB), hit (enemy_hurt -6dB + hit -10dB), kill (enemy_destroy + break -6dB), hurt (drop -4dB), shield_hit (powerup -8dB), dash (jump_a -4dB), wave (confirm -6dB), perk (powerup -6dB), boss_spawn (enemy_attack 0dB), boss_dead (enemy_destroy+break, rig.shake 0.3), win (confirm 0dB), lose (lose 0dB), harvester_low (enemy_attack -6dB + hit -6dB alle 2s), ui click/back. Max 3 simultan laut. Sfx.muted greift. **Erledigt, wenn:** `testen` läuft, manuell: jede Aktion distincter Ton, keine Überlappungen, Lautstärke-Regler (Baukasten) wirkt, Mute funktioniert.
+
+- [ ] **Aufgabe 11: Handy-Steuerung final – Tap-Move, Auto-Aim, Dash-Knopf, Perk-Menü (main.gd)**
+  Input3D: Tap-to-move linker unterer 1/3 (Radius 120px, Deadzone 15%, Nav.step_toward), Auto-Feuer nächstes Ziel 90° Kegel 25m (Raycast Boden), Dash-Knopf rechts unten 120×120px (Einfinger-Tipp <0.15s), Perk-Menü: Karten volle Breite, Knopf-Höhe 64px. **Erledigt, wenn:** `testen` läuft, manuell: Tap-Move präzise, Auto-Feuer trifft zuverlässig, Dash-Knopf daumenbedienbar zuverlässig, Perk-Menü daumenbedienbar, nichts überlappt, Text ≥18pt.
+
+- [ ] **Aufgabe 12: Startmenü – Titel, Bestwert Normal/Hardcore, Start (main.gd)**
+  Ui.info_screen "Sternenstaub-Jäger", Save.read("best_normal", 0) + "best_hardcore" anzeigen, "Start" → _start (sim neu, level=0, HP/Perks reset). Hardcore-Knopf nur wenn Save.read("hardcore_unlocked", false). **Erledigt, wenn:** `testen` läuft, Menü zeigt beide Bestwerte, Start funktioniert, Hardcore-Knopf nur nach Sieg sichtbar.
+
+- [ ] **Aufgabe 13: Sieg/Verlust-Bildschirm mit Statistik (main.gd)**
+  Ui.screen "Gewonnen!"/"Verloren", Zeilen: Zeit (mm:ss), Abschüsse, Harvester-HP %, Upgrades-Liste (Namen), "Neu starten" → _start. Knöpfe ≥56px, Texte ≥18pt. **Erledigt, wenn:** `testen` läuft, Bildschirme zeigen korrekte Statistik nach Level 3 Boss / bei HP≤0, Neustart funktioniert.
+
+## Etappe 4: Performance, Optik, Finale Tests
+
+- [ ] **Aufgabe 14: Performance & Optik – Drawcalls <1200, Tris <900k, Nodes <3500, .loop/optik.md leer**
+  Main: MultiMeshInstance3D für gleiche Gegner-Typen, queue_free für tote Objekte, Partikel-Limits (burst 20, Explosion 30, Ring 1), Harvester-Strahl 1 Tracer/Frame, Props als MultiMesh. Sim: max_alive L1:12, L2:15, L3:18. Keine Überbelichtung (sun_energy ≤1.6, ambient ≤0.9), Lesbarkeit: Balken/HUD kontrastreich (HP grün/rot, Schild cyan, Harvester gold, Boss rot), Minimap/Hints lesbar. **Erledigt, wenn:** `testen` läuft, Entwicklermenü zeigt Limits eingehalten in allen 3 Leveln bei Max-Gegnern + Boss + Partikeln, Pipeline-Messung .loop/optik.md leer, Screenshots aller Level+Menüs ok.
+
+- [ ] **Aufgabe 15: Finale Testrunde – Bot gewinnt deterministisch 2×, ≥20s, Optik ok, keine Fehler**
+  Vollständiger Durchlauf: Start → L1 → L2 → L3 → Sieg. Bot spielt alle 3 Level & gewinnt. Determinismus: 2× Bot-Durchlauf identisch (score, time, status). Dauer ≥20s. Keine Konsole-Fehler. .loop/optik.md leer. **Erledigt, wenn:** `testen` output: "BOT aktiv -> {'status': 'won', ...}" 2× identisch, "BOT passiv -> {'status': 'lost', ...}", "RESULT: OK", Optik-Messwerte leer.
