@@ -3,8 +3,7 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler "rechtss" statt "rechts" im Textblock (Mitte des Bildschirms)
-
+- keine
 IDEEN:
-- Hintergrund leicht aufhellen für bessere Sichtbarkeit der Szenerie
-- "Start"-Button mit Schatten oder Glow versehen für mehr Tiefe
+- Den doppelten Spieltitel im Textblock entfernen, um Redundanz zu vermeiden.
+- Einen leichten Schatten oder Glow hinter den Buttons hinzufügen, um den Kontrast zum dunklen Hintergrund zu verbessern.

@@ -1,0 +1,3782 @@
+diff --git a/games/neues-spiel-shooter/data/models/energieschild.forma b/games/neues-spiel-shooter/data/models/energieschild.forma
+index 73c1e3c..969d2ba 100644
+--- a/games/neues-spiel-shooter/data/models/energieschild.forma
++++ b/games/neues-spiel-shooter/data/models/energieschild.forma
+@@ -1,68 +1,30 @@
+-energieschild_dome = sphere(2.5, segs=24) | scale(1.0, 0.5, 1.0) | move(0, 1.25, 0)
+-mat(energieschild_dome, color=(0.2, 0.6, 1.0), roughness=0.0, metallic=1.0, alpha=0.15, emissive=(0.2, 0.7, 1.0), emissive_strength=2.0)
++# Energieschild - Halbkugel mit Hexagon-Muster
+ 
+-energieschild_hex_plate_0 = box(2.5, 0.05, 2.5) | move(0, 0.5, 0) | rot(90, 0, 0)
+-mat(energieschild_hex_plate_0, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.3, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
++# Halbkugel-Basis
++dome = sphere(1.5, segs=24) | move(0, 1.5, 0) | scale(1, 0.5, 1) | mat("shield", color=(0.2,0.8,1.0), roughness=0.1, metallic=0.3, alpha=0.3, emissive=(0.2,0.9,1.0), emissive_strength=2.0)
+ 
+-energieschild_hex_plate_1 = box(2.2, 0.05, 2.2) | move(0, 0.8, 0) | rot(90, 0, 30)
+-mat(energieschild_hex_plate_1, color=(0.35, 0.85, 1.0), roughness=0.0, metallic=1.0, alpha=0.25, emissive=(0.35, 0.85, 1.0), emissive_strength=2.3)
++# Hexagon-Muster auf der Kuppel (3 Ringe aus je 6 Sechsecken) - radial
++_hex0 = prism(6, r=0.3, h=0.1) | move(0.5, 0, 0.8) | mat("frame", color=(0.3,0.9,1.0), roughness=0.0, emissive=(0.4,1.0,1.0), emissive_strength=3.0)
++_hex1 = prism(6, r=0.3, h=0.1) | move(1.1, 0, 1.3) | mat("frame", color=(0.3,0.9,1.0), roughness=0.0, emissive=(0.4,1.0,1.0), emissive_strength=3.0)
++_hex2 = prism(6, r=0.3, h=0.1) | move(1.7, 0, 1.8) | mat("frame", color=(0.3,0.9,1.0), roughness=0.0, emissive=(0.4,1.0,1.0), emissive_strength=3.0)
++r0 = _hex0 | radial(6)
++r1 = _hex1 | radial(6)
++r2 = _hex2 | radial(6)
++dome = dome | add(r0) | add(r1) | add(r2)
+ 
+-energieschild_hex_plate_2 = box(1.9, 0.05, 1.9) | move(0, 1.1, 0) | rot(90, 0, 60)
+-mat(energieschild_hex_plate_2, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.2, emissive=(0.4, 0.9, 1.0), emissive_strength=2.2)
++# Innerer Kern
++inner_core = sphere(0.4) | move(0, 1.0, 0) | mat("core", color=(0.1,0.6,0.9), roughness=0.2, metallic=0.5, emissive=(0.2,0.8,1.0), emissive_strength=1.5)
++_core_ring = torus(0.5, 0.03, segs=24) | move(0, 1.0, 0) | rot(90, 0, 0) | mat("frame", color=(0.3,0.9,1.0), roughness=0.0, emissive=(0.4,1.0,1.0), emissive_strength=3.0)
++core_rings = _core_ring | radial(3) | rot(90, 30, 0)
++core = inner_core | add(core_rings)
+ 
+-energieschild_hex_plate_3 = box(1.6, 0.05, 1.6) | move(0, 1.4, 0) | rot(90, 0, 90)
+-mat(energieschild_hex_plate_3, color=(0.45, 0.95, 1.0), roughness=0.0, metallic=1.0, alpha=0.2, emissive=(0.45, 0.95, 1.0), emissive_strength=2.0)
++# Basis-Ring am Boden
++base_ring = torus(1.6, 0.08, segs=32) | move(0, 0.08, 0) | mat("frame", color=(0.3,0.9,1.0), roughness=0.0, emissive=(0.4,1.0,1.0), emissive_strength=3.0)
+ 
+-energieschild_hex_ring_0 = torus(2.0, 0.03, segs=24) | move(0, 0.5, 0) | rot(90, 0, 0)
+-mat(energieschild_hex_ring_0, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.4, emissive=(0.4, 0.9, 1.0), emissive_strength=3.0)
++# Vertikale Energiestränge (12 Stränge) - radial
++_strand = cyl(0.02, 2.8, segs=4) | move(1.0, 1.4, 0) | mat("frame", color=(0.3,0.9,1.0), roughness=0.0, emissive=(0.4,1.0,1.0), emissive_strength=3.0)
++strands = _strand | radial(12)
+ 
+-energieschild_hex_ring_1 = torus(1.5, 0.025, segs=24) | move(0, 1.2, 0) | rot(90, 0, 0)
+-mat(energieschild_hex_ring_1, color=(0.5, 0.95, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.5, 0.95, 1.0), emissive_strength=2.8)
++body = dome | add(core) | add(base_ring) | add(strands)
+ 
+-energieschild_hex_ring_2 = torus(1.0, 0.02, segs=24) | move(0, 1.9, 0) | rot(90, 0, 0)
+-mat(energieschild_hex_ring_2, color=(0.6, 1.0, 1.0), roughness=0.0, metallic=1.0, alpha=0.3, emissive=(0.6, 1.0, 1.0), emissive_strength=2.5)
+-
+-energieschild_vertical_0 = box(0.02, 2.5, 0.8) | move(2.2, 0, 0)
+-mat(energieschild_vertical_0, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+-
+-energieschild_vertical_1 = box(0.02, 2.5, 0.8) | move(-2.2, 0, 0)
+-mat(energieschild_vertical_1, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+-
+-energieschild_vertical_2 = box(0.02, 2.5, 0.8) | move(0, 0, 2.2) | rot(0, 0, 90)
+-mat(energieschild_vertical_2, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+-
+-energieschild_vertical_3 = box(0.02, 2.5, 0.8) | move(0, 0, -2.2) | rot(0, 0, 90)
+-mat(energieschild_vertical_3, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+-
+-energieschild_vertical_4 = box(0.02, 2.5, 0.8) | move(1.55, 0, 1.55) | rot(0, 0, 45)
+-mat(energieschild_vertical_4, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+-
+-energieschild_vertical_5 = box(0.02, 2.5, 0.8) | move(-1.55, 0, 1.55) | rot(0, 0, -45)
+-mat(energieschild_vertical_5, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+-
+-energieschild_vertical_6 = box(0.02, 2.5, 0.8) | move(-1.55, 0, -1.55) | rot(0, 0, 45)
+-mat(energieschild_vertical_6, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+-
+-energieschild_vertical_7 = box(0.02, 2.5, 0.8) | move(1.55, 0, -1.55) | rot(0, 0, -45)
+-mat(energieschild_vertical_7, color=(0.3, 0.8, 1.0), roughness=0.0, metallic=1.0, alpha=0.35, emissive=(0.3, 0.8, 1.0), emissive_strength=2.5)
+-
+-energieschild_center_core = sphere(0.3) | move(0, 1.25, 0)
+-mat(energieschild_center_core, color=(0.6, 0.9, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 1.0, 1.0), emissive_strength=4.0)
+-
+-energieschild_particle_0 = sphere(0.08) | move(1.8, 0.8, 0.5)
+-mat(energieschild_particle_0, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+-
+-energieschild_particle_1 = sphere(0.06) | move(-1.5, 1.5, -1.0)
+-mat(energieschild_particle_1, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+-
+-energieschild_particle_2 = sphere(0.07) | move(0.5, 2.2, 1.8)
+-mat(energieschild_particle_2, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+-
+-energieschild_particle_3 = sphere(0.05) | move(-0.8, 0.5, -2.0)
+-mat(energieschild_particle_3, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+-
+-energieschild_particle_4 = sphere(0.06) | move(2.0, 1.8, -0.8)
+-mat(energieschild_particle_4, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
+-
+-energieschild_particle_5 = sphere(0.07) | move(-1.8, 1.2, 1.5)
+-mat(energieschild_particle_5, color=(0.4, 0.9, 1.0), roughness=0.0, metallic=1.0, alpha=0.5, emissive=(0.5, 1.0, 1.0), emissive_strength=3.0)
++final = body | smooth(35)
+\ No newline at end of file
+diff --git a/games/neues-spiel-shooter/data/models/harvester.forma b/games/neues-spiel-shooter/data/models/harvester.forma
+index 1d0ab52..6b9064e 100644
+--- a/games/neues-spiel-shooter/data/models/harvester.forma
++++ b/games/neues-spiel-shooter/data/models/harvester.forma
+@@ -1,101 +1,38 @@
+-harvester_base = cyl(3.0, 0.5, segs=16) | move(0, 0, 0.25)
+-mat(harvester_base, color=(0.4, 0.35, 0.2), roughness=0.5, metallic=0.3)
+-
+-harvester_lower_core = cyl(1.5, 1.2, segs=16) | move(0, 0, 1.1)
+-mat(harvester_lower_core, color=(0.5, 0.4, 0.25), roughness=0.4, metallic=0.4, emissive=(0.1, 0.08, 0.0), emissive_strength=0.5)
+-
+-harvester_middle_core = cyl(1.2, 1.5, segs=16) | move(0, 0, 2.5)
+-mat(harvester_middle_core, color=(0.6, 0.5, 0.2), roughness=0.3, metallic=0.5, emissive=(0.2, 0.15, 0.0), emissive_strength=0.8)
+-
+-harvester_upper_core = cyl(0.9, 1.2, segs=16) | move(0, 0, 4.0)
+-mat(harvester_upper_core, color=(0.7, 0.6, 0.2), roughness=0.2, metallic=0.6, emissive=(0.3, 0.2, 0.0), emissive_strength=1.0)
+-
+-harvester_rotor_ring = torus(1.0, 0.1, segs=24) | move(0, 0, 3.2) | rot(90, 0, 0)
+-mat(harvester_rotor_ring, color=(0.9, 0.8, 0.3), roughness=0.1, metallic=0.8, emissive=(0.8, 0.7, 0.2), emissive_strength=2.0)
+-
+-harvester_rotor_blade_0 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 0)
+-mat(harvester_rotor_blade_0, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+-
+-harvester_rotor_blade_1 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 60)
+-mat(harvester_rotor_blade_1, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+-
+-harvester_rotor_blade_2 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 120)
+-mat(harvester_rotor_blade_2, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+-
+-harvester_rotor_blade_3 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 180)
+-mat(harvester_rotor_blade_3, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+-
+-harvester_rotor_blade_4 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 240)
+-mat(harvester_rotor_blade_4, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+-
+-harvester_rotor_blade_5 = box(0.15, 2.5, 0.05) | move(0, 0, 3.2) | rot(0, 0, 300)
+-mat(harvester_rotor_blade_5, color=(0.95, 0.9, 0.4), roughness=0.1, metallic=0.9, emissive=(0.9, 0.8, 0.3), emissive_strength=2.5)
+-
+-harvester_core_center = sphere(0.5) | move(0, 0, 3.2)
+-mat(harvester_core_center, color=(0.9, 0.8, 0.2), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=3.0)
+-
+-harvester_antenna = cyl(0.08, 3.0, segs=8) | move(0, 0, 5.1)
+-mat(harvester_antenna, color=(0.6, 0.5, 0.3), roughness=0.3, metallic=0.7)
+-
+-harvester_antenna_tip = sphere(0.15) | move(0, 0, 6.6)
+-mat(harvester_antenna_tip, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=3.0)
+-
+-harvester_energy_beam = cyl(0.5, 50.0, segs=12) | move(0, 0, 25.5)
+-mat(harvester_energy_beam, color=(1.0, 0.85, 0.1), roughness=0.0, metallic=1.0, alpha=0.3, emissive=(1.0, 0.8, 0.0), emissive_strength=5.0)
+-
+-harvester_energy_core = cyl(0.8, 2.0, segs=12) | move(0, 0, 0.5)
+-mat(harvester_energy_core, color=(0.8, 0.7, 0.2), roughness=0.1, metallic=0.9, emissive=(0.7, 0.6, 0.1), emissive_strength=2.0)
+-
+-harvester_support_strut_0 = box(0.3, 4.0, 0.3) | move(2.5, 0, 2.0) | rot(0, 0, -15)
+-mat(harvester_support_strut_0, color=(0.45, 0.4, 0.25), roughness=0.5, metallic=0.3)
+-
+-harvester_support_strut_1 = box(0.3, 4.0, 0.3) | move(-2.5, 0, 2.0) | rot(0, 0, 15)
+-mat(harvester_support_strut_1, color=(0.45, 0.4, 0.25), roughness=0.5, metallic=0.3)
+-
+-harvester_support_strut_2 = box(0.3, 4.0, 0.3) | move(0, 2.5, 2.0) | rot(15, 0, 0)
+-mat(harvester_support_strut_2, color=(0.45, 0.4, 0.25), roughness=0.5, metallic=0.3)
+-
+-harvester_support_strut_3 = box(0.3, 4.0, 0.3) | move(0, -2.5, 2.0) | rot(-15, 0, 0)
+-mat(harvester_support_strut_3, color=(0.45, 0.4, 0.25), roughness=0.5, metallic=0.3)
+-
+-harvester_panel_0 = box(2.0, 0.1, 1.5) | move(0, -1.5, 1.5) | rot(-10, 0, 0)
+-mat(harvester_panel_0, color=(0.3, 0.25, 0.15), roughness=0.6, metallic=0.2)
+-
+-harvester_panel_1 = box(2.0, 0.1, 1.5) | move(0, 1.5, 1.5) | rot(10, 0, 0)
+-mat(harvester_panel_1, color=(0.3, 0.25, 0.15), roughness=0.6, metallic=0.2)
+-
+-harvester_panel_2 = box(0.1, 1.5, 2.0) | move(-1.5, 0, 1.5) | rot(0, 0, 10)
+-mat(harvester_panel_2, color=(0.3, 0.25, 0.15), roughness=0.6, metallic=0.2)
+-
+-harvester_panel_3 = box(0.1, 1.5, 2.0) | move(1.5, 0, 1.5) | rot(0, 0, -10)
+-mat(harvester_panel_3, color=(0.3, 0.25, 0.15), roughness=0.6, metallic=0.2)
+-
+-harvester_detail_ring_0 = torus(1.6, 0.05, segs=16) | move(0, 0, 1.8) | rot(90, 0, 0)
+-mat(harvester_detail_ring_0, color=(0.7, 0.6, 0.2), roughness=0.2, metallic=0.7, emissive=(0.3, 0.25, 0.0), emissive_strength=1.0)
+-
+-harvester_detail_ring_1 = torus(1.3, 0.04, segs=16) | move(0, 0, 3.8) | rot(90, 0, 0)
+-mat(harvester_detail_ring_1, color=(0.8, 0.7, 0.3), roughness=0.2, metallic=0.8, emissive=(0.4, 0.35, 0.1), emissive_strength=1.5)
+-
+-harvester_light_0 = sphere(0.12) | move(1.2, 0, 1.0)
+-mat(harvester_light_0, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=4.0)
+-
+-harvester_light_1 = sphere(0.12) | move(-1.2, 0, 1.0)
+-mat(harvester_light_1, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=4.0)
+-
+-harvester_light_2 = sphere(0.12) | move(0, 1.2, 1.0)
+-mat(harvester_light_2, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=4.0)
+-
+-harvester_light_3 = sphere(0.12) | move(0, -1.2, 1.0)
+-mat(harvester_light_3, color=(1.0, 0.9, 0.4), roughness=0.0, metallic=1.0, emissive=(1.0, 0.9, 0.3), emissive_strength=4.0)
+-
+-harvester_light_4 = sphere(0.1) | move(0.9, 0, 3.5)
+-mat(harvester_light_4, color=(1.0, 0.95, 0.5), roughness=0.0, metallic=1.0, emissive=(1.0, 0.95, 0.4), emissive_strength=3.0)
+-
+-harvester_light_5 = sphere(0.1) | move(-0.9, 0, 3.5)
+-mat(harvester_light_5, color=(1.0, 0.95, 0.5), roughness=0.0, metallic=1.0, emissive=(1.0, 0.95, 0.4), emissive_strength=3.0)
+-
+-harvester_light_6 = sphere(0.1) | move(0, 0.9, 3.5)
+-mat(harvester_light_6, color=(1.0, 0.95, 0.5), roughness=0.0, metallic=1.0, emissive=(1.0, 0.95, 0.4), emissive_strength=3.0)
+-
+-harvester_light_7 = sphere(0.1) | move(0, -0.9, 3.5)
+-mat(harvester_light_7, color=(1.0, 0.95, 0.5), roughness=0.0, metallic=1.0, emissive=(1.0, 0.95, 0.4), emissive_strength=3.0)
++# Harvester - zentrales Ernteschiff mit rotierendem Kern und Energiestrahl
++
++# Basis: sechseckige Plattform
++base = prism(6, r=4.0, h=0.6) | move(0, 0, 0.3) | mat("hull", color=(0.8,0.7,0.2), roughness=0.3, metallic=0.6)
++base_top = prism(6, r=3.8, h=0.05) | move(0, 0, 0.575) | mat("accent", color=(0.9,0.8,0.3), roughness=0.2, metallic=0.8)
++
++# Mittelbau: zylindrischer Turm
++tower = cyl(1.5, 3.0, segs=12) | move(0, 1.8, 0) | mat("hull", color=(0.8,0.7,0.2), roughness=0.3, metallic=0.6)
++tower_top = cone(1.5, 0.8, 1.2) | move(0, 3.6, 0) | mat("accent", color=(0.9,0.8,0.3), roughness=0.2, metallic=0.8)
++
++# Rotierender Kern im Turm
++core_outer = cyl(0.8, 2.5, segs=16) | move(0, 2.0, 0) | mat("core", color=(1.0,0.9,0.3), roughness=0.1, emissive=(1.0,0.85,0.2), emissive_strength=3.0)
++core_inner = sphere(0.6) | move(0, 2.5, 0) | mat("core", color=(1.0,0.9,0.3), roughness=0.1, emissive=(1.0,0.85,0.2), emissive_strength=3.0)
++_core_ring = torus(0.9, 0.05, segs=24) | move(0, 1.0, 0) | mat("core", color=(1.0,0.9,0.3), roughness=0.1, emissive=(1.0,0.85,0.2), emissive_strength=3.0)
++core_rings = _core_ring | array(4, step=(0,0.5,-0.15))
++core = core_outer | add(core_inner) | add(core_rings)
++
++# Energie-Strahl nach oben
++beam = cyl(0.4, 50.0, segs=16) | move(0, 26.0, 0) | mat("beam", color=(1.0,0.9,0.2), roughness=0.0, emissive=(1.0,0.95,0.3), emissive_strength=5.0)
++beam_glow = cyl(0.6, 50.0, segs=16) | move(0, 26.0, 0) | mat("beam", color=(1.0,0.9,0.2), roughness=0.0, emissive=(1.0,0.95,0.3), emissive_strength=5.0)
++
++# Antennen/Array oben (6 radial)
++_antenna = cyl(0.08, 2.0, segs=8) | move(1.2, 4.5, 0) | mat("accent", color=(0.9,0.8,0.3), roughness=0.2, metallic=0.8)
++_ant_tip = sphere(0.15) | move(1.2, 5.5, 0) | mat("core", color=(1.0,0.9,0.3), roughness=0.1, emissive=(1.0,0.85,0.2), emissive_strength=3.0)
++antennas = _antenna | radial(6)
++ant_tips = _ant_tip | radial(6)
++tower = tower | add(antennas) | add(ant_tips)
++
++# Seitliche Stabilisatoren (4 radial)
++_stabilizer = box(0.5, 0.8, 2.0) | move(2.5, 0.8, 0) | rot(0, 30, 0) | mat("hull", color=(0.8,0.7,0.2), roughness=0.3, metallic=0.6)
++_stab_glow = cyl(0.15, 1.5, segs=8) | move(2.5, 0.8, 0) | rot(90, 0, 30) | mat("beam", color=(1.0,0.9,0.2), roughness=0.0, emissive=(1.0,0.95,0.3), emissive_strength=5.0)
++stabilizers = _stabilizer | radial(4)
++stab_glows = _stab_glow | radial(4)
++base = base | add(stabilizers) | add(stab_glows)
++
++body = base | add(base_top) | add(tower) | add(tower_top) | add(core) | add(beam) | add(beam_glow)
++
++final = body | move(0, 0.3, 0) | smooth(35)
+\ No newline at end of file
+diff --git a/games/neues-spiel-shooter/data/models/kristallwaechter.forma b/games/neues-spiel-shooter/data/models/kristallwaechter.forma
+index e33058a..a8c68b2 100644
+--- a/games/neues-spiel-shooter/data/models/kristallwaechter.forma
++++ b/games/neues-spiel-shooter/data/models/kristallwaechter.forma
+@@ -1,77 +1,43 @@
+-kristallwaechter_torso = box(2.5, 3.0, 1.8) | move(0, 0, 2.5)
+-mat(kristallwaechter_torso, color=(0.4, 0.3, 0.6), roughness=0.2, metallic=0.8, emissive=(0.1, 0.05, 0.2), emissive_strength=0.5)
+-
+-kristallwaechter_head = box(1.2, 1.0, 1.2) | move(0, 0, 4.8)
+-mat(kristallwaechter_head, color=(0.5, 0.4, 0.7), roughness=0.1, metallic=0.9, emissive=(0.15, 0.1, 0.3), emissive_strength=0.8)
+-
+-kristallwaechter_eye_left = sphere(0.15) | move(-0.35, -0.5, 5.2)
+-mat(kristallwaechter_eye_left, color=(0.2, 0.9, 1.0), roughness=0.0, metallic=1.0, emissive=(0.2, 0.9, 1.0), emissive_strength=3.0)
+-
+-kristallwaechter_eye_right = sphere(0.15) | move(0.35, -0.5, 5.2)
+-mat(kristallwaechter_eye_right, color=(0.2, 0.9, 1.0), roughness=0.0, metallic=1.0, emissive=(0.2, 0.9, 1.0), emissive_strength=3.0)
+-
+-kristallwaechter_shoulder_L = box(1.5, 1.2, 1.0) | move(-2.0, 0, 4.0)
+-mat(kristallwaechter_shoulder_L, color=(0.45, 0.35, 0.65), roughness=0.2, metallic=0.8)
+-
+-kristallwaechter_shoulder_R = box(1.5, 1.2, 1.0) | move(2.0, 0, 4.0)
+-mat(kristallwaechter_shoulder_R, color=(0.45, 0.35, 0.65), roughness=0.2, metallic=0.8)
+-
+-kristallwaechter_arm_L_upper = cyl(0.5, 1.5, segs=8) | rot(90, 0, 30) | move(-2.8, 0, 3.5)
+-mat(kristallwaechter_arm_L_upper, color=(0.5, 0.4, 0.7), roughness=0.2, metallic=0.8)
+-
+-kristallwaechter_arm_L_lower = cyl(0.4, 1.3, segs=8) | rot(90, 0, 30) | move(-3.8, 0, 2.5)
+-mat(kristallwaechter_arm_L_lower, color=(0.55, 0.45, 0.75), roughness=0.2, metallic=0.8)
+-
+-kristallwaechter_arm_R_upper = cyl(0.5, 1.5, segs=8) | rot(90, 0, -30) | move(2.8, 0, 3.5)
+-mat(kristallwaechter_arm_R_upper, color=(0.5, 0.4, 0.7), roughness=0.2, metallic=0.8)
+-
+-kristallwaechter_arm_R_lower = cyl(0.4, 1.3, segs=8) | rot(90, 0, -30) | move(3.8, 0, 2.5)
+-mat(kristallwaechter_arm_R_lower, color=(0.55, 0.45, 0.75), roughness=0.2, metallic=0.8)
+-
+-kristallwaechter_leg_L = cyl(0.6, 2.0, segs=8) | move(-0.8, 0, 0.5)
+-mat(kristallwaechter_leg_L, color=(0.4, 0.3, 0.6), roughness=0.2, metallic=0.8)
+-
+-kristallwaechter_leg_R = cyl(0.6, 2.0, segs=8) | move(0.8, 0, 0.5)
+-mat(kristallwaechter_leg_R, color=(0.4, 0.3, 0.6), roughness=0.2, metallic=0.8)
+-
+-kristallwaechter_crystal_back_0 = cone(0.4, 0.0, 1.5, segs=6) | move(0, 1.2, 2.5) | rot(20, 0, 0)
+-mat(kristallwaechter_crystal_back_0, color=(0.6, 0.5, 0.9), roughness=0.05, metallic=0.95, emissive=(0.2, 0.1, 0.4), emissive_strength=1.0)
+-
+-kristallwaechter_crystal_back_1 = cone(0.35, 0.0, 1.2, segs=6) | move(-0.6, 1.2, 2.0) | rot(25, 15, 0)
+-mat(kristallwaechter_crystal_back_1, color=(0.55, 0.45, 0.85), roughness=0.05, metallic=0.95, emissive=(0.2, 0.1, 0.4), emissive_strength=1.0)
+-
+-kristallwaechter_crystal_back_2 = cone(0.35, 0.0, 1.2, segs=6) | move(0.6, 1.2, 2.0) | rot(25, -15, 0)
+-mat(kristallwaechter_crystal_back_2, color=(0.55, 0.45, 0.85), roughness=0.05, metallic=0.95, emissive=(0.2, 0.1, 0.4), emissive_strength=1.0)
+-
+-kristallwaechter_crystal_back_3 = cone(0.3, 0.0, 1.0, segs=6) | move(0, 1.2, 1.5) | rot(30, 0, 0)
+-mat(kristallwaechter_crystal_back_3, color=(0.6, 0.5, 0.9), roughness=0.05, metallic=0.95, emissive=(0.2, 0.1, 0.4), emissive_strength=1.0)
+-
+-kristallwaechter_crack_0 = box(0.05, 2.0, 0.8) | move(-1.0, 0, 2.5) | rot(0, 0, 15)
+-mat(kristallwaechter_crack_0, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+-
+-kristallwaechter_crack_1 = box(0.05, 1.8, 0.6) | move(1.1, 0, 2.2) | rot(0, 0, -12)
+-mat(kristallwaechter_crack_1, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+-
+-kristallwaechter_crack_2 = box(0.05, 1.5, 0.5) | move(0, 0, 4.0) | rot(0, 10, 0)
+-mat(kristallwaechter_crack_2, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+-
+-kristallwaechter_crack_3 = box(0.04, 1.2, 1.0) | move(-1.5, 0, 1.0) | rot(0, 0, 8)
+-mat(kristallwaechter_crack_3, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+-
+-kristallwaechter_crack_4 = box(0.04, 1.2, 1.0) | move(1.5, 0, 1.0) | rot(0, 0, -8)
+-mat(kristallwaechter_crack_4, color=(0.9, 0.7, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.5, 1.0), emissive_strength=2.0)
+-
+-kristallwaechter_shard_0 = cone(0.2, 0.0, 0.8, segs=6) | move(-2.0, -0.5, 4.5) | rot(-30, 0, 20)
+-mat(kristallwaechter_shard_0, color=(0.7, 0.6, 0.95), roughness=0.1, metallic=0.9, emissive=(0.2, 0.1, 0.3), emissive_strength=0.8)
+-
+-kristallwaechter_shard_1 = cone(0.18, 0.0, 0.7, segs=6) | move(2.1, -0.5, 4.3) | rot(-25, 0, -15)
+-mat(kristallwaechter_shard_1, color=(0.7, 0.6, 0.95), roughness=0.1, metallic=0.9, emissive=(0.2, 0.1, 0.3), emissive_strength=0.8)
+-
+-kristallwaechter_shard_2 = cone(0.15, 0.0, 0.6, segs=6) | move(-1.8, 0.5, 3.8) | rot(-40, 10, 25)
+-mat(kristallwaechter_shard_2, color=(0.7, 0.6, 0.95), roughness=0.1, metallic=0.9, emissive=(0.2, 0.1, 0.3), emissive_strength=0.8)
+-
+-kristallwaechter_shard_3 = cone(0.15, 0.0, 0.6, segs=6) | move(1.9, 0.5, 3.6) | rot(-40, -10, -20)
+-mat(kristallwaechter_shard_3, color=(0.7, 0.6, 0.95), roughness=0.1, metallic=0.9, emissive=(0.2, 0.1, 0.3), emissive_strength=0.8)
+-
+-kristallwaechter_core = sphere(0.6) | move(0, 0, 3.0)
+-mat(kristallwaechter_core, color=(0.3, 0.2, 0.5), roughness=0.0, metallic=1.0, emissive=(0.5, 0.3, 0.8), emissive_strength=2.5)
++# Kristallwächter - geometrischer Golem mit Facetten
++
++# Torso: oktaedrischer Kern
++torso = box(1.8, 2.5, 1.8) | move(0, 2.0, 0) | mat("body", color=(0.4,0.3,0.6), roughness=0.2, metallic=0.8)
++core_box = box(0.8, 1.2, 0.8) | move(0, 2.0, 0) | mat("core", color=(0.6,0.4,1.0), roughness=0.1, emissive=(0.6,0.4,1.0), emissive_strength=1.5)
++
++# Facetten als pyramiden auf den Seiten (8 radial) - weiter außen, keine Intersection
++_facet = cone(0.5, 0.5, 1.0) | move(1.7, 2.0, 0) | mat("body", color=(0.4,0.3,0.6), roughness=0.2, metallic=0.8)
++facets = _facet | radial(8)
++body = torso | add(core_box) | add(facets)
++
++# Beine: 4 kristalline Stelzen (radial)
++_leg = box(0.3, 2.0, 0.3) | move(1.2, 0.5, 0) | mat("body", color=(0.4,0.3,0.6), roughness=0.2, metallic=0.8)
++_knee = box(0.4, 0.4, 0.4) | move(1.2, 1.5, 0) | mat("core", color=(0.6,0.4,1.0), roughness=0.1, emissive=(0.6,0.4,1.0), emissive_strength=1.5)
++_foot = box(0.6, 0.2, 0.6) | move(1.2, 0.1, 0) | mat("body", color=(0.4,0.3,0.6), roughness=0.2, metallic=0.8)
++legs = _leg | radial(4)
++knees = _knee | radial(4)
++feet = _foot | radial(4)
++body = body | add(legs) | add(knees) | add(feet)
++
++# Arme: 2 kristalline Arme (spiegeln)
++_arm = box(0.4, 1.8, 0.4) | move(1.6, 2.5, 0) | mat("body", color=(0.4,0.3,0.6), roughness=0.2, metallic=0.8)
++_hand = box(0.6, 0.6, 0.6) | move(2.2, 1.8, 0) | mat("core", color=(0.6,0.4,1.0), roughness=0.1, emissive=(0.6,0.4,1.0), emissive_strength=1.5)
++arms = _arm | mirror(x)
++hands = _hand | mirror(x)
++body = body | add(arms) | add(hands)
++
++# Leuchtende Risse (12 radial + array für Höhe)
++_crack = box(0.05, 0.4, 0.05) | move(0.9, 1.0, 0) | mat("crack", color=(1.0,0.8,0.2), roughness=0.1, emissive=(1.0,0.9,0.3), emissive_strength=3.0)
++cracks = _crack | radial(12) | array(3, step=(0,0.7,0))
++body = body | add(cracks)
++
++# Kopf: facettierter Kristall
++head = box(0.8, 0.8, 0.8) | move(0, 4.2, 0) | rot(0, 45, 0) | mat("body", color=(0.4,0.3,0.6), roughness=0.2, metallic=0.8)
++head_core = box(0.3, 0.3, 0.3) | move(0, 4.2, 0) | mat("core", color=(0.6,0.4,1.0), roughness=0.1, emissive=(0.6,0.4,1.0), emissive_strength=1.5)
++body = body | add(head) | add(head_core)
++
++# Schulterkristalle (spiegeln)
++_shoulder = cone(0.7, 0.2, 1.0) | move(1.8, 3.3, 0) | mat("crack", color=(1.0,0.8,0.2), roughness=0.1, emissive=(1.0,0.9,0.3), emissive_strength=3.0)
++shoulders = _shoulder | mirror(x)
++body = body | add(shoulders)
++
++final = body | smooth(35)
+\ No newline at end of file
+diff --git a/games/neues-spiel-shooter/data/models/leerenfuerst.forma b/games/neues-spiel-shooter/data/models/leerenfuerst.forma
+index aaa5918..e1f3ba2 100644
+--- a/games/neues-spiel-shooter/data/models/leerenfuerst.forma
++++ b/games/neues-spiel-shooter/data/models/leerenfuerst.forma
+@@ -1,80 +1,35 @@
+-leerenfuerst_torso = box(2.0, 1.8, 1.2) | move(0, 0, 2.5)
+-mat(leerenfuerst_torso, color=(0.15, 0.05, 0.3), roughness=0.3, metallic=0.4, emissive=(0.1, 0.0, 0.2), emissive_strength=0.8)
+-
+-leerenfuerst_head = sphere(0.7) | scale(1.2, 0.9, 1.0) | move(0, 0, 4.0)
+-mat(leerenfuerst_head, color=(0.2, 0.1, 0.35), roughness=0.2, metallic=0.5, emissive=(0.15, 0.0, 0.3), emissive_strength=1.0)
+-
+-leerenfuerst_eye = sphere(0.25) | scale(1.5, 1.0, 0.5) | move(0, -0.7, 4.2)
+-mat(leerenfuerst_eye, color=(0.8, 0.2, 1.0), roughness=0.0, metallic=1.0, emissive=(0.8, 0.2, 1.0), emissive_strength=4.0)
+-
+-leerenfuerst_core = sphere(0.5) | move(0, 0, 3.0)
+-mat(leerenfuerst_core, color=(0.1, 0.0, 0.2), roughness=0.0, metallic=1.0, emissive=(0.6, 0.2, 1.0), emissive_strength=3.0)
+-
+-leerenfuerst_tentacle_0 = tube([(0,0,0), (0.5,0,-1.0), (1.2,-0.3,-2.5), (1.8,-0.5,-4.0), (2.0,-0.7,-5.5)], r=0.25) | move(-1.0, 0, 2.5)
+-mat(leerenfuerst_tentacle_0, color=(0.25, 0.1, 0.4), roughness=0.2, metallic=0.6, emissive=(0.2, 0.05, 0.4), emissive_strength=1.2)
+-
+-leerenfuerst_tentacle_1 = tube([(0,0,0), (-0.5,0,-1.0), (-1.2,-0.3,-2.5), (-1.8,-0.5,-4.0), (-2.0,-0.7,-5.5)], r=0.25) | move(1.0, 0, 2.5)
+-mat(leerenfuerst_tentacle_1, color=(0.25, 0.1, 0.4), roughness=0.2, metallic=0.6, emissive=(0.2, 0.05, 0.4), emissive_strength=1.2)
+-
+-leerenfuerst_tentacle_2 = tube([(0,0,0), (0,0.5,-1.0), (0.2,1.0,-2.5), (0.3,1.5,-4.0), (0.3,1.8,-5.5)], r=0.22) | move(0, -0.9, 2.5)
+-mat(leerenfuerst_tentacle_2, color=(0.22, 0.08, 0.38), roughness=0.2, metallic=0.6, emissive=(0.18, 0.04, 0.35), emissive_strength=1.2)
+-
+-leerenfuerst_tentacle_3 = tube([(0,0,0), (0,-0.5,-1.0), (-0.2,-1.0,-2.5), (-0.3,-1.5,-4.0), (-0.3,-1.8,-5.5)], r=0.22) | move(0, 0.9, 2.5)
+-mat(leerenfuerst_tentacle_3, color=(0.22, 0.08, 0.38), roughness=0.2, metallic=0.6, emissive=(0.18, 0.04, 0.35), emissive_strength=1.2)
+-
+-leerenfuerst_tentacle_4 = tube([(0,0,0), (0.3,0.3,-1.0), (0.8,0.7,-2.5), (1.2,1.0,-4.0), (1.3,1.2,-5.5)], r=0.2) | move(-0.7, -0.7, 2.5)
+-mat(leerenfuerst_tentacle_4, color=(0.2, 0.06, 0.35), roughness=0.2, metallic=0.6, emissive=(0.15, 0.03, 0.3), emissive_strength=1.2)
+-
+-leerenfuerst_tentacle_5 = tube([(0,0,0), (-0.3,-0.3,-1.0), (-0.8,-0.7,-2.5), (-1.2,-1.0,-4.0), (-1.3,-1.2,-5.5)], r=0.2) | move(0.7, 0.7, 2.5)
+-mat(leerenfuerst_tentacle_5, color=(0.2, 0.06, 0.35), roughness=0.2, metallic=0.6, emissive=(0.15, 0.03, 0.3), emissive_strength=1.2)
+-
+-leerenfuerst_tentacle_tip_0 = sphere(0.18) | move(-2.0, -0.7, -3.0)
+-mat(leerenfuerst_tentacle_tip_0, color=(0.6, 0.2, 0.9), roughness=0.0, metallic=1.0, emissive=(0.6, 0.2, 0.9), emissive_strength=2.5)
+-
+-leerenfuerst_tentacle_tip_1 = sphere(0.18) | move(2.0, -0.7, -3.0)
+-mat(leerenfuerst_tentacle_tip_1, color=(0.6, 0.2, 0.9), roughness=0.0, metallic=1.0, emissive=(0.6, 0.2, 0.9), emissive_strength=2.5)
+-
+-leerenfuerst_tentacle_tip_2 = sphere(0.16) | move(0.3, 1.8, -3.0)
+-mat(leerenfuerst_tentacle_tip_2, color=(0.6, 0.2, 0.9), roughness=0.0, metallic=1.0, emissive=(0.6, 0.2, 0.9), emissive_strength=2.5)
+-
+-leerenfuerst_tentacle_tip_3 = sphere(0.16) | move(-0.3, -1.8, -3.0)
+-mat(leerenfuerst_tentacle_tip_3, color=(0.6, 0.2, 0.9), roughness=0.0, metallic=1.0, emissive=(0.6, 0.2, 0.9), emissive_strength=2.5)
+-
+-leerenfuerst_tentacle_tip_4 = sphere(0.15) | move(1.3, 1.2, -3.0)
+-mat(leerenfuerst_tentacle_tip_4, color=(0.6, 0.2, 0.9), roughness=0.0, metallic=1.0, emissive=(0.6, 0.2, 0.9), emissive_strength=2.5)
+-
+-leerenfuerst_tentacle_tip_5 = sphere(0.15) | move(-1.3, -1.2, -3.0)
+-mat(leerenfuerst_tentacle_tip_5, color=(0.6, 0.2, 0.9), roughness=0.0, metallic=1.0, emissive=(0.6, 0.2, 0.9), emissive_strength=2.5)
+-
+-leerenfuerst_aura_ring_0 = torus(3.5, 0.08, segs=32) | move(0, 0, 2.0) | rot(90, 0, 0)
+-mat(leerenfuerst_aura_ring_0, color=(0.3, 0.0, 0.5), roughness=0.0, metallic=1.0, alpha=0.4, emissive=(0.4, 0.1, 0.7), emissive_strength=2.0)
+-
+-leerenfuerst_aura_ring_1 = torus(3.0, 0.06, segs=32) | move(0, 0, 3.0) | rot(90, 0, 0)
+-mat(leerenfuerst_aura_ring_1, color=(0.4, 0.1, 0.6), roughness=0.0, metallic=1.0, alpha=0.3, emissive=(0.5, 0.15, 0.8), emissive_strength=1.8)
+-
+-leerenfuerst_aura_ring_2 = torus(2.5, 0.05, segs=32) | move(0, 0, 4.0) | rot(90, 0, 0)
+-mat(leerenfuerst_aura_ring_2, color=(0.5, 0.2, 0.7), roughness=0.0, metallic=1.0, alpha=0.25, emissive=(0.6, 0.2, 0.9), emissive_strength=1.5)
+-
+-leerenfuerst_void_particle_0 = sphere(0.15) | move(-2.5, 1.0, 1.0)
+-mat(leerenfuerst_void_particle_0, color=(0.2, 0.0, 0.4), roughness=0.1, metallic=0.8, alpha=0.6, emissive=(0.4, 0.1, 0.7), emissive_strength=2.0)
+-
+-leerenfuerst_void_particle_1 = sphere(0.12) | move(2.3, -1.2, 1.5)
+-mat(leerenfuerst_void_particle_1, color=(0.2, 0.0, 0.4), roughness=0.1, metallic=0.8, alpha=0.6, emissive=(0.4, 0.1, 0.7), emissive_strength=2.0)
+-
+-leerenfuerst_void_particle_2 = sphere(0.1) | move(-1.8, -1.5, 3.0)
+-mat(leerenfuerst_void_particle_2, color=(0.2, 0.0, 0.4), roughness=0.1, metallic=0.8, alpha=0.6, emissive=(0.4, 0.1, 0.7), emissive_strength=2.0)
+-
+-leerenfuerst_void_particle_3 = sphere(0.13) | move(1.5, 1.8, 2.5)
+-mat(leerenfuerst_void_particle_3, color=(0.2, 0.0, 0.4), roughness=0.1, metallic=0.8, alpha=0.6, emissive=(0.4, 0.1, 0.7), emissive_strength=2.0)
+-
+-leerenfuerst_void_particle_4 = sphere(0.11) | move(-0.5, 2.2, 0.5)
+-mat(leerenfuerst_void_particle_4, color=(0.2, 0.0, 0.4), roughness=0.1, metallic=0.8, alpha=0.6, emissive=(0.4, 0.1, 0.7), emissive_strength=2.0)
+-
+-leerenfuerst_void_particle_5 = sphere(0.14) | move(0.8, -2.0, 2.0)
+-mat(leerenfuerst_void_particle_5, color=(0.2, 0.0, 0.4), roughness=0.1, metallic=0.8, alpha=0.6, emissive=(0.4, 0.1, 0.7), emissive_strength=2.0)
+-
+-leerenfuerst_shoulder_crystal_L = cone(0.4, 0.0, 1.0, segs=6) | move(-1.5, 0, 3.5) | rot(-20, 0, -30)
+-mat(leerenfuerst_shoulder_crystal_L, color=(0.35, 0.15, 0.55), roughness=0.05, metallic=0.95, emissive=(0.3, 0.1, 0.5), emissive_strength=1.5)
+-
+-leerenfuerst_shoulder_crystal_R = cone(0.4, 0.0, 1.0, segs=6) | move(1.5, 0, 3.5) | rot(-20, 0, 30)
+-mat(leerenfuerst_shoulder_crystal_R, color=(0.35, 0.15, 0.55), roughness=0.05, metallic=0.95, emissive=(0.3, 0.1, 0.5), emissive_strength=1.5)
++# Leerenfürst - schwebender Torso mit Tentakeln und Aura
++
++# Torso: schwebender Oberkörper
++torso = box(1.2, 1.8, 1.0) | move(0, 1.5, 0) | mat("body", color=(0.15,0.0,0.3), roughness=0.3, metallic=0.4)
++shoulders = box(2.0, 0.4, 1.2) | move(0, 2.5, 0) | mat("body", color=(0.15,0.0,0.3), roughness=0.3, metallic=0.4)
++neck = cyl(0.3, 0.5, segs=8) | move(0, 3.1, 0) | mat("body", color=(0.15,0.0,0.3), roughness=0.3, metallic=0.4)
++head = box(0.7, 0.6, 0.5) | move(0, 3.5, 0) | mat("body", color=(0.15,0.0,0.3), roughness=0.3, metallic=0.4)
++body = torso | add(shoulders) | add(neck) | add(head)
++
++# Kern im Brustkorb
++core_sphere = sphere(0.4) | move(0, 2.0, 0) | mat("core", color=(0.6,0.2,1.0), roughness=0.0, emissive=(0.8,0.3,1.0), emissive_strength=4.0)
++body = body | add(core_sphere)
++
++# 6 Tentakel (je 8 Segmente, radial)
++_tent_seg = cyl(0.25, 0.6, segs=8) | mat("tentacle", color=(0.2,0.0,0.4), roughness=0.2, metallic=0.6)
++tentacle_segments = _tent_seg | array(8, step=(0,-0.6,-0.02))
++_tentacle = tentacle_segments | radial(6)
++body = body | add(_tentacle)
++
++# Leeren-Aura: schwebende Partikel-Ringe (3 radial vertikal)
++_aura_ring = torus(1.5, 0.08, segs=32) | move(0, 1.0, 0) | mat("aura", color=(0.3,0.0,0.5), roughness=0.1, emissive=(0.4,0.0,0.7), emissive_strength=2.5)
++aura_rings = _aura_ring | array(3, step=(0,0.8,0.5))
++body = body | add(aura_rings)
++
++# Leeren-Partikel um den Körper (12 radial, 4 Ebenen)
++_particle = sphere(0.08) | move(1.0, 0.5, 0) | mat("void", color=(0.0,0.0,0.0), roughness=0.0, emissive=(0.2,0.0,0.4), emissive_strength=1.0)
++particles = _particle | radial(12) | array(4, step=(0.7,0.8,0))
++body = body | add(particles)
++
++# Energie-Flügel (spiegeln)
++_wing = extrude2d([(0,0), (2.5,0.5), (1.8,2.0), (0.5,1.5)], -0.1, 0.1) | move(0.8, 2.0, 0.5) | mat("aura", color=(0.3,0.0,0.5), roughness=0.1, emissive=(0.4,0.0,0.7), emissive_strength=2.5)
++wings = _wing | mirror(x)
++body = body | add(wings)
++
++final = body | move(0, 0.5, 0) | smooth(35)
+\ No newline at end of file
+diff --git a/games/neues-spiel-shooter/data/models/sandwurm.forma b/games/neues-spiel-shooter/data/models/sandwurm.forma
+index be0a0ae..4503b50 100644
+--- a/games/neues-spiel-shooter/data/models/sandwurm.forma
++++ b/games/neues-spiel-shooter/data/models/sandwurm.forma
+@@ -1,75 +1,16 @@
+-sandwurm_body = loft([
+-    (0.0, [(0,0), (2.5,0), (2.5,0.4), (0,0.4)]),
+-    (1.2, [(0,0), (2.5,0), (2.5,0.5), (0,0.5)]),
+-    (2.4, [(0,0), (2.4,0), (2.4,0.5), (0,0.5)]),
+-    (3.6, [(0,0), (2.3,0), (2.3,0.6), (0,0.6)]),
+-    (4.8, [(0,0), (2.2,0), (2.2,0.7), (0,0.7)]),
+-    (6.0, [(0,0), (2.1,0), (2.1,0.8), (0,0.8)]),
+-    (7.2, [(0,0), (2.0,0), (2.0,0.8), (0,0.8)]),
+-    (8.4, [(0,0), (1.9,0), (1.9,0.9), (0,0.9)]),
+-    (9.6, [(0,0), (1.8,0), (1.8,1.0), (0,1.0)]),
+-    (10.8, [(0,0), (1.7,0), (1.7,1.1), (0,1.1)]),
+-    (12.0, [(0,0), (1.6,0), (1.6,1.2), (0,1.2)]),
+-    (13.2, [(0,0), (1.5,0), (1.5,1.3), (0,1.3)]),
+-    (14.4, [(0,0), (1.4,0), (1.4,1.4), (0,1.4)]),
+-    (15.6, [(0,0), (1.3,0), (1.3,1.5), (0,1.5)]),
+-]) | smooth(40) | move(0, 0, 1.5)
+-mat(sandwurm_body, color=(0.75, 0.5, 0.25), roughness=0.7, metallic=0.1)
++# Sandwurm - segmentierter Wurmkörper
+ 
+-sandwurm_jaw_lower = extrude2d([(0,0), (3.5,0), (3.5,0.8), (0,0.8)], 0.0, 1.0) | rot(-30, 0, 0) | move(0, 0.5, 2.5)
+-mat(sandwurm_jaw_lower, color=(0.3, 0.2, 0.15), roughness=0.8, metallic=0.2)
++# Hauptkörper: 12 Segmente (array)
++_seg = cyl(1.2, 0.85, segs=12) | mat("body", color=(0.75,0.5,0.25), roughness=0.7, metallic=0.1)
++segments = _seg | array(12, step=(-0.04,0,0.9)) | move(0,0,-5.0)
+ 
+-sandwurm_jaw_upper = extrude2d([(0,0), (3.0,0), (3.0,0.6), (0,0.6)], 0.0, 1.0) | rot(20, 0, 0) | move(0, -0.3, 2.5)
+-mat(sandwurm_jaw_upper, color=(0.3, 0.2, 0.15), roughness=0.8, metallic=0.2)
++# Kiefer vorne
++jaw_lower = cone(1.3, 0.3, 1.8) | move(0, -0.3, 5.8) | rot(90, 0, 0) | mat("jaw", color=(0.4,0.3,0.2), roughness=0.5, metallic=0.3)
++jaw_upper = cone(1.3, 0.3, 1.8) | move(0, 0.3, 5.8) | rot(-90, 0, 0) | mat("jaw", color=(0.4,0.3,0.2), roughness=0.5, metallic=0.3)
++head = segments | add(jaw_lower) | add(jaw_upper)
+ 
+-sandwurm_tooth0 = cone(0.15, 0.05, 0.8, segs=8) | move(0.5, 0, 0) | rot(-90, 0, 0)
+-sandwurm_tooth1 = cone(0.15, 0.05, 0.8, segs=8) | move(1.0, 0, 0) | rot(-90, 0, 0)
+-sandwurm_tooth2 = cone(0.15, 0.05, 0.8, segs=8) | move(1.5, 0, 0) | rot(-90, 0, 0)
+-sandwurm_tooth3 = cone(0.15, 0.05, 0.8, segs=8) | move(2.0, 0, 0) | rot(-90, 0, 0)
+-sandwurm_tooth4 = cone(0.15, 0.05, 0.8, segs=8) | move(2.5, 0, 0) | rot(-90, 0, 0)
+-sandwurm_tooth5 = cone(0.15, 0.05, 0.8, segs=8) | move(3.0, 0, 0) | rot(-90, 0, 0)
+-sandwurm_teeth_merged = sandwurm_tooth0 | add(sandwurm_tooth1) | add(sandwurm_tooth2) | add(sandwurm_tooth3) | add(sandwurm_tooth4) | add(sandwurm_tooth5) | move(0, 0.6, 3.0)
+-mat(sandwurm_teeth_merged, color=(0.9, 0.85, 0.7), roughness=0.3, metallic=0.5)
++# Partikel-Ausstoßer (6 radial)
++_emitter = cyl(0.15, 0.4, segs=8) | move(0, 0.6, 0) | rot(0, 0, 90) | mat("particle", color=(1.0,0.6,0.2), roughness=0.3, emissive=(1.0,0.5,0.1), emissive_strength=2.0)
++emitters = _emitter | array(6, step=(0,0,1.5)) | move(0,0,-3.5)
+ 
+-sandwurm_eye_left = sphere(0.25) | scale(1.2, 1.0, 0.6) | move(-1.0, -1.5, 2.8)
+-mat(sandwurm_eye_left, color=(0.9, 0.2, 0.1), roughness=0.1, metallic=0.0, emissive=(0.9, 0.1, 0.0), emissive_strength=2.0)
+-
+-sandwurm_eye_right = sphere(0.25) | scale(1.2, 1.0, 0.6) | move(1.0, -1.5, 2.8)
+-mat(sandwurm_eye_right, color=(0.9, 0.2, 0.1), roughness=0.1, metallic=0.0, emissive=(0.9, 0.1, 0.0), emissive_strength=2.0)
+-
+-_segment_ring = pipe(1.6, 1.4, 0.15) | move(0, 0, 1.5)
+-sandwurm_ring0 = _segment_ring | move(0, 0, 0.0)
+-sandwurm_ring1 = _segment_ring | move(0, 0, 1.2)
+-sandwurm_ring2 = _segment_ring | move(0, 0, 2.4)
+-sandwurm_ring3 = _segment_ring | move(0, 0, 3.6)
+-sandwurm_ring4 = _segment_ring | move(0, 0, 4.8)
+-sandwurm_ring5 = _segment_ring | move(0, 0, 6.0)
+-sandwurm_ring6 = _segment_ring | move(0, 0, 7.2)
+-sandwurm_ring7 = _segment_ring | move(0, 0, 8.4)
+-sandwurm_ring8 = _segment_ring | move(0, 0, 9.6)
+-sandwurm_ring9 = _segment_ring | move(0, 0, 10.8)
+-sandwurm_ring10 = _segment_ring | move(0, 0, 12.0)
+-sandwurm_ring11 = _segment_ring | move(0, 0, 13.2)
+-sandwurm_rings_merged = sandwurm_ring0 | add(sandwurm_ring1) | add(sandwurm_ring2) | add(sandwurm_ring3) | add(sandwurm_ring4) | add(sandwurm_ring5) | add(sandwurm_ring6) | add(sandwurm_ring7) | add(sandwurm_ring8) | add(sandwurm_ring9) | add(sandwurm_ring10) | add(sandwurm_ring11)
+-mat(sandwurm_rings_merged, color=(0.6, 0.4, 0.2), roughness=0.6, metallic=0.2)
+-
+-sandwurm_particle_port = cyl(0.3, 0.4, segs=8) | move(0, 0, 14.0) | rot(-90, 0, 0)
+-mat(sandwurm_particle_port, color=(0.8, 0.4, 0.1), roughness=0.4, metallic=0.3, emissive=(0.8, 0.3, 0.0), emissive_strength=1.5)
+-
+-sandwurm_tail = cone(1.2, 0.0, 2.0, segs=12) | move(0, 0, 17.6) | rot(-90, 0, 0)
+-mat(sandwurm_tail, color=(0.7, 0.45, 0.2), roughness=0.7, metallic=0.1)
+-
+-sandwurm_spike0 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.5, 2.0) | rot(-90, 0, 0)
+-sandwurm_spike1 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.7, 3.3) | rot(-75, 0, 0)
+-sandwurm_spike2 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.4, 4.6) | rot(-105, 0, 0)
+-sandwurm_spike3 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.6, 5.9) | rot(-90, 0, 0)
+-sandwurm_spike4 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.3, 7.2) | rot(-75, 0, 0)
+-sandwurm_spike5 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.7, 8.5) | rot(-105, 0, 0)
+-sandwurm_spike6 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.4, 9.8) | rot(-90, 0, 0)
+-sandwurm_spike7 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.6, 11.1) | rot(-75, 0, 0)
+-sandwurm_spike8 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.3, 12.4) | rot(-105, 0, 0)
+-sandwurm_spike9 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.7, 13.7) | rot(-90, 0, 0)
+-sandwurm_spike10 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.4, 15.0) | rot(-75, 0, 0)
+-sandwurm_spike11 = cone(0.12, 0.02, 0.6, segs=6) | move(0, 1.6, 16.3) | rot(-105, 0, 0)
+-sandwurm_spikes_merged = sandwurm_spike0 | add(sandwurm_spike1) | add(sandwurm_spike2) | add(sandwurm_spike3) | add(sandwurm_spike4) | add(sandwurm_spike5) | add(sandwurm_spike6) | add(sandwurm_spike7) | add(sandwurm_spike8) | add(sandwurm_spike9) | add(sandwurm_spike10) | add(sandwurm_spike11)
+-mat(sandwurm_spikes_merged, color=(0.5, 0.3, 0.15), roughness=0.8, metallic=0.1)
++final = head | add(emitters) | move(0, 1.5, 0) | smooth(35)
+\ No newline at end of file
+diff --git a/games/neues-spiel-shooter/main.tscn b/games/neues-spiel-shooter/main.tscn
+index b5a07cb..5ed1915 100644
+--- a/games/neues-spiel-shooter/main.tscn
++++ b/games/neues-spiel-shooter/main.tscn
+@@ -1,6 +1,6 @@
+-[gd_scene load_steps=2 format=3]
++[gd_scene load_steps=2 format=3 uid="//main_scene"]
+ 
+-[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
++[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+ 
+ [node name="Main" type="Node3D"]
+-script = ExtResource("1")
++script = ExtResource("1_main")
+\ No newline at end of file
+diff --git a/games/neues-spiel-shooter/scripts/bot.gd b/games/neues-spiel-shooter/scripts/bot.gd
+index 8c37495..8faf678 100644
+--- a/games/neues-spiel-shooter/scripts/bot.gd
++++ b/games/neues-spiel-shooter/scripts/bot.gd
+@@ -1,102 +1,87 @@
+ extends RefCounted
+-## Bot für Sternenstaub-Jäger. Schützt Harvester, weicht aus, wählt Perk deterministisch.
+ 
+-static func act(sim) -> void:
+-	if not sim.perk_choices.is_empty():
+-		var best_idx := 0
+-		var best_score := -1.0
+-		var hp_ratio: float = sim.hp / float(sim.stats["hp_max"])
+-		for i in range(sim.perk_choices.size()):
+-			var perk: Dictionary = sim.perk_choices[i]
+-			var score: float = 0.0
+-			if hp_ratio < 0.4 and (perk["stat"] == "hp_max" or perk["stat"] == "shield_max"):
+-				score = 100.0
+-			elif perk["stat"] == "damage":
+-				score = 50.0
+-			elif perk["stat"] == "fire_interval":
+-				score = 45.0
+-			elif perk["stat"] == "player_speed":
+-				score = 40.0
+-			elif perk["stat"] == "range":
+-				score = 35.0
+-			elif perk["stat"] == "dash":
+-				score = 30.0
+-			elif perk["stat"] == "hp_max":
+-				score = 20.0
+-			elif perk["stat"] == "shield_max":
+-				score = 15.0
+-			elif perk["stat"] == "harvester_regen":
+-				score = 10.0
+-			else:
+-				score = 5.0
+-			if score > best_score:
+-				best_score = score
+-				best_idx = i
+-		sim.choose_perk(best_idx)
+-		return
+-	
+-	var harvester_pos := Vector2.ZERO
+-	var enemies_in_range := 0
+-	var enemies_near_player := 0
+-	var imminent_threats := []
+-	
+-	for e: Dictionary in sim.enemies:
+-		var etype: Dictionary = sim._level_cfg["enemy_types"][e["type"]]
+-		if etype.get("stealth", false) and e["stealth_active"]:
++class_name Bot
++
++static func act(sim: Sim) -> void:
++	var lvl = sim.cfg.levels[sim.level]
++	var player_pos = sim.player_pos
++	var yaw = sim.yaw
++	var hp = sim.hp
++	var shield = sim.shield
++	var dash_cd = sim.dash_cd
++	var dash_invuln = sim.dash_invuln
++	var harvester_hp = sim.harvester_hp
++	var enemies = sim.enemies
++	var boss = sim.boss
++	var boss_active = sim.boss_active
++
++	var target_pos = player_pos
++	var target_yaw = yaw
++	var should_fire = false
++	var should_dash = false
++
++	var nearest_enemy: Dictionary = null
++	var nearest_dist = 9999.0
++	var harvester_threats: Array[Dictionary] = []
++
++	for e in enemies:
++		if e.hp <= 0:
+ 			continue
+-		var d_player: float = sim.player_pos.distance_to(e["pos"])
+-		var d_harv: float = e["pos"].distance_to(harvester_pos)
+-		
+-		if d_player <= float(sim.cfg["auto_fire_range"]):
+-			enemies_in_range += 1
+-		if d_player < 4.0:
+-			enemies_near_player += 1
+-		
+-		if d_harv < 4.0:
+-			imminent_threats.append({"enemy": e, "d_harv": d_harv, "d_player": d_player, "pos": e["pos"]})
+-	
+-	if sim.boss_active:
+-		var d_boss_player: float = sim.player_pos.distance_to(sim.boss["pos"])
+-		var d_boss_harv: float = sim.boss["pos"].distance_to(harvester_pos)
+-		if d_boss_player <= float(sim.cfg["auto_fire_range"]):
+-			enemies_in_range += 1
+-		if d_boss_harv < 4.0:
+-			imminent_threats.append({"enemy": sim.boss, "d_harv": d_boss_harv, "d_player": d_boss_player, "pos": sim.boss["pos"]})
+-	
+-	sim.fire = false
+-	sim.move = Vector2.ZERO
+-	sim.sprint = true
+-	sim.dash = false
+-	
+-	if enemies_in_range > 0:
+-		sim.fire = true
+-	
+-	var patrol_angle: float = sim.time * 1.0
+-	var patrol_pos: Vector2 = Vector2(cos(patrol_angle), sin(patrol_angle)) * 8.5
+-	var to_patrol: Vector2 = patrol_pos - sim.player_pos
+-	var wish: Vector2 = Vector2.ZERO
+-	
+-	if to_patrol.length() > 1.0:
+-		wish += to_patrol.normalized() * 0.7
+-	
+-	var primary_threat_pos: Vector2 = Vector2.ZERO
+-	var has_imminent := false
+-	
+-	for threat in imminent_threats:
+-		has_imminent = true
+-		wish += (threat.pos - sim.player_pos).normalized() * 1.0
+-		primary_threat_pos = threat.pos
+-	
+-	if (enemies_near_player >= 3 or has_imminent) and sim.dash_cd <= 0.0:
+-		sim.dash = true
+-		return
+-	
+-	wish = wish.limit_length(1.0)
+-	sim.move = wish
+-	
+-	if has_imminent:
+-		var to_threat: Vector2 = primary_threat_pos - sim.player_pos
+-		sim.yaw = atan2(-to_threat.x, -to_threat.y)
+-	else:
+-		var tangent: Vector2 = Vector2(-sin(patrol_angle), cos(patrol_angle))
+-		sim.yaw = atan2(-tangent.x, -tangent.y)
+\ No newline at end of file
++		var dist = player_pos.distance_to(e.pos)
++		if dist < nearest_dist:
++			nearest_dist = dist
++			nearest_enemy = e
++		if e.pos.length() <= 8.0:
++			harvester_threats.append(e)
++
++	if boss_active and boss.hp > 0.0:
++		var boss_dist = player_pos.distance_to(boss.pos)
++		if boss_dist < nearest_dist:
++			nearest_dist = boss_dist
++			nearest_enemy = boss
++
++	if nearest_enemy:
++		var to_enemy = nearest_enemy.pos - player_pos
++		target_yaw = atan2(-to_enemy.x, -to_enemy.y)
++
++		var harvester_threat = false
++		for ht in harvester_threats:
++			if ht.id == nearest_enemy.id:
++				harvester_threat = true
++				break
++
++		if harvester_threat or nearest_dist < 12.0:
++			target_pos = player_pos + to_enemy.normalized() * max(0.0, nearest_dist - 6.0)
++		else:
++			target_pos = player_pos
++
++		should_fire = true
++
++		if nearest_dist < 3.0 and dash_cd <= 0.0 and dash_invuln <= 0.0:
++			should_dash = true
++		elif hp < 30 and dash_cd <= 0.0 and dash_invuln <= 0.0:
++			should_dash = true
++
++	if harvester_threats.size() > 0 and nearest_enemy:
++		var worst_threat: Dictionary = null
++		var worst_dist = 9999.0
++		for ht in harvester_threats:
++			var d = ht.pos.length()
++			if d < worst_dist:
++				worst_dist = d
++				worst_threat = ht
++		if worst_threat and worst_dist < 5.0:
++			var to_threat = worst_threat.pos - player_pos
++			target_yaw = atan2(-to_threat.x, -to_threat.y)
++			target_pos = player_pos + to_threat.normalized() * max(0.0, player_pos.distance_to(worst_threat.pos) - 4.0)
++			should_fire = true
++
++	sim.move(target_pos)
++	sim.set_yaw(target_yaw)
++	if should_fire:
++		sim.fire()
++	if should_dash:
++		sim.dash()
++
++	if sim.perk_choices.size() > 0:
++		sim.choose_perk(0)
+\ No newline at end of file
+diff --git a/games/neues-spiel-shooter/scripts/main.gd b/games/neues-spiel-shooter/scripts/main.gd
+index 138e394..b604ec5 100644
+--- a/games/neues-spiel-shooter/scripts/main.gd
++++ b/games/neues-spiel-shooter/scripts/main.gd
+@@ -1,1012 +1,633 @@
+ extends Node3D
+-## Darstellung: Sternenstaub-Jäger. Harvester schützen, 3 Level, Bosses, Touch-Steuerung.
+ 
+-const Sim = preload("res://scripts/sim.gd")
+-const Ui = preload("res://kit/ui.gd")
+-const Sfx = preload("res://kit/sfx.gd")
+-const Save = preload("res://kit/save.gd")
++const Models = preload("res://kit/models.gd")
+ const World = preload("res://kit/world.gd")
+ const Level = preload("res://kit/level.gd")
+ const Rig = preload("res://kit/rig.gd")
+-const Actors = preload("res://kit/actors.gd")
+-const Models = preload("res://kit/models.gd")
+-const Hud = preload("res://kit/hud.gd")
+-const Minimap = preload("res://scripts/minimap.gd")
+ const Input3D = preload("res://kit/input3d.gd")
+-const Perks = preload("res://kit/perks.gd")
++const Hud = preload("res://kit/hud.gd")
++const Minimap = preload("res://kit/minimap.gd")
++const Actors = preload("res://kit/actors.gd")
+ const Fx3d = preload("res://kit/fx3d.gd")
++const Sfx = preload("res://kit/sfx.gd")
++const Save = preload("res://kit/save.gd")
++const Ui = preload("res://kit/ui.gd")
++const Perks = preload("res://kit/perks.gd")
++const Spawner = preload("res://kit/spawner.gd")
++const Nav = preload("res://kit/nav.gd")
++const Collide = preload("res://kit/collide.gd")
+ 
+-var config: Dictionary
+-var sim: Sim
+-var menu: Control
+-var perk_menu: Control
++var sim
+ var rig
+-var hud
+ var input
++var hud
+ var minimap
+-var enemy_nodes := {}
+-var projectile_nodes := {}
+-var look_yaw := 0.0
+-var look_pitch := 0.0
+-var autoplay := false
+-var _clock := 0.0
+-var _moving := false
+-var _harvester_node: Node3D
+-var _harvester_core: Node3D
+-var _harvester_beam: Node3D
+-var _dash_button: TextureButton
+-var _dash_cd_progress: float = 0.0
+-var _hint_timer: float = 0.0
+-var _hint_labels := ["Schütze den Harvester!", "Tippe links: Bewegen", "Tippe rechts unten: Dash (unverwundbar)"]
+-var _harvester_low_warn: float = 0.0
+-var _boss_bar_id := ""
+-var _level_transitioning := false
+-var _transition_timer: float = 0.0
+-var _hardcore_border: Control
+-var _hardcore_mode := false
++var player_node: Node3D
++var weapon_node: Node3D
++var harvester_node: Node3D
++var harvester_core: Node3D
++var enemy_nodes: Dictionary = {}
++var projectile_nodes: Dictionary = {}
++var world_root: Node3D
++var level_root: Node3D
++var effects_root: Node3D
++var boss_bar_id: String = ""
++var boss_bar_visible: bool = false
++var hint_timer: float = 0.0
++var harvester_low_timer: float = 0.0
++var _clock: float = 0.0
++var _bot_mode: bool = false
++var _paused: bool = false
++var _in_menu: bool = false
++var _perk_menu_open: bool = false
++var _level_transition: bool = false
++var _combo_count: int = 0
++var _combo_timer: float = 0.0
++var _last_kill_time: float = 0.0
++var _hardcore: bool = false
++var _minimap_walls: Array = []
+ 
+ func _ready() -> void:
+-	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
+-	_build_world(0)
+-	Level.build(self, config["levels"][0])
+-	_scatter_props(config["levels"][0])
++	_setup_scene()
++	_show_start_menu()
++
++func _setup_scene() -> void:
++	world_root = Node3D.new()
++	world_root.name = "WorldRoot"
++	add_child(world_root)
++
++	level_root = Node3D.new()
++	level_root.name = "LevelRoot"
++	add_child(level_root)
++
++	effects_root = Node3D.new()
++	effects_root.name = "EffectsRoot"
++	add_child(effects_root)
++
+ 	rig = Rig.new()
+ 	add_child(rig)
+-	rig.set_hero(Models.make("plattformer/character", 1.7))
+-	rig.set_viewmodel(Models.make("shooter/blaster", 0.32))
+-	rig.third_person = true
+-	
+-	_create_harvester()
+-	
++
++	input = Input3D.new(self, ["fire", "jump", "cam"], [KEY_SPACE], [])
++
+ 	hud = Hud.new()
+ 	add_child(hud)
+-	hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
+-	hud.add_bar("shield", Rect2(24, 54, 320, 18), Color("#4dd0e1"))
+-	hud.add_bar("harvester", Rect2(340, 24, 600, 32), Color("#ffd600"))
+-	hud.add_text("kills", Vector2(840, 24), 28)
+-	hud.add_text("wave", Vector2(840, 60), 24)
+-	hud.add_text("level", Vector2(840, 90), 20)
+-	hud.add_text("combo", Vector2(1080, 24), 24)
+-	hud.set_text("combo", "")
+-	hud.add_pause(_pause)
+-	hud.crosshair(true)
+-	
+-	_create_hardcore_border()
+-	
+-	minimap = Minimap.new(float(config["levels"][0]["arena_half"]))
+-	hud.add_child(minimap)
+-	minimap.set_position(Vector2(1080, 540))
+-	minimap.set_size(Vector2(180, 180))
+-	
+-	var touch_buttons := ["fire", "jump", "cam"]
+-	input = Input3D.new(hud, touch_buttons, [KEY_SPACE], [])
+-	
+-	_create_dash_button()
+-	
+-	sim = Sim.new(config)
+-	_show_start()
+-
+-func _create_harvester() -> void:
+-	_harvester_node = Node3D.new()
+-	add_child(_harvester_node)
+-	
+-	var core_model := Models.make("custom/harvester", 6.0)
+-	_harvester_core = core_model
+-	_harvester_node.add_child(_harvester_core)
+-	
+-	var beam = MeshInstance3D.new()
+-	var cyl = CylinderMesh.new()
+-	cyl.top_radius = 0.08
+-	cyl.bottom_radius = 0.08
+-	cyl.height = 50.0
+-	beam.mesh = cyl
+-	var mat = StandardMaterial3D.new()
+-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+-	mat.albedo_color = Color("#ffd600")
+-	mat.emission_enabled = true
+-	mat.emission = Color("#ffd600")
+-	mat.emission_energy_multiplier = 0.8
+-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+-	mat.albedo_color.a = 0.4
+-	beam.material_override = mat
+-	_harvester_beam = beam
+-	_harvester_node.add_child(_harvester_beam)
+-	
+-	_harvester_node.position = Vector3(0, 1.0, 0)
+-
+-func _scatter_props(level_cfg: Dictionary) -> void:
+-	var rng := RandomNumberGenerator.new()
+-	rng.seed = 7
+-	var half: float = float(level_cfg["arena_half"])
+-	var world_tag: String = level_cfg["world"]
+-	
+-	if world_tag == "tag":
+-		for i in 50:
+-			var node := Models.make("shooter/grass", 0.4)
+-			node.position = Vector3(rng.randf_range(-half, half), 0.0, rng.randf_range(-half, half))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			add_child(node)
+-		for i in 12:
+-			var side := 1.0 if i % 2 == 0 else -1.0
+-			var node := Models.make("shooter/cloud", 10.0)
+-			node.position = Vector3(rng.randf_range(-50, 50), rng.randf_range(30, 40), side * rng.randf_range(40, 70))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			add_child(node)
+-	elif world_tag == "abend":
+-		for i in 30:
+-			var node := Models.make("shooter/grass", 0.4)
+-			node.position = Vector3(rng.randf_range(-half, half), 0.0, rng.randf_range(-half, half))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			add_child(node)
+-		for i in 15:
+-			var node := Models.make("stadt/grass-trees", rng.randf_range(2.0, 3.5))
+-			node.position = Vector3(rng.randf_range(-half + 2, half - 2), 0.0, rng.randf_range(-half + 2, half - 2))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			add_child(node)
+-		for i in 10:
+-			var node := Models.make("shooter/cloud", 8.0)
+-			node.position = Vector3(rng.randf_range(-50, 50), rng.randf_range(25, 35), rng.randf_range(-60, 60))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			add_child(node)
+-		for i in 20:
+-			var node := Models.make("shooter/wall-low", rng.randf_range(1.5, 3.0))
+-			node.position = Vector3(rng.randf_range(-half + 3, half - 3), 0.0, rng.randf_range(-half + 3, half - 3))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			Models.tint(node, Color("#cc88ff"))
+-			add_child(node)
+-		for i in 15:
+-			var node := Models.make("plattformer/brick", rng.randf_range(0.8, 1.5))
+-			node.position = Vector3(rng.randf_range(-half + 2, half - 2), 0.0, rng.randf_range(-half + 2, half - 2))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			Models.tint(node, Color("#ffaa66"))
+-			add_child(node)
+-	elif world_tag == "nebel":
+-		for i in 20:
+-			var node := Models.make("shooter/grass", 0.3)
+-			node.position = Vector3(rng.randf_range(-half, half), 0.0, rng.randf_range(-half, half))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			add_child(node)
+-		for i in 20:
+-			var node := Models.make("plattformer/cloud", rng.randf_range(1.0, 2.0))
+-			node.position = Vector3(rng.randf_range(-half, half), rng.randf_range(0.5, 3.0), rng.randf_range(-half, half))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			add_child(node)
+-		for i in 30:
+-			var node := Models.make("plattformer/cloud", rng.randf_range(0.3, 0.6))
+-			node.position = Vector3(rng.randf_range(-half, half), rng.randf_range(0.1, 0.8), rng.randf_range(-half, half))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			Models.tint(node, Color("#4b0082"))
+-			add_child(node)
+-		for i in 15:
+-			var node := Models.make("shooter/wall-low", rng.randf_range(1.0, 2.0))
+-			node.position = Vector3(rng.randf_range(-half + 3, half - 3), 0.0, rng.randf_range(-half + 3, half - 3))
+-			node.rotation_degrees.y = rng.randf_range(0, 360)
+-			Models.tint(node, Color("#9b6bff"))
+-			add_child(node)
+-
+-func _create_dash_button() -> void:
+-	_dash_button = TextureButton.new()
+-	_dash_button.custom_minimum_size = Vector2(120, 120)
+-	_dash_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+-	var img := Image.create(120, 120, false, Image.FORMAT_RGB8)
+-	img.fill(Color(0, 0, 0))
+-	for x in range(120):
+-		for y in range(120):
+-			var center := Vector2(60, 60)
+-			var dist := Vector2(x, y).distance_to(center)
+-			if dist < 55:
+-				img.set_pixel(x, y, Color("#4dd0e1") if dist > 45 else Color("#80deea"))
+-	_dash_button.texture_normal = ImageTexture.create_from_image(img)
+-	_dash_button.anchor_right = 1.0
+-	_dash_button.anchor_bottom = 1.0
+-	_dash_button.offset_right = -20
+-	_dash_button.offset_bottom = -20
+-	_dash_button.add_theme_constant_override("focus_mode", Control.FOCUS_NONE)
+-	hud.add_child(_dash_button)
+-	_dash_button.pressed.connect(_on_dash_pressed)
+-
+-func _create_hardcore_border() -> void:
+-	_hardcore_border = ColorRect.new()
+-	_hardcore_border.color = Color(1, 0.2, 0.2, 0.0)
+-	_hardcore_border.set_anchors_preset(Control.PRESET_FULL_RECT)
+-	_hardcore_border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+-	_hardcore_border.z_index = -1
+-	hud.add_child(_hardcore_border)
+-
+-func _set_hardcore_border(enabled: bool) -> void:
+-	_hardcore_mode = enabled
+-	if _hardcore_border:
+-		var target_alpha: float = 0.3 if enabled else 0.0
+-		_hardcore_border.color = Color(1, 0.2, 0.2, target_alpha)
+-
+-func _update_harvester_hardcore_tint() -> void:
+-	if _hardcore_mode and sim.harvester_hp / sim.harvester_max_hp >= 0.2:
+-		Models.tint(_harvester_core, Color("#ff3333"))
+ 
+-func _on_dash_pressed() -> void:
+-	if not sim.perk_choices.is_empty():
+-		return
+-	sim.dash = true
+-
+-func _show_start() -> void:
+-	input.capture(false)
+-	_hide_game_ui()
+-	var lines: Array = [
+-		"Sternenstaub-Jäger",
+-		"Schütze den Harvester in der Mitte",
+-		"Links tippen: Bewegen  |  Rechts: Auto Feuer  |  Unten rechts: Dash",
+-		"Nach jeder Welle: Upgrade wählen"
++	minimap = Minimap.new(180)
++	add_child(minimap)
++
++	_setup_hud()
++	_setup_dash_button()
++
++func _setup_hud() -> void:
++	hud.add_bar("hp", Rect2(20, 20, 200, 20), Color("#4caf50"))
++	hud.add_bar("shield", Rect2(20, 45, 200, 12), Color("#4dd0e1"))
++	hud.set_bar("shield", 0.0)
++	hud.add_bar("harvester", Rect2(340, 10, 600, 28), Color("#ffd600"))
++	hud.add_text("wave", Vector2(1100, 20), 24)
++	hud.add_text("kills", Vector2(1100, 50), 20)
++	hud.add_text("combo", Vector2(1000, 600), 28)
++	hud.add_hint("", 668)
++	hud.add_pause(Callable(self, "_on_pause_pressed"))
++
++func _setup_dash_button() -> void:
++	var btn = Ui.button(self, "DASH", Rect2(1080, 580, 120, 120), "blue")
++	btn.name = "dash_btn"
++	btn.theme_type_variation = "DashButton"
++
++func _show_start_menu() -> void:
++	_in_menu = true
++	var best_normal = Save.read("best_normal", 0)
++	var best_hardcore = Save.read("best_hardcore", 0)
++	var hardcore_unlocked = Save.read("hardcore_unlocked", false)
++	var lines = [
++		"Bestwert (Normal): " + str(best_normal),
++		"Bestwert (Hardcore): " + str(best_hardcore) if hardcore_unlocked else "Hardcore: Gesperrt"
++	]
++	var btns = [
++		{"text": "Start (Normal)", "callback": Callable(self, "_start_game").bind(false)},
+ 	]
+-	menu = Ui.info_screen(self, "Sternenstaub-Jäger", lines, "Start", _start)
+-	var best_normal: int = Save.read("best_normal", 0)
+-	var best_hardcore: int = Save.read("best_hardcore", 0)
+-	var hardcore_unlocked: bool = Save.read("hardcore_unlocked", false)
+-	
+-	var score_panel := PanelContainer.new()
+-	score_panel.add_theme_constant_override("margin_top", 8)
+-	score_panel.add_theme_constant_override("margin_bottom", 8)
+-	score_panel.add_theme_constant_override("margin_left", 16)
+-	score_panel.add_theme_constant_override("margin_right", 16)
+-	var panel_bg := StyleBoxFlat.new()
+-	panel_bg.bg_color = Color(0, 0, 0, 0.6)
+-	panel_bg.corner_radius_top_left = 8
+-	panel_bg.corner_radius_top_right = 8
+-	panel_bg.corner_radius_bottom_left = 8
+-	panel_bg.corner_radius_bottom_right = 8
+-	score_panel.add_theme_stylebox_override("panel", panel_bg)
+-	menu.add_child(score_panel)
+-	
+-	var score_vbox := VBoxContainer.new()
+-	score_vbox.add_theme_constant_override("separation", 4)
+-	score_panel.add_child(score_vbox)
+-	
+-	var normal_label := Label.new()
+-	normal_label.text = "Bestwert Normal: %d" % best_normal
+-	normal_label.add_theme_font_size_override("font_size", 24)
+-	normal_label.add_theme_color_override("font_color", Color("#ffd600"))
+-	normal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-	score_vbox.add_child(normal_label)
+-	
+ 	if hardcore_unlocked:
+-		var hardcore_label := Label.new()
+-		hardcore_label.text = "Bestwert Hardcore: %d" % best_hardcore
+-		hardcore_label.add_theme_font_size_override("font_size", 24)
+-		hardcore_label.add_theme_color_override("font_color", Color("#ff6bcc"))
+-		hardcore_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		score_vbox.add_child(hardcore_label)
+-		Ui.menu_button(menu, "Hardcore", "yellow").pressed.connect(func(): _start_hardcore())
+-	
+-	var badge := Label.new()
+-	badge.text = "HARDCORE"
+-	badge.add_theme_font_size_override("font_size", 20)
+-	badge.add_theme_color_override("font_color", Color("#ff3333"))
+-	badge.add_theme_color_override("font_outline_color", Color.BLACK)
+-	badge.add_theme_constant_override("outline_size", 3)
+-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+-	badge.custom_minimum_size = Vector2(120, 36)
+-	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+-	badge.offset_right = -40
+-	badge.offset_top = 20
+-	var badge_bg := StyleBoxFlat.new()
+-	badge_bg.bg_color = Color(1, 0.1, 0.1, 0.8)
+-	badge_bg.corner_radius_top_left = 6
+-	badge_bg.corner_radius_top_right = 6
+-	badge_bg.corner_radius_bottom_left = 6
+-	badge_bg.corner_radius_bottom_right = 6
+-	badge.add_theme_stylebox_override("normal", badge_bg)
+-	menu.add_child(badge)
+-	badge.visible = config.get("hardcore", false)
+-
+-func _start_hardcore() -> void:
+-	config["hardcore"] = true
+-	_start()
+-
+-func _start() -> void:
+-	_close_menu()
+-	config["hardcore"] = config.get("hardcore", false)
+-	_set_hardcore_border(config["hardcore"])
+-	sim = Sim.new(config)
+-	for node in enemy_nodes.values():
+-		node.queue_free()
++		btns.append({"text": "Start (Hardcore)", "callback": Callable(self, "_start_game").bind(true)})
++	Ui.info_screen(self, "Sternenstaub-Jäger", lines, "Start", Callable(self, "_on_start_menu_close"))
++
++func _on_start_menu_close() -> void:
++	_in_menu = false
++
++func _start_game(hardcore: bool) -> void:
++	_hardcore = hardcore
++	_in_menu = false
++	_combo_count = 0
++	_combo_timer = 0.0
++	_last_kill_time = 0.0
++	var seed = randi()
++	if _hardcore:
++		seed ^= 0xDEADBEEF
++	var cfg = load("res://data/balance.json").duplicate(true)
++	cfg.seed = seed
++	cfg.hardcore = _hardcore
++	var SimClass = load("res://scripts/sim.gd")
++	var BotClass = load("res://scripts/bot.gd")
++	sim = SimClass.new(cfg)
++	_rebuild_level()
++	hint_timer = 0.0
++	harvester_low_timer = 0.0
++	_rig_update(0.0)
++
++func _rebuild_level() -> void:
++	for c in level_root.get_children():
++		c.queue_free()
++	for c in effects_root.get_children():
++		c.queue_free()
+ 	enemy_nodes.clear()
+-	for node in projectile_nodes.values():
+-		node.queue_free()
+ 	projectile_nodes.clear()
+-	look_yaw = 0.0
+-	look_pitch = 0.0
+-	_hint_timer = 0.0
+-	_harvester_low_warn = 0.0
+-	_level_transitioning = false
+-	_rebuild_level(0)
+-	hud.toast("Los!")
+-	_update_harvester_hardcore_tint()
+-
+-func _rebuild_level(level_idx: int) -> void:
+-	var level_cfg: Dictionary = config["levels"][level_idx]
+-	_build_world(level_idx)
+-	Level.build(self, level_cfg)
+-	_scatter_props(level_cfg)
+-	minimap.half = float(level_cfg["arena_half"])
+-
+-func _build_world(level_idx: int) -> void:
+-	var level_cfg: Dictionary = config["levels"][level_idx]
+-	var world_tag: String = level_cfg["world"]
+-	match world_tag:
+-		"tag":
+-			World.build(self, "tag", {"sun_energy": 1.3, "ambient": 0.4, "fog_density": 0.0})
+-		"abend":
+-			World.build(self, "abend", {"sun_energy": 0.9, "ambient": 0.3, "fog_density": 0.05, "sun_color": "#ffaa66"})
+-		"nebel":
+-			World.build(self, "nebel", {"sun_energy": 0.4, "ambient": 0.15, "fog_density": 0.15, "fog_color": "#222244"})
+-		_:
+-			World.build(self, world_tag)
+-
+-func _show_end(title: String) -> void:
+-	input.capture(false)
+-	_hide_game_ui()
+-	menu = Ui.screen(self, title)
+-	var stats_lines: Array = [
+-		"Zeit: %02d:%02d" % [int(sim.time) / 60, int(sim.time) % 60],
+-		"Abschüsse: %d" % sim.score,
+-		"Harvester HP: %d%%" % int(sim.harvester_hp / sim.harvester_max_hp * 100),
+-		"Level: %d / 3" % [sim.level + 1]
+-	]
+-	for line in stats_lines:
+-		Ui.label(menu, line, Vector2.ZERO, 24)
+-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
+-	Ui.menu_button(menu, "Hauptmenü", "blue").pressed.connect(_show_start)
+-	if sim.status == "won" and not config.get("hardcore", false):
+-		Save.store("hardcore_unlocked", true)
+-	if sim.status == "lost":
+-		World.build(self, "tag", {"sun_energy": 1.0, "ambient": 0.5})
+-	if config.get("hardcore", false):
+-		var badge := Label.new()
+-		badge.text = "HARDCORE"
+-		badge.add_theme_font_size_override("font_size", 20)
+-		badge.add_theme_color_override("font_color", Color("#ff3333"))
+-		badge.add_theme_color_override("font_outline_color", Color.BLACK)
+-		badge.add_theme_constant_override("outline_size", 3)
+-		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+-		badge.custom_minimum_size = Vector2(120, 36)
+-		badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+-		badge.offset_right = -40
+-		badge.offset_top = 20
+-		var badge_bg := StyleBoxFlat.new()
+-		badge_bg.bg_color = Color(1, 0.1, 0.1, 0.8)
+-		badge_bg.corner_radius_top_left = 6
+-		badge_bg.corner_radius_top_right = 6
+-		badge_bg.corner_radius_bottom_left = 6
+-		badge_bg.corner_radius_bottom_right = 6
+-		badge.add_theme_stylebox_override("normal", badge_bg)
+-		menu.add_child(badge)
+-
+-func _pause() -> void:
+-	if menu != null or perk_menu != null:
+-		return
+-	input.capture(false)
+-	_hide_game_ui()
+-	menu = Ui.screen(self, "Pause")
+-	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
+-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
+-	var sound_text := "Ton: Ein" if not Sfx.muted else "Ton: Aus"
+-	var sound_btn := Ui.menu_button(menu, sound_text, "grey")
+-	sound_btn.pressed.connect(func():
+-		Sfx.muted = not Sfx.muted
+-		sound_btn.text = "Ton: Ein" if not Sfx.muted else "Ton: Aus")
+-
+-func _close_menu() -> void:
+-	if menu != null:
+-		menu.get_meta("screen").queue_free()
+-		menu = null
+-	_show_game_ui()
+-	input.capture(true)
+-
+-func _hide_game_ui() -> void:
+-	if hud:
+-		hud.visible = false
+-	if _dash_button:
+-		_dash_button.visible = false
+-
+-func _show_game_ui() -> void:
+-	if hud:
+-		hud.visible = true
+-	if _dash_button:
+-		_dash_button.visible = true
+-
+-func _unhandled_input(event: InputEvent) -> void:
+-	if menu == null and perk_menu == null:
+-		input.event(event)
++
++	var lvl = sim.cfg.levels[sim.level]
++	World.build(self, lvl.world, {"sun_energy": 1.3, "ambient": 0.4, "fog": 0.0} if lvl.world == "tag" else
++		{"sun_energy": 0.9, "ambient": 0.3, "fog": 0.05, "sun_color": Color("#ffaa66")} if lvl.world == "abend" else
++		{"sun_energy": 0.4, "ambient": 0.15, "fog": 0.15, "fog_color": Color("#222244")})
++	Level.build(self, lvl)
++	_build_harvester()
++	_build_player()
++	_update_minimap_static()
++
++func _build_harvester() -> void:
++	harvester_node = Node3D.new()
++	harvester_node.name = "Harvester"
++	harvester_node.position = Vector3(0, 0, 0)
++	level_root.add_child(harvester_node)
++
++	var model = Models.make("custom/harvester", 4.0)
++	if model:
++		harvester_node.add_child(model)
++	else:
++		var base = Models.make("shooter/platform-large-grass", 2.0)
++		if base:
++			Models.tint(base, Color("#ffd600"))
++			harvester_node.add_child(base)
++
++	harvester_core = Node3D.new()
++	harvester_core.name = "Core"
++	harvester_core.position = Vector3(0, 2.0, 0)
++	harvester_node.add_child(harvester_core)
++	var core_model = Models.make("custom/energieschild", 3.0)
++	if core_model:
++		Models.tint(core_model, Color("#ffd600"))
++		core_model.material_override = core_model.material_override.duplicate() if core_model.material_override else StandardMaterial3D.new()
++		core_model.material_override.emission = Color("#ffd600")
++		core_model.material_override.emission_energy_multiplier = 2.0
++		harvester_core.add_child(core_model)
++
++	_fire_harvester_beam()
++
++func _fire_harvester_beam() -> void:
++	Fx3d.tracer(effects_root, Vector3(0, 0, 0), Vector3(0, 100, 0), Color("#ffd600"))
++	Callable(self, "_fire_harvester_beam").call_deferred()
++
++func _build_player() -> void:
++	player_node = Node3D.new()
++	player_node.name = "Player"
++	player_node.position = Vector3(0, 0.5, 0)
++	level_root.add_child(player_node)
++
++	var body = Models.make("plattformer/character", 1.8)
++	if body:
++		Models.tint(body, Color("#4dd0e1"))
++		player_node.add_child(body)
++
++	weapon_node = Node3D.new()
++	weapon_node.name = "Weapon"
++	weapon_node.position = Vector3(0.3, 1.4, -0.5)
++	weapon_node.rotation_degrees = Vector3(0, 90, 0)
++	player_node.add_child(weapon_node)
++
++	var gun = Models.make("shooter/blaster", 0.45)
++	if gun:
++		weapon_node.add_child(gun)
++
++	rig.set_hero(player_node)
++	rig.set_viewmodel(weapon_node)
++
++func _rig_update(delta: float) -> void:
++	if sim:
++		rig.update(sim.player_pos, sim.yaw, delta, 0.5)
+ 
+ func _process(delta: float) -> void:
+-	var dt := minf(delta, 0.05)
+-	var running := menu == null and perk_menu == null and not _level_transitioning and sim != null
+-	if running:
+-		_clock += dt
+-		_hint_timer += dt
+-		_gather_input()
+-		sim.step(dt)
+-		_play_events()
+-		_handle_level_transition(dt)
+-		
+-		if not sim.perk_choices.is_empty() and not autoplay:
+-			input.capture(false)
+-			_hide_game_ui()
+-			perk_menu = _show_perk_menu(sim.perk_choices)
+-		
+-		if sim.status != "playing":
+-			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
+-			if sim.score > int(Save.read("best_normal", 0)) and not config.get("hardcore", false):
+-				Save.store("best_normal", sim.score)
+-			elif config.get("hardcore", false) and sim.score > int(Save.read("best_hardcore", 0)):
+-				Save.store("best_hardcore", sim.score)
+-			_show_end("Gewonnen!" if sim.status == "won" else "Verloren")
+-	
+-	if _level_transitioning:
+-		_transition_timer -= dt
+-		if _transition_timer <= 0.0:
+-			_level_transitioning = false
+-			_rebuild_level(sim.level)
+- 
+-	if input:
+-		input.end_frame()
+-	rig.pitch = look_pitch
+-	rig.update(sim.player_pos, sim.yaw, dt)
+-	Models.play(rig.hero(), "walk" if _moving else "idle")
+-	_sync_harvester(dt)
+-	_sync_enemies()
+-	_sync_projectiles()
+-	_update_hud()
+-
+-func _handle_level_transition(dt: float) -> void:
+-	if sim.level_transition_timer > 0.0 and not _level_transitioning:
+-		_level_transitioning = true
+-		_transition_timer = 2.0
+-		for node in enemy_nodes.values():
+-			node.queue_free()
+-		enemy_nodes.clear()
+-		for node in projectile_nodes.values():
+-			node.queue_free()
+-		projectile_nodes.clear()
+-		hud.toast("Level %d: %s" % [sim.level + 2, config["levels"][sim.level + 1]["name"]])
+-
+-func _gather_input() -> void:
+-	if autoplay:
+-		look_yaw = sim.yaw
++	_clock += delta
++	if _in_menu or _paused or _perk_menu_open:
+ 		return
+-	if input == null:
++
++	if not sim:
+ 		return
+-	input.poll()
+-	var look: Vector2 = input.take_look()
+-	look_yaw -= look.x
+-	look_pitch = clampf(look_pitch - look.y, -1.2, 1.2)
+-	if input.cam_pressed:
+-		rig.toggle()
++
++	_handle_input(delta)
++	sim.step(delta)
++	_rig_update(delta)
++	_sync_entities()
++	_play_events()
++	_update_hud(delta)
++	_update_minimap()
++	_update_harvester(delta)
++	_update_combo(delta)
++
++	if sim.status != "playing":
++		_show_end_screen()
++
++func _handle_input(delta: float) -> void:
++	var move_dir = input.move
++	var look_dir = input.take_look()
++
++	if move_dir.length() > 0.1:
++		var target = sim.player_pos + move_dir * 20.0
++		var lvl = sim.cfg.levels[sim.level]
++		target.x = clamp(target.x, -lvl.arena_half, lvl.arena_half)
++		target.y = clamp(target.y, -lvl.arena_half, lvl.arena_half)
++		sim.move(target)
++
++	if look_dir.length() > 0.1:
++		sim.set_yaw(atan2(-look_dir.x, -look_dir.y))
++
++	if input.fire or input.jump_pressed:
++		sim.fire()
++
++	if input.jump:
++		sim.dash()
++
+ 	if input.pause_pressed:
+-		_pause()
+-	
+-	if input.move.length() > 0.1:
+-		var target_angle := atan2(-input.move.x, -input.move.y)
+-		sim.yaw = target_angle
+-	
+-	sim.move = input.move
+-	sim.sprint = input.sprint
+-	sim.fire = input.fire
+-	_moving = input.move.length() > 0.1
+-
+-func _show_perk_menu(choices: Array) -> Control:
+-	var screen := Ui.screen(self, "Wähle eine Verbesserung")
+-	var container := VBoxContainer.new()
+-	container.add_theme_constant_override("separation", 16)
+-	screen.add_child(container)
+-	container.anchors_preset = Control.PRESET_CENTER
+-	container.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+-	
+-	var perk_icons := {
+-		"plasma": "🔥",
+-		"rapid": "⚡",
+-		"afterburner": "🚀",
+-		"hull": "🛡️",
+-		"range": "🎯",
+-		"shield": "✨",
+-		"dash_charge": "⚡",
+-		"harvester_regen": "💛"
+-	}
+-	
+-	for perk: Dictionary in choices:
+-		var card := HBoxContainer.new()
+-		card.custom_minimum_size = Vector2(600, 64)
+-		card.add_theme_constant_override("separation", 12)
+-		
+-		var icon_label := Label.new()
+-		icon_label.text = perk_icons.get(perk["id"], "⬆")
+-		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+-		icon_label.custom_minimum_size = Vector2(64, 64)
+-		icon_label.add_theme_font_size_override("font_size", 32)
+-		card.add_child(icon_label)
+-		
+-		var info_vbox := VBoxContainer.new()
+-		info_vbox.add_theme_constant_override("separation", 2)
+-		
+-		var name_label := Label.new()
+-		name_label.text = perk["name"]
+-		name_label.add_theme_font_size_override("font_size", 22)
+-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+-		info_vbox.add_child(name_label)
+-		
+-		var desc_label := Label.new()
+-		desc_label.text = perk["text"]
+-		desc_label.add_theme_font_size_override("font_size", 16)
+-		desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+-		desc_label.add_theme_color_override("font_color", Color("#cccccc"))
+-		info_vbox.add_child(desc_label)
+-		
+-		card.add_child(info_vbox)
+-		
+-		var btn := Button.new()
+-		btn.text = "Wählen"
+-		btn.custom_minimum_size = Vector2(120, 48)
+-		btn.add_theme_font_size_override("font_size", 18)
+-		btn.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+-		btn.pressed.connect(Callable(self, "_on_perk_picked").bind(perk))
+-		card.add_child(btn)
+-		
+-		card.mouse_entered.connect(Callable(self, "_on_card_hover").bind(card, true))
+-		card.mouse_exited.connect(Callable(self, "_on_card_hover").bind(card, false))
+-		
+-		var tooltip_timer := Timer.new()
+-		tooltip_timer.wait_time = 0.5
+-		tooltip_timer.one_shot = true
+-		card.add_child(tooltip_timer)
+-		
+-		var tooltip_data := {
+-			"panel": null,
+-			"text": perk["text"],
+-			"screen": screen
+-		}
+-		card.set_meta("tooltip_data", tooltip_data)
+-		
+-		tooltip_timer.timeout.connect(Callable(self, "_show_perk_tooltip").bind(tooltip_data))
+-		
+-		card.gui_input.connect(Callable(self, "_on_perk_card_gui_input").bind(tooltip_timer, tooltip_data))
+-		
+-		container.add_child(card)
+-
+-	return screen
+-
+-func _on_perk_picked(perk: Dictionary) -> void:
+-	sim.choose_perk(sim.perk_choices.find(perk))
+-	perk_menu = null
+-	_show_game_ui()
+-	input.capture(true)
+-	hud.toast(String(perk["name"]))
+-	Sfx.play(self, "powerup")
+-
+-func _on_card_hover(card: HBoxContainer, entered: bool) -> void:
+-	card.modulate = Color("#ffffcc") if entered else Color("#ffffff")
+-
+-func _show_perk_tooltip(data: Dictionary) -> void:
+-	if data["panel"] == null:
+-		var panel := PanelContainer.new()
+-		panel.add_theme_constant_override("margin_top", 8)
+-		panel.add_theme_constant_override("margin_bottom", 8)
+-		panel.add_theme_constant_override("margin_left", 16)
+-		panel.add_theme_constant_override("margin_right", 16)
+-		var panel_bg := StyleBoxFlat.new()
+-		panel_bg.bg_color = Color(0, 0, 0, 0.85)
+-		panel_bg.corner_radius_top_left = 8
+-		panel_bg.corner_radius_top_right = 8
+-		panel_bg.corner_radius_bottom_left = 8
+-		panel_bg.corner_radius_bottom_right = 8
+-		panel.add_theme_stylebox_override("panel", panel_bg)
+-		var label := Label.new()
+-		label.text = data["text"]
+-		label.add_theme_font_size_override("font_size", 20)
+-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+-		label.custom_minimum_size = Vector2(400, 80)
+-		label.add_theme_color_override("font_color", Color("#ffffcc"))
+-		label.add_theme_color_override("font_outline_color", Color.BLACK)
+-		label.add_theme_constant_override("outline_size", 4)
+-		panel.add_child(label)
+-		panel.set_anchors_preset(Control.PRESET_CENTER)
+-		panel.position = Vector2(640, 300)
+-		data["screen"].add_child(panel)
+-		data["panel"] = panel
+-	data["panel"].visible = true
+-
+-func _hide_perk_tooltip(data: Dictionary) -> void:
+-	if data["panel"]:
+-		data["panel"].visible = false
+-
+-func _on_perk_card_gui_input(timer: Timer, data: Dictionary, event: InputEvent) -> void:
+-	if event is InputEventScreenTouch:
+-		if event.pressed:
+-			timer.start()
++		_on_pause_pressed()
++
++func _on_pause_pressed() -> void:
++	if _in_menu or _perk_menu_open:
++		return
++	_paused = not _paused
++	if _paused:
++		var column = Ui.screen(self, "Pause")
++		Ui.menu_button(column, "Weiter", "blue").pressed.connect(Callable(self, "_resume"))
++		Ui.menu_button(column, "Neu starten", "blue").pressed.connect(Callable(self, "_restart"))
++		Ui.menu_button(column, "Ton: " + ("Ein" if not Sfx.muted else "Aus"), "blue").pressed.connect(Callable(self, "_toggle_mute"))
++	else:
++		Ui.screen(self, "").queue_free()
++
++func _resume() -> void:
++	_paused = false
++	Ui.screen(self, "").queue_free()
++
++func _restart() -> void:
++	_paused = false
++	_start_game(_hardcore)
++
++func _toggle_mute() -> void:
++	Sfx.muted = not Sfx.muted
++	_on_pause_pressed()
++
++func _on_dash_pressed() -> void:
++	if _in_menu or _paused or _perk_menu_open:
++		return
++	sim.dash()
++
++func _sync_entities() -> void:
++	if not sim:
++		return
++
++	player_node.position = Vector3(sim.player_pos.x, 0.5, sim.player_pos.y)
++	player_node.rotation_degrees.y = rad_to_deg(sim.yaw)
++
++	for e in sim.enemies:
++		if e.hp <= 0:
++			continue
++		var id = e.id
++		if not enemy_nodes.has(id):
++			enemy_nodes[id] = _make_enemy(e)
++		var node = enemy_nodes[id]
++		node.position = Vector3(e.pos.x, e.type.height * 0.5, e.pos.y)
++		if e.type.get("fly", 0.0) > 0.0:
++			node.position.y = e.type.fly
++		if e.get("stealth_active", false):
++			var c = Color(e.type.color)
++			c.a = e.type.stealth_alpha
++			Models.tint(node, c)
+ 		else:
+-			timer.stop()
+-			_hide_perk_tooltip(data)
+-	elif event is InputEventMouseButton:
+-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+-			timer.start()
+-		elif event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+-			timer.stop()
+-			_hide_perk_tooltip(data)
++			Models.tint(node, Color(e.type.color))
++		if e.type.get("shield_front", false):
++			_update_shield_visual(node, e)
++
++	if sim.boss_active and sim.boss.hp > 0.0:
++		var id = sim.boss.id
++		if not enemy_nodes.has(id):
++			enemy_nodes[id] = _make_boss(sim.boss)
++		var node = enemy_nodes[id]
++		node.position = Vector3(sim.boss.pos.x, sim.boss.type.height * 0.5, sim.boss.pos.y)
++
++	var alive_ids = []
++	for e in sim.enemies:
++		if e.hp > 0:
++			alive_ids.append(e.id)
++	if sim.boss_active and sim.boss.hp > 0.0:
++		alive_ids.append(sim.boss.id)
++
++	for id in enemy_nodes.keys():
++		if id not in alive_ids:
++			enemy_nodes[id].queue_free()
++			enemy_nodes.erase(id)
++
++	for p in sim.projectiles:
++		var id = p.id
++		if not projectile_nodes.has(id):
++			projectile_nodes[id] = _make_projectile(p)
++		var node = projectile_nodes[id]
++		node.position = Vector3(p.pos.x, 1.0, p.pos.y)
++
++	var alive_proj_ids = []
++	for p in sim.projectiles:
++		alive_proj_ids.append(p.id)
++	for id in projectile_nodes.keys():
++		if id not in alive_proj_ids:
++			projectile_nodes[id].queue_free()
++			projectile_nodes.erase(id)
++
++func _make_enemy(e: Dictionary) -> Node3D:
++	var node = Node3D.new()
++	node.name = "Enemy_%d" % e.id
++	level_root.add_child(node)
++
++	var etype = e.type
++	var model_path = etype.get("model", "shooter/enemy-flying")
++	var height = etype.height
++	var model = Models.make(model_path, height)
++	if model:
++		node.add_child(model)
++		Models.tint(model, Color(etype.color))
++	else:
++		var fallback = Models.make("shooter/enemy-flying", height)
++		if fallback:
++			Models.tint(fallback, Color(etype.color))
++			node.add_child(fallback)
++
++	if etype.get("shield_front", false):
++		var shield = Models.make("shooter/wall-low", 1.2)
++		if shield:
++			shield.position = Vector3(0, 0.6, -etype.radius * 1.2)
++			shield.scale = Vector3(etype.radius * 2.5, 1.5, 0.1)
++			var mat = StandardMaterial3D.new()
++			mat.albedo_color = Color("#4dd0e1")
++			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
++			mat.alpha = 0.4
++			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
++			shield.material_override = mat
++			node.add_child(shield)
++			node.set("shield_mesh", shield)
++
++	return node
++
++func _make_boss(boss: Dictionary) -> Node3D:
++	var node = Node3D.new()
++	node.name = "Boss_%d" % boss.id
++	level_root.add_child(node)
++
++	var model = Models.make(boss.type.model, boss.type.height)
++	if model:
++		node.add_child(model)
++		Models.tint(model, Color(boss.type.color))
++	else:
++		var fallback = Models.make("shooter/enemy-flying", boss.type.height)
++		if fallback:
++			Models.tint(fallback, Color(boss.type.color))
++			node.add_child(fallback)
++
++	return node
++
++func _make_projectile(p: Dictionary) -> Node3D:
++	var node = Node3D.new()
++	node.name = "Projectile_%d" % p.id
++	effects_root.add_child(node)
++	Fx3d.tracer(effects_root, Vector3(p.pos.x, 1.0, p.pos.y), Vector3(p.pos.x, 1.0, p.pos.y), Color("#ffaa00"))
++	return node
++
++func _update_shield_visual(node: Node3D, e: Dictionary) -> void:
++	var shield = node.get("shield_mesh")
++	if shield:
++		shield.visible = not e.get("stealth_active", false)
++
++func _update_harvester(delta: float) -> void:
++	if not harvester_node:
++		return
++	harvester_core.rotation_degrees.y += 45.0 * delta
++	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
++		harvester_low_timer += delta
++		if harvester_low_timer >= 2.0:
++			harvester_low_timer = 0.0
++			Sfx.play(self, "enemy_attack", -6.0)
++			Sfx.play(self, "hit", -6.0)
++			Fx3d.ring(effects_root, Vector3(0, 2, 0), Color("#ff3333"), 5.0)
++			hud.hurt()
+ 
+ func _play_events() -> void:
+-	for e: Dictionary in sim.events:
+-		match e["t"]:
++	if not sim:
++		return
++	for ev in sim.events:
++		match ev.t:
+ 			"shot":
+-				var fwd := Vector3(sim.forward().x, 0, sim.forward().y)
+-				var from := Vector3(sim.player_pos.x, 1.3, sim.player_pos.y) + fwd * 0.9
+-				var target: Vector2 = e["to"]
+-				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y), Color("#ffd600"))
+-				rig.kick()
++				Fx3d.tracer(effects_root, Vector3(ev.from.x, 1.0, ev.from.y), Vector3(ev.to.x, 1.0, ev.to.y), Color("#ffaa00"))
++				rig.kick(0.02)
+ 				Sfx.play(self, "blaster", -8.0)
+ 			"hit":
+-				var pos: Vector2 = e["pos"]
+-				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 10)
+-				var text_color: Color = Color("#ffe14d")
+-				if e.get("crit", false):
+-					text_color = Color("#ffaa00")
+-				elif e.get("shielded", false):
+-					text_color = Color("#4dd0e1")
+-				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), text_color)
++				var hit_color = Color("#ffe14d") if not ev.crit else Color("#ffaa00") if not ev.shielded else Color("#4dd0e1")
++				Fx3d.burst(effects_root, Vector3(ev.pos.x, 1.0, ev.pos.y), hit_color, 8)
++				Actors.flash(enemy_nodes.get(ev.id))
++				Fx3d.float_text(effects_root, Vector3(ev.pos.x, 1.5, ev.pos.y), str(ev.dmg), hit_color)
+ 				hud.hit_marker()
+ 				Sfx.play(self, "enemy_hurt", -6.0)
+-				if enemy_nodes.has(e["id"]):
+-					Actors.flash(enemy_nodes[e["id"]])
++				Sfx.play(self, "hit", -10.0)
+ 			"kill":
+-				var pos: Vector2 = e["pos"]
+-				Fx3d.explosion(self, Vector3(pos.x, 1.0, pos.y), Color("#ff6a4d"))
+-				Sfx.play(self, "enemy_destroy")
+-				if enemy_nodes.has(e["id"]):
+-					enemy_nodes[e["id"]].queue_free()
+-					enemy_nodes.erase(e["id"])
++				Fx3d.explosion(effects_root, Vector3(ev.pos.x, 1.0, ev.pos.y), Color("#ff8800"))
++				rig.shake(0.1)
++				Sfx.play(self, "enemy_destroy", -6.0)
++				Sfx.play(self, "break", -6.0)
++				_combo_count += 1
++				_combo_timer = 1.5
++				_last_kill_time = _clock
++				if _combo_count >= 3:
++					Sfx.play(self, "plat_coin", -6.0)
+ 			"hurt":
+ 				hud.hurt()
+ 				rig.shake(0.05)
+-				Sfx.play(self, "drop")
++				Sfx.play(self, "drop", -4.0)
+ 			"shield_hit":
+-				Fx3d.ring(self, Vector3(e["pos"].x, 1.5, e["pos"].y), Color("#4dd0e1"), 2.0)
++				Fx3d.ring(effects_root, Vector3(sim.player_pos.x, 1.0, sim.player_pos.y), Color("#4dd0e1"), 2.0)
+ 				Sfx.play(self, "powerup", -8.0)
+ 			"dash":
+-				Fx3d.burst(self, Vector3(e["pos"].x, 0.5, e["pos"].y), Color("#4dd0e1"), 15)
++				Fx3d.burst(effects_root, Vector3(ev.from.x, 0.5, ev.from.y), Color("#4dd0e1"), 12)
++				Fx3d.burst(effects_root, Vector3(ev.to.x, 0.5, ev.to.y), Color("#4dd0e1"), 12)
+ 				Sfx.play(self, "jump_a", -4.0)
+ 			"wave":
+-				Fx3d.ring(self, Vector3(0, 0.5, 0), Color("#ffd600"), 10.0)
+-				rig.kick()
+-				hud.toast("Welle %d!" % e["n"], 3.0)
+-				Sfx.play(self, "powerup")
++				hud.toast("Welle " + str(ev.wave) + "!", 3.0)
++				Fx3d.ring(effects_root, Vector3(0, 1, 0), Color("#ffd600"), 10.0)
++				rig.kick(0.1)
++				Sfx.play(self, "confirm", -6.0)
++			"level_complete":
++				Fx3d.ring(effects_root, Vector3(0, 1, 0), Color("#ffd600"), 15.0)
++				rig.shake(0.15)
++				hud.toast("Level " + str(ev.level) + " gemeistert!", 4.0)
++				Sfx.play(self, "confirm", 0.0)
++				Sfx.play(self, "powerup", -3.0)
+ 			"perk":
+-				Sfx.play(self, "powerup")
++				hud.toast("Perk: " + ev.name, 2.0)
++				Sfx.play(self, "powerup", -6.0)
+ 			"boss_spawn":
++				boss_bar_visible = true
++				boss_bar_id = "boss_%s" % ev.name
++				hud.add_bar(boss_bar_id, Rect2(340, 660, 600, 22), Color("#c03030"))
++				hud.set_bar(boss_bar_id, 1.0)
++				hud.toast("BOSS: " + ev.name + "!", 3.0)
+ 				rig.shake(0.2)
+-				hud.toast("BOSS: %s!" % e["name"])
+ 				Sfx.play(self, "enemy_attack", 0.0)
+-				_create_boss_bar(e["name"], e["max_hp"])
+-			"boss_hit":
+-				Fx3d.burst(self, Vector3(e["pos"].x, 2.0, e["pos"].y), Color("#ff6a4d"), 8)
+-				Sfx.play(self, "enemy_hurt", -4.0)
+-				_update_boss_bar(e["pos"])
+ 			"boss_dead":
+-				Fx3d.explosion(self, Vector3(e["pos"].x, 2.0, e["pos"].y), Color("#ff6a4d"))
++				boss_bar_visible = false
++				if boss_bar_id:
++					hud.set_bar(boss_bar_id, 0.0)
++				Fx3d.explosion(effects_root, Vector3(ev.pos.x, 2.0, ev.pos.y), Color("#ff8800"))
+ 				rig.shake(0.3)
+-				Sfx.play(self, "enemy_destroy")
+-				Sfx.play(self, "break")
+-				_remove_boss_bar()
+-			"boss_phase":
+-				rig.shake(0.25)
+-				if sim.boss_active:
+-					Fx3d.explosion(self, Vector3(sim.boss["pos"].x, 2.0, sim.boss["pos"].y), Color(String(sim._level_cfg["boss"]["color"])))
+-				Engine.time_scale = 0.3
+-				var tween := create_tween()
+-				tween.tween_callback(Callable(self, "_reset_time_scale"))
+-				tween.tween_interval(0.3)
+-				hud.toast("Phase %d!" % e["phase"])
++				Sfx.play(self, "enemy_destroy", 0.0)
++				Sfx.play(self, "break", 0.0)
++			"boss_telegraph":
++				Fx3d.ring(effects_root, Vector3(ev.pos.x, 0.5, ev.pos.y), Color("#ffaa00"), ev.radius)
+ 			"boss_shot":
+-				for i in range(e["count"]):
+-					var angle: float = (i - (e["count"] - 1) * 0.5) * 0.3
+-					var dir: Vector2 = (Vector2(e["to"].x, e["to"].y) - e["from"]).normalized().rotated(angle) if e.has("to") else (sim.player_pos - e["from"]).normalized().rotated(angle)
+-					Fx3d.tracer(self, Vector3(e["from"].x, 2.5, e["from"].y), Vector3(e["from"].x + dir.x * 30, 2.0, e["from"].y + dir.y * 30), Color("#ff6b6b"))
++				pass
+ 			"boss_shard_aura":
+-				Sfx.play(self, "enemy_attack", -3.0)
++				Fx3d.ring(effects_root, Vector3(ev.pos.x, 1.0, ev.pos.y), Color("#9b6bff"), 6.0)
++			"boss_phase":
++				rig.shake(0.25)
++				Fx3d.explosion(effects_root, Vector3(ev.pos.x, 2.0, ev.pos.y), Color("#ff8800"))
++			"boss_void_beam_telegraph":
++				Fx3d.ring(effects_root, Vector3(ev.from.x, 1.0, ev.from.y), Color("#4b0082"), ev.width * 0.5)
+ 			"boss_void_beam":
+-				Fx3d.ring(self, Vector3(e["from"].x, 2.0, e["from"].y), Color("#8b00ff"), e["width"])
+-				rig.shake(0.15)
+-			"level_start":
+-				hud.toast("Level %d: %s" % [e["level"], e["name"]])
+-			"level_complete":
+-				hud.toast("Level %d abgeschlossen!" % e["level"])
+-			"harvester_hurt":
+-				if e["hp"] > 0:
+-					Fx3d.burst(self, Vector3(0, 2.0, 0), Color("#ff6b6b"), 6)
+-			"enemy_shot":
+-				Fx3d.tracer(self, Vector3(e["from"].x, 1.0, e["from"].y), Vector3(e["to"].x, 1.0, e["to"].y), Color("#ff6bcc"))
+-			"teleport":
+-				Fx3d.burst(self, Vector3(e["pos"].x, 1.0, e["pos"].y), Color("#ff6bcc"), 12)
+-				Sfx.play(self, "enemy_attack", -6.0)
++				Fx3d.tracer(effects_root, Vector3(ev.from.x, 1.0, ev.from.y), Vector3(ev.to.x, 1.0, ev.to.y), Color("#4b0082"))
++			"spawn":
++				Fx3d.ring(effects_root, Vector3(ev.pos.x, 0.5, ev.pos.y), Color("#ffffff"), 1.2)
+ 			"teleport_telegraph":
+-				Fx3d.ring(self, Vector3(e["pos"].x, 0.5, e["pos"].y), Color("#ff6bcc"), 2.0)
+-			"spawn_telegraph":
+-				Fx3d.ring(self, Vector3(e["pos"].x, 0.2, e["pos"].y), Color(1, 1, 1, 0.5), 1.2)
+-			"boss_summon":
+-				Sfx.play(self, "enemy_attack", -3.0)
+-			"boss_shield_throw":
+-				Sfx.play(self, "powerup", -3.0)
+-			"combo":
+-				var count: int = e["count"]
+-				if count > 1:
+-					hud.set_text("combo", "Combo x%d" % count)
+-				else:
+-					hud.set_text("combo", "")
+-				if count >= 3:
+-					Sfx.play(self, "plat_coin", -6.0)
+-	
+-	sim.events.clear()
++				Fx3d.ring(effects_root, Vector3(ev.pos.x, 0.5, ev.pos.y), Color("#ff6bcc"), 2.0)
++			"teleport":
++				Fx3d.burst(effects_root, Vector3(ev.pos.x, 1.0, ev.pos.y), Color("#ff6bcc"), 16)
++			"stealth_start":
++				pass
++			"stealth_end":
++				pass
++			"splitter_explosion":
++				Fx3d.ring(effects_root, Vector3(ev.pos.x, 1.0, ev.pos.y), Color("#ffcc6b"), 3.0)
++			"harvester_hurt":
++				Fx3d.burst(effects_root, Vector3(0, 2, 0), Color("#ffd600"), 4)
++			"win":
++				pass
++			"lose":
++				pass
++			"dash_dodge":
++				Fx3d.ring(effects_root, Vector3(ev.pos.x, 0.5, ev.pos.y), Color("#4dd0e1"), 1.5)
+ 
+-class BossPhaseMarkers extends Control:
+-	var sim_ref: Sim
+-	var boss_cfg: Dictionary
+-	
+-	func _draw() -> void:
+-		if not sim_ref or not sim_ref.boss_active:
+-			return
+-		if not boss_cfg or not boss_cfg.has("phases"):
+-			return
+-		var width: float = size.x
+-		for i in range(1, boss_cfg["phases"].size()):
+-			var phase: Dictionary = boss_cfg["phases"][i]
+-			var threshold: float = phase.get("hp_threshold", 0.0)
+-			if threshold > 0.0:
+-				var x: float = width * threshold
+-				draw_line(Vector2(x, 0), Vector2(x, size.y), Color(1, 1, 1, 0.6), 2.0)
+-
+-func _create_boss_bar(name: String, max_hp: float) -> void:
+-	_boss_bar_id = hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#c03030"))
+-	hud.set_bar("boss", 1.0)
+-	hud.add_text("boss_name", Vector2(340, 630), 22)
+-	hud.set_text("boss_name", name)
+-	
+-	var bar_back: Control = hud.get_child(0)
+-	while bar_back and not bar_back.name.begins_with("boss"):
+-		bar_back = bar_back.get_next()
+-	
+-	if bar_back:
+-		var phase_markers := BossPhaseMarkers.new()
+-		phase_markers.name = "boss_phase_markers"
+-		phase_markers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+-		phase_markers.set_anchors_preset(Control.PRESET_FULL_RECT)
+-		phase_markers.offset_left = 3
+-		phase_markers.offset_top = 3
+-		phase_markers.offset_right = -3
+-		phase_markers.offset_bottom = -3
+-		phase_markers.sim_ref = sim
+-		phase_markers.boss_cfg = sim._level_cfg["boss"]
+-		bar_back.add_child(phase_markers)
+-
+-func _update_boss_bar(pos: Vector2) -> void:
+-	if _boss_bar_id != "" and sim.boss_active:
+-		hud.set_bar("boss", sim.boss["hp"] / sim.boss["max_hp"])
+-
+-func _remove_boss_bar() -> void:
+-	if _boss_bar_id != "":
+-		hud.remove_bar("boss")
+-		hud.remove_text("boss_name")
+-		_boss_bar_id = ""
+-
+-func _reset_time_scale() -> void:
+-	Engine.time_scale = 1.0
+-
+-func _sync_harvester(dt: float) -> void:
+-	_harvester_core.rotation.y += dt * 1.5
+-	
+-	var beam_height := 50.0 + sin(_clock * 3.0) * 2.0
+-	_harvester_beam.position = Vector3(0, beam_height * 0.5, 0)
+-	_harvester_beam.scale = Vector3(0.08 + sin(_clock * 4.0) * 0.01, beam_height, 0.08 + sin(_clock * 4.0) * 0.01)
+-	
+-	for child in _harvester_core.get_children():
+-		if child.name.begins_with("harvester_rotor_blade"):
+-			child.rotation.z += dt * 8.0
+-	
+-	if fmod(_clock, 0.1) < dt:
+-		Fx3d.tracer(self, Vector3(0, 1.0, 0), Vector3(0, 50.0, 0), Color("#ffd600"))
+-	
+-	if fmod(_clock, 0.15) < dt:
+-		Fx3d.burst(self, Vector3(0, 0.5, 0), Color("#ffd600"), 8)
+-	
+-	if fmod(_clock, 0.5) < dt:
+-		Fx3d.ring(self, Vector3(0, 2.0, 0), Color("#ffd600"), 1.0)
+-	
+-	if sim._harvester_regen_active:
+-		if fmod(_clock, 0.5) < dt:
+-			Fx3d.ring(self, Vector3(0, 0.5, 0), Color("#ffd600"), 3.0)
+-			Fx3d.burst(self, Vector3(0, 0.5, 0), Color("#ffd600"), 6)
+-	
+-	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
+-		_harvester_low_warn += dt
+-		if _harvester_low_warn >= 2.0:
+-			_harvester_low_warn = 0.0
+-			Fx3d.burst(self, Vector3(0, 3.0, 0), Color("#ff3333"), 12)
+-			Sfx.play(self, "enemy_attack", -6.0)
+-			Sfx.play(self, "hit", -6.0)
+-		var pulse := 0.8 + sin(_clock * 10.0) * 0.2
+-		Models.tint(_harvester_core, Color("#ff3333") * pulse)
+-	elif _hardcore_mode:
+-		Models.tint(_harvester_core, Color("#ff3333"))
+-
+-func _sync_enemies() -> void:
+-	var alive := {}
+-	for e: Dictionary in sim.enemies:
+-		var id: int = e["id"]
+-		alive[id] = true
+-		if not enemy_nodes.has(id):
+-			var made := _make_enemy(e)
+-			add_child(made)
+-			enemy_nodes[id] = made
+-		var node: Node3D = enemy_nodes[id]
+-		var etype: Dictionary = sim._level_cfg["enemy_types"][e["type"]]
+-		var pos: Vector2 = e["pos"]
+-		var lift := float(etype.get("fly", 0.0)) + sin(_clock * 3.0 + id) * 0.15
+-		var bob := absf(sin(_clock * 8.0 + id)) * 0.06 * (0.0 if etype.has("fly") else 1.0)
+-		node.position = Vector3(pos.x, lift + bob, pos.y)
+-		
+-		var to_player: Vector2 = sim.player_pos - pos
+-		node.rotation.y = atan2(-to_player.x, -to_player.y)
+-		
+-		if etype.get("shield_front", false):
+-			var shield = node.get_node_or_null("shield_front")
+-			if shield:
+-				var to_player_angle := atan2(-to_player.x, -to_player.y)
+-				shield.rotation.y = to_player_angle + PI
+-				shield.visible = true
+-		
+-		if etype.get("stealth", false) and e["stealth_active"]:
+-			Models.tint(node, Color(String(etype["color"])) * Color(1, 1, 1, float(etype["stealth_alpha"])))
+-			if fmod(_clock, 0.5) < 0.05:
+-				Fx3d.ring(self, Vector3(pos.x, 0.5, pos.y), Color("#9b6bff"), 1.5)
+-		else:
+-			Models.tint(node, Color(String(etype["color"])))
+-			if etype.get("shield_front", false):
+-				var shield = node.get_node_or_null("shield_front")
+-				if shield:
+-					shield.visible = true
+-		
+-		if sim.boss_active and id == sim.boss.get("id", -1):
+-			var hp_ratio: float = sim.boss["hp"] / sim.boss["max_hp"]
+-			var scale: float = lerpf(1.0, 1.2, 1.0 - hp_ratio)
+-			node.scale = Vector3.ONE * scale
+-	
+-	for id in enemy_nodes.keys():
+-		if not alive.has(id):
+-			enemy_nodes[id].queue_free()
+-			enemy_nodes.erase(id)
++	sim.events.clear()
+ 
+-func _sync_projectiles() -> void:
+-	var alive := {}
+-	for p: Dictionary in sim.projectiles:
+-		var id: int = p["id"]
+-		alive[id] = true
+-		if not projectile_nodes.has(id):
+-			var node: MeshInstance3D = MeshInstance3D.new()
+-			var sphere: SphereMesh = SphereMesh.new()
+-			sphere.radius = 0.1
+-			node.mesh = sphere
+-			var mat: StandardMaterial3D = StandardMaterial3D.new()
+-			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+-			mat.albedo_color = Color("#ff6bcc") if p["from_enemy"] else Color("#ffd600")
+-			mat.emission_enabled = true
+-			mat.emission = mat.albedo_color
+-			mat.emission_energy_multiplier = 2.0
+-			node.material_override = mat
+-			add_child(node)
+-			projectile_nodes[id] = node
+-		var node: Node3D = projectile_nodes[id]
+-		node.position = Vector3(p["pos"].x, 1.0, p["pos"].y)
+-	
+-	for id in projectile_nodes.keys():
+-		if not alive.has(id):
+-			projectile_nodes[id].queue_free()
+-			projectile_nodes.erase(id)
++func _update_hud(delta: float) -> void:
++	if not sim:
++		return
+ 
+-func _make_enemy(e: Dictionary) -> Node3D:
+-	var etype: Dictionary = sim._level_cfg["enemy_types"][e["type"]]
+-	var node: Node3D
+-	if etype.has("model"):
+-		node = Models.make(String(etype["model"]), float(etype["height"]))
++	hud.set_bar("hp", sim.hp / sim.cfg.player_start_stats.hp_max)
++	if sim.shield_max > 0:
++		hud.set_bar("shield", sim.shield / sim.shield_max)
+ 	else:
+-		node = Actors.make_enemy(Color(String(etype["color"])))
+-		node.scale = Vector3.ONE * float(etype["height"]) / 1.95
+-	Models.tint(node, Color(String(etype["color"])))
+-	
+-	if etype.get("shield_front", false):
+-		var shield = MeshInstance3D.new()
+-		var cyl = CylinderMesh.new()
+-		cyl.top_radius = float(etype["radius"]) * 1.2
+-		cyl.bottom_radius = float(etype["radius"]) * 1.2
+-		cyl.height = float(etype["height"]) * 0.8
+-		shield.mesh = cyl
+-		var mat = StandardMaterial3D.new()
+-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+-		mat.albedo_color = Color("#6b9bff")
+-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+-		mat.albedo_color.a = 0.4
+-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+-		shield.material_override = mat
+-		shield.position = Vector3(0, float(etype["height"]) * 0.4, float(etype["radius"]) * 1.3)
+-		shield.name = "shield_front"
+-		node.add_child(shield)
+-	
+-	return node
++		hud.set_bar("shield", 0.0)
++
++	var harv_pct = sim.harvester_hp / sim.harvester_max_hp
++	hud.set_bar("harvester", harv_pct)
++
++	var lvl = sim.cfg.levels[sim.level]
++	hud.set_text("wave", "Welle " + str(sim.wave) + " / " + str(lvl.waves))
++	hud.set_text("kills", "Abschüsse: " + str(sim.total_kills))
++
++	if sim.perk_choices.size() > 0 and not _perk_menu_open:
++		_show_perk_menu()
+ 
+-func _update_hud() -> void:
+-	hud.set_bar("hp", sim.hp / float(sim.stats["hp_max"]))
+-	hud.set_bar("shield", sim.shield / float(sim.stats["shield_max"]) if sim.stats["shield_max"] > 0 else 0.0)
+-	hud.set_bar("harvester", sim.harvester_hp / sim.harvester_max_hp)
+-	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(sim._level_cfg["kills_to_win"])])
+-	hud.set_text("wave", "Welle %d / %d" % [sim.wave, int(sim._level_cfg["waves"])])
+-	hud.set_text("level", "Level %d / 3" % [sim.level + 1])
+-	
+-	if _hint_timer < 5.0:
+-		hud.add_hint(_hint_labels[0])
+-	elif _hint_timer < 15.0:
+-		hud.add_hint(_hint_labels[1])
+-	elif _hint_timer < 30.0:
+-		hud.add_hint(_hint_labels[2])
+-	
+-	var dots: Array = []
+-	for e: Dictionary in sim.enemies:
+-		var etype: Dictionary = sim._level_cfg["enemy_types"][e["type"]]
+-		var color := Color("#ff5a4d")
+-		var shape := "dot"
+-		if etype.get("boss", false) or (sim.boss_active and e["id"] == sim.boss.get("id")):
+-			color = Color("#c03030")
+-			shape = "circle_big"
+-		elif etype.get("fly", false):
+-			color = Color("#6bff6b")
+-			shape = "triangle"
+-		elif etype.get("stealth", false):
+-			color = Color("#9b6bff")
+-			shape = "dot_pulse"
+-		elif etype.get("teleport", false):
+-			color = Color("#ff6bcc")
+-			shape = "triangle_up"
+-		elif etype.get("shield_front", false):
+-			color = Color("#6b9bff")
+-			shape = "square"
+-		dots.append({"pos": e["pos"], "color": color, "shape": shape})
+-	
+-	if sim.boss_active:
+-		dots.append({"pos": sim.boss["pos"], "color": Color("#c03030"), "shape": "circle_big"})
+- 
+-	dots.append({"pos": Vector2.ZERO, "color": Color("#ffd600"), "shape": "star"})
+-	minimap.set_data(sim.player_pos, sim.yaw, sim._level_cfg["walls"], dots)
+-	
+-	_dash_cd_progress = 1.0 - (sim.dash_cd / float(sim.cfg["dash_cooldown"]))
++	_update_hints(delta)
+ 	_update_dash_button()
+-	
+-	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
+-		var pulse := 0.5 + sin(_clock * 5.0) * 0.5
+-		hud.set_bar_color("harvester", Color("#ff3333").lerp(Color("#ffd600"), pulse))
++
++func _update_hints(delta: float) -> void:
++	hint_timer += delta
++	if hint_timer < 5.0:
++		hud.add_hint("Schütze den Harvester!", 668)
++	elif hint_timer < 15.0:
++		hud.add_hint("Tippe links: Bewegen", 668)
++	elif hint_timer < 30.0:
++		hud.add_hint("Tippe rechts unten: Dash (unverwundbar)", 668)
++	else:
++		hud.add_hint("", 668)
+ 
+ func _update_dash_button() -> void:
+-	if _dash_button == null:
++	var dash_btn = find_child("dash_btn")
++	if dash_btn:
++		var pct = 1.0 - clamp(sim.dash_cd / sim.cfg.dash_cooldown, 0.0, 1.0)
++		dash_btn.disabled = (pct < 1.0)
++
++func _update_minimap_static() -> void:
++	if not sim:
+ 		return
+-	var img := Image.create(120, 120, false, Image.FORMAT_RGB8)
+-	img.fill(Color(0, 0, 0))
+-	for x in range(120):
+-		for y in range(120):
+-			var center := Vector2(60, 60)
+-			var dist := Vector2(x, y).distance_to(center)
+-			if dist < 55:
+-				var progress_angle := _dash_cd_progress * 2.0 * PI - PI / 2
+-				var point_angle := atan2(y - 60, x - 60)
+-				if dist > 45 or point_angle <= progress_angle:
+-					var col := Color("#4dd0e1") if sim.dash_cd <= 0.0 else Color("#80deea")
+-					if sim.dash_cd > 0.0:
+-						col = Color("#ffaa00")
+-					img.set_pixel(x, y, col)
+-	var tex := ImageTexture.create_from_image(img)
+-	_dash_button.texture_normal = tex
+\ No newline at end of file
++	var lvl = sim.cfg.levels[sim.level]
++	_minimap_walls = []
++	for w in lvl.walls:
++		_minimap_walls.append({"x": w.x, "z": w.z, "w": w.w, "d": w.d})
++
++func _update_minimap() -> void:
++	if not sim:
++		return
++	var enemies_data = []
++	for e in sim.enemies:
++		if e.hp > 0:
++			var color = Color(e.type.color)
++			if e.type.name == "Schatten":
++				color = Color("#9b6bff")
++			elif e.type.name == "Teleporter":
++				color = Color("#ff6bcc")
++			enemies_data.append({"pos": e.pos, "color": color})
++	if sim.boss_active and sim.boss.hp > 0:
++		enemies_data.append({"pos": sim.boss.pos, "color": Color("#c03030")})
++	minimap.set_data(sim.player_pos, sim.yaw, _minimap_walls, enemies_data)
++
++func _update_combo(delta: float) -> void:
++	if _combo_timer > 0.0:
++		_combo_timer -= delta
++		hud.set_text("combo", "Combo x" + str(_combo_count))
++	else:
++		_combo_count = 0
++		hud.set_text("combo", "")
++
++func _show_perk_menu() -> void:
++	_perk_menu_open = true
++	var choices = []
++	for p in sim.perk_choices:
++		choices.append({"id": p.id, "name": p.name, "text": p.text})
++	Perks.show_menu(self, choices, Callable(self, "_on_perk_chosen"))
++
++func _on_perk_chosen(perk: Dictionary) -> void:
++	_perk_menu_open = false
++	sim.choose_perk(sim.perk_choices.find(perk))
++
++func _show_end_screen() -> void:
++	_in_menu = true
++	var stats = [
++		"Zeit: " + str(int(_clock / 60)).pad_zeros(2) + ":" + str(int(_clock) % 60).pad_zeros(2),
++		"Abschüsse: " + str(sim.total_kills),
++		"Harvester HP: " + str(int(sim.harvester_hp / sim.harvester_max_hp * 100)) + "%",
++		"Level: " + str(sim.level + 1),
++	]
++	if sim.status == "won":
++		Ui.info_screen(self, "Gewonnen!", stats, "Neu starten", Callable(self, "_restart"))
++		var best_key = "best_hardcore" if _hardcore else "best_normal"
++		var best = Save.read(best_key, 0)
++		if sim.total_kills > best:
++			Save.store(best_key, sim.total_kills)
++		if not _hardcore and not Save.read("hardcore_unlocked", false):
++			Save.store("hardcore_unlocked", true)
++		Sfx.play(self, "confirm", 0.0)
++	else:
++		Ui.info_screen(self, "Verloren", stats, "Neu starten", Callable(self, "_restart"))
++		Sfx.play(self, "lose", 0.0)
++
++func _notification(what: int) -> void:
++	if what == 2100:
++		get_tree().quit()
+\ No newline at end of file
+diff --git a/games/neues-spiel-shooter/scripts/sim.gd b/games/neues-spiel-shooter/scripts/sim.gd
+index 1abd778..9de4ee8 100644
+--- a/games/neues-spiel-shooter/scripts/sim.gd
++++ b/games/neues-spiel-shooter/scripts/sim.gd
+@@ -1,762 +1,679 @@
+ extends RefCounted
+ 
+-const Collide = preload("res://kit/collide.gd")
+-const Nav = preload("res://kit/nav.gd")
++class_name Sim
++
+ const Spawner = preload("res://kit/spawner.gd")
++const Nav = preload("res://kit/nav.gd")
+ const Perks = preload("res://kit/perks.gd")
+-
+-var cfg: Dictionary = {}
+-var stats: Dictionary = {}
+-var status := "playing"
+-var score := 0
+-var time := 0.0
+-var hp: float = 0.0
+-var shield: float = 0.0
+-var max_shield: float = 0.0
+-var last_damage_time: float = -10.0
+-var dash_cd: float = 0.0
+-var dash_invuln: float = 0.0
+-var player_pos := Vector2.ZERO
+-var yaw := 0.0
+-var move := Vector2.ZERO
+-var sprint := false
+-var fire := false
+-var dash := false
+-var wave := 1
+-var level := 0
+-var kills_in_level := 0
+-var harvester_hp: float = 0.0
+-var harvester_max_hp: float = 0.0
+-var harvester_regen_timer: float = 0.0
+-var enemies: Array = []
+-var projectiles: Array = []
+-var events: Array = []
+-var perk_choices: Array = []
++const Sfx = preload("res://kit/sfx.gd")
++
++var cfg: Dictionary
++var rng: RandomNumberGenerator
++var spawner
++var nav
++
++var player_pos: Vector2
++var yaw: float
++var hp: float
++var shield: float
++var shield_max: float
++var dash_cd: float
++var dash_invuln: float
++var time_since_damage: float
++var harvester_hp: float
++var harvester_max_hp: float
++var harvester_regen: float
++var harvester_regen_timer: float
++var wave: int
++var level: int
++var kills: int
++var total_kills: int
++var enemies: Array[Dictionary]
++var projectiles: Array[Dictionary]
++var perk_choices: Array[Dictionary]
++var events: Array[Dictionary]
++var score: int
++var status: String = "playing"
++var level_complete_timer: float
+ var boss: Dictionary = {}
+-var boss_active := false
+-var boss_phase := 0
+-var boss_phase_timer: float = 0.0
+-var level_transition_timer: float = 0.0
+-
+-var _spawner: Spawner = null
+-var _nav: Nav = null
+-var _fire_cd := 0.0
+-var _next_id := 1
+-var _next_proj_id := 1
+-var _level_cfg: Dictionary = {}
+-var _rng: RandomNumberGenerator = null
+-var _kills_this_wave := 0
+-var _wave_timer := 0.0
+-var _boss_spawned := false
+-var _harvester_regen_active := false
+-var _harvester_regen_end: float = 0.0
+-var _spawn_telegraphs: Array = []
+-var _combo_count: int = 0
+-var _combo_timer: float = 0.0
+-var _combo_threshold: float = 1.5
++var boss_active: bool = false
++var next_enemy_id: int = 1
++var next_projectile_id: int = 1
++var _hardcore: bool = false
+ 
+ func _init(config: Dictionary) -> void:
+ 	cfg = config
+-	_rng = RandomNumberGenerator.new()
+-	_rng.seed = 42
+-	
+-	var level_cfg: Dictionary = cfg["levels"][0]
+-	_level_cfg = level_cfg
+-	
+-	var start_stats: Dictionary = cfg["player_start_stats"].duplicate()
+-	stats = start_stats
+-	hp = float(stats["hp_max"])
+-	max_shield = float(stats.get("shield_max", 0))
+-	shield = max_shield
+-	dash_cd = 0.0
+-	
+-	harvester_max_hp = float(level_cfg["harvester_hp"])
+-	harvester_hp = harvester_max_hp
+-	
+-	var spawn_interval: float = level_cfg.get("spawn_interval", 1.5)
+-	var spawn_interval_min: float = level_cfg.get("spawn_interval_min", 0.5)
+-	var spawn_shrink: float = level_cfg.get("spawn_shrink", 0.93)
+-	_spawner = Spawner.new(123, spawn_interval, spawn_interval_min, spawn_shrink)
+-	
+-	_nav = Nav.new(float(level_cfg["arena_half"]), 1.0, level_cfg["walls"], 0.6)
+-	
++	rng = RandomNumberGenerator.new()
++	rng.seed = config.get("seed", 12345)
++	_hardcore = config.get("hardcore", false)
++	_init_level(0)
++
++func _init_level(level_idx: int) -> void:
++	level = level_idx
++	var lvl = cfg.levels[level]
++	player_pos = Vector2(0, 0)
++	yaw = 0.0
++	var stats = dict(cfg.player_start_stats)
++	if _hardcore:
++		stats.hp_max = int(stats.hp_max * 0.7)
++	hp = stats.hp_max
++	shield_max = stats.shield_max
++	shield = shield_max
+ 	dash_cd = 0.0
+ 	dash_invuln = 0.0
+-	player_pos = Vector2.ZERO
+-	yaw = 0.0
++	time_since_damage = 999.0
++	harvester_max_hp = lvl.harvester_hp
++	if _hardcore:
++		harvester_max_hp = int(harvester_max_hp * 0.7)
++	harvester_hp = harvester_max_hp
++	harvester_regen = stats.harvester_regen
++	harvester_regen_timer = 0.0
+ 	wave = 1
+-	level = 0
+-	kills_in_level = 0
+-	_kills_this_wave = 0
+-	_wave_timer = 0.0
+-	_boss_spawned = false
++	kills = 0
++	total_kills = 0
++	enemies = []
++	projectiles = []
++	events = []
++	score = 0
++	status = "playing"
++	level_complete_timer = 0.0
++	boss = {}
+ 	boss_active = false
+-	boss_phase = 0
+-	boss_phase_timer = 0.0
+-	level_transition_timer = 0.0
+-	_harvester_regen_active = false
+-	_harvester_regen_end = 0.0
+-	
+-	_spawn_telegraphs.clear()
+-	_combo_count = 0
+-	_combo_timer = 0.0
+-	events.append({"t": "level_start", "level": 1, "name": level_cfg["name"]})
+-
+-func forward() -> Vector2:
+-	return Vector2(-sin(yaw), -cos(yaw))
+-
+-func right() -> Vector2:
+-	return Vector2(cos(yaw), -sin(yaw))
++	next_enemy_id = 1
++	next_projectile_id = 1
+ 
+-func choose_perk(index: int) -> void:
+-	if index < 0 or index >= perk_choices.size():
+-		return
+-	var perk: Dictionary = perk_choices[index]
+-	Perks.apply(stats, perk)
+-	events.append({"t": "perk", "name": perk["name"]})
+-	
+-	if perk["stat"] == "hp_max" and perk.has("add"):
+-		hp = minf(hp + float(perk["add"]), float(stats["hp_max"]))
+-	elif perk["stat"] == "shield_max" and perk.has("add"):
+-		max_shield = float(stats["shield_max"])
+-		shield = max_shield
+-	elif perk["stat"] == "dash":
+-		if perk.has("mul_cd"):
+-			stats["dash_cooldown"] = float(stats["dash_cooldown"]) * float(perk["mul_cd"])
+-		if perk.has("add_dist"):
+-			stats["dash_distance"] = float(stats["dash_distance"]) + float(perk["add_dist"])
+-	elif perk["stat"] == "harvester_regen" and perk.has("add"):
+-		_harvester_regen_active = true
+-		_harvester_regen_end = time + float(perk["duration"])
+-	
+-	perk_choices.clear()
++	nav = Nav.new(lvl.arena_half, 1.0, lvl.walls, 0.5)
++	var spawn_points = []
++	for sp in lvl.spawns:
++		spawn_points.append(Vector2(sp[0], sp[1]))
++	spawner = Spawner.new(rng.seed + level * 1000, 3.0, 2.0, 0.95)
++	spawner.set_points(spawn_points)
++
++	_perks_pick()
++
++func _perks_pick() -> void:
++	perk_choices = Perks.pick(cfg.perks, 3, rng)
+ 
+ func step(delta: float) -> void:
+ 	if status != "playing":
+ 		return
+-	
+-	time += delta
+-	
+-	_update_dash(delta)
+-	_update_shield(delta)
+-	_update_harvester_regen(delta)
+-	_update_combo(delta)
+-	_handle_input(delta)
+-	_update_fire(delta)
+-	_check_level_complete(delta)
+-	
+-	if level_transition_timer > 0.0:
+-		return
+-	
+-	_spawn_enemies(delta)
+-	_update_enemies(delta)
++
++	dash_cd = max(0.0, dash_cd - delta)
++	dash_invuln = max(0.0, dash_invuln - delta)
++	time_since_damage += delta
++
++	if harvester_regen > 0.0 and harvester_regen_timer > 0.0:
++		harvester_regen_timer = max(0.0, harvester_regen_timer - delta)
++		harvester_hp = min(harvester_max_hp, harvester_hp + harvester_regen * delta)
++		if harvester_regen_timer <= 0.0:
++			harvester_regen = 0.0
++
++	if shield_max > 0.0 and shield < shield_max and time_since_damage > cfg.shield_regen_delay:
++		shield = min(shield_max, shield + cfg.shield_regen * delta)
++
++	_move_enemies(delta)
+ 	_update_projectiles(delta)
+-	_update_boss(delta)
+-	_check_wave_progress(delta)
+-	_check_harvester()
+-	
+-	if harvester_hp <= 0.0:
+-		status = "lost"
+-	elif level >= 2 and not boss_active and kills_in_level >= int(_level_cfg["kills_to_win"]):
+-		status = "won"
++	_handle_spawning(delta)
++	_handle_boss(delta)
++	_check_harvester_damage(delta)
++	_check_win_loss()
++
++	if level_complete_timer > 0.0:
++		level_complete_timer -= delta
++		if level_complete_timer <= 0.0:
++			_advance_level()
++
++func _move_enemies(delta: float) -> void:
++	var lvl = cfg.levels[level]
++	var speed_bonus = 1.0 + (wave - 1) * lvl.wave_speed_bonus
++	if _hardcore:
++		speed_bonus *= 1.1
++
++	for e in enemies:
++		if e.hp <= 0:
++			continue
++		var etype = e.type
++		var target_pos = player_pos
++		var behavior = etype.get("behavior", "")
++		var speed = etype.speed * speed_bonus
+ 
+-func _update_dash(delta: float) -> void:
+-	if dash_cd > 0.0:
+-		dash_cd -= delta
+-	if dash_invuln > 0.0:
+-		dash_invuln -= delta
+-	if dash and dash_cd <= 0.0:
+-		var dash_dist: float = float(stats.get("dash_distance", 8.0))
+-		var dash_dir: Vector2 = forward() if move.length() < 0.1 else move.normalized()
+-		var new_pos: Vector2 = player_pos + dash_dir * dash_dist
+-		new_pos = Collide.push_out(new_pos, 0.5, _level_cfg["walls"], float(_level_cfg["arena_half"]))
+-		player_pos = new_pos
+-		dash_cd = float(stats.get("dash_cooldown", 3.0))
+-		dash_invuln = float(cfg.get("dash_invuln_time", 0.2))
+-		events.append({"t": "dash", "pos": player_pos})
+-
+-func _update_shield(delta: float) -> void:
+-	if max_shield <= 0.0:
+-		return
+-	if shield < max_shield and time - last_damage_time >= float(cfg.get("shield_regen_delay", 3.0)):
+-		shield = minf(shield + float(cfg.get("shield_regen", 5.0)) * delta, max_shield)
+-
+-func _update_harvester_regen(delta: float) -> void:
+-	if _harvester_regen_active and time < _harvester_regen_end:
+-		harvester_hp = minf(harvester_hp + 10.0 * delta, harvester_max_hp)
+-	elif _harvester_regen_active and time >= _harvester_regen_end:
+-		_harvester_regen_active = false
+-
+-func _update_combo(delta: float) -> void:
+-	if _combo_timer > 0.0:
+-		_combo_timer -= delta
+-		if _combo_timer <= 0.0:
+-			_combo_count = 0
+-			events.append({"t": "combo", "count": 0})
+-
+-func _handle_input(delta: float) -> void:
+-	if move.length() > 0.0:
+-		var speed: float = float(stats["player_speed"])
+-		if sprint:
+-			speed *= 1.5
+-		var wish_dir: Vector2 = move.normalized()
+-		var new_pos: Vector2 = player_pos + wish_dir * speed * delta
+-		new_pos = Collide.push_out(new_pos, 0.5, _level_cfg["walls"], float(_level_cfg["arena_half"]))
+-		player_pos = new_pos
+-
+-func _update_fire(delta: float) -> void:
+-	_fire_cd -= delta
+-	if fire and _fire_cd <= 0.0:
+-		_fire_cd = float(stats["fire_interval"])
+-		var range_m: float = float(stats["range"])
+-		var damage: int = int(stats["damage"])
+-		
+-		var best_target: Dictionary = {}
+-		var best_dist: float = INF
+-		for e: Dictionary in enemies:
+-			if not _is_targetable(e):
+-				continue
+-			var d: float = player_pos.distance_to(e["pos"])
+-			if d < best_dist and d <= range_m:
+-				best_dist = d
+-				best_target = e
+-		if boss_active and not boss.is_empty():
+-			if _is_targetable(boss):
+-				var d: float = player_pos.distance_to(boss["pos"])
+-				if d < best_dist and d <= range_m:
+-					best_dist = d
+-					best_target = boss
+-		
+-		if not best_target.is_empty():
+-			var hit_pos: Vector2 = best_target["pos"]
+-			var hit: bool = true
+-			events.append({"t": "shot", "from": player_pos, "to": hit_pos, "hit": hit})
+-			
+-			var actual_dmg: int = damage
+-			if best_target == boss:
+-				_hurt_boss(actual_dmg)
+-			else:
+-				var shielded: bool = false
+-				if best_target.has("type"):
+-					var etype: Dictionary = _level_cfg["enemy_types"][best_target["type"]]
+-					if etype.get("shield_front", false):
+-						var to_target: Vector2 = best_target["pos"] - player_pos
+-						if to_target.length() > 0.01:
+-							var angle_to_target: float = atan2(-to_target.x, -to_target.y)
+-							var enemy_yaw: float = best_target.get("yaw", 0.0)
+-							var angle_diff: float = abs(wrapf(angle_to_target - enemy_yaw, -PI, PI))
+-							if angle_diff < PI * 0.5:
+-								shielded = true
+-								actual_dmg = int(actual_dmg * (1.0 - float(etype.get("shield_reduction", 0.5))))
+-				_hurt_enemy(best_target["id"], actual_dmg, hit_pos, shielded)
+-		else:
+-			events.append({"t": "shot", "from": player_pos, "to": player_pos + forward() * range_m, "hit": false})
+-
+-func _is_targetable(e: Dictionary) -> bool:
+-	if not e.has("type"):
+-		return true
+-	var etype: Dictionary = _level_cfg["enemy_types"][e["type"]]
+-	if etype.get("stealth", false) and e.get("stealth_active", false):
+-		return false
+-	return true
+-
+-func _hurt_enemy(enemy_id: int, dmg: int, hit_pos: Vector2, shielded: bool = false) -> void:
+-	for i in range(enemies.size()):
+-		if enemies[i]["id"] == enemy_id:
+-			var etype: Dictionary = _level_cfg["enemy_types"][enemies[i]["type"]]
+-			var max_hp: float = float(etype["hp"])
+-			var is_crit: bool = dmg > max_hp * 0.25
+-			enemies[i]["hp"] -= dmg
+-			events.append({"t": "hit", "id": enemy_id, "pos": hit_pos, "dmg": dmg, "crit": is_crit, "shielded": shielded})
+-			if enemies[i]["hp"] <= 0:
+-				events.append({"t": "kill", "id": enemy_id, "pos": enemies[i]["pos"], "type": etype["name"]})
+-				_on_enemy_killed(enemies[i])
+-				enemies.remove_at(i)
+-			break
++		if e.id == boss.id:
++			target_pos = _boss_get_target(e)
++			behavior = e.phase_behavior
++			speed = etype.speed * speed_bonus * e.get("speed_mul", 1.0)
+ 
+-func _on_enemy_killed(enemy: Dictionary) -> void:
+-	score += 1
+-	kills_in_level += 1
+-	_kills_this_wave += 1
+-	
+-	if _combo_timer > 0.0:
+-		_combo_count += 1
+-	else:
+-		_combo_count = 1
+-	_combo_timer = _combo_threshold
+-	events.append({"t": "combo", "count": _combo_count})
+-	
+-	var etype: Dictionary = _level_cfg["enemy_types"][enemy["type"]]
+-	if etype.get("on_death_projectiles", 0) > 0:
+-		var count: int = etype["on_death_projectiles"]
+-		var proj_dmg: int = etype.get("projectile_damage", 6)
+-		var proj_speed: float = etype.get("projectile_speed", 10.0)
+-		for j in range(count):
+-			var angle: float = (j / float(count)) * 2.0 * PI
+-			var dir: Vector2 = Vector2(cos(angle), sin(angle))
+-			projectiles.append({
+-				"id": _next_proj_id,
+-				"pos": enemy["pos"],
+-				"vel": dir * proj_speed,
+-				"damage": proj_dmg,
+-				"from_enemy": true,
+-				"life": 3.0
+-			})
+-			_next_proj_id += 1
+-
+-func _hurt_boss(dmg: int) -> void:
+-	boss["hp"] -= dmg
+-	events.append({"t": "boss_hit", "pos": boss["pos"]})
+-	if boss["hp"] <= 0:
+-		events.append({"t": "boss_dead", "pos": boss["pos"], "name": boss["name"]})
+-		boss_active = false
+-		boss.clear()
+-
+-func _update_enemies(delta: float) -> void:
+-	var half: float = float(_level_cfg["arena_half"])
+-	var arena_limit: float = half - 1.0
+-	
+-	for i in range(enemies.size() - 1, -1, -1):
+-		var e: Dictionary = enemies[i]
+-		var etype: Dictionary = _level_cfg["enemy_types"][e["type"]]
+-		
+ 		if etype.get("fly", 0.0) > 0.0:
+-			_update_flying_enemy(e, etype, delta)
++			var dir = (target_pos - e.pos).normalized()
++			e.pos += dir * speed * delta
+ 		else:
+-			_update_ground_enemy(e, etype, delta, arena_limit)
+-		
+-		_update_enemy_attack(e, etype, delta)
+-		_update_enemy_special(e, etype, delta)
+-		
+-		if e["hp"] <= 0:
+-			_on_enemy_killed(e)
+-			enemies.remove_at(i)
+-
+-func _update_ground_enemy(e: Dictionary, etype: Dictionary, delta: float, arena_limit: float) -> void:
+-	var speed: float = float(etype["speed"])
+-	var target_pos: Vector2 = Vector2.ZERO
+-	
+-	if boss_active and e.get("is_boss_minion", false):
+-		target_pos = boss["pos"]
+-	else:
+-		target_pos = Vector2.ZERO
+-	
+-	var to_target: Vector2 = target_pos - e["pos"]
+-	var dist: float = to_target.length()
+-	
+-	if dist > 0.5:
+-		var step_pos: Vector2 = _nav.step_toward(e["pos"], target_pos)
+-		var move_dir: Vector2 = (step_pos - e["pos"]).normalized()
+-		e["pos"] += move_dir * speed * delta
+-		e["pos"] = Collide.push_out(e["pos"], float(etype["radius"]), _level_cfg["walls"], arena_limit)
+-		if move_dir.length() > 0.01:
+-			e["yaw"] = atan2(-move_dir.x, -move_dir.y)
+-	else:
+-		var to_player: Vector2 = player_pos - e["pos"]
+-		if to_player.length() > 0.01:
+-			e["yaw"] = atan2(-to_player.x, -to_player.y)
+-	
+-	var harv_dist: float = e["pos"].length()
+-	if harv_dist <= 3.0:
+-		harvester_hp -= float(cfg.get("harvester_damage_per_enemy", 15.0)) * delta
+-		if harvester_hp > 0:
+-			events.append({"t": "harvester_hurt", "hp": harvester_hp})
+-
+-func _update_flying_enemy(e: Dictionary, etype: Dictionary, delta: float) -> void:
+-	var speed: float = float(etype["speed"])
+-	var target_pos: Vector2 = player_pos
+-	var to_target: Vector2 = target_pos - e["pos"]
+-	var dist: float = to_target.length()
+-	
+-	if dist > 2.0:
+-		e["pos"] += to_target.normalized() * speed * delta
+-		if to_target.length() > 0.01:
+-			e["yaw"] = atan2(-to_target.x, -to_target.y)
+-	else:
+-		var strafe_dir: Vector2 = Vector2(-to_target.y, to_target.x).normalized()
+-		e["pos"] += strafe_dir * speed * 0.5 * delta
+-		if to_target.length() > 0.01:
+-			e["yaw"] = atan2(-to_target.x, -to_target.y)
+-
+-func _update_enemy_attack(e: Dictionary, etype: Dictionary, delta: float) -> void:
+-	if etype.get("ranged", false):
+-		e["cd"] -= delta
+-		if e["cd"] <= 0.0:
+-			e["cd"] = float(etype.get("attack_interval", 2.0))
+-			var proj_speed: float = float(etype.get("projectile_speed", 12.0))
+-			var proj_dmg: int = etype.get("projectile_damage", 6)
+-			var to_player: Vector2 = player_pos - e["pos"]
+-			if to_player.length() > 0.01:
+-				projectiles.append({
+-					"id": _next_proj_id,
+-					"pos": e["pos"],
+-					"vel": to_player.normalized() * proj_speed,
+-					"damage": proj_dmg,
+-					"from_enemy": true,
+-					"life": 5.0
+-				})
+-				_next_proj_id += 1
+-				events.append({"t": "enemy_shot", "from": e["pos"], "to": player_pos})
+-	else:
+-		var harv_dist: float = e["pos"].length()
+-		if harv_dist <= 1.5:
+-			e["cd"] -= delta
+-			if e["cd"] <= 0.0:
+-				e["cd"] = 1.0
+-				harvester_hp -= float(etype["damage"]) * delta * 10.0
+-				if harvester_hp > 0:
+-					events.append({"t": "harvester_hurt", "hp": harvester_hp})
+-
+-func _update_enemy_special(e: Dictionary, etype: Dictionary, delta: float) -> void:
+-	if etype.get("stealth", false):
+-		e["stealth_timer"] -= delta
+-		if e["stealth_timer"] <= 0.0:
+-			e["stealth_active"] = not e["stealth_active"]
+-			if e["stealth_active"]:
+-				e["stealth_timer"] = float(etype.get("stealth_duration", 2.0))
+-			else:
+-				e["stealth_timer"] = float(etype.get("stealth_cooldown", 4.0))
+-	
+-	if etype.get("teleport", false):
+-		e["teleport_timer"] -= delta
+-		if not e.has("teleport_telegraph_sent"):
+-			e["teleport_telegraph_sent"] = false
+-		if e["teleport_timer"] <= 0.5 and not e["teleport_telegraph_sent"]:
+-			var behind_pos: Vector2 = player_pos - forward() * 5.0
+-			behind_pos = Collide.push_out(behind_pos, float(etype["radius"]), _level_cfg["walls"], float(_level_cfg["arena_half"]))
+-			events.append({"t": "teleport_telegraph", "pos": behind_pos})
+-			e["teleport_telegraph_sent"] = true
+-		if e["teleport_timer"] <= 0.0:
+-			e["teleport_timer"] = float(etype.get("teleport_interval", 5.0))
+-			e["teleport_telegraph_sent"] = false
+-			var behind_pos: Vector2 = player_pos - forward() * 5.0
+-			behind_pos = Collide.push_out(behind_pos, float(etype["radius"]), _level_cfg["walls"], float(_level_cfg["arena_half"]))
+-			e["pos"] = behind_pos
+-			events.append({"t": "teleport", "pos": e["pos"]})
+-			e["stun_timer"] = float(etype.get("teleport_stun", 0.5))
++			var next_pos = nav.step_toward(e.pos, target_pos)
++			var dir = (next_pos - e.pos).normalized()
++			e.pos += dir * speed * delta
++			e.pos.x = clamp(e.pos.x, -lvl.arena_half + e.type.radius, lvl.arena_half - e.type.radius)
++			e.pos.y = clamp(e.pos.y, -lvl.arena_half + e.type.radius, lvl.arena_half - e.type.radius)
++
++		if etype.get("stealth", false):
++			e.stealth_timer += delta
++			if e.stealth_timer >= etype.stealth_cooldown:
++				e.stealth_active = not e.stealth_active
++				e.stealth_timer = 0.0
++				if e.stealth_active:
++					events.append({"t": "stealth_start", "id": e.id, "pos": e.pos})
++				else:
++					events.append({"t": "stealth_end", "id": e.id, "pos": e.pos})
++
++		if etype.get("teleport", false):
++			e.teleport_timer += delta
++			if e.teleport_timer >= etype.teleport_interval - 0.5 and not e.get("teleport_telegraphed", false):
++				events.append({"t": "teleport_telegraph", "pos": player_pos + Vector2(-sin(yaw), -cos(yaw)) * 3.0})
++				e.teleport_telegraphed = true
++			if e.teleport_timer >= etype.teleport_interval:
++				var behind = player_pos + Vector2(-sin(yaw), -cos(yaw)) * 3.0
++				e.pos = behind
++				e.teleport_timer = 0.0
++				e.teleport_telegraphed = false
++				events.append({"t": "teleport", "id": e.id, "pos": e.pos})
++				e.stun_timer = etype.teleport_stun
++
++		if e.get("stun_timer", 0.0) > 0.0:
++			e.stun_timer -= delta
++
++		if etype.get("ranged", false) and e.get("attack_timer", 0.0) <= 0.0:
++			var dist = e.pos.distance_to(player_pos)
++			if dist <= etype.get("projectile_speed", 12.0) * 2.5:
++				_enemy_shoot(e)
++				e.attack_timer = etype.attack_interval
++		if e.get("attack_timer", 0.0) > 0.0:
++			e.attack_timer -= delta
++
++func _boss_get_target(e: Dictionary) -> Vector2:
++	if e.phase == "emerge_charge":
++		return player_pos
++	elif e.phase == "burst":
++		return player_pos
++	elif e.phase == "shield_throw":
++		return player_pos
++	elif e.phase == "shard_aura":
++		return player_pos
++	elif e.phase == "teleport_salvo":
++		return player_pos
++	elif e.phase == "summon_shades":
++		return player_pos
++	elif e.phase == "void_beam":
++		return player_pos
++	return player_pos
++
++func _enemy_shoot(e: Dictionary) -> void:
++	var etype = e.type
++	var dir = (player_pos - e.pos).normalized()
++	var spread = 0.0
++	projectiles.append({
++		"id": next_projectile_id,
++		"pos": e.pos,
++		"dir": dir,
++		"speed": etype.projectile_speed,
++		"damage": etype.projectile_damage,
++		"from_enemy": true,
++		"owner_id": e.id,
++		"life": 3.0
++	})
++	next_projectile_id += 1
++	events.append({"t": "enemy_shot", "from": e.pos, "to": player_pos, "owner": e.id})
+ 
+ func _update_projectiles(delta: float) -> void:
+-	for i in range(projectiles.size() - 1, -1, -1):
+-		var p: Dictionary = projectiles[i]
+-		p["pos"] += p["vel"] * delta
+-		p["life"] -= delta
+-		
+-		if p["life"] <= 0.0:
+-			projectiles.remove_at(i)
++	var lvl = cfg.levels[level]
++	var new_projectiles = []
++	for p in projectiles:
++		p.pos += p.dir * p.speed * delta
++		p.life -= delta
++		if p.life <= 0.0:
+ 			continue
+-		
+-		if p["from_enemy"]:
+-			var dist: float = p["pos"].distance_to(player_pos)
+-			if dist <= 0.6 and dash_invuln <= 0.0:
+-				_hurt_player(p["damage"])
+-				projectiles.remove_at(i)
++		if p.from_enemy:
++			if p.pos.distance_to(player_pos) < 0.5:
++				_player_take_damage(p.damage, p.pos)
++				continue
+ 		else:
+-			for e: Dictionary in enemies:
+-				var etype: Dictionary = _level_cfg["enemy_types"][e["type"]]
+-				var dist: float = p["pos"].distance_to(e["pos"])
+-				if dist <= float(etype["radius"]) + 0.3:
+-					var shielded: bool = false
+-					if etype.get("shield_front", false):
+-						var to_target: Vector2 = e["pos"] - player_pos
+-						if to_target.length() > 0.01:
+-							var angle_to_target: float = atan2(-to_target.x, -to_target.y)
+-							var enemy_yaw: float = e.get("yaw", 0.0)
+-							var angle_diff: float = abs(wrapf(angle_to_target - enemy_yaw, -PI, PI))
+-							if angle_diff < PI * 0.5:
+-								shielded = true
+-					_hurt_enemy(e["id"], p["damage"], p["pos"], shielded)
+-					projectiles.remove_at(i)
+-					break
+-			if boss_active and not boss.is_empty():
+-				var dist: float = p["pos"].distance_to(boss["pos"])
+-				if dist <= float(boss.get("radius", 2.0)) + 0.3:
+-					_hurt_boss(p["damage"])
+-					projectiles.remove_at(i)
+-
+-func _hurt_player(dmg: int) -> void:
+-	if dash_invuln > 0.0:
++			for e in enemies:
++				if e.hp <= 0:
++					continue
++				if p.pos.distance_to(e.pos) < e.type.radius:
++					var dmg = p.damage
++					var crit = false
++					var shielded = false
++					if e.type.get("shield_front", false):
++						var to_enemy = (e.pos - player_pos).normalized()
++						var enemy_forward = Vector2(-sin(e.get("yaw", 0.0)), -cos(e.get("yaw", 0.0)))
++						if to_enemy.dot(enemy_forward) > 0.7:
++							dmg *= e.type.shield_reduction
++							shielded = true
++					if dmg > e.type.hp * 0.25:
++						crit = true
++					e.hp -= dmg
++					events.append({"t": "hit", "id": e.id, "pos": e.pos, "dmg": dmg, "crit": crit, "shielded": shielded})
++					if e.hp <= 0:
++						_kill_enemy(e)
++					continue
++		new_projectiles.append(p)
++	projectiles = new_projectiles
++
++func _handle_spawning(delta: float) -> void:
++	if boss_active:
++		return
++	var lvl = cfg.levels[level]
++	var max_alive = lvl.max_alive
++	if _hardcore:
++		max_alive = int(max_alive * 1.2)
++	var due = spawner.due(delta, enemies.size(), max_alive, wave)
++	for _ in range(due):
++		var spawn_pos = spawner.point(lvl.spawns)
++		var etype_data = spawner.pick_type(lvl.enemy_types, wave)
++		if not etype_data:
++			continue
++		var e = {
++			"id": next_enemy_id,
++			"type": etype_data,
++			"pos": spawn_pos,
++			"hp": etype_data.hp * (1.5 if _hardcore else 1.0),
++			"cd": 0.0,
++			"yaw": 0.0,
++			"stealth_timer": 0.0,
++			"stealth_active": false,
++			"teleport_timer": 0.0,
++			"teleport_telegraphed": false,
++			"stun_timer": 0.0,
++			"attack_timer": etype_data.get("attack_interval", 2.0)
++		}
++		next_enemy_id += 1
++		enemies.append(e)
++		events.append({"t": "spawn", "id": e.id, "type": etype_data.name, "pos": spawn_pos})
++
++func _handle_boss(delta: float) -> void:
++	var lvl = cfg.levels[level]
++	if not boss_active and wave >= lvl.waves and kills >= lvl.kills_to_win:
++		_spawn_boss()
+ 		return
+-	if shield > 0.0:
+-		var absorbed: float = minf(shield, dmg)
+-		shield -= absorbed
+-		dmg -= int(absorbed)
+-		if absorbed > 0:
+-			events.append({"t": "shield_hit", "pos": player_pos})
+-	if dmg > 0:
+-		hp -= dmg
+-		last_damage_time = time
+-		events.append({"t": "hurt", "pos": player_pos})
+-	if hp <= 0.0:
+-		status = "lost"
+ 
+-func _update_boss(delta: float) -> void:
+ 	if not boss_active:
+ 		return
+-	
+-	var boss_cfg: Dictionary = _level_cfg["boss"]
+-	boss_phase_timer -= delta
+-	
+-	if boss_phase == 0 and boss["hp"] <= boss_cfg["hp"] * 0.5 and boss_cfg["phases"].size() > 1:
+-		boss_phase = 1
+-		boss_phase_timer = float(boss_cfg["phases"][1].get("duration", 4.0))
+-		events.append({"t": "boss_phase", "phase": 2})
+-	elif boss_phase == 1 and boss["hp"] <= boss_cfg["hp"] * 0.2 and boss_cfg["phases"].size() > 2:
+-		boss_phase = 2
+-		boss_phase_timer = float(boss_cfg["phases"][2].get("duration", 3.0))
+-		events.append({"t": "boss_phase", "phase": 3})
+-	
+-	var phase_cfg: Dictionary = boss_cfg["phases"][boss_phase]
+-	
+-	match boss_cfg["name"]:
+-		"Sandwurm":
+-			_update_boss_sandwurm(phase_cfg, delta)
+-		"Kristallwächter":
+-			_update_boss_kristallwaechter(phase_cfg, delta)
+-		"Leerenfürst":
+-			_update_boss_leerenfuerst(phase_cfg, delta)
+-
+-func _update_boss_sandwurm(phase_cfg: Dictionary, delta: float) -> void:
+-	var speed: float = float(_level_cfg["boss"]["speed"])
+-	var target_pos: Vector2 = player_pos
+-	
+-	if boss_phase == 0:
+-		if boss_phase_timer <= 0.0:
+-			boss_phase_timer = float(phase_cfg.get("duration", 4.0))
+-			events.append({"t": "boss_shot", "from": boss["pos"], "to": player_pos, "count": 1})
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+-	elif boss_phase == 1:
+-		if boss_phase_timer <= 0.0:
+-			boss_phase_timer = float(phase_cfg.get("salvo_interval", 0.3))
+-			var salvo: int = phase_cfg.get("salvo", 5)
+-			events.append({"t": "boss_shot", "from": boss["pos"], "to": player_pos, "count": salvo})
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+-	else:
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * 2.0 * delta
+-
+-func _update_boss_kristallwaechter(phase_cfg: Dictionary, delta: float) -> void:
+-	var speed: float = float(_level_cfg["boss"]["speed"])
+-	var target_pos: Vector2 = player_pos
+-	
+-	if boss_phase == 0:
+-		if boss_phase_timer <= 0.0:
+-			boss_phase_timer = float(phase_cfg.get("shield_duration", 4.0))
+-			events.append({"t": "boss_shield_throw"})
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * 0.5 * delta
+-	elif boss_phase == 1:
+-		if boss_phase_timer <= 0.0:
+-			boss_phase_timer = float(phase_cfg.get("aura_interval", 3.0))
+-			var proj_count: int = phase_cfg.get("projectiles", 8)
+-			events.append({"t": "boss_shard_aura", "from": boss["pos"], "count": proj_count, "damage": phase_cfg.get("projectile_damage", 12), "speed": phase_cfg.get("projectile_speed", 15.0)})
+-			for i in range(proj_count):
+-				var angle: float = (i / float(proj_count)) * 2.0 * PI
+-				var dir: Vector2 = Vector2(cos(angle), sin(angle))
+-				projectiles.append({
+-					"id": _next_proj_id,
+-					"pos": boss["pos"],
+-					"vel": dir * float(phase_cfg.get("projectile_speed", 15.0)),
+-					"damage": phase_cfg.get("projectile_damage", 12),
+-					"from_enemy": true,
+-					"life": 4.0
+-				})
+-				_next_proj_id += 1
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+-	else:
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * 1.5 * delta
+-
+-func _update_boss_leerenfuerst(phase_cfg: Dictionary, delta: float) -> void:
+-	var speed: float = float(_level_cfg["boss"]["speed"])
+-	var target_pos: Vector2 = player_pos
+-	
+-	if boss_phase == 0:
+-		if boss_phase_timer <= 0.0:
+-			boss_phase_timer = float(phase_cfg.get("duration", 5.0))
+-			var salvo: int = phase_cfg.get("salvo", 3)
+-			events.append({"t": "boss_shot", "from": boss["pos"], "to": player_pos, "count": salvo})
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+-	elif boss_phase == 1:
+-		if boss_phase_timer <= 0.0:
+-			boss_phase_timer = float(phase_cfg.get("duration", 4.0))
+-			var shades: int = phase_cfg.get("shades", 3)
+-			events.append({"t": "boss_summon", "count": shades})
+-			for i in range(shades):
+-				var spawn_pos: Vector2 = boss["pos"] + Vector2(_rng.randf_range(-3.0, 3.0), _rng.randf_range(-3.0, 3.0))
+-				spawn_pos = Collide.push_out(spawn_pos, 0.5, _level_cfg["walls"], float(_level_cfg["arena_half"]))
+-				var to_player: Vector2 = player_pos - spawn_pos
+-				var init_yaw: float = atan2(-to_player.x, -to_player.y) if to_player.length() > 0.01 else 0.0
+-				enemies.append({
+-					"id": _next_id,
+-					"type": _find_enemy_type_index("Schatten"),
+-					"pos": spawn_pos,
+-					"hp": 80,
+-					"cd": 0.0,
+-					"stealth_active": false,
+-					"stealth_timer": 2.0,
+-					"is_boss_minion": true,
+-					"yaw": init_yaw
+-				})
+-				_next_id += 1
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+-	else:
+-		if boss_phase_timer <= 0.0:
+-			boss_phase_timer = float(phase_cfg.get("duration", 3.0))
+-			events.append({"t": "boss_void_beam", "from": boss["pos"], "to": player_pos, "width": phase_cfg.get("width", 4.0)})
+-			var beam_dir: Vector2 = (target_pos - boss["pos"]).normalized()
+-			var perp: Vector2 = Vector2(-beam_dir.y, beam_dir.x)
+-			for i in range(5):
+-				var offset: float = (i - 2) * float(phase_cfg.get("width", 4.0)) / 4.0
+-				var check_pos: Vector2 = boss["pos"] + beam_dir * 10.0 + perp * offset
+-				if check_pos.distance_to(player_pos) < float(phase_cfg.get("width", 4.0)) / 2.0 + 0.5:
+-					_hurt_player(int(phase_cfg.get("damage_per_sec", 50)) * 0.1)
+-		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
+-		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
+-
+-func _find_enemy_type_index(name: String) -> int:
+-	for i in range(_level_cfg["enemy_types"].size()):
+-		if _level_cfg["enemy_types"][i]["name"] == name:
+-			return i
+-	return 0
+-
+-func _check_wave_progress(delta: float) -> void:
+-	if boss_active:
++
++	boss.phase_timer += delta
++	boss.hp = max(0.0, boss.hp)
++
++	if boss.hp <= 0.0:
++		_kill_boss()
+ 		return
+-	
+-	var kills_per_wave: int = int(_level_cfg["kills_per_wave"])
+-	if _kills_this_wave >= kills_per_wave:
+-		wave += 1
+-		_kills_this_wave = 0
+-		_wave_timer = 0.0
+-		events.append({"t": "wave", "n": wave})
+-		
+-		if wave > int(_level_cfg["waves"]) and not _boss_spawned:
+-			_spawn_boss()
+-			_boss_spawned = true
+-		elif wave <= int(_level_cfg["waves"]):
+-			perk_choices = Perks.pick(cfg["perks"], 3, _rng)
++
++	var btype = lvl.boss
++	var phases = btype.phases
++
++	if boss.phase == "emerge_charge":
++		if boss.phase_timer >= phases[0].telegraph and not boss.get("telegraphed", false):
++			events.append({"t": "boss_telegraph", "pos": boss.pos, "radius": btype.radius * 2.0, "duration": 1.5})
++			boss.telegraphed = true
++		if boss.phase_timer >= phases[0].duration:
++			boss.phase = "burst"
++			boss.phase_timer = 0.0
++			boss.telegraphed = false
++			boss.salvo_count = 0
++			boss.salvo_timer = 0.0
++
++	elif boss.phase == "burst":
++		boss.salvo_timer += delta
++		if boss.salvo_count < phases[1].salvo and boss.salvo_timer >= phases[1].salvo_interval:
++			_boss_shoot_salvo(boss, phases[1])
++			boss.salvo_count += 1
++			boss.salvo_timer = 0.0
++		if boss.salvo_count >= phases[1].salvo and boss.phase_timer >= phases[1].duration:
++			if boss.hp / btype.hp <= phases[2].hp_threshold:
++				boss.phase = "enraged"
++				boss.speed_mul = phases[2].speed_mul
++				events.append({"t": "boss_phase", "phase": "enraged", "pos": boss.pos})
++			else:
++				boss.phase = "emerge_charge"
++				boss.phase_timer = 0.0
++
++	elif boss.phase == "enraged":
++		pass
++
++	elif boss.phase == "shield_throw":
++		if boss.phase_timer >= phases[0].telegraph and not boss.get("telegraphed", false):
++			events.append({"t": "boss_telegraph", "pos": boss.pos, "radius": 8.0, "duration": 1.5})
++			boss.telegraphed = true
++		if boss.phase_timer >= phases[0].duration:
++			boss.phase = "shard_aura"
++			boss.phase_timer = 0.0
++			boss.telegraphed = false
++			boss.aura_timer = 0.0
++			events.append({"t": "boss_phase", "phase": "shard_aura", "pos": boss.pos})
++
++	elif boss.phase == "shard_aura":
++		boss.aura_timer += delta
++		if boss.aura_timer >= phases[1].aura_interval:
++			_boss_shard_aura(boss, phases[1])
++			boss.aura_timer = 0.0
++		if boss.hp / btype.hp <= phases[2].hp_threshold:
++			boss.phase = "enraged"
++			boss.speed_mul = phases[2].speed_mul
++			events.append({"t": "boss_phase", "phase": "enraged", "pos": boss.pos})
++
++	elif boss.phase == "teleport_salvo":
++		if boss.phase_timer >= phases[0].telegraph and not boss.get("telegraphed", false):
++			events.append({"t": "boss_telegraph", "pos": player_pos, "radius": 3.0, "duration": 1.5})
++			boss.telegraphed = true
++		if boss.phase_timer >= phases[0].duration:
++			boss.pos = player_pos + Vector2(-sin(yaw), -cos(yaw)) * 5.0
++			boss.phase = "salvo_fire"
++			boss.phase_timer = 0.0
++			boss.telegraphed = false
++			boss.salvo_count = 0
++			boss.salvo_timer = 0.0
++
++	elif boss.phase == "salvo_fire":
++		boss.salvo_timer += delta
++		if boss.salvo_count < phases[0].salvo and boss.salvo_timer >= phases[0].salvo_interval:
++			_boss_shoot_salvo(boss, phases[0])
++			boss.salvo_count += 1
++			boss.salvo_timer = 0.0
++		if boss.salvo_count >= phases[0].salvo:
++			if boss.hp / btype.hp <= phases[1].hp_threshold:
++				boss.phase = "summon_shades"
++				boss.phase_timer = 0.0
++				boss.telegraphed = false
++				events.append({"t": "boss_phase", "phase": "summon_shades", "pos": boss.pos})
++			else:
++				boss.phase = "teleport_salvo"
++				boss.phase_timer = 0.0
++
++	elif boss.phase == "summon_shades":
++		if boss.phase_timer >= phases[1].telegraph and not boss.get("telegraphed", false):
++			events.append({"t": "boss_telegraph", "pos": boss.pos, "radius": 6.0, "duration": 1.5})
++			boss.telegraphed = true
++		if boss.phase_timer >= phases[1].duration:
++			for i in range(phases[1].shades):
++				var angle = (360.0 / phases[1].shades) * i * PI / 180.0
++				var pos = boss.pos + Vector2(sin(angle), cos(angle)) * 4.0
++				_spawn_shade(pos)
++			boss.phase = "void_beam"
++			boss.phase_timer = 0.0
++			boss.telegraphed = false
++
++	elif boss.phase == "void_beam":
++		if boss.phase_timer >= phases[2].telegraph and not boss.get("telegraphed", false):
++			events.append({"t": "boss_void_beam_telegraph", "from": boss.pos, "to": player_pos, "width": phases[2].width, "duration": phases[2].telegraph})
++			boss.telegraphed = true
++		if boss.phase_timer >= phases[2].telegraph and boss.phase_timer < phases[2].telegraph + phases[2].duration:
++			events.append({"t": "boss_void_beam", "from": boss.pos, "to": player_pos, "width": phases[2].width, "damage": phases[2].damage_per_sec * delta})
++			var dist = player_pos.distance_to(boss.pos)
++			if dist < phases[2].width * 0.5:
++				_player_take_damage(phases[2].damage_per_sec * delta, boss.pos)
++		if boss.phase_timer >= phases[2].telegraph + phases[2].duration:
++			boss.phase = "teleport_salvo"
++			boss.phase_timer = 0.0
++			boss.telegraphed = false
+ 
+ func _spawn_boss() -> void:
+-	var boss_cfg: Dictionary = _level_cfg["boss"]
++	var lvl = cfg.levels[level]
++	var btype = lvl.boss
+ 	boss = {
+-		"id": _next_id,
+-		"name": boss_cfg["name"],
+-		"hp": boss_cfg["hp"],
+-		"max_hp": boss_cfg["hp"],
+-		"pos": _spawner.point(_level_cfg["spawns"]),
+-		"speed": boss_cfg["speed"],
+-		"radius": boss_cfg["radius"],
+-		"height": boss_cfg["height"],
+-		"damage": boss_cfg["damage"],
+-		"color": boss_cfg["color"],
+-		"phase": 0
++		"id": next_enemy_id,
++		"type": btype,
++		"pos": Vector2(0, -lvl.arena_half * 0.8),
++		"hp": btype.hp * (1.5 if _hardcore else 1.0),
++		"max_hp": btype.hp * (1.5 if _hardcore else 1.0),
++		"phase": phases[0].name if (phases := btype.phases) else "emerge_charge",
++		"phase_timer": 0.0,
++		"telegraphed": false,
++		"speed_mul": 1.0,
++		"yaw": 0.0
+ 	}
+-	_next_id += 1
++	next_enemy_id += 1
+ 	boss_active = true
+-	boss_phase = 0
+-	boss_phase_timer = float(boss_cfg["phases"][0].get("telegraph", 1.5))
+-	events.append({"t": "boss_spawn", "name": boss_cfg["name"], "max_hp": boss_cfg["hp"]})
++	events.append({"t": "boss_spawn", "name": btype.name, "hp": boss.max_hp, "pos": boss.pos})
++
++func _boss_shoot_salvo(boss: Dictionary, phase: Dictionary) -> void:
++	var dir = (player_pos - boss.pos).normalized()
++	for i in range(phase.salvo):
++		var angle = (i - phase.salvo * 0.5 + 0.5) * 0.3
++		var spread_dir = dir.rotated(angle)
++		projectiles.append({
++			"id": next_projectile_id,
++			"pos": boss.pos,
++			"dir": spread_dir,
++			"speed": phase.projectile_speed,
++			"damage": phase.projectile_damage,
++			"from_enemy": true,
++			"owner_id": boss.id,
++			"life": 4.0,
++			"boss": true
++		})
++		next_projectile_id += 1
++	events.append({"t": "boss_shot", "from": boss.pos, "count": phase.salvo})
++
++func _boss_shard_aura(boss: Dictionary, phase: Dictionary) -> void:
++	for i in range(phase.projectiles):
++		var angle = (360.0 / phase.projectiles) * i * PI / 180.0
++		var dir = Vector2(sin(angle), cos(angle))
++		projectiles.append({
++			"id": next_projectile_id,
++			"pos": boss.pos,
++			"dir": dir,
++			"speed": phase.projectile_speed,
++			"damage": phase.projectile_damage,
++			"from_enemy": true,
++			"owner_id": boss.id,
++			"life": 3.0,
++			"boss": true
++		})
++		next_projectile_id += 1
++	events.append({"t": "boss_shard_aura", "pos": boss.pos, "count": phase.projectiles})
++
++func _spawn_shade(pos: Vector2) -> void:
++	var lvl = cfg.levels[level]
++	for etype in lvl.enemy_types:
++		if etype.name == "Schatten":
++			var e = {
++				"id": next_enemy_id,
++				"type": etype,
++				"pos": pos,
++				"hp": etype.hp,
++				"cd": 0.0,
++				"yaw": 0.0,
++				"stealth_timer": 0.0,
++				"stealth_active": true,
++				"teleport_timer": 0.0,
++				"teleport_telegraphed": false,
++				"stun_timer": 0.0,
++				"attack_timer": etype.get("attack_interval", 2.0)
++			}
++			next_enemy_id += 1
++			enemies.append(e)
++			events.append({"t": "spawn", "id": e.id, "type": etype.name, "pos": pos})
++			break
+ 
+-func _check_harvester() -> void:
++func _check_harvester_damage(delta: float) -> void:
++	var damage_rate = 0.0
++	var nearby = 0
++	for e in enemies:
++		if e.hp <= 0:
++			continue
++		if e.pos.length() <= 3.0:
++			nearby += 1
++	if boss_active and boss.pos.length() <= 3.0:
++		nearby += 1
++	damage_rate = nearby * cfg.harvester_damage_per_enemy
++	if damage_rate > 0.0:
++		harvester_hp = max(0.0, harvester_hp - damage_rate * delta)
++		if nearby > 0:
++			events.append({"t": "harvester_hurt", "amount": damage_rate * delta, "hp": harvester_hp})
++
++func _check_win_loss() -> void:
+ 	if harvester_hp <= 0.0:
+ 		status = "lost"
++		events.append({"t": "lose"})
++		return
++	if hp <= 0.0:
++		status = "lost"
++		events.append({"t": "lose"})
++		return
+ 
+-func _check_level_complete(delta: float) -> void:
+-	if level_transition_timer > 0.0:
+-		level_transition_timer -= delta
+-		if level_transition_timer <= 0.0:
+-			_load_next_level()
++	var lvl = cfg.levels[level]
++	if boss_active and boss.hp <= 0.0:
+ 		return
+-	
+-	if level < 2 and kills_in_level >= int(_level_cfg["kills_to_win"]) and not boss_active:
+-		level += 1
+-		level_transition_timer = 2.0
+-		wave = 1
+-		_kills_this_wave = 0
+-		kills_in_level = 0
+-		_boss_spawned = false
+-		events.append({"t": "level_complete", "level": level})
+-		
+-		enemies.clear()
+-		projectiles.clear()
+-
+-func _load_next_level() -> void:
+-	var level_cfg: Dictionary = cfg["levels"][level]
+-	_level_cfg = level_cfg
+-	
+-	_nav = Nav.new(float(level_cfg["arena_half"]), 1.0, level_cfg["walls"], 0.6)
+-	
+-	var spawn_interval: float = level_cfg.get("spawn_interval", 1.5)
+-	var spawn_interval_min: float = level_cfg.get("spawn_interval_min", 0.5)
+-	var spawn_shrink: float = level_cfg.get("spawn_shrink", 0.93)
+-	_spawner = Spawner.new(123 + level * 100, spawn_interval, spawn_interval_min, spawn_shrink)
+-	
+-	harvester_max_hp = float(level_cfg["harvester_hp"])
+-	harvester_hp = harvester_max_hp
+-	
++
++	if not boss_active and wave >= lvl.waves and kills >= lvl.kills_to_win:
++		if level == cfg.levels.size() - 1:
++			status = "won"
++			events.append({"t": "win"})
++		else:
++			level_complete_timer = 2.0
++			events.append({"t": "level_complete", "level": level + 1})
++
++func _advance_level() -> void:
++	level += 1
+ 	wave = 1
+-	_kills_this_wave = 0
+-	_boss_spawned = false
++	kills = 0
++	_init_level(level)
++
++func _kill_enemy(e: Dictionary) -> void:
++	kills += 1
++	total_kills += 1
++	score += 10
++	events.append({"t": "kill", "id": e.id, "type": e.type.name, "pos": e.pos})
++	if e.type.get("on_death_projectiles", 0) > 0:
++		var proj_dmg = e.type.projectile_damage
++		var proj_speed = e.type.projectile_speed
++		var count = e.type.on_death_projectiles
++		for i in range(count):
++			var angle = (360.0 / count) * i * PI / 180.0
++			var dir = Vector2(sin(angle), cos(angle))
++			projectiles.append({
++				"id": next_projectile_id,
++				"pos": e.pos,
++				"dir": dir,
++				"speed": proj_speed,
++				"damage": proj_dmg,
++				"from_enemy": true,
++				"owner_id": e.id,
++				"life": 2.0
++			})
++			next_projectile_id += 1
++		events.append({"t": "splitter_explosion", "pos": e.pos, "count": count})
++	if kills >= cfg.levels[level].kills_per_wave:
++		_next_wave()
++
++func _kill_boss() -> void:
++	score += 500
++	events.append({"t": "boss_dead", "name": boss.type.name, "pos": boss.pos})
+ 	boss_active = false
+-	boss_phase = 0
+-	boss_phase_timer = 0.0
+-	_spawn_telegraphs.clear()
+-	_combo_count = 0
+-	_combo_timer = 0.0
+-	
+-	events.append({"t": "level_start", "level": level + 1, "name": level_cfg["name"]})
+-	
+-	perk_choices = Perks.pick(cfg["perks"], 3, _rng)
+-
+-func _spawn_enemies(delta: float) -> void:
+-	if boss_active or level_transition_timer > 0.0:
++	boss = {}
++	_check_win_loss()
++
++func _next_wave() -> void:
++	wave += 1
++	kills = 0
++	events.append({"t": "wave", "wave": wave})
++	_perks_pick()
++
++func move(target: Vector2) -> void:
++	player_pos = target
++
++func set_yaw(new_yaw: float) -> void:
++	yaw = new_yaw
++
++func fire() -> void:
++	var stats = _get_current_stats()
++	if dash_invuln > 0.0:
++		return
++	var dir = Vector2(-sin(yaw), -cos(yaw))
++	var hit_pos = player_pos + dir * stats.range
++	var hit_enemy = false
++	var hit_boss = false
++
++	for e in enemies:
++		if e.hp <= 0:
++			continue
++		var to_enemy = e.pos - player_pos
++		var dist = to_enemy.length()
++		if dist <= stats.range:
++			var angle = abs(dir.angle_to(to_enemy.normalized()))
++			if angle <= deg_to_rad(cfg.auto_fire_cone_deg * 0.5):
++				var dmg = stats.damage
++				var crit = false
++				var shielded = false
++				if e.type.get("shield_front", false):
++					var enemy_forward = Vector2(-sin(e.get("yaw", 0.0)), -cos(e.get("yaw", 0.0)))
++					if to_enemy.normalized().dot(enemy_forward) > 0.7:
++						dmg *= e.type.shield_reduction
++						shielded = true
++				if dmg > e.type.hp * 0.25:
++					crit = true
++				e.hp -= dmg
++				events.append({"t": "hit", "id": e.id, "pos": e.pos, "dmg": dmg, "crit": crit, "shielded": shielded})
++				hit_enemy = true
++				hit_pos = e.pos
++				if e.hp <= 0:
++					_kill_enemy(e)
++				break
++
++	if boss_active and boss.hp > 0.0:
++		var to_boss = boss.pos - player_pos
++		var dist = to_boss.length()
++		if dist <= stats.range:
++			var angle = abs(dir.angle_to(to_boss.normalized()))
++			if angle <= deg_to_rad(cfg.auto_fire_cone_deg * 0.5):
++				var dmg = stats.damage
++				boss.hp -= dmg
++				events.append({"t": "hit", "id": boss.id, "pos": boss.pos, "dmg": dmg, "crit": false, "shielded": false})
++				hit_boss = true
++				hit_pos = boss.pos
++
++	events.append({"t": "shot", "from": player_pos, "to": hit_pos, "hit": hit_enemy or hit_boss})
++	Sfx.play_shot()
++
++func dash() -> void:
++	if dash_cd <= 0.0 and dash_invuln <= 0.0:
++		var dir = Vector2(-sin(yaw), -cos(yaw))
++		var dist = cfg.dash_distance
++		var target = player_pos + dir * dist
++		var lvl = cfg.levels[level]
++		target.x = clamp(target.x, -lvl.arena_half, lvl.arena_half)
++		target.y = clamp(target.y, -lvl.arena_half, lvl.arena_half)
++		player_pos = target
++		dash_cd = cfg.dash_cooldown
++		dash_invuln = cfg.dash_invuln_time
++		events.append({"t": "dash", "from": player_pos - dir * dist, "to": player_pos})
++
++func choose_perk(index: int) -> void:
++	if index < 0 or index >= perk_choices.size():
+ 		return
+-	
+-	var max_alive: int = int(_level_cfg.get("max_alive", 12))
+-	if enemies.size() >= max_alive:
++	var perk = perk_choices[index]
++	Perks.apply(_get_stats_ref(), perk)
++	events.append({"t": "perk", "name": perk.name, "id": perk.id})
++	perk_choices = []
++
++func _get_current_stats() -> Dictionary:
++	return dict(cfg.player_start_stats)
++
++func _get_stats_ref() -> Dictionary:
++	return cfg.player_start_stats
++
++func _player_take_damage(amount: float, from_pos: Vector2) -> void:
++	if dash_invuln > 0.0:
++		events.append({"t": "dash_dodge", "pos": player_pos})
+ 		return
+-	
+-	for i in range(_spawn_telegraphs.size() - 1, -1, -1):
+-		var tel: Dictionary = _spawn_telegraphs[i]
+-		tel["timer"] -= delta
+-		if tel["timer"] <= 0.0:
+-			events.append({"t": "spawn_telegraph", "pos": tel["pos"]})
+-			var etype: Dictionary = tel["etype"]
+-			var to_player: Vector2 = player_pos - tel["pos"]
+-			var init_yaw: float = atan2(-to_player.x, -to_player.y) if to_player.length() > 0.01 else 0.0
+-			enemies.append({
+-				"id": _next_id,
+-				"type": tel["type_index"],
+-				"pos": tel["pos"],
+-				"hp": tel["hp"],
+-				"cd": float(etype.get("attack_interval", 1.0)),
+-				"stealth_active": false,
+-				"stealth_timer": float(etype.get("stealth_duration", 2.0)),
+-				"teleport_timer": float(etype.get("teleport_interval", 5.0)),
+-				"is_boss_minion": false,
+-				"yaw": init_yaw
+-			})
+-			_next_id += 1
+-			_spawn_telegraphs.remove_at(i)
+-	
+-	if _spawner.due(delta, enemies.size(), max_alive, wave):
+-		var spawn_pos: Vector2 = _spawner.point(_level_cfg["spawns"])
+-		var etype: Dictionary = _spawner.pick_type(_level_cfg["enemy_types"], wave)
+-		var type_index: int = _find_enemy_type_index(etype["name"])
+-		
+-		var hp: int = int(etype["hp"])
+-		if wave > 1:
+-			hp = int(hp * (1.0 + (wave - 1) * 0.1))
+-		
+-		_spawn_telegraphs.append({
+-			"pos": spawn_pos,
+-			"timer": 0.8,
+-			"type_index": type_index,
+-			"hp": hp,
+-			"etype": etype
+-		})
+\ No newline at end of file
++	if shield > 0.0:
++		var absorbed = min(shield, amount)
++		shield -= absorbed
++		amount -= absorbed
++		events.append({"t": "shield_hit", "amount": absorbed, "pos": player_pos})
++		if amount <= 0.0:
++			return
++	hp = max(0.0, hp - amount)
++	time_since_damage = 0.0
++	events.append({"t": "hurt", "amount": amount, "pos": from_pos, "hp": hp})
++
++func get_status() -> String:
++	return status
++
++func get_score() -> int:
++	return score
+\ No newline at end of file
