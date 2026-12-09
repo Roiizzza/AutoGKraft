@@ -3,9 +3,8 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler "rechtss" statt "rechts" im Text "Unten rechtss: Dash" (Mitte des Bildschirms)
-- Der Titel "Sternenstaub-Jäger" erscheint doppelt (groß oben und klein darunter) (oberer Bereich)
+- Tippfehler "rechtss" statt "rechts" im Textblock (Mitte des Bildschirms)
 
 IDEEN:
-- Den kleineren Duplikat-Titel unter der Hauptüberschrift entfernen
-- Den Kontrast des dunklen Hintergrunds erhöhen, damit die Schaltflächen besser hervortreten
+- Hintergrund leicht aufhellen für bessere Sichtbarkeit der Szenerie
+- "Start"-Button mit Schatten oder Glow versehen für mehr Tiefe
