@@ -3,8 +3,9 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler "rechtss" statt "rechts" im Textblock "Unten rechtss: Dash" (Mitte)
-- Hintergrund zu dunkel, Szenerie kaum erkennbar (Gesamter Hintergrund)
+- Tippfehler "rechtss" im Text "Unten rechtss: Dash" (Mitte)
+- Hintergrund sehr dunkel, Szenerie kaum erkennbar (Hintergrund)
+
 IDEEN:
-- Hintergrund leicht aufhellen oder mit dezentem Sternenstaub versehen
-- Buttons mit leichtem Schatten oder mehr Abstand für bessere Abhebung vom Hintergrund
+- Hintergrund leicht aufhellen für bessere Sichtbarkeit der Szenerie
+- Doppelten Spieletitel im Untertitel entfernen oder dezentraler gestalten
