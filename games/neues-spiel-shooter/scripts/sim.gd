@@ -223,7 +223,19 @@ func _update_fire(delta: float) -> void:
 			if best_target == boss:
 				_hurt_boss(actual_dmg)
 			else:
-				_hurt_enemy(best_target["id"], actual_dmg, hit_pos)
+				var shielded: bool = false
+				if best_target.has("type"):
+					var etype: Dictionary = _level_cfg["enemy_types"][best_target["type"]]
+					if etype.get("shield_front", false):
+						var to_target: Vector2 = best_target["pos"] - player_pos
+						if to_target.length() > 0.01:
+							var angle_to_target: float = atan2(-to_target.x, -to_target.y)
+							var enemy_yaw: float = best_target.get("yaw", 0.0)
+							var angle_diff: float = abs(wrapf(angle_to_target - enemy_yaw, -PI, PI))
+							if angle_diff < PI * 0.5:
+								shielded = true
+								actual_dmg = int(actual_dmg * (1.0 - float(etype.get("shield_reduction", 0.5))))
+				_hurt_enemy(best_target["id"], actual_dmg, hit_pos, shielded)
 		else:
 			events.append({"t": "shot", "from": player_pos, "to": player_pos + forward() * range_m, "hit": false})
 
@@ -235,13 +247,15 @@ func _is_targetable(e: Dictionary) -> bool:
 		return false
 	return true
 
-func _hurt_enemy(enemy_id: int, dmg: int, hit_pos: Vector2) -> void:
+func _hurt_enemy(enemy_id: int, dmg: int, hit_pos: Vector2, shielded: bool = false) -> void:
 	for i in range(enemies.size()):
 		if enemies[i]["id"] == enemy_id:
+			var etype: Dictionary = _level_cfg["enemy_types"][enemies[i]["type"]]
+			var max_hp: float = float(etype["hp"])
+			var is_crit: bool = dmg > max_hp * 0.25
 			enemies[i]["hp"] -= dmg
-			events.append({"t": "hit", "id": enemy_id, "pos": hit_pos, "dmg": dmg})
+			events.append({"t": "hit", "id": enemy_id, "pos": hit_pos, "dmg": dmg, "crit": is_crit, "shielded": shielded})
 			if enemies[i]["hp"] <= 0:
-				var etype: Dictionary = _level_cfg["enemy_types"][enemies[i]["type"]]
 				events.append({"t": "kill", "id": enemy_id, "pos": enemies[i]["pos"], "type": etype["name"]})
 				_on_enemy_killed(enemies[i])
 				enemies.remove_at(i)
@@ -315,6 +329,12 @@ func _update_ground_enemy(e: Dictionary, etype: Dictionary, delta: float, arena_
 		var move_dir: Vector2 = (step_pos - e["pos"]).normalized()
 		e["pos"] += move_dir * speed * delta
 		e["pos"] = Collide.push_out(e["pos"], float(etype["radius"]), _level_cfg["walls"], arena_limit)
+		if move_dir.length() > 0.01:
+			e["yaw"] = atan2(-move_dir.x, -move_dir.y)
+	else:
+		var to_player: Vector2 = player_pos - e["pos"]
+		if to_player.length() > 0.01:
+			e["yaw"] = atan2(-to_player.x, -to_player.y)
 	
 	var harv_dist: float = e["pos"].length()
 	if harv_dist <= 3.0:
@@ -330,9 +350,13 @@ func _update_flying_enemy(e: Dictionary, etype: Dictionary, delta: float) -> voi
 	
 	if dist > 2.0:
 		e["pos"] += to_target.normalized() * speed * delta
+		if to_target.length() > 0.01:
+			e["yaw"] = atan2(-to_target.x, -to_target.y)
 	else:
 		var strafe_dir: Vector2 = Vector2(-to_target.y, to_target.x).normalized()
 		e["pos"] += strafe_dir * speed * 0.5 * delta
+		if to_target.length() > 0.01:
+			e["yaw"] = atan2(-to_target.x, -to_target.y)
 
 func _update_enemy_attack(e: Dictionary, etype: Dictionary, delta: float) -> void:
 	if etype.get("ranged", false):
@@ -411,7 +435,16 @@ func _update_projectiles(delta: float) -> void:
 				var etype: Dictionary = _level_cfg["enemy_types"][e["type"]]
 				var dist: float = p["pos"].distance_to(e["pos"])
 				if dist <= float(etype["radius"]) + 0.3:
-					_hurt_enemy(e["id"], p["damage"], p["pos"])
+					var shielded: bool = false
+					if etype.get("shield_front", false):
+						var to_target: Vector2 = e["pos"] - player_pos
+						if to_target.length() > 0.01:
+							var angle_to_target: float = atan2(-to_target.x, -to_target.y)
+							var enemy_yaw: float = e.get("yaw", 0.0)
+							var angle_diff: float = abs(wrapf(angle_to_target - enemy_yaw, -PI, PI))
+							if angle_diff < PI * 0.5:
+								shielded = true
+					_hurt_enemy(e["id"], p["damage"], p["pos"], shielded)
 					projectiles.remove_at(i)
 					break
 			if boss_active and not boss.is_empty():
@@ -535,6 +568,8 @@ func _update_boss_leerenfuerst(phase_cfg: Dictionary, delta: float) -> void:
 			for i in range(shades):
 				var spawn_pos: Vector2 = boss["pos"] + Vector2(_rng.randf_range(-3.0, 3.0), _rng.randf_range(-3.0, 3.0))
 				spawn_pos = Collide.push_out(spawn_pos, 0.5, _level_cfg["walls"], float(_level_cfg["arena_half"]))
+				var to_player: Vector2 = player_pos - spawn_pos
+				var init_yaw: float = atan2(-to_player.x, -to_player.y) if to_player.length() > 0.01 else 0.0
 				enemies.append({
 					"id": _next_id,
 					"type": _find_enemy_type_index("Schatten"),
@@ -543,7 +578,8 @@ func _update_boss_leerenfuerst(phase_cfg: Dictionary, delta: float) -> void:
 					"cd": 0.0,
 					"stealth_active": false,
 					"stealth_timer": 2.0,
-					"is_boss_minion": true
+					"is_boss_minion": true,
+					"yaw": init_yaw
 				})
 				_next_id += 1
 		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
@@ -669,6 +705,8 @@ func _spawn_enemies(delta: float) -> void:
 		if tel["timer"] <= 0.0:
 			events.append({"t": "spawn_telegraph", "pos": tel["pos"]})
 			var etype: Dictionary = tel["etype"]
+			var to_player: Vector2 = player_pos - tel["pos"]
+			var init_yaw: float = atan2(-to_player.x, -to_player.y) if to_player.length() > 0.01 else 0.0
 			enemies.append({
 				"id": _next_id,
 				"type": tel["type_index"],
@@ -678,7 +716,8 @@ func _spawn_enemies(delta: float) -> void:
 				"stealth_active": false,
 				"stealth_timer": float(etype.get("stealth_duration", 2.0)),
 				"teleport_timer": float(etype.get("teleport_interval", 5.0)),
-				"is_boss_minion": false
+				"is_boss_minion": false,
+				"yaw": init_yaw
 			})
 			_next_id += 1
 			_spawn_telegraphs.remove_at(i)

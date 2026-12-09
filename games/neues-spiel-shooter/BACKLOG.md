@@ -78,7 +78,7 @@
 
 - [x] **Verbesserung 11: Gegner-Spawn-Telegraph** – 0.8s bevor ein Gegner spawned, `Fx3d.ring` an Spawnposition (weiß, radius 1.2, alpha 0.5, pulsiert). In sim.gd Event `spawn_telegraph` mit Position feuern; in main.gd Ring zeichnen. Spieler kann sich positionieren.
 
-- [ ] **Verbesserung 12: Schadenszahlen farbkodiert** – In `_play_events` Event `hit`: `float_text` Farbe nach Kontext: Schildtreffer cyan (`#4dd0e1`), Kritisch (Schaden > max_hp * 0.25) orange (`#ffaa00`), normal gelb (`#ffe14d`). In sim.gd bei `hit` Event `crit: bool` und `shielded: bool` mitsenden.
+- [x] **Verbesserung 12: Schadenszahlen farbkodiert** – In `_play_events` Event `hit`: `float_text` Farbe nach Kontext: Schildtreffer cyan (`#4dd0e1`), Kritisch (Schaden > max_hp * 0.25) orange (`#ffaa00`), normal gelb (`#ffe14d`). In sim.gd bei `hit` Event `crit: bool` und `shielded: bool` mitsenden.
 
 - [ ] **Verbesserung 13: Hardcore-Modus visuell kennzeichnen** – Wenn `config["hardcore"] == true`: HUD-Rand rot leuchten lassen (`hud.set_border_color(Color("#ff3333"))`), Startmenü zeigt "HARDCORE" Badge, Harvester-Kern rot statt gold tinten. Spieler sieht sofort, dass er im Hardcore spielt.
 

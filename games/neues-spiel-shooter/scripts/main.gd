@@ -578,7 +578,12 @@ func _play_events() -> void:
 			"hit":
 				var pos: Vector2 = e["pos"]
 				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 10)
-				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), Color("#ffe14d"))
+				var text_color: Color = Color("#ffe14d")
+				if e.get("crit", false):
+					text_color = Color("#ffaa00")
+				elif e.get("shielded", false):
+					text_color = Color("#4dd0e1")
+				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), text_color)
 				hud.hit_marker()
 				Sfx.play(self, "enemy_hurt", -6.0)
 				if enemy_nodes.has(e["id"]):
