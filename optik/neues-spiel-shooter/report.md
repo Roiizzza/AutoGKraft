@@ -3,34 +3,34 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler "rechtss" statt "rechts" im Textblock (Mitte).
-- Hintergrund sehr dunkel, zentrale Figur kaum erkennbar (Oberer/Mittlerer Bereich).
+- Hintergrund ist sehr dunkel, Details kaum erkennbar (ganzer Bildbereich).
+- Text und Buttons überlagern die zentrale 3D-Figur stark (Bildmitte).
 
 IDEEN:
-- Textfehler "rechtss" korrigieren.
-- Buttons mit einem leichten Glow oder Schatten versehen für besseren Kontrast zum Hintergrund.
+- Hintergrund leicht aufhellen oder mit dezenten Sternen versehen.
+- Textblock halbtransparenter machen oder nach oben verschieben, um die 3D-Figur besser sichtbar zu machen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Riesiger blauer Kreis verdeckt das Spielgeschehen (Bildmitte).
-- UI-Texte rechts oben sind abgeschnitten (Oberer rechter Rand).
-- Einfarbiger grauer Himmel (Hintergrund).
+- Riesiger, leerer blauer Kreis verdeckt die Bildmitte und das Spielgeschehen (Ort: Bildmitte)
+- Text "9 / 40" oben rechts ist am Rand abgeschnitten (Ort: oberer rechter Bildrand)
+- Einfarbiger, leerer Himmel ohne Details (Ort: Hintergrund)
 
 IDEEN:
-- Blauen Kreis verkleinern oder halbtransparent gestalten.
-- Abgeschnittene UI-Texte rechts oben vollständig anzeigen.
+- Den blauen Kreis durch ein detailliertes Spielobjekt (z. B. Schild oder Harvester) ersetzen.
+- Den einfarbigen Himmel mit Sternen oder Nebel aufwerten.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Großes, einfarbiges blaues Kreisobjekt verdeckt das Spielgeschehen in der Bildmitte.
-- Texte in der oberen rechten Ecke sind abgeschnitten und unlesbar.
-- Text in der unteren linken Ecke ist am Bildrand abgeschnitten.
+- Riesiger, einfarbiger hellblauer Kreis verdeckt die Bildmitte und das Spielgeschehen (Bildmitte).
+- Text oben rechts ("...0 / 40") ist am linken Rand abgeschnitten (oben rechts).
+- Text unten links ("Tippe rechts unten: Dash (...)") ist am rechten Rand abgeschnitten (unten links).
 
 IDEEN:
-- Das überlagernde blaue Kreisobjekt entfernen oder durch das eigentliche Spielobjekt ersetzen.
-- UI-Texte so anordnen, dass sie vollständig im Bild sichtbar sind.
+- Den abdeckenden blauen Kreis entfernen oder durch das eigentliche Spielobjekt ersetzen.
+- UI-Texte an den Bildschirmrändern so positionieren, dass sie vollständig lesbar sind.
 
 ## Pausenmenue
 
@@ -38,15 +38,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einen semi-transparenten Hintergrund-Overlay hinzufügen, damit die Menü-Buttons besser vom dunklen Spielhintergrund abheben
-- Die sekundären Buttons ("Ton: Ein", "Einstellungen") farblich vom primären Button unterscheiden (z. B. Blau statt Grau)
-
-## Spielende (verloren)
-
-FEHLER:
-- Zu dunkel / unterbelichtet, Details im Hintergrund und an der Figur kaum erkennbar (ganzer Bildschirm, besonders untere Hälfte).
-- Figur scheint teilweise im Boden zu versinken oder schwebt ohne klaren Bodenkontakt (untere Mitte).
-
-IDEEN:
-- Kontrast des Hintergrunds erhöhen oder eine leichte Lichtquelle hinzufügen, um die 3D-Arena und die Figur besser sichtbar zu machen.
-- Dem Button "Neu starten" einen leichten Drop-Schatten oder helleren Rand geben, um ihn optisch stärker vom dunklen Hintergrund abzuheben.
+- Einen dunklen Überlagerungs-Filter über den Spielhintergrund legen, um die Menü-Buttons besser hervorzuheben.
+- Beim Button "Ton: Ein" ein Lautsprecher-Symbol hinzufügen oder die Farbe je nach Status ändern, um den Zustand deutlicher zu machen.
