@@ -3,7 +3,11 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Unten Mitte: Ein lila/blaues Objekt (vermutlich Figurenteil) steckt im Boden oder ist abgeschnitten.
+- Oben links und rechts: Dunkle Würfel schweben im Raum ohne sichtbare Verankerung.
+- Gesamter Hintergrund: Sehr dunkel, geringe Sichtbarkeit der Umgebung.
+- Oben Mitte: Der Titel "Sternenstaub-Jäger" erscheint zweimal direkt untereinander.
+
 IDEEN:
-- Den doppelten Spieltitel im Textblock entfernen, um Redundanz zu vermeiden.
-- Einen leichten Schatten oder Glow hinter den Buttons hinzufügen, um den Kontrast zum dunklen Hintergrund zu verbessern.
+- Hintergrund leicht aufhellen oder mit einem subtilen Verlauf versehen, um mehr Tiefe zu erzeugen.
+- Den doppelten Titel entfernen und nur einmal anzeigen.
