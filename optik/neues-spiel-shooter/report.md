@@ -3,8 +3,8 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
-
+- Tippfehler "rechtss" statt "rechts" im Textblock "Unten rechtss: Dash" (Mitte)
+- Hintergrund zu dunkel, Szenerie kaum erkennbar (Gesamter Hintergrund)
 IDEEN:
-- Kontrast des Textes "Bestwert Normal: 0" verbessern (z. B. durch Textschatten oder leichten Hintergrund), da er auf dem dunklen Grund kaum lesbar ist.
-- Titel "Sternenstaub-Jäger" mit einem leichten Glow oder Umriss versehen, um ihn besser vom dunklen Hintergrund abzuheben.
+- Hintergrund leicht aufhellen oder mit dezentem Sternenstaub versehen
+- Buttons mit leichtem Schatten oder mehr Abstand für bessere Abhebung vom Hintergrund
