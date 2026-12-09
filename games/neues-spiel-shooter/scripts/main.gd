@@ -662,11 +662,45 @@ func _play_events() -> void:
 	
 	sim.events.clear()
 
+class BossPhaseMarkers extends Control:
+	var sim_ref: Sim
+	var boss_cfg: Dictionary
+	
+	func _draw() -> void:
+		if not sim_ref or not sim_ref.boss_active:
+			return
+		if not boss_cfg or not boss_cfg.has("phases"):
+			return
+		var width: float = size.x
+		for i in range(1, boss_cfg["phases"].size()):
+			var phase: Dictionary = boss_cfg["phases"][i]
+			var threshold: float = phase.get("hp_threshold", 0.0)
+			if threshold > 0.0:
+				var x: float = width * threshold
+				draw_line(Vector2(x, 0), Vector2(x, size.y), Color(1, 1, 1, 0.6), 2.0)
+
 func _create_boss_bar(name: String, max_hp: float) -> void:
 	_boss_bar_id = hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#c03030"))
 	hud.set_bar("boss", 1.0)
 	hud.add_text("boss_name", Vector2(340, 630), 22)
 	hud.set_text("boss_name", name)
+	
+	var bar_back: Control = hud.get_child(0)
+	while bar_back and not bar_back.name.begins_with("boss"):
+		bar_back = bar_back.get_next()
+	
+	if bar_back:
+		var phase_markers := BossPhaseMarkers.new()
+		phase_markers.name = "boss_phase_markers"
+		phase_markers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		phase_markers.set_anchors_preset(Control.PRESET_FULL_RECT)
+		phase_markers.offset_left = 3
+		phase_markers.offset_top = 3
+		phase_markers.offset_right = -3
+		phase_markers.offset_bottom = -3
+		phase_markers.sim_ref = sim
+		phase_markers.boss_cfg = sim._level_cfg["boss"]
+		bar_back.add_child(phase_markers)
 
 func _update_boss_bar(pos: Vector2) -> void:
 	if _boss_bar_id != "" and sim.boss_active:

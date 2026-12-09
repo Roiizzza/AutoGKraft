@@ -72,7 +72,7 @@
 
 - [x] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **Verbesserung 9: Boss-Lebensbalken Phasen-Markierungen** – Im Boss-Balken kleine Kerben bei 50% und 20% HP (Phasenübergänge) anzeigen. In `_create_boss_bar` zwei dünne Linien (Color.WHITE, alpha 0.6) an relativer Position zeichnen; in `_update_hud` mit zeichnen. Spieler sieht sofort, wann nächste Phase kommt.
+- [x] **Verbesserung 9: Boss-Lebensbalken Phasen-Markierungen** – Im Boss-Balken kleine Kerben bei 50% und 20% HP (Phasenübergänge) anzeigen. In `_create_boss_bar` zwei dünne Linien (Color.WHITE, alpha 0.6) an relativer Position zeichnen; in `_update_hud` mit zeichnen. Spieler sieht sofort, wann nächste Phase kommt.
 
 - [ ] **Verbesserung 10: Harvester-Regenerations-Anzeige** – Wenn Perk "Harvester-Stabilisator" aktiv (`sim._harvester_regen_active`), am Harvester goldenen Ring (`Fx3d.ring` radius 3, alle 0.5s) und Partikel (`Fx3d.burst` gold, 6 Partikel) zeigen. Klare Rückmeldung, dass Harvester heilt.
 

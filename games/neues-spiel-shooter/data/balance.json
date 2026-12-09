@@ -58,8 +58,8 @@
         "model": "custom/sandwurm",
         "phases": [
           {"name": "emerge_charge", "duration": 4.0, "telegraph": 1.5},
-          {"name": "burst", "duration": 3.0, "telegraph": 1.0, "salvo": 5, "salvo_interval": 0.3},
-          {"name": "enraged", "speed_mul": 2.0, "hp_threshold": 0.3}
+          {"name": "burst", "duration": 3.0, "telegraph": 1.0, "salvo": 5, "salvo_interval": 0.3, "hp_threshold": 0.5},
+          {"name": "enraged", "speed_mul": 2.0, "hp_threshold": 0.2}
         ]
       }
     },
