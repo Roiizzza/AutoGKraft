@@ -69,7 +69,7 @@ func _ready() -> void:
 	
 	minimap = Minimap.new(float(config["levels"][0]["arena_half"]))
 	hud.add_child(minimap)
-	minimap.set_position(Vector2(1080, 560))
+	minimap.set_position(Vector2(1080, 540))
 	minimap.set_size(Vector2(180, 180))
 	
 	var touch_buttons := ["fire", "jump", "cam"]
@@ -217,9 +217,39 @@ func _show_start() -> void:
 	var best_normal: int = Save.read("best_normal", 0)
 	var best_hardcore: int = Save.read("best_hardcore", 0)
 	var hardcore_unlocked: bool = Save.read("hardcore_unlocked", false)
-	Ui.label(menu, "Bestwert Normal: %d" % best_normal, Vector2.ZERO, 24)
+	
+	var score_panel := PanelContainer.new()
+	score_panel.add_theme_constant_override("margin_top", 8)
+	score_panel.add_theme_constant_override("margin_bottom", 8)
+	score_panel.add_theme_constant_override("margin_left", 16)
+	score_panel.add_theme_constant_override("margin_right", 16)
+	var panel_bg := StyleBoxFlat.new()
+	panel_bg.bg_color = Color(0, 0, 0, 0.6)
+	panel_bg.corner_radius_top_left = 8
+	panel_bg.corner_radius_top_right = 8
+	panel_bg.corner_radius_bottom_left = 8
+	panel_bg.corner_radius_bottom_right = 8
+	score_panel.add_theme_stylebox_override("panel", panel_bg)
+	menu.add_child(score_panel)
+	
+	var score_vbox := VBoxContainer.new()
+	score_vbox.add_theme_constant_override("separation", 4)
+	score_panel.add_child(score_vbox)
+	
+	var normal_label := Label.new()
+	normal_label.text = "Bestwert Normal: %d" % best_normal
+	normal_label.add_theme_font_size_override("font_size", 24)
+	normal_label.add_theme_color_override("font_color", Color("#ffd600"))
+	normal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_vbox.add_child(normal_label)
+	
 	if hardcore_unlocked:
-		Ui.label(menu, "Bestwert Hardcore: %d" % best_hardcore, Vector2.ZERO, 24)
+		var hardcore_label := Label.new()
+		hardcore_label.text = "Bestwert Hardcore: %d" % best_hardcore
+		hardcore_label.add_theme_font_size_override("font_size", 24)
+		hardcore_label.add_theme_color_override("font_color", Color("#ff6bcc"))
+		hardcore_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		score_vbox.add_child(hardcore_label)
 		Ui.menu_button(menu, "Hardcore", "yellow").pressed.connect(func(): _start_hardcore())
 
 func _start_hardcore() -> void:
