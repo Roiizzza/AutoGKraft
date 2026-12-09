@@ -3,11 +3,8 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten Mitte: Ein lila/blaues Objekt (vermutlich Figurenteil) steckt im Boden oder ist abgeschnitten.
-- Oben links und rechts: Dunkle Würfel schweben im Raum ohne sichtbare Verankerung.
-- Gesamter Hintergrund: Sehr dunkel, geringe Sichtbarkeit der Umgebung.
-- Oben Mitte: Der Titel "Sternenstaub-Jäger" erscheint zweimal direkt untereinander.
+- Tippfehler "rechtss" statt "rechts" im Text "Unten rechtss: Dash" (Mitte des Bildschirms, unter den Steuerungshinweisen).
 
 IDEEN:
-- Hintergrund leicht aufhellen oder mit einem subtilen Verlauf versehen, um mehr Tiefe zu erzeugen.
-- Den doppelten Titel entfernen und nur einmal anzeigen.
+- Hintergrund leicht aufhellen, um die 3D-Umgebung besser erkennbar zu machen.
+- Doppelte Nennung des Spielnamens (großer Titel und kleiner Untertitel) vermeiden.
