@@ -1,11 +1,11 @@
 extends RefCounted
-## Bot für Sternenstaub-Jäger. Schützt Harvester, weicht aus, wählt Perk 0.
+## Bot für Sternenstaub-Jäger. Schützt Harvester, weicht aus, wählt Perk deterministisch.
 
 static func act(sim) -> void:
 	if not sim.perk_choices.is_empty():
-		var best_perk := 0
+		var best_idx := 0
+		var best_score := -1.0
 		var hp_ratio: float = sim.hp / float(sim.stats["hp_max"])
-		var perk_scores: Array = []
 		for i in range(sim.perk_choices.size()):
 			var perk: Dictionary = sim.perk_choices[i]
 			var score: float = 0.0
@@ -29,11 +29,10 @@ static func act(sim) -> void:
 				score = 10.0
 			else:
 				score = 5.0
-			perk_scores.append({"index": i, "score": score})
-		
-		perk_scores.sort_custom(func(a: Dictionary, b: Dictionary): return a["score"] > b["score"])
-		best_perk = perk_scores[0]["index"]
-		sim.choose_perk(best_perk)
+			if score > best_score:
+				best_score = score
+				best_idx = i
+		sim.choose_perk(best_idx)
 		return
 	
 	var harvester_pos := Vector2.ZERO

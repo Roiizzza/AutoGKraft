@@ -64,6 +64,7 @@ func _init(config: Dictionary) -> void:
 	hp = float(stats["hp_max"])
 	max_shield = float(stats.get("shield_max", 0))
 	shield = max_shield
+	dash_cd = 0.0
 	
 	harvester_max_hp = float(level_cfg["harvester_hp"])
 	harvester_hp = harvester_max_hp
@@ -112,8 +113,11 @@ func choose_perk(index: int) -> void:
 	elif perk["stat"] == "shield_max" and perk.has("add"):
 		max_shield = float(stats["shield_max"])
 		shield = max_shield
-	elif perk["stat"] == "dash" and perk.has("mul_cd"):
-		pass
+	elif perk["stat"] == "dash":
+		if perk.has("mul_cd"):
+			stats["dash_cooldown"] = float(stats["dash_cooldown"]) * float(perk["mul_cd"])
+		if perk.has("add_dist"):
+			stats["dash_distance"] = float(stats["dash_distance"]) + float(perk["add_dist"])
 	elif perk["stat"] == "harvester_regen" and perk.has("add"):
 		_harvester_regen_active = true
 		_harvester_regen_end = time + float(perk["duration"])

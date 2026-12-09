@@ -280,7 +280,7 @@ func _process(delta: float) -> void:
 		if not sim.perk_choices.is_empty() and not autoplay:
 			input.capture(false)
 			_hide_game_ui()
-			perk_menu = Perks.show_menu(self, sim.perk_choices, _perk_chosen)
+			perk_menu = _show_perk_menu(sim.perk_choices)
 		
 		if sim.status != "playing":
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
@@ -342,13 +342,81 @@ func _gather_input() -> void:
 	sim.fire = input.fire
 	_moving = input.move.length() > 0.1
 
-func _perk_chosen(perk: Dictionary) -> void:
+func _show_perk_menu(choices: Array) -> Control:
+	var screen := Ui.screen(self, "Wähle eine Verbesserung")
+	var container := VBoxContainer.new()
+	container.add_theme_constant_override("separation", 16)
+	screen.add_child(container)
+	container.anchors_preset = Control.PRESET_CENTER
+	container.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	
+	var perk_icons := {
+		"plasma": "🔥",
+		"rapid": "⚡",
+		"afterburner": "🚀",
+		"hull": "🛡️",
+		"range": "🎯",
+		"shield": "✨",
+		"dash_charge": "⚡",
+		"harvester_regen": "💛"
+	}
+	
+	for perk: Dictionary in choices:
+		var card := HBoxContainer.new()
+		card.custom_minimum_size = Vector2(600, 64)
+		card.add_theme_constant_override("separation", 12)
+		
+		var icon_label := Label.new()
+		icon_label.text = perk_icons.get(perk["id"], "⬆")
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		icon_label.custom_minimum_size = Vector2(64, 64)
+		icon_label.add_theme_font_size_override("font_size", 32)
+		card.add_child(icon_label)
+		
+		var info_vbox := VBoxContainer.new()
+		info_vbox.add_theme_constant_override("separation", 2)
+		
+		var name_label := Label.new()
+		name_label.text = perk["name"]
+		name_label.add_theme_font_size_override("font_size", 22)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		info_vbox.add_child(name_label)
+		
+		var desc_label := Label.new()
+		desc_label.text = perk["text"]
+		desc_label.add_theme_font_size_override("font_size", 16)
+		desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		desc_label.add_theme_color_override("font_color", Color("#cccccc"))
+		info_vbox.add_child(desc_label)
+		
+		card.add_child(info_vbox)
+		
+		var btn := Button.new()
+		btn.text = "Wählen"
+		btn.custom_minimum_size = Vector2(120, 48)
+		btn.add_theme_font_size_override("font_size", 18)
+		btn.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		btn.pressed.connect(Callable(self, "_on_perk_picked").bind(perk))
+		card.add_child(btn)
+		
+		card.mouse_entered.connect(Callable(self, "_on_card_hover").bind(card, true))
+		card.mouse_exited.connect(Callable(self, "_on_card_hover").bind(card, false))
+		
+		container.add_child(card)
+
+	return screen
+
+func _on_perk_picked(perk: Dictionary) -> void:
 	sim.choose_perk(sim.perk_choices.find(perk))
 	perk_menu = null
 	_show_game_ui()
 	input.capture(true)
 	hud.toast(String(perk["name"]))
 	Sfx.play(self, "powerup")
+
+func _on_card_hover(card: HBoxContainer, entered: bool) -> void:
+	card.modulate = Color("#ffffcc") if entered else Color("#ffffff")
 
 func _play_events() -> void:
 	for e: Dictionary in sim.events:
