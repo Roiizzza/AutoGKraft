@@ -3,10 +3,8 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler: "rechtss" statt "rechts" im Text "Unten rechtss: Dash" (Mitte).
-- Textumbruch: "Auto-\nFeuer" ist unnötig getrennt (Mitte).
-- Abgeschnitten: Untere Bildrand zeigt nur Bruchstücke von Objekten oder Figuren (unten).
+- Tippfehler "rechtss" statt "rechts" im Text "Unten rechtss: Dash" (Mitte, unterer Textblock)
 
 IDEEN:
-- Hintergrund leicht aufhellen, damit die 3D-Elemente (Würfel, Boden) besser erkennbar sind.
-- Buttons mit einem dezenten Schatten oder Glanz versehen, um sie optisch vom Hintergrund abzuheben.
+- Hintergrund leicht aufhellen oder Kontrast zum Text erhöhen für bessere Lesbarkeit
+- Den doppelten Spieletitel unter dem Haupttitel entfernen oder optisch absetzen
