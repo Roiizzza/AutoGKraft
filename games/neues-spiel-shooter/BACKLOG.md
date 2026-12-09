@@ -82,7 +82,7 @@
 
 - [x] **Verbesserung 13: Hardcore-Modus visuell kennzeichnen** – Wenn `config["hardcore"] == true`: HUD-Rand rot leuchten lassen (`hud.set_border_color(Color("#ff3333"))`), Startmenü zeigt "HARDCORE" Badge, Harvester-Kern rot statt gold tinten. Spieler sieht sofort, dass er im Hardcore spielt.
 
-- [ ] **Verbesserung 14: Combo/Zerstörungs-Serie Anzeige** – Bei Kills innerhalb 1.5s Combo-Zähler erhöhen; in HUD rechts `Combo x{N}` (weiß, 24pt) anzeigen, nach 1.5s ohne Kill ausblenden. `Sfx.play(self, "plat_coin", -6.0)` bei Combo ≥3. Arcade-Gefühl stärken.
+- [x] **Verbesserung 14: Combo/Zerstörungs-Serie Anzeige** – Bei Kills innerhalb 1.5s Combo-Zähler erhöhen; in HUD rechts `Combo x{N}` (weiß, 24pt) anzeigen, nach 1.5s ohne Kill ausblenden. `Sfx.play(self, "plat_coin", -6.0)` bei Combo ≥3. Arcade-Gefühl stärken.
 
 - [ ] **Verbesserung 15: Level-Abschluss-Fanfare** – Bei `level_complete` Event: `Fx3d.ring` groß (gold, radius 15, 2s), `rig.shake(0.15)`, `hud.toast("Level %d gemeistert!" % level, 4.0)`, `Sfx.play(self, "confirm", 0.0)` + `Sfx.play(self, "powerup", -3.0)` verzögert 0.3s. Befriedigender Übergang.
 

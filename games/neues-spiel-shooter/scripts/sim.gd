@@ -51,6 +51,9 @@ var _boss_spawned := false
 var _harvester_regen_active := false
 var _harvester_regen_end: float = 0.0
 var _spawn_telegraphs: Array = []
+var _combo_count: int = 0
+var _combo_timer: float = 0.0
+var _combo_threshold: float = 1.5
 
 func _init(config: Dictionary) -> void:
 	cfg = config
@@ -95,6 +98,8 @@ func _init(config: Dictionary) -> void:
 	_harvester_regen_end = 0.0
 	
 	_spawn_telegraphs.clear()
+	_combo_count = 0
+	_combo_timer = 0.0
 	events.append({"t": "level_start", "level": 1, "name": level_cfg["name"]})
 
 func forward() -> Vector2:
@@ -135,6 +140,7 @@ func step(delta: float) -> void:
 	_update_dash(delta)
 	_update_shield(delta)
 	_update_harvester_regen(delta)
+	_update_combo(delta)
 	_handle_input(delta)
 	_update_fire(delta)
 	_check_level_complete(delta)
@@ -180,6 +186,13 @@ func _update_harvester_regen(delta: float) -> void:
 		harvester_hp = minf(harvester_hp + 10.0 * delta, harvester_max_hp)
 	elif _harvester_regen_active and time >= _harvester_regen_end:
 		_harvester_regen_active = false
+
+func _update_combo(delta: float) -> void:
+	if _combo_timer > 0.0:
+		_combo_timer -= delta
+		if _combo_timer <= 0.0:
+			_combo_count = 0
+			events.append({"t": "combo", "count": 0})
 
 func _handle_input(delta: float) -> void:
 	if move.length() > 0.0:
@@ -265,6 +278,13 @@ func _on_enemy_killed(enemy: Dictionary) -> void:
 	score += 1
 	kills_in_level += 1
 	_kills_this_wave += 1
+	
+	if _combo_timer > 0.0:
+		_combo_count += 1
+	else:
+		_combo_count = 1
+	_combo_timer = _combo_threshold
+	events.append({"t": "combo", "count": _combo_count})
 	
 	var etype: Dictionary = _level_cfg["enemy_types"][enemy["type"]]
 	if etype.get("on_death_projectiles", 0) > 0:
@@ -686,6 +706,8 @@ func _load_next_level() -> void:
 	boss_phase = 0
 	boss_phase_timer = 0.0
 	_spawn_telegraphs.clear()
+	_combo_count = 0
+	_combo_timer = 0.0
 	
 	events.append({"t": "level_start", "level": level + 1, "name": level_cfg["name"]})
 	

@@ -66,6 +66,8 @@ func _ready() -> void:
 	hud.add_text("kills", Vector2(840, 24), 28)
 	hud.add_text("wave", Vector2(840, 60), 24)
 	hud.add_text("level", Vector2(840, 90), 20)
+	hud.add_text("combo", Vector2(1080, 24), 24)
+	hud.set_text("combo", "")
 	hud.add_pause(_pause)
 	hud.crosshair(true)
 	
@@ -734,6 +736,14 @@ func _play_events() -> void:
 				Sfx.play(self, "enemy_attack", -3.0)
 			"boss_shield_throw":
 				Sfx.play(self, "powerup", -3.0)
+			"combo":
+				var count: int = e["count"]
+				if count > 1:
+					hud.set_text("combo", "Combo x%d" % count)
+				else:
+					hud.set_text("combo", "")
+				if count >= 3:
+					Sfx.play(self, "plat_coin", -6.0)
 	
 	sim.events.clear()
 
