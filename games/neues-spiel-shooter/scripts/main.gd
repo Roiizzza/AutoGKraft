@@ -210,7 +210,7 @@ func _show_start() -> void:
 	var lines: Array = [
 		"Sternenstaub-Jäger",
 		"Schütze den Harvester in der Mitte",
-		"Links tippen: Bewegen  |  Rechts: Auto-Feuer  |  Unten rechts: Dash",
+		"Links tippen: Bewegen  |  Rechts: Auto Feuer  |  Unten rechts: Dash",
 		"Nach jeder Welle: Upgrade wählen"
 	]
 	menu = Ui.info_screen(self, "Sternenstaub-Jäger", lines, "Start", _start)
@@ -734,6 +734,11 @@ func _sync_harvester(dt: float) -> void:
 	
 	if fmod(_clock, 0.5) < dt:
 		Fx3d.ring(self, Vector3(0, 2.0, 0), Color("#ffd600"), 1.0)
+	
+	if sim._harvester_regen_active:
+		if fmod(_clock, 0.5) < dt:
+			Fx3d.ring(self, Vector3(0, 0.5, 0), Color("#ffd600"), 3.0)
+			Fx3d.burst(self, Vector3(0, 0.5, 0), Color("#ffd600"), 6)
 	
 	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
 		_harvester_low_warn += dt
