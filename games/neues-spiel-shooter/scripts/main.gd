@@ -164,6 +164,7 @@ func _on_dash_pressed() -> void:
 
 func _show_start() -> void:
 	input.capture(false)
+	_hide_game_ui()
 	var lines: Array = [
 		"Sternenstaub-Jäger",
 		"Schütze den Harvester in der Mitte",
@@ -210,6 +211,7 @@ func _rebuild_level(level_idx: int) -> void:
 
 func _show_end(title: String) -> void:
 	input.capture(false)
+	_hide_game_ui()
 	menu = Ui.screen(self, title)
 	var stats_lines: Array = [
 		"Zeit: %02d:%02d" % [int(sim.time) / 60, int(sim.time) % 60],
@@ -227,6 +229,7 @@ func _pause() -> void:
 	if menu != null or perk_menu != null:
 		return
 	input.capture(false)
+	_hide_game_ui()
 	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
@@ -240,7 +243,20 @@ func _close_menu() -> void:
 	if menu != null:
 		menu.get_meta("screen").queue_free()
 		menu = null
+	_show_game_ui()
 	input.capture(true)
+
+func _hide_game_ui() -> void:
+	if hud:
+		hud.visible = false
+	if _dash_button:
+		_dash_button.visible = false
+
+func _show_game_ui() -> void:
+	if hud:
+		hud.visible = true
+	if _dash_button:
+		_dash_button.visible = true
 
 func _unhandled_input(event: InputEvent) -> void:
 	if menu == null and perk_menu == null:
@@ -259,6 +275,7 @@ func _process(delta: float) -> void:
 		
 		if not sim.perk_choices.is_empty() and not autoplay:
 			input.capture(false)
+			_hide_game_ui()
 			perk_menu = Perks.show_menu(self, sim.perk_choices, _perk_chosen)
 		
 		if sim.status != "playing":
@@ -324,6 +341,7 @@ func _gather_input() -> void:
 func _perk_chosen(perk: Dictionary) -> void:
 	sim.choose_perk(sim.perk_choices.find(perk))
 	perk_menu = null
+	_show_game_ui()
 	input.capture(true)
 	hud.toast(String(perk["name"]))
 	Sfx.play(self, "powerup")
