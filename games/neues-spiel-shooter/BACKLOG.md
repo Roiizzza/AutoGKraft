@@ -52,3 +52,4 @@
 
 - [x] **Aufgabe 15: Finale Testrunde – Bot gewinnt deterministisch 2×, ≥20s, Optik ok, keine Fehler**
   Vollständiger Durchlauf: Start → L1 → L2 → L3 → Sieg. Bot spielt alle 3 Level & gewinnt. Determinismus: 2× Bot-Durchlauf identisch (score, time, status). Dauer ≥20s. Keine Konsole-Fehler. .loop/optik.md leer. **Erledigt, wenn:** `testen` output: "BOT aktiv -> {'status': 'won', ...}" 2× identisch, "BOT passiv -> {'status': 'lost', ...}", "RESULT: OK", Optik-Messwerte leer.
+- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
