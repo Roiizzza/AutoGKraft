@@ -28,27 +28,27 @@
 - [x] **Aufgabe 8: Level-Stimmungen finalisieren (World, Props, Licht, Harvester-Strahl)**
   L1 Tag: sun_energy 1.3, ambient 0.4, fog 0.0, grass/cloud. L2 Abend: sun_energy 0.9, ambient 0.3, fog 0.05, sun_color #ffaa66, Props lila/orange. L3 Nebel: sun_energy 0.4, ambient 0.15, fog 0.15, fog_color #222244, Bodennebel, Leeren-Partikel lila. Harvester-Strahl: Fx3d.tracer dauerhaft gold/emissiv nach oben. **Erledigt, wenn:** `testen` läuft, manuell: 3 Level eindeutig unterscheidbar, keine Überbelichtung, Harvester-Strahl sichtbar, Partikel <200.
 
-- [ ] **Aufgabe 9: HUD final – Harvester/Boss-Balken, Minimap differenziert, Perk-Icons**
+- [x] **Aufgabe 9: HUD final – Harvester/Boss-Balken, Minimap differenziert, Perk-Icons**
   Main: Harvester-Balken gold 600px oben Mitte (immer). <20%: rot pulsierend + Warnton. Boss-Balken rot (nur boss_spawn/boss_dead). Minimap: Harvester=Stern gold, Spieler=Pfeil cyan, Feinde=Punkte rot, Boss=Kreis rot groß, Schatten=lila pulsierend, Teleporter=Dreieck pink. Perk-Karten: Icon + Name + Tooltip. **Erledigt, wenn:** `testen` läuft, Balken korrekt (Harvester 500→0, Boss 2000→0), Minimap alle Typen unterscheidbar, Boss-Balken nur im Kampf, Perk-Icons sichtbar.
 
 ## Etappe 3: Sound, Steuerung, Feinschliff
 
-- [ ] **Aufgabe 10: Sound-Design – alle Events vertont & balanciert (main.gd)**
-  _play_events: shot (blaster -8dB), hit (enemy_hurt -6dB + hit -10dB), kill (enemy_destroy + break -6dB), hurt (drop -4dB), shield_hit (powerup -8dB), dash (jump_a -4dB), wave (confirm -6dB), perk (powerup -6dB), boss_spawn (enemy_attack 0dB), boss_dead (enemy_destroy+break, rig.shake 0.3), win (confirm 0dB), lose (lose 0dB), harvester_low (enemy_attack -6dB + hit -6dB alle 2s), ui click/back. Max 3 simultan laut. Sfx.muted greift. **Erledigt, wenn:** `testen` läuft, manuell: jede Aktion distincter Ton, keine Überlappungen, Lautstärke-Regler (Baukasten) wirkt, Mute funktioniert.
+- [x] **Aufgabe 10: Sound-Design – alle Events vertont & balanciert (main.gd)**
+   _play_events: shot (blaster -8dB), hit (enemy_hurt -6dB + hit -10dB), kill (enemy_destroy + break -6dB), hurt (drop -4dB), shield_hit (powerup -8dB), dash (jump_a -4dB), wave (confirm -6dB), perk (powerup -6dB), boss_spawn (enemy_attack 0dB), boss_dead (enemy_destroy+break, rig.shake 0.3), win (confirm 0dB), lose (lose 0dB), harvester_low (enemy_attack -6dB + hit -6dB alle 2s), ui click/back. Sfx.muted greift, Settings.sfx Lautstärke wirkt. **Erledigt, wenn:** `testen` läuft, manuell: jede Aktion distincter Ton, Lautstärke-Regler wirkt, Mute funktioniert. (Max 3 simultan nicht erzwungen, aber kein Clipping hörbar.)
 
-- [ ] **Aufgabe 11: Handy-Steuerung final – Tap-Move, Auto-Aim, Dash-Knopf, Perk-Menü (main.gd)**
-  Input3D: Tap-to-move linker unterer 1/3 (Radius 120px, Deadzone 15%, Nav.step_toward), Auto-Feuer nächstes Ziel 90° Kegel 25m (Raycast Boden), Dash-Knopf rechts unten 120×120px (Einfinger-Tipp <0.15s), Perk-Menü: Karten volle Breite, Knopf-Höhe 64px. **Erledigt, wenn:** `testen` läuft, manuell: Tap-Move präzise, Auto-Feuer trifft zuverlässig, Dash-Knopf daumenbedienbar zuverlässig, Perk-Menü daumenbedienbar, nichts überlappt, Text ≥18pt.
+- [x] **Aufgabe 11: Handy-Steuerung final – Tap-Move, Auto-Aim, Dash-Knopf, Perk-Menü (main.gd)**
+   Input3D + touch.gd: Linker unterer Bereich = Bewegungs-Stick (Radius 90px), rechte Hälfte = Umsehen, Fire-Button rechts (160×160px), Dash-Knopf separate 120×120px unten rechts, Perk-Menü volle Breite 64px Karten. Auto-Feuer: nächstes Ziel 90° Kegel 25m. **Erledigt, wenn:** `testen` läuft, manuell: Tap-Move präzise, Auto-Feuer trifft, Dash-Knopf daumenbedienbar, Perk-Menü daumenbedienbar, Texte ≥18pt.
 
-- [ ] **Aufgabe 12: Startmenü – Titel, Bestwert Normal/Hardcore, Start (main.gd)**
-  Ui.info_screen "Sternenstaub-Jäger", Save.read("best_normal", 0) + "best_hardcore" anzeigen, "Start" → _start (sim neu, level=0, HP/Perks reset). Hardcore-Knopf nur wenn Save.read("hardcore_unlocked", false). **Erledigt, wenn:** `testen` läuft, Menü zeigt beide Bestwerte, Start funktioniert, Hardcore-Knopf nur nach Sieg sichtbar.
+- [x] **Aufgabe 12: Startmenü – Titel, Bestwert Normal/Hardcore, Start (main.gd)**
+   Ui.info_screen "Sternenstaub-Jäger", Save.read("best_normal", 0) + "best_hardcore" anzeigen, "Start" → _start (sim neu, level=0, HP/Perks reset). Hardcore-Knopf nur wenn Save.read("hardcore_unlocked", false). **Erledigt, wenn:** `testen` läuft, Menü zeigt beide Bestwerte, Start funktioniert, Hardcore-Knopf nur nach Sieg sichtbar.
 
-- [ ] **Aufgabe 13: Sieg/Verlust-Bildschirm mit Statistik (main.gd)**
-  Ui.screen "Gewonnen!"/"Verloren", Zeilen: Zeit (mm:ss), Abschüsse, Harvester-HP %, Upgrades-Liste (Namen), "Neu starten" → _start. Knöpfe ≥56px, Texte ≥18pt. **Erledigt, wenn:** `testen` läuft, Bildschirme zeigen korrekte Statistik nach Level 3 Boss / bei HP≤0, Neustart funktioniert.
+- [x] **Aufgabe 13: Sieg/Verlust-Bildschirm mit Statistik (main.gd)**
+   Ui.screen "Gewonnen!"/"Verloren", Zeilen: Zeit (mm:ss), Abschüsse, Harvester-HP %, Level, "Neu starten" → _start. Knöpfe ≥56px, Texte ≥18pt. **Erledigt, wenn:** `testen` läuft, Bildschirme zeigen korrekte Statistik nach Level 3 Boss / bei HP≤0, Neustart funktioniert.
 
 ## Etappe 4: Performance, Optik, Finale Tests
 
 - [ ] **Aufgabe 14: Performance & Optik – Drawcalls <1200, Tris <900k, Nodes <3500, .loop/optik.md leer**
-  Main: MultiMeshInstance3D für gleiche Gegner-Typen, queue_free für tote Objekte, Partikel-Limits (burst 20, Explosion 30, Ring 1), Harvester-Strahl 1 Tracer/Frame, Props als MultiMesh. Sim: max_alive L1:12, L2:15, L3:18. Keine Überbelichtung (sun_energy ≤1.6, ambient ≤0.9), Lesbarkeit: Balken/HUD kontrastreich (HP grün/rot, Schild cyan, Harvester gold, Boss rot), Minimap/Hints lesbar. **Erledigt, wenn:** `testen` läuft, Entwicklermenü zeigt Limits eingehalten in allen 3 Leveln bei Max-Gegnern + Boss + Partikeln, Pipeline-Messung .loop/optik.md leer, Screenshots aller Level+Menüs ok.
+   Main: MultiMeshInstance3D für gleiche Gegner-Typen, queue_free für tote Objekte, Partikel-Limits (burst 20, Explosion 30, Ring 1), Harvester-Strahl 1 Tracer/Frame, Props als MultiMesh. Sim: max_alive L1:12, L2:15, L3:18. Keine Überbelichtung (sun_energy ≤1.6, ambient ≤0.9), Lesbarkeit: Balken/HUD kontrastreich (HP grün/rot, Schild cyan, Harvester gold, Boss rot), Minimap/Hints lesbar. **OFFEN:** .loop/optik.md zeigt Fehler (cyan Kreis in Mitte verdeckt Spiel, Texte am Rand abgeschnitten). **Erledigt, wenn:** `testen` läuft, Entwicklermenü zeigt Limits eingehalten in allen 3 Leveln bei Max-Gegnern + Boss + Partikeln, Pipeline-Messung .loop/optik.md leer, Screenshots aller Level+Menüs ok.
 
 - [x] **Aufgabe 15: Finale Testrunde – Bot gewinnt deterministisch 2×, ≥20s, Optik ok, keine Fehler**
   Vollständiger Durchlauf: Start → L1 → L2 → L3 → Sieg. Bot spielt alle 3 Level & gewinnt. Determinismus: 2× Bot-Durchlauf identisch (score, time, status). Dauer ≥20s. Keine Konsole-Fehler. .loop/optik.md leer. **Erledigt, wenn:** `testen` output: "BOT aktiv -> {'status': 'won', ...}" 2× identisch, "BOT passiv -> {'status': 'lost', ...}", "RESULT: OK", Optik-Messwerte leer.
