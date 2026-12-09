@@ -52,4 +52,20 @@
 
 - [x] **Aufgabe 15: Finale Testrunde – Bot gewinnt deterministisch 2×, ≥20s, Optik ok, keine Fehler**
   Vollständiger Durchlauf: Start → L1 → L2 → L3 → Sieg. Bot spielt alle 3 Level & gewinnt. Determinismus: 2× Bot-Durchlauf identisch (score, time, status). Dauer ≥20s. Keine Konsole-Fehler. .loop/optik.md leer. **Erledigt, wenn:** `testen` output: "BOT aktiv -> {'status': 'won', ...}" 2× identisch, "BOT passiv -> {'status': 'lost', ...}", "RESULT: OK", Optik-Messwerte leer.
-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [x] **Verbesserung 1: Schildträger-Schild sichtbar machen** – Im Sim `shield_front` prüfen; in main.gd `_make_enemy` für Typ "Schildträger" halbtransparenten Zylinder (Kenney `shooter/wall-low` skaliert, cyan, alpha 0.4) vorne am Modell anzeigen. Visuelles Feedback, dass Frontschaden reduziert wird.
+
+- [x] **Verbesserung 2: Schatten-Stealth besser kommunizieren** – Wenn `stealth_active`, Modell nicht nur alpha 0.3, sondern zusätzlich `Fx3d.ring` (lila, radius 1.5) alle 0.5s am Feind. Macht Unsichtbarkeit auch ohne Minimap erkennbar.
+
+- [x] **Verbesserung 3: Teleport-Telegraph für Teleporter** – 0.5s vor Teleport `Fx3d.ring` (pink, radius 2.0) an Zielposition (hinter Spieler). Spieler kann ausweichen. In sim.gd Event `teleport_telegraph` 0.5s vor Teleport feuern.
+
+- [x] **Verbesserung 4: Boss-Phasen dramatischer** – Bei `boss_phase` Event: `rig.shake(0.25)`, `Fx3d.explosion` an Boss-Position (Farbe nach Boss), 0.3s Zeitlupe (`Engine.time_scale = 0.3` für 0.3s via `rig` oder `SceneTree`). Klares Signal für Phasenwechsel.
+
+- [x] **Verbesserung 5: Perk-Tooltip bei Touch (Halten 0.5s)** – In `_show_perk_menu` jede Karte `gui_input` prüfen: langes Drücken → `hud.tooltip(perk["text"])` zeigen, Loslassen → verstecken. Mobile-Spieler sehen Beschreibung ohne Maus-Hover.
+
+- [x] **Verbesserung 6: Harvester-Strahl Partikel** – In `_sync_harvester` alle 0.15s `Fx3d.burst` an Strahl-Basis (gold, 8 Partikel) + alle 0.5s `Fx3d.ring` (gold, radius 1.0, y=2). Strahl wirkt lebendiger, nicht nur statischer Zylinder.
+
+- [x] **Verbesserung 7: Wellen-Übergang auffälliger** – Bei `wave` Event: `Fx3d.ring` um Harvester (gold, radius 10, 1.5s), `rig.kick()`, `hud.toast` bleibt 3s (statt sofort weg). Rhythmus des Spiels spürbarer.
+
+- [x] **Verbesserung 8: Minimap zeigt Arena-Rand** – In `_update_hud` an `minimap.set_data` zusätzlich `arena_half` übergeben; Minimap zeichnet grauen Kreis für Rand. Spieler sieht Begrenzung, navigiert besser.

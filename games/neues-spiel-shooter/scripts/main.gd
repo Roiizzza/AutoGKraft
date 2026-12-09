@@ -11,7 +11,7 @@ const Rig = preload("res://kit/rig.gd")
 const Actors = preload("res://kit/actors.gd")
 const Models = preload("res://kit/models.gd")
 const Hud = preload("res://kit/hud.gd")
-const Minimap = preload("res://kit/minimap.gd")
+const Minimap = preload("res://scripts/minimap.gd")
 const Input3D = preload("res://kit/input3d.gd")
 const Perks = preload("res://kit/perks.gd")
 const Fx3d = preload("res://kit/fx3d.gd")
@@ -486,6 +486,22 @@ func _show_perk_menu(choices: Array) -> Control:
 		card.mouse_entered.connect(Callable(self, "_on_card_hover").bind(card, true))
 		card.mouse_exited.connect(Callable(self, "_on_card_hover").bind(card, false))
 		
+		var tooltip_timer := Timer.new()
+		tooltip_timer.wait_time = 0.5
+		tooltip_timer.one_shot = true
+		card.add_child(tooltip_timer)
+		
+		var tooltip_data := {
+			"panel": null,
+			"text": perk["text"],
+			"screen": screen
+		}
+		card.set_meta("tooltip_data", tooltip_data)
+		
+		tooltip_timer.timeout.connect(Callable(self, "_show_perk_tooltip").bind(tooltip_data))
+		
+		card.gui_input.connect(Callable(self, "_on_perk_card_gui_input").bind(tooltip_timer, tooltip_data))
+		
 		container.add_child(card)
 
 	return screen
@@ -500,6 +516,54 @@ func _on_perk_picked(perk: Dictionary) -> void:
 
 func _on_card_hover(card: HBoxContainer, entered: bool) -> void:
 	card.modulate = Color("#ffffcc") if entered else Color("#ffffff")
+
+func _show_perk_tooltip(data: Dictionary) -> void:
+	if data["panel"] == null:
+		var panel := PanelContainer.new()
+		panel.add_theme_constant_override("margin_top", 8)
+		panel.add_theme_constant_override("margin_bottom", 8)
+		panel.add_theme_constant_override("margin_left", 16)
+		panel.add_theme_constant_override("margin_right", 16)
+		var panel_bg := StyleBoxFlat.new()
+		panel_bg.bg_color = Color(0, 0, 0, 0.85)
+		panel_bg.corner_radius_top_left = 8
+		panel_bg.corner_radius_top_right = 8
+		panel_bg.corner_radius_bottom_left = 8
+		panel_bg.corner_radius_bottom_right = 8
+		panel.add_theme_stylebox_override("panel", panel_bg)
+		var label := Label.new()
+		label.text = data["text"]
+		label.add_theme_font_size_override("font_size", 20)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size = Vector2(400, 80)
+		label.add_theme_color_override("font_color", Color("#ffffcc"))
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 4)
+		panel.add_child(label)
+		panel.set_anchors_preset(Control.PRESET_CENTER)
+		panel.position = Vector2(640, 300)
+		data["screen"].add_child(panel)
+		data["panel"] = panel
+	data["panel"].visible = true
+
+func _hide_perk_tooltip(data: Dictionary) -> void:
+	if data["panel"]:
+		data["panel"].visible = false
+
+func _on_perk_card_gui_input(timer: Timer, data: Dictionary, event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			timer.start()
+		else:
+			timer.stop()
+			_hide_perk_tooltip(data)
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			timer.start()
+		elif event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			timer.stop()
+			_hide_perk_tooltip(data)
 
 func _play_events() -> void:
 	for e: Dictionary in sim.events:
@@ -537,8 +601,10 @@ func _play_events() -> void:
 				Fx3d.burst(self, Vector3(e["pos"].x, 0.5, e["pos"].y), Color("#4dd0e1"), 15)
 				Sfx.play(self, "jump_a", -4.0)
 			"wave":
+				Fx3d.ring(self, Vector3(0, 0.5, 0), Color("#ffd600"), 10.0)
+				rig.kick()
+				hud.toast("Welle %d!" % e["n"], 3.0)
 				Sfx.play(self, "powerup")
-				hud.toast("Welle %d!" % e["n"])
 			"perk":
 				Sfx.play(self, "powerup")
 			"boss_spawn":
@@ -557,6 +623,13 @@ func _play_events() -> void:
 				Sfx.play(self, "break")
 				_remove_boss_bar()
 			"boss_phase":
+				rig.shake(0.25)
+				if sim.boss_active:
+					Fx3d.explosion(self, Vector3(sim.boss["pos"].x, 2.0, sim.boss["pos"].y), Color(String(sim._level_cfg["boss"]["color"])))
+				Engine.time_scale = 0.3
+				var tween := create_tween()
+				tween.tween_callback(Callable(self, "_reset_time_scale"))
+				tween.tween_interval(0.3)
 				hud.toast("Phase %d!" % e["phase"])
 			"boss_shot":
 				for i in range(e["count"]):
@@ -580,6 +653,8 @@ func _play_events() -> void:
 			"teleport":
 				Fx3d.burst(self, Vector3(e["pos"].x, 1.0, e["pos"].y), Color("#ff6bcc"), 12)
 				Sfx.play(self, "enemy_attack", -6.0)
+			"teleport_telegraph":
+				Fx3d.ring(self, Vector3(e["pos"].x, 0.5, e["pos"].y), Color("#ff6bcc"), 2.0)
 			"boss_summon":
 				Sfx.play(self, "enemy_attack", -3.0)
 			"boss_shield_throw":
@@ -603,6 +678,9 @@ func _remove_boss_bar() -> void:
 		hud.remove_text("boss_name")
 		_boss_bar_id = ""
 
+func _reset_time_scale() -> void:
+	Engine.time_scale = 1.0
+
 func _sync_harvester(dt: float) -> void:
 	_harvester_core.rotation.y += dt * 1.5
 	
@@ -616,6 +694,12 @@ func _sync_harvester(dt: float) -> void:
 	
 	if fmod(_clock, 0.1) < dt:
 		Fx3d.tracer(self, Vector3(0, 1.0, 0), Vector3(0, 50.0, 0), Color("#ffd600"))
+	
+	if fmod(_clock, 0.15) < dt:
+		Fx3d.burst(self, Vector3(0, 0.5, 0), Color("#ffd600"), 8)
+	
+	if fmod(_clock, 0.5) < dt:
+		Fx3d.ring(self, Vector3(0, 2.0, 0), Color("#ffd600"), 1.0)
 	
 	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
 		_harvester_low_warn += dt
@@ -646,10 +730,23 @@ func _sync_enemies() -> void:
 		var to_player: Vector2 = sim.player_pos - pos
 		node.rotation.y = atan2(-to_player.x, -to_player.y)
 		
+		if etype.get("shield_front", false):
+			var shield = node.get_node_or_null("shield_front")
+			if shield:
+				var to_player_angle := atan2(-to_player.x, -to_player.y)
+				shield.rotation.y = to_player_angle + PI
+				shield.visible = true
+		
 		if etype.get("stealth", false) and e["stealth_active"]:
 			Models.tint(node, Color(String(etype["color"])) * Color(1, 1, 1, float(etype["stealth_alpha"])))
+			if fmod(_clock, 0.5) < 0.05:
+				Fx3d.ring(self, Vector3(pos.x, 0.5, pos.y), Color("#9b6bff"), 1.5)
 		else:
 			Models.tint(node, Color(String(etype["color"])))
+			if etype.get("shield_front", false):
+				var shield = node.get_node_or_null("shield_front")
+				if shield:
+					shield.visible = true
 		
 		if sim.boss_active and id == sim.boss.get("id", -1):
 			var hp_ratio: float = sim.boss["hp"] / sim.boss["max_hp"]
@@ -697,6 +794,25 @@ func _make_enemy(e: Dictionary) -> Node3D:
 		node = Actors.make_enemy(Color(String(etype["color"])))
 		node.scale = Vector3.ONE * float(etype["height"]) / 1.95
 	Models.tint(node, Color(String(etype["color"])))
+	
+	if etype.get("shield_front", false):
+		var shield = MeshInstance3D.new()
+		var cyl = CylinderMesh.new()
+		cyl.top_radius = float(etype["radius"]) * 1.2
+		cyl.bottom_radius = float(etype["radius"]) * 1.2
+		cyl.height = float(etype["height"]) * 0.8
+		shield.mesh = cyl
+		var mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color("#6b9bff")
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color.a = 0.4
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		shield.material_override = mat
+		shield.position = Vector3(0, float(etype["height"]) * 0.4, float(etype["radius"]) * 1.3)
+		shield.name = "shield_front"
+		node.add_child(shield)
+	
 	return node
 
 func _update_hud() -> void:

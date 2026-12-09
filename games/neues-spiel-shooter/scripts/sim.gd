@@ -373,8 +373,16 @@ func _update_enemy_special(e: Dictionary, etype: Dictionary, delta: float) -> vo
 	
 	if etype.get("teleport", false):
 		e["teleport_timer"] -= delta
+		if not e.has("teleport_telegraph_sent"):
+			e["teleport_telegraph_sent"] = false
+		if e["teleport_timer"] <= 0.5 and not e["teleport_telegraph_sent"]:
+			var behind_pos: Vector2 = player_pos - forward() * 5.0
+			behind_pos = Collide.push_out(behind_pos, float(etype["radius"]), _level_cfg["walls"], float(_level_cfg["arena_half"]))
+			events.append({"t": "teleport_telegraph", "pos": behind_pos})
+			e["teleport_telegraph_sent"] = true
 		if e["teleport_timer"] <= 0.0:
 			e["teleport_timer"] = float(etype.get("teleport_interval", 5.0))
+			e["teleport_telegraph_sent"] = false
 			var behind_pos: Vector2 = player_pos - forward() * 5.0
 			behind_pos = Collide.push_out(behind_pos, float(etype["radius"]), _level_cfg["walls"], float(_level_cfg["arena_half"]))
 			e["pos"] = behind_pos
