@@ -5,17 +5,17 @@
 FEHLER:
 - keine
 IDEEN:
-- Hintergrund mit mehr Sternen oder Nebel beleben
-- Start-Button mit abgerundeten Ecken oder Schatten versehen
+- Hintergrund mit mehr Tiefenwirkung (z.B. Nebel oder ferne Sterne) statt einfarbigem Dunkelblau.
+- Start-Button mit leichtem Schatten oder Glanz-Effekt für bessere Hervorhebung.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Abgeschnitten: Ein brauner Kreis ist oben links am Bildrand teilweise abgeschnitten.
+- keine
 
 IDEEN:
-- Kontrast der großen dunklen Hintergrund-Kreise erhöhen, damit sie besser vom Weltraum-Hintergrund abheben.
-- Dem "+25"-Text einen leichten Schatten oder Kontur geben, für bessere Lesbarkeit auf dem dunklen Grund.
+- Die grossen Hintergrundkreise mit einer Sternentextur versehen, um mehr Tiefe zu erzeugen.
+- Den Meteoren einen leichten Aussen-Glow oder Kontur geben, damit sie sich besser vom dunklen Hintergrund abheben.
 
 ## Pausenmenue
 
@@ -23,13 +23,13 @@ FEHLER:
 - keine
 
 IDEEN:
-- Beim Button "Sound: Ein" ein Symbol (z. B. Lautsprecher) hinzufügen, um die Funktion optisch klarer zu machen.
-- Hintergrund leicht abdunkeln oder das Spielgeschehen verschwommen einblenden, um mehr Tiefe zu erzeugen.
+- Buttons mit leichtem Drop-Shadow versehen für bessere optische Trennung vom Hintergrund.
+- Ein Schließen-Symbol (X) oben rechts hinzufügen für konsistente Menü-Bedienung.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
 IDEEN:
-- Button "Neu starten" mit abgerundeten Ecken gestalten
-- Zeilenabstand zwischen den Statistiken erhoehen
+- Hintergrund mit subtilen Sternen oder einem Farbverlauf beleben, um Tiefe zu erzeugen.
+- Button "Neu starten" mit Schatten oder leichter Erhebung versehen, um Klickbarkeit zu signalisieren.
