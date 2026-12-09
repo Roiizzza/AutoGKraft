@@ -42,6 +42,8 @@ var _harvester_low_warn: float = 0.0
 var _boss_bar_id := ""
 var _level_transitioning := false
 var _transition_timer: float = 0.0
+var _hardcore_border: Control
+var _hardcore_mode := false
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
@@ -66,6 +68,8 @@ func _ready() -> void:
 	hud.add_text("level", Vector2(840, 90), 20)
 	hud.add_pause(_pause)
 	hud.crosshair(true)
+	
+	_create_hardcore_border()
 	
 	minimap = Minimap.new(float(config["levels"][0]["arena_half"]))
 	hud.add_child(minimap)
@@ -199,6 +203,24 @@ func _create_dash_button() -> void:
 	hud.add_child(_dash_button)
 	_dash_button.pressed.connect(_on_dash_pressed)
 
+func _create_hardcore_border() -> void:
+	_hardcore_border = ColorRect.new()
+	_hardcore_border.color = Color(1, 0.2, 0.2, 0.0)
+	_hardcore_border.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hardcore_border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hardcore_border.z_index = -1
+	hud.add_child(_hardcore_border)
+
+func _set_hardcore_border(enabled: bool) -> void:
+	_hardcore_mode = enabled
+	if _hardcore_border:
+		var target_alpha: float = 0.3 if enabled else 0.0
+		_hardcore_border.color = Color(1, 0.2, 0.2, target_alpha)
+
+func _update_harvester_hardcore_tint() -> void:
+	if _hardcore_mode and sim.harvester_hp / sim.harvester_max_hp >= 0.2:
+		Models.tint(_harvester_core, Color("#ff3333"))
+
 func _on_dash_pressed() -> void:
 	if not sim.perk_choices.is_empty():
 		return
@@ -251,6 +273,28 @@ func _show_start() -> void:
 		hardcore_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		score_vbox.add_child(hardcore_label)
 		Ui.menu_button(menu, "Hardcore", "yellow").pressed.connect(func(): _start_hardcore())
+	
+	var badge := Label.new()
+	badge.text = "HARDCORE"
+	badge.add_theme_font_size_override("font_size", 20)
+	badge.add_theme_color_override("font_color", Color("#ff3333"))
+	badge.add_theme_color_override("font_outline_color", Color.BLACK)
+	badge.add_theme_constant_override("outline_size", 3)
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge.custom_minimum_size = Vector2(120, 36)
+	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	badge.offset_right = -40
+	badge.offset_top = 20
+	var badge_bg := StyleBoxFlat.new()
+	badge_bg.bg_color = Color(1, 0.1, 0.1, 0.8)
+	badge_bg.corner_radius_top_left = 6
+	badge_bg.corner_radius_top_right = 6
+	badge_bg.corner_radius_bottom_left = 6
+	badge_bg.corner_radius_bottom_right = 6
+	badge.add_theme_stylebox_override("normal", badge_bg)
+	menu.add_child(badge)
+	badge.visible = config.get("hardcore", false)
 
 func _start_hardcore() -> void:
 	config["hardcore"] = true
@@ -259,6 +303,7 @@ func _start_hardcore() -> void:
 func _start() -> void:
 	_close_menu()
 	config["hardcore"] = config.get("hardcore", false)
+	_set_hardcore_border(config["hardcore"])
 	sim = Sim.new(config)
 	for node in enemy_nodes.values():
 		node.queue_free()
@@ -273,6 +318,7 @@ func _start() -> void:
 	_level_transitioning = false
 	_rebuild_level(0)
 	hud.toast("Los!")
+	_update_harvester_hardcore_tint()
 
 func _rebuild_level(level_idx: int) -> void:
 	var level_cfg: Dictionary = config["levels"][level_idx]
@@ -307,10 +353,32 @@ func _show_end(title: String) -> void:
 	for line in stats_lines:
 		Ui.label(menu, line, Vector2.ZERO, 24)
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
+	Ui.menu_button(menu, "Hauptmenü", "blue").pressed.connect(_show_start)
 	if sim.status == "won" and not config.get("hardcore", false):
 		Save.store("hardcore_unlocked", true)
 	if sim.status == "lost":
 		World.build(self, "tag", {"sun_energy": 1.0, "ambient": 0.5})
+	if config.get("hardcore", false):
+		var badge := Label.new()
+		badge.text = "HARDCORE"
+		badge.add_theme_font_size_override("font_size", 20)
+		badge.add_theme_color_override("font_color", Color("#ff3333"))
+		badge.add_theme_color_override("font_outline_color", Color.BLACK)
+		badge.add_theme_constant_override("outline_size", 3)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		badge.custom_minimum_size = Vector2(120, 36)
+		badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		badge.offset_right = -40
+		badge.offset_top = 20
+		var badge_bg := StyleBoxFlat.new()
+		badge_bg.bg_color = Color(1, 0.1, 0.1, 0.8)
+		badge_bg.corner_radius_top_left = 6
+		badge_bg.corner_radius_top_right = 6
+		badge_bg.corner_radius_bottom_left = 6
+		badge_bg.corner_radius_bottom_right = 6
+		badge.add_theme_stylebox_override("normal", badge_bg)
+		menu.add_child(badge)
 
 func _pause() -> void:
 	if menu != null or perk_menu != null:
@@ -756,6 +824,8 @@ func _sync_harvester(dt: float) -> void:
 			Sfx.play(self, "hit", -6.0)
 		var pulse := 0.8 + sin(_clock * 10.0) * 0.2
 		Models.tint(_harvester_core, Color("#ff3333") * pulse)
+	elif _hardcore_mode:
+		Models.tint(_harvester_core, Color("#ff3333"))
 
 func _sync_enemies() -> void:
 	var alive := {}

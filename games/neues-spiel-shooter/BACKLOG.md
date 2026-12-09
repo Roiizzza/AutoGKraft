@@ -80,7 +80,7 @@
 
 - [x] **Verbesserung 12: Schadenszahlen farbkodiert** – In `_play_events` Event `hit`: `float_text` Farbe nach Kontext: Schildtreffer cyan (`#4dd0e1`), Kritisch (Schaden > max_hp * 0.25) orange (`#ffaa00`), normal gelb (`#ffe14d`). In sim.gd bei `hit` Event `crit: bool` und `shielded: bool` mitsenden.
 
-- [ ] **Verbesserung 13: Hardcore-Modus visuell kennzeichnen** – Wenn `config["hardcore"] == true`: HUD-Rand rot leuchten lassen (`hud.set_border_color(Color("#ff3333"))`), Startmenü zeigt "HARDCORE" Badge, Harvester-Kern rot statt gold tinten. Spieler sieht sofort, dass er im Hardcore spielt.
+- [x] **Verbesserung 13: Hardcore-Modus visuell kennzeichnen** – Wenn `config["hardcore"] == true`: HUD-Rand rot leuchten lassen (`hud.set_border_color(Color("#ff3333"))`), Startmenü zeigt "HARDCORE" Badge, Harvester-Kern rot statt gold tinten. Spieler sieht sofort, dass er im Hardcore spielt.
 
 - [ ] **Verbesserung 14: Combo/Zerstörungs-Serie Anzeige** – Bei Kills innerhalb 1.5s Combo-Zähler erhöhen; in HUD rechts `Combo x{N}` (weiß, 24pt) anzeigen, nach 1.5s ohne Kill ausblenden. `Sfx.play(self, "plat_coin", -6.0)` bei Combo ≥3. Arcade-Gefühl stärken.
 
