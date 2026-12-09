@@ -45,7 +45,7 @@ var _transition_timer: float = 0.0
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
-	World.build(self, "tag")
+	_build_world(0)
 	Level.build(self, config["levels"][0])
 	_scatter_props(config["levels"][0])
 	rig = Rig.new()
@@ -113,28 +113,70 @@ func _scatter_props(level_cfg: Dictionary) -> void:
 	rng.seed = 7
 	var half: float = float(level_cfg["arena_half"])
 	var world_tag: String = level_cfg["world"]
-	var list: Array = []
 	
 	if world_tag == "tag":
 		for i in 50:
-			list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half), "h": 0.4, "ry": rng.randf_range(0, 360)})
+			var node := Models.make("shooter/grass", 0.4)
+			node.position = Vector3(rng.randf_range(-half, half), 0.0, rng.randf_range(-half, half))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			add_child(node)
 		for i in 12:
 			var side := 1.0 if i % 2 == 0 else -1.0
-			list.append({"model": "shooter/cloud", "x": rng.randf_range(-50, 50), "y": rng.randf_range(30, 40), "z": side * rng.randf_range(40, 70), "h": 10.0, "ry": rng.randf_range(0, 360)})
+			var node := Models.make("shooter/cloud", 10.0)
+			node.position = Vector3(rng.randf_range(-50, 50), rng.randf_range(30, 40), side * rng.randf_range(40, 70))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			add_child(node)
 	elif world_tag == "abend":
 		for i in 30:
-			list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half), "h": 0.4, "ry": rng.randf_range(0, 360)})
+			var node := Models.make("shooter/grass", 0.4)
+			node.position = Vector3(rng.randf_range(-half, half), 0.0, rng.randf_range(-half, half))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			add_child(node)
 		for i in 15:
-			list.append({"model": "stadt/grass-trees", "x": rng.randf_range(-half + 2, half - 2), "z": rng.randf_range(-half + 2, half - 2), "h": rng.randf_range(2.0, 3.5), "ry": rng.randf_range(0, 360)})
+			var node := Models.make("stadt/grass-trees", rng.randf_range(2.0, 3.5))
+			node.position = Vector3(rng.randf_range(-half + 2, half - 2), 0.0, rng.randf_range(-half + 2, half - 2))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			add_child(node)
 		for i in 10:
-			list.append({"model": "shooter/cloud", "x": rng.randf_range(-50, 50), "y": rng.randf_range(25, 35), "z": rng.randf_range(-60, 60), "h": 8.0, "ry": rng.randf_range(0, 360)})
+			var node := Models.make("shooter/cloud", 8.0)
+			node.position = Vector3(rng.randf_range(-50, 50), rng.randf_range(25, 35), rng.randf_range(-60, 60))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			add_child(node)
+		for i in 20:
+			var node := Models.make("shooter/wall-low", rng.randf_range(1.5, 3.0))
+			node.position = Vector3(rng.randf_range(-half + 3, half - 3), 0.0, rng.randf_range(-half + 3, half - 3))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			Models.tint(node, Color("#cc88ff"))
+			add_child(node)
+		for i in 15:
+			var node := Models.make("plattformer/brick", rng.randf_range(0.8, 1.5))
+			node.position = Vector3(rng.randf_range(-half + 2, half - 2), 0.0, rng.randf_range(-half + 2, half - 2))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			Models.tint(node, Color("#ffaa66"))
+			add_child(node)
 	elif world_tag == "nebel":
 		for i in 20:
-			list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half), "h": 0.3, "ry": rng.randf_range(0, 360)})
+			var node := Models.make("shooter/grass", 0.3)
+			node.position = Vector3(rng.randf_range(-half, half), 0.0, rng.randf_range(-half, half))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			add_child(node)
 		for i in 20:
-			list.append({"model": "plattformer/cloud", "x": rng.randf_range(-half, half), "y": rng.randf_range(0.5, 3.0), "z": rng.randf_range(-half, half), "h": rng.randf_range(1.0, 2.0), "ry": rng.randf_range(0, 360)})
-	
-	Level.props(self, list)
+			var node := Models.make("plattformer/cloud", rng.randf_range(1.0, 2.0))
+			node.position = Vector3(rng.randf_range(-half, half), rng.randf_range(0.5, 3.0), rng.randf_range(-half, half))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			add_child(node)
+		for i in 30:
+			var node := Models.make("plattformer/cloud", rng.randf_range(0.3, 0.6))
+			node.position = Vector3(rng.randf_range(-half, half), rng.randf_range(0.1, 0.8), rng.randf_range(-half, half))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			Models.tint(node, Color("#4b0082"))
+			add_child(node)
+		for i in 15:
+			var node := Models.make("shooter/wall-low", rng.randf_range(1.0, 2.0))
+			node.position = Vector3(rng.randf_range(-half + 3, half - 3), 0.0, rng.randf_range(-half + 3, half - 3))
+			node.rotation_degrees.y = rng.randf_range(0, 360)
+			Models.tint(node, Color("#9b6bff"))
+			add_child(node)
 
 func _create_dash_button() -> void:
 	_dash_button = TextureButton.new()
@@ -204,10 +246,23 @@ func _start() -> void:
 
 func _rebuild_level(level_idx: int) -> void:
 	var level_cfg: Dictionary = config["levels"][level_idx]
-	World.build(self, level_cfg["world"])
+	_build_world(level_idx)
 	Level.build(self, level_cfg)
 	_scatter_props(level_cfg)
 	minimap.half = float(level_cfg["arena_half"])
+
+func _build_world(level_idx: int) -> void:
+	var level_cfg: Dictionary = config["levels"][level_idx]
+	var world_tag: String = level_cfg["world"]
+	match world_tag:
+		"tag":
+			World.build(self, "tag", {"sun_energy": 1.3, "ambient": 0.4, "fog_density": 0.0})
+		"abend":
+			World.build(self, "abend", {"sun_energy": 0.9, "ambient": 0.3, "fog_density": 0.05, "sun_color": "#ffaa66"})
+		"nebel":
+			World.build(self, "nebel", {"sun_energy": 0.4, "ambient": 0.15, "fog_density": 0.15, "fog_color": "#222244"})
+		_:
+			World.build(self, world_tag)
 
 func _show_end(title: String) -> void:
 	input.capture(false)
@@ -528,6 +583,9 @@ func _sync_harvester(dt: float) -> void:
 	for child in _harvester_core.get_children():
 		if child.name.begins_with("harvester_rotor_blade"):
 			child.rotation.z += dt * 8.0
+	
+	if fmod(_clock, 0.1) < dt:
+		Fx3d.tracer(self, Vector3(0, 1.0, 0), Vector3(0, 50.0, 0), Color("#ffd600"))
 	
 	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
 		_harvester_low_warn += dt

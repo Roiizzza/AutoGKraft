@@ -25,7 +25,7 @@
 - [x] **Aufgabe 7: FORMA-Modelle erstellen (5 Dateien, ersetzen Platzhalter)**
   sandwurm.forma (Segmentiert 12 Segmente, Kiefer, Partikel, ~3000 Tris), kristallwaechter.forma (Golem Facetten, Risse, ~2500 Tris), leerenfuerst.forma (Torso 6 Tentakel, Aura, ~3500 Tris), harvester.forma (Kern rotierend, Strahl nach oben, ~2000 Tris), energieschild.forma (Halbkugel Hexagon, emissiv cyan, ~800 Tris). **Erledigt, wenn:** `testen` ohne FORMA-Fehler, Models.make zeigt alle 5 korrekt, <5000 Tris each, Harvester-Strahl gold/emissiv nach oben sichtbar.
 
-- [ ] **Aufgabe 8: Level-Stimmungen finalisieren (World, Props, Licht, Harvester-Strahl)**
+- [x] **Aufgabe 8: Level-Stimmungen finalisieren (World, Props, Licht, Harvester-Strahl)**
   L1 Tag: sun_energy 1.3, ambient 0.4, fog 0.0, grass/cloud. L2 Abend: sun_energy 0.9, ambient 0.3, fog 0.05, sun_color #ffaa66, Props lila/orange. L3 Nebel: sun_energy 0.4, ambient 0.15, fog 0.15, fog_color #222244, Bodennebel, Leeren-Partikel lila. Harvester-Strahl: Fx3d.tracer dauerhaft gold/emissiv nach oben. **Erledigt, wenn:** `testen` läuft, manuell: 3 Level eindeutig unterscheidbar, keine Überbelichtung, Harvester-Strahl sichtbar, Partikel <200.
 
 - [ ] **Aufgabe 9: HUD final – Harvester/Boss-Balken, Minimap differenziert, Perk-Icons**
