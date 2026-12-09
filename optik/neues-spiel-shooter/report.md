@@ -3,8 +3,7 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler "rechtss" statt "rechts" im Text "Unten rechtss: Dash" (Mitte, unterer Textblock)
-
+- keine
 IDEEN:
-- Hintergrund leicht aufhellen oder Kontrast zum Text erhöhen für bessere Lesbarkeit
-- Den doppelten Spieletitel unter dem Haupttitel entfernen oder optisch absetzen
+- Hintergrund leicht abdunkeln oder Text mit Schatten versehen für bessere Kontraste
+- Abstand zwischen den Buttons vergrößern für bessere Touch-Bedienung
