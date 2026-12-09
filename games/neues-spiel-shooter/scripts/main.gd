@@ -61,9 +61,9 @@ func _ready() -> void:
 	hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
 	hud.add_bar("shield", Rect2(24, 54, 320, 18), Color("#4dd0e1"))
 	hud.add_bar("harvester", Rect2(340, 24, 600, 32), Color("#ffd600"))
-	hud.add_text("kills", Vector2(960, 24), 28)
-	hud.add_text("wave", Vector2(960, 60), 24)
-	hud.add_text("level", Vector2(960, 90), 20)
+	hud.add_text("kills", Vector2(840, 24), 28)
+	hud.add_text("wave", Vector2(840, 60), 24)
+	hud.add_text("level", Vector2(840, 90), 20)
 	hud.add_pause(_pause)
 	hud.crosshair(true)
 	
@@ -92,8 +92,8 @@ func _create_harvester() -> void:
 	
 	var beam = MeshInstance3D.new()
 	var cyl = CylinderMesh.new()
-	cyl.top_radius = 0.15
-	cyl.bottom_radius = 0.15
+	cyl.top_radius = 0.08
+	cyl.bottom_radius = 0.08
 	cyl.height = 50.0
 	beam.mesh = cyl
 	var mat = StandardMaterial3D.new()
@@ -101,7 +101,9 @@ func _create_harvester() -> void:
 	mat.albedo_color = Color("#ffd600")
 	mat.emission_enabled = true
 	mat.emission = Color("#ffd600")
-	mat.emission_energy_multiplier = 2.0
+	mat.emission_energy_multiplier = 0.8
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color.a = 0.4
 	beam.material_override = mat
 	_harvester_beam = beam
 	_harvester_node.add_child(_harvester_beam)
@@ -224,6 +226,8 @@ func _show_end(title: String) -> void:
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
 	if sim.status == "won" and not config.get("hardcore", false):
 		Save.store("hardcore_unlocked", true)
+	if sim.status == "lost":
+		World.build(self, "tag", {"sun_energy": 1.0, "ambient": 0.5})
 
 func _pause() -> void:
 	if menu != null or perk_menu != null:
@@ -454,7 +458,7 @@ func _sync_harvester(dt: float) -> void:
 	
 	var beam_height := 50.0 + sin(_clock * 3.0) * 2.0
 	_harvester_beam.position = Vector3(0, beam_height * 0.5, 0)
-	_harvester_beam.scale = Vector3(0.15 + sin(_clock * 4.0) * 0.02, beam_height, 0.15 + sin(_clock * 4.0) * 0.02)
+	_harvester_beam.scale = Vector3(0.08 + sin(_clock * 4.0) * 0.01, beam_height, 0.08 + sin(_clock * 4.0) * 0.01)
 	
 	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
 		_harvester_low_warn += dt

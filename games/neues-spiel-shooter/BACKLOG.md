@@ -10,7 +10,7 @@
 
 ## Etappe 2: Inhalte – Level 2 & 3, Bosses, FORMA
 
-- [ ] **Aufgabe 3: Level 1 Arena, Basis-Gegner, Boss Sandwurm (balance.json, sim.gd, main.gd)**
+- [x] **Aufgabe 3: Level 1 Arena, Basis-Gegner, Boss Sandwurm (balance.json, sim.gd, main.gd)**
   balance.json: level 0 arena_half 25, 6 walls, 8 spawns, Schwärmer (W1), Spucker (W2, fly 1.0), kills_per_wave 8, kills_to_win 40, harvester_hp 500. Boss sandwurm hp 2000, radius 2.5, behavior "burrow". Sim: Spawn-Logik, Boss alle 4s untertauchen → an Spieler auftauchen + 5er Salve, Telegraph-Ring 1.5s. Main: World.build("tag"), Props, Kenney-Modelle, Sandwurm als Kenney-Platzhalter (getintet), Boss-HP-Balken rot, Telegraph-Ring, Sfx enemy_attack. **Erledigt, wenn:** `testen` läuft, Bot gewinnt Level 1, Gegner spawnen korrekt, Harvester nimmt Schaden, Sandwurm Muster spielbar (Telegraph 1.5s).
 
 - [ ] **Aufgabe 4: Perk-System (8 Perks, Stats, UI, Anwendung in sim.gd/main.gd)**
