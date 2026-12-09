@@ -69,3 +69,5 @@
 - [x] **Verbesserung 7: Wellen-Übergang auffälliger** – Bei `wave` Event: `Fx3d.ring` um Harvester (gold, radius 10, 1.5s), `rig.kick()`, `hud.toast` bleibt 3s (statt sofort weg). Rhythmus des Spiels spürbarer.
 
 - [x] **Verbesserung 8: Minimap zeigt Arena-Rand** – In `_update_hud` an `minimap.set_data` zusätzlich `arena_half` übergeben; Minimap zeichnet grauen Kreis für Rand. Spieler sieht Begrenzung, navigiert besser.
+
+- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
