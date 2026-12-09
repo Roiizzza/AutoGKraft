@@ -3,9 +3,7 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler "rechtss" im Text "Unten rechtss: Dash" (Mitte)
-- Hintergrund sehr dunkel, Szenerie kaum erkennbar (Hintergrund)
-
+- (Tippfehler "rechtss" im Text "Unten rechtss: Dash", Mitte des Bildes)
 IDEEN:
-- Hintergrund leicht aufhellen für bessere Sichtbarkeit der Szenerie
-- Doppelten Spieletitel im Untertitel entfernen oder dezentraler gestalten
+- (Hintergrund leicht aufhellen für besseren Kontrast der UI-Elemente)
+- (Doppelten Titel "Sternenstaub-Jäger" entfernen oder optisch unterscheiden)
