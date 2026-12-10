@@ -16,7 +16,7 @@ height="${height:-1280}"
 SHOTS_DIR="$PWD/.loop/shots" bash scripts/sandbox.sh bash -c '
 	godot="${GODOT:-godot}"
 	"$godot" --headless --path "$1" --import >/dev/null 2>&1
-	timeout 400 xvfb-run -a -s "-screen 0 ${2}x${3}x24" "$godot" --path "$1" --rendering-driver opengl3 \
+	timeout 840 xvfb-run -a -s "-screen 0 ${2}x${3}x24" "$godot" --path "$1" --rendering-driver opengl3 \
 		--audio-driver Dummy --fixed-fps 60 --script "$PWD/scripts/ui_test.gd" >/dev/null 2>&1
 ' fotos "$game" "$width" "$height"
 ls .loop/shots

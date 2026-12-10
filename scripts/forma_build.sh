@@ -43,7 +43,21 @@ for game in "$@"; do
 			fail=1
 		else
 			cp "$work/out.glb" "$out/$name.glb"
-			echo "forma: $name.glb gebaut"
+			tris="$(python3 -I - "$out/$name.glb" <<'PY'
+import json, struct, sys
+b = open(sys.argv[1], "rb").read()
+j = json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])
+n = 0
+for m in j.get("meshes", []):
+    for p in m["primitives"]:
+        n += j["accessors"][p["indices"]]["count"] // 3 if "indices" in p else j["accessors"][p["attributes"]["POSITION"]]["count"] // 3
+print(n)
+PY
+)"
+			echo "forma: $name.glb gebaut (${tris:-?} Dreiecke)"
+			if [ "${tris:-0}" -gt 6000 ]; then
+				echo "FORMA-FEHLER $f: $tris Dreiecke, erlaubt sind 6000 (Handy). Rundungen mit segs=12 oder 16, kleinere Details weglassen, weniger Teile."; fail=1
+			fi
 		fi
 		rm -rf "$work"
 	done

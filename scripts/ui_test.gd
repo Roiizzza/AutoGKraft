@@ -12,7 +12,7 @@ func _initialize() -> void:
 	screen_size = Vector2(ProjectSettings.get_setting("display/window/size/viewport_width", 720),
 		ProjectSettings.get_setting("display/window/size/viewport_height", 1280))
 	if OS.get_environment("SHOTS_DIR") != "":
-		root.scaling_3d_scale = 0.7 # Software-Rendering ist langsam: 3D etwas kleiner, Oberflaeche bleibt scharf
+		root.scaling_3d_scale = 0.5 # Software-Rendering ist langsam: 3D etwas kleiner, Oberflaeche bleibt scharf
 		root.msaa_3d = Viewport.MSAA_DISABLED
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
@@ -222,6 +222,7 @@ func analyze(image: Image, name: String) -> void:
 	var squares := 0.0
 	var bright := 0
 	var neon := 0
+	var black := 0
 	var bins := {}
 	var centre := {}
 	var count := 0
@@ -236,6 +237,8 @@ func analyze(image: Image, name: String) -> void:
 				bright += 1
 			if c.s > 0.85 and c.v > 0.85:
 				neon += 1
+			if luma < 0.02:
+				black += 1
 			count += 1
 			var key := Vector3i(int(c.r * 4.0), int(c.g * 4.0), int(c.b * 4.0))
 			bins[key] = bins.get(key, 0) + 1
@@ -255,6 +258,8 @@ func analyze(image: Image, name: String) -> void:
 		gate("%s ist ueberbelichtet: %d%% des Bildes sind fast weiss. Licht herunter: World.build-Overrides sun_energy/ambient/exposure pruefen, Bodenfarbe dunkler, Glow aus." % [label, 100 * bright / count])
 	if float(neon) / count > 0.12:
 		gate("%s: %d%% des Bildes sind grelle Signalfarbe (z.B. ein riesiger Strahl oder Effekt). Effekte kleiner, halbtransparent und kuerzer machen." % [label, 100 * neon / count])
+	if float(black) / count > 0.12 and mean > 0.07:
+		gate("%s: %d%% des Bildes sind reines Schwarz, vermutlich ein falsch skaliertes Bedienelement oder eine fehlende Textur (z.B. ein riesiger Ring, ein Bild ohne Groesse). Groessen in Pixeln pruefen." % [label, 100 * black / count])
 	if mean < 0.07:
 		gate("%s ist fast schwarz (mittlere Helligkeit %.2f). Mehr Licht (ambient, sun_energy) oder helleren Himmel." % [label, mean])
 	if spread < 0.05:

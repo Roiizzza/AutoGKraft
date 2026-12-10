@@ -81,6 +81,9 @@ in `PLAN.md` unter "Steigerung".
 - In `sim.gd` Nodes oder `Input` benutzen: verboten, gehoert nach `main.gd`.
 - Events nicht leeren (`sim.events.clear()` am Ende von `_play_events`), dann wiederholen sich Toene.
 - Ein Menue offen lassen, waehrend `sim.step()` laeuft.
+- `var x := sim.irgendwas()` mit untypisiertem `sim` (in bot.gd) ist ein Parse-Fehler: immer `var x: float = ...` oder `var x: Vector2 = ...` schreiben.
+- Nur Funktionen und Eigenschaften benutzen, die in KIT.md oder in kit/*.gd stehen. Erfundene Namen (`rig.distance`, `input.move_deadzone`) stuerzen ab; bei Zweifel `grep -n "func\|var" kit/rig.gd`.
+- Vorlage NIE komplett neu schreiben: sim.gd, bot.gd, main.gd laufen schon. Kleine Aenderung, `testen`, naechste Aenderung. Grosse Umbauten in einem Schritt scheitern an Zeit und Tests.
 - Eine Aufgabe gross anfangen: baue erst die Daten, dann die Regeln, dann die Darstellung; teste dazwischen.
 
 ## 12. Das Bild besteht die Messung

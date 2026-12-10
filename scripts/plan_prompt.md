@@ -58,3 +58,7 @@ Plane in dieser Reihenfolge und nenne jeweils die Pruefung:
 4. Leistung (Etappe 4): Obergrenzen aus KIT.md "Qualitaet" einhalten (1200 Zeichenaufrufe, 900000 Dreiecke, 3500 Knoten), tote Objekte freigeben.
 5. Feinschliff: Bildmessung bestehen (.loop/optik.md "Messwerte" leer), keine Ueberbelichtung, nichts verdeckt die Sicht, Lesbarkeit aller Anzeigen.
 Eine Aufgabe, die nur sagt "verbessere X", ist zu vage: nenne Datei, Zahl und Erkennungszeichen.
+
+Aufgabengroesse (wichtig): Die Vorlage laeuft bereits und der Bot gewinnt. Plane NIE eine Aufgabe, die die Vorlage ersetzt oder sim.gd, bot.gd und main.gd zugleich neu schreibt:
+das scheitert an den Tests und der Zeit. Jede Aufgabe aendert hoechstens zwei Dateien und wenige Dutzend Zeilen und endet mit einem laufenden `testen`. Reihenfolge: erst Daten (balance.json),
+dann Regeln (sim.gd, nur ergaenzen), dann Bot (kleine Anpassung), dann Darstellung (main.gd). Etappe 1 besteht aus mindestens fuenf solchen kleinen Aufgaben.
