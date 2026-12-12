@@ -6,17 +6,17 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit dezentem Canyon-Motiv oder Farbverlauf statt einfarbig dunkel gestalten.
-- Kontrast und Lesbarkeit der kleinen Texte (Steuerung, Etappen-Zeiten) verbessern.
+- Hintergrund mit dezentem Wüsten-/Canyon-Motiv statt einfarbig dunkel, für mehr Stimmung.
+- Die drei Strecken-Anzeigen unten links optisch gruppieren (z. B. in einem dezenten Panel), damit sie als Einheit wirken.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich).
+- einfarbiger Himmel (oberer Bildbereich)
 
 IDEEN:
-- Himmel mit Farbverlauf oder einfachen Wolken gestalten.
-- Schatten von Auto und Bäumen deutlicher ausarbeiten für bessere Bodenhaftung.
+- Wolken oder Farbverlauf im Himmel hinzufügen
+- Textur auf der Fahrbahn hinzufügen
 
 ## Pausenmenue
 
@@ -24,8 +24,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Die Buttons "Hauptmenü" und "Einstellungen" farblich oder durch einen Rahmen stärker vom Rest abheben.
-- Einen dezenten Schatten oder Hintergrund hinter dem Titel "Pause" hinzufügen für besseren Kontrast.
+- Hintergrund mit semi-transparentem Overlay abdunkeln, damit die Menübuttons besser kontrastieren
+- "Hauptmenü" und "Einstellungen" optisch von "Weiter" und "Neu starten" abheben (z. B. andere Farbe oder Rahmen)
 
 ## Spielende (verloren)
 
@@ -33,5 +33,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Dezenter Hintergrund (z. B. dunkle Wüsten-Silhouette) statt einfarbigem Dunkelblau für mehr Atmosphäre
-- Buttons mit leichtem Schatten oder Hover-Effekt für bessere visuelle Rückmeldung
+- Hintergrund mit dezentem Wüsten-/Canyon-Motiv oder Etappen-Farbe statt einfarbig dunkelblau
+- Statistik-Zeile in eine leichte Karte oder mit Farbakzenten für bessere visuelle Hierarchie
