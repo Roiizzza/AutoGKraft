@@ -913,7 +913,7 @@ func _update_view(dt: float) -> void:
 	_smoke_t -= dt
 	if not autoplay and (sim.offroad and sim.speed > 5.0 or sim.boost_left > 0.0) and _smoke_t <= 0.0:
 		_smoke_t = 0.06
-		_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#a58a5c") if sim.offroad else Color("#ffb13d"), 8)
+		_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#8b6b4a") if sim.offroad else Color("#ffb13d"), 8)
 	
 	# HUD
 	var track: Dictionary = config["tracks"][config["current_track"]]

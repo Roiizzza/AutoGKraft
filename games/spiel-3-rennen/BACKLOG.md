@@ -119,10 +119,10 @@
     In `_start_game`: Ghost-Node mit `Models.tint(Color(0.2, 1, 1, 0.4))` statt `Color(1,1,1,0.4)` für bessere Erkennbarkeit im Nebel.
     **Dateien**: `scripts/main.gd`
 
-- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **Aufgabe 29: Offroad-Visuell staerker (Reifenqualm Farbwechsel)**
-  In `_update_view`: Wenn `sim.offroad` und `sim.speed > 5`, statt gelbem Staub **braunen** Staub (`Color("#8b6b4a")`) spawnen, damit Offroad-Zustand ohne HUD erkennbar ist.
+- [x] **Aufgabe 29: Offroad-Visuell staerker (Reifenqualm Farbwechsel)**
+  **Erledigt:** In `_update_view` Offroad-Staub von `#a58a5c` auf `#8b6b4a` geändert, damit Offroad-Zustand ohne HUD besser erkennbar ist. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 30: Rivalen-Ueberholen Rueckmeldung (Ton + Float-Text)**
