@@ -84,6 +84,6 @@
 
 - [x] **Verbesserung 14: Combo/Zerstörungs-Serie Anzeige** – Bei Kills innerhalb 1.5s Combo-Zähler erhöhen; in HUD rechts `Combo x{N}` (weiß, 24pt) anzeigen, nach 1.5s ohne Kill ausblenden. `Sfx.play(self, "plat_coin", -6.0)` bei Combo ≥3. Arcade-Gefühl stärken.
 
-- [ ] **Verbesserung 15: Level-Abschluss-Fanfare** – Bei `level_complete` Event: `Fx3d.ring` groß (gold, radius 15, 2s), `rig.shake(0.15)`, `hud.toast("Level %d gemeistert!" % level, 4.0)`, `Sfx.play(self, "confirm", 0.0)` + `Sfx.play(self, "powerup", -3.0)` verzögert 0.3s. Befriedigender Übergang.
+- [!] **Verbesserung 15: Level-Abschluss-Fanfare** – Bei `level_complete` Event: `Fx3d.ring` groß (gold, radius 15, 2s), `rig.shake(0.15)`, `hud.toast("Level %d gemeistert!" % level, 4.0)`, `Sfx.play(self, "confirm", 0.0)` + `Sfx.play(self, "powerup", -3.0)` verzögert 0.3s. Befriedigender Übergang.
 
 - [ ] **Verbesserung 16: Kamera-Fokus auf Boss bei Spawn** – Bei `boss_spawn` Event: `rig.look_at_target(boss["pos"], 2.0)` für 2s Kamera kurz auf Boss zentrieren (wenn Rig das unterstützt), sonst `rig.kick()` stärker (0.4) + `hud.toast` länger. Dramatischer Boss-Auftritt.
