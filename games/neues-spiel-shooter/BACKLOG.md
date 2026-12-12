@@ -87,3 +87,5 @@
 - [!] **Verbesserung 15: Level-Abschluss-Fanfare** – Bei `level_complete` Event: `Fx3d.ring` groß (gold, radius 15, 2s), `rig.shake(0.15)`, `hud.toast("Level %d gemeistert!" % level, 4.0)`, `Sfx.play(self, "confirm", 0.0)` + `Sfx.play(self, "powerup", -3.0)` verzögert 0.3s. Befriedigender Übergang.
 
 - [x] **Verbesserung 16: Kamera-Fokus auf Boss bei Spawn** – Bei `boss_spawn` Event: `rig.look_at_target(boss["pos"], 2.0)` für 2s Kamera kurz auf Boss zentrieren (wenn Rig das unterstützt), sonst `rig.kick()` stärker (0.4) + `hud.toast` länger. Dramatischer Boss-Auftritt.
+
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
