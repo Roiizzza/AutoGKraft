@@ -6,18 +6,18 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund ist einfarbig dunkel; ein subtiler Wüsten-Canyon-Hintergrund oder Farbverlauf würde die Atmosphäre unterstützen.
-- Die drei Status-Zeilen unten links wirken isoliert; sie könnten optisch gebündelt werden (z. B. in einer Box oder mit Icons).
+- Hintergrund statt einfarbigem Dunkel mit subtiler Wüsten-Canyon-Silhouette oder Farbverlauf aufwerten.
+- Buttons mit passenden Symbolen (z. B. Lenkrad, Auto, Zahnrad) ergänzen für schnellere visuelle Erkennung.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich)
-- Minikarte rechts verdeckt einen Teil der Landschaft/Spielwelt (rechte Bildseite)
+- Fahrzeug ist nicht sichtbar (fehlendes Modell), Ort: Bildmitte/Fahrspur
+- Himmel ist einfarbig und leer (keine Wolken oder Details), Ort: oberer Bildbereich
 
 IDEEN:
-- Himmel mit Farbverlauf oder einfachen Wolken gestalten, passend zu den Etappen (Tag/Abend/Nebel)
-- UI-Elemente wie Minikarte und Timer etwas transparenter oder platzsparender gestalten, um mehr Rennstrecke zu zeigen
+- Spielerfahrzeug in die Kameraperspektive einbinden
+- Himmel mit Farbverlauf oder einfachen Wolken aufwerten
 
 ## Pausenmenue
 
@@ -25,8 +25,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Buttons mit einem dezenten Drop-Shadow versehen für mehr Tiefe
-- Titel "Pause" mit leichtem Glow oder Schatten für bessere Abhebung vom Hintergrund
+- Hintergrund leicht abdunkeln oder mit einem semi-transparenten Overlay versehen, damit die Menübuttons stärker hervortreten.
+- Den Buttons "Hauptmenü" und "Einstellungen" eine andere Farbe oder einen leichten Schatten geben, um sie optisch besser von den oberen Buttons abzuheben.
 
 ## Spielende (verloren)
 
@@ -34,5 +34,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Der Hintergrund ist einfarbig dunkel; ein subtiler Farbverlauf oder eine dezente Wüsten-Canyon-Silhouette wuerde zum Spielthema passen.
-- Die Statistik-Zeile steht dicht unter dem Titel; mehr Abstand oder eine leichte Trennlinie wuerde die Gliederung verbessern.
+- Einfarbiger Hintergrund wirkt leer; ein unscharfer Canyon-Hintergrund wuerde die Atmosphäre erhoehen.
+- "Bestzeit: —" ist optisch karg; ein Symbol oder thematischer Platzhalter wuerde das Design abrunden.
