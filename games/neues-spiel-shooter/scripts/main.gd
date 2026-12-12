@@ -684,7 +684,8 @@ func _play_events() -> void:
 				Sfx.play(self, "powerup")
 			"boss_spawn":
 				rig.shake(0.2)
-				hud.toast("BOSS: %s!" % e["name"])
+				rig.kick(0.4)
+				hud.toast("BOSS: %s!" % e["name"], 4.0)
 				Sfx.play(self, "enemy_attack", 0.0)
 				_create_boss_bar(e["name"], e["max_hp"])
 			"boss_hit":
