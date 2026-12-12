@@ -117,7 +117,7 @@ func _show_start() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 500
-		l.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9, 1))
+		l.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	
 	# Start-Button
 	var start_btn := Ui.button(column, "Start", Rect2(0, 0, 500, 56), "green")
@@ -161,7 +161,7 @@ func _show_start() -> void:
 		if drift_best > 0:
 			text += "  Drift: %d" % drift_best
 		var label := Ui.label(column, text, Vector2.ZERO, 18)
-		label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9, 1))
+		label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	
 	# HUD verstecken bis Spielstart
 	if hud != null:
@@ -324,11 +324,14 @@ func _show_settings() -> void:
 func _show_pause() -> void:
 	if menu != null:
 		return
+	# HUD-Hinweis während Pause ausblenden
+	if hud != null:
+		hud.visible = false
 	menu = Ui.screen(self, "Pause")
 	# Halbtransparentes Overlay für bessere Lesbarkeit
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var overlay := ColorRect.new()
-	overlay.color = Color(0, 0, 0, 0.6)
+	overlay.color = Color(0, 0, 0, 0.75)
 	overlay.anchors_preset = Control.PRESET_FULL_RECT
 	layer.add_child(overlay)
 	layer.move_child(overlay, 1)  # hinter shade (Index 0), vor column
@@ -507,8 +510,13 @@ func _build_scene() -> void:
 	var track: Dictionary = config["tracks"][config["current_track"]]
 	
 	if not _headless:
-		# Welt & Boden
-		World.build(self, String(track["weather"]), {"fog_density": 0.002 if track["weather"] == "tag" else 0.004 if track["weather"] == "abend" else 0.008})
+		# Welt & Boden - sun_energy ≤ 1.6, fog_density ≤ 0.008 für keine Überbelichtung
+		var weather_overrides: Dictionary = {
+			"fog_density": 0.002 if track["weather"] == "tag" else 0.004 if track["weather"] == "abend" else 0.008,
+			"sun_energy": 1.2 if track["weather"] == "tag" else 0.9 if track["weather"] == "abend" else 0.7,
+			"ambient": 0.3 if track["weather"] == "tag" else 0.25 if track["weather"] == "abend" else 0.2,
+		}
+		World.build(self, String(track["weather"]), weather_overrides)
 		
 		var ground_colors: Dictionary = {"tag": "#c9a876", "abend": "#d4b88a", "nebel": "#b8a080"}
 		Level.ground(self, 500.0, Color(ground_colors[track["weather"]]))
@@ -731,6 +739,9 @@ func _close_menu() -> void:
 	if menu != null:
 		menu.get_meta("screen").queue_free()
 		menu = null
+	# HUD wieder anzeigen wenn Pause-Menü geschlossen wird
+	if hud != null and sim != null and sim.status == "playing":
+		hud.visible = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -781,8 +792,7 @@ func _play_events() -> void:
 	for e: Dictionary in sim.events:
 		match e["t"]:
 			"lap":
-				if not _headless and hud != null:
-					hud.toast("Runde %d / %d" % [e["n"], int(config["tracks"][config["current_track"]]["laps"])], 1.5)
+				# Kein Toast in der Bildmitte, persistenter Text links oben reicht
 				if not _headless and minimap != null:
 					minimap.flash(3, 0.5)
 				Sfx.play(self, "confirm")
