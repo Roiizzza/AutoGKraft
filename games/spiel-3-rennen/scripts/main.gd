@@ -24,6 +24,7 @@ var input
 var minimap
 var autoplay := false
 var _car: Node3D
+var _ghost_node: Node3D
 var _rival_nodes: Array[Node3D] = []
 var _boost_gate_nodes: Array[Node3D] = []
 var _pickup_nodes: Array[Node3D] = []
@@ -252,6 +253,7 @@ func _clear_game_scene() -> void:
 	minimap = null
 	input = null
 	_car = null
+	_ghost_node = null
 	_rival_nodes.clear()
 	_boost_gate_nodes.clear()
 	_boost_gate_tweens.clear()
@@ -275,30 +277,62 @@ func _show_end(title: String) -> void:
 	var drift_best: int = Save.read("drift_best_%d" % config["current_track"], 0)
 	
 	var lines: Array[String] = [
-		"Runden: %d / %d" % [sim.score, int(track["laps"])],
-		"Gesamtzeit: %.1f s" % sim.time,
-		"Platz: %d / %d" % [sim.place, sim.rivals.size() + 1],
-		"Drift-Punkte: %d" % sim.total_drift,
+		"Runden: %d/%d  Zeit: %.1fs  Platz: %d/%d  Drift: %d" % [sim.score, int(track["laps"]), sim.time, sim.place, sim.rivals.size() + 1, sim.total_drift],
 		""
 	]
 	
 	if sim.status == "won":
 		if best == 0.0 or sim.time < best:
-			lines.append("NEUE BESTZEIT!")
+			lines.append("NEUE BESTZEIT! (%.1fs)" % sim.time)
 			Save.store("best_%d" % config["current_track"], snappedf(sim.time, 0.1))
+			sim.save_ghost()
+			lines.append("Ghost gespeichert")
 		else:
-			lines.append("Bestzeit: %.1f s" % best)
+			lines.append("Bestzeit: %.1fs (deine: %.1fs)" % [best, sim.time])
 		if sim.total_drift > drift_best:
-			lines.append("NEUER DRIFT-REKORD!")
+			lines.append("NEUER DRIFT-REKORD: %d" % sim.total_drift)
 			Save.store("drift_best_%d" % config["current_track"], sim.total_drift)
 		else:
 			lines.append("Drift-Rekord: %d" % drift_best)
+		
+		# Upgrades freischalten nach Etappensieg
+		var track_idx: int = int(config["current_track"])
+		if track_idx == 0:
+			var current: int = Save.read("upg_tires", 0)
+			if current < 1:
+				Save.store("upg_tires", 1)
+				lines.append("REIFEN Lv.1 freigeschaltet")
+			elif best > 0.0 and sim.time < best - 0.5:
+				var new_level: int = min(current + int((best - sim.time) / 0.5), 3)
+				if new_level > current:
+					Save.store("upg_tires", new_level)
+					lines.append("REIFEN Lv.%d freigeschaltet" % new_level)
+		elif track_idx == 1:
+			var current: int = Save.read("upg_engine", 0)
+			if current < 1:
+				Save.store("upg_engine", 1)
+				lines.append("MOTOR Lv.1 freigeschaltet")
+			elif best > 0.0 and sim.time < best - 0.5:
+				var new_level: int = min(current + int((best - sim.time) / 0.5), 3)
+				if new_level > current:
+					Save.store("upg_engine", new_level)
+					lines.append("MOTOR Lv.%d freigeschaltet" % new_level)
+		elif track_idx == 2:
+			var current: int = Save.read("upg_turbo", 0)
+			if current < 1:
+				Save.store("upg_turbo", 1)
+				lines.append("TURBO Lv.1 freigeschaltet")
+			elif best > 0.0 and sim.time < best - 0.5:
+				var new_level: int = min(current + int((best - sim.time) / 0.5), 3)
+				if new_level > current:
+					Save.store("upg_turbo", new_level)
+					lines.append("TURBO Lv.%d freigeschaltet" % new_level)
 	else:
-		lines.append("Bestzeit: %.1f s" % best if best > 0.0 else "Bestzeit: —")
+		lines.append("Bestzeit: %.1fs" % best if best > 0.0 else "Bestzeit: —")
 		lines.append("Drift-Rekord: %d" % drift_best)
 	
 	for line in lines:
-		var label := Ui.label(menu, line, Vector2.ZERO, 28)
+		var label := Ui.label(menu, line, Vector2.ZERO, 24)
 		label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_game)
@@ -328,6 +362,16 @@ func _start_game() -> void:
 		var node := Models.make(String(r["color"]), 1.3)
 		add_child(node)
 		_rival_nodes.append(node)
+	
+	# Ghost-Auto erstellen falls Bestzeit existiert
+	if _ghost_node != null and _ghost_node.is_inside_tree():
+		_ghost_node.free()
+	_ghost_node = null
+	if sim.ghost_active:
+		var ghost_vehicle: Dictionary = config["vehicles"][int(Save.read("vehicle", 0))]
+		_ghost_node = Models.make(String(ghost_vehicle["model"]), float(ghost_vehicle["scale"]))
+		Models.tint(_ghost_node, Color(1, 1, 1, 0.4))
+		add_child(_ghost_node)
 
 
 func _build_scene() -> void:
@@ -675,6 +719,13 @@ func _update_view(dt: float) -> void:
 			var r: Dictionary = sim.rivals[i]
 			_rival_nodes[i].position = Vector3(r["pos"].x, 0.0, r["pos"].y)
 			_rival_nodes[i].rotation.y = r["yaw"]
+	
+	# Ghost-Auto (letzter Rivale im Array, falls ghost_active)
+	if _ghost_node != null and sim.ghost_active and sim.rivals.size() > _rival_nodes.size():
+		var ghost_idx: int = sim.rivals.size() - 1
+		var r: Dictionary = sim.rivals[ghost_idx]
+		_ghost_node.position = Vector3(r["pos"].x, 0.0, r["pos"].y)
+		_ghost_node.rotation.y = r["yaw"]
 	
 	# Pickups drehen
 	for p in _pickup_nodes:

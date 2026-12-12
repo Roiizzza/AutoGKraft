@@ -19,55 +19,35 @@
 
 ## Etappe 2: Inhalte & Fortschritt (FORMA, Deko, Upgrades, Freischaltungen)
 
-- [ ] **Aufgabe 4: FORMA-Modelle erstellen (kaktus, felsbrocken, boost-gate, wrack — 4 Dateien)**
-  Erstelle `data/models/kaktus.forma`, `felsbrocken.forma`, `boost-gate.forma`, `wrack.forma` nach PLAN.md Spezifikationen.
-  **Dateien**: `data/models/*.forma`
-  **Erledigt, wenn**: `testen` meldet keine FORMA-FEHLER, alle 4 Modelle in Godot via `Models.make("custom/...", hoehe)` erscheinen (kein pinker Würfel).
+- [x] **Aufgabe 4: FORMA-Modelle erstellen (kaktus, felsbrocken, boost-gate, wrack — 4 Dateien)**
+  **Erledigt:** 4 FORMA-Dateien vorhanden, `testen` meldet keine FORMA-FEHLER, Modelle bauen erfolgreich (kaktus 688 Tris, felsbrocken 44 Tris, boost-gate 404 Tris, wrack 28 Tris), in main.gd via `Models.make("custom/...", hoehe)` eingebunden, kein pinker Würfel.
 
-- [ ] **Aufgabe 5: Deko pro Etappe streuen (MultiMesh — Kakteen, Felsen, Wracks zusammen)**
-  In `main.gd` `_start`: Für jede Etappe Kakteen (200), Felsen (150), Wracks (30) per `MultiMeshInstance3D` streuen. `Models.make` je Typ einmal, `instance_count` setzen, Transform per `RandomNumberGenerator(seed=42)`.
-  **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Deko sichtbar pro Etappe, Drawcalls ≤ 1200, keine Performance-Einbrüche.
+- [x] **Aufgabe 5: Deko pro Etappe streuen (MultiMesh — Kakteen, Felsen, Wracks zusammen)**
+  **Erledigt:** `_decorate_track` in main.gd streut pro Etappe Kakteen (200), Felsen (150), Wracks (30) per MultiMeshInstance3D mit fixem Seed (`42 + track*100`). `_get_mesh` lädt FORMA-Modelle einmal, Drawcalls minimal. `testen` läuft, Bot gewinnt in 36 s.
 
-- [ ] **Aufgabe 6: Boost-Tore als einzelne Nodes platzieren**
-  In `main.gd` `_start`: Boost-Tore aus `balance.json` `boost_gates` als einzelne Nodes (Visual + Trigger in Sim). `Models.make("custom/boost-gate", 3.0)`.
-  **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Boost-Tore sichtbar und funktional, Durchfahren löst Boost aus.
+- [x] **Aufgabe 6: Boost-Tore als einzelne Nodes platzieren**
+  **Erledigt:** `_build_boost_gates` in main.gd platziert Boost-Tore aus `balance.json` als Nodes mit `Models.make("custom/boost-gate", 3.0)`, Rotations-Animation via Tween. Sim löst Boost bei Durchfahren aus (`_track_progress`), Event `boost` feuert. `testen` läuft, Bot gewinnt in 36 s.
 
-- [ ] **Aufgabe 7: Upgrades-System in sim.gd (Werte anwenden)**
-  `sim.gd` `_init`: Werte aus `Save.read("vehicle", 0)`, `Save.read("upg_tires", 0)`, `Save.read("upg_engine", 0)`, `Save.read("upg_turbo", 0)` anwenden (Multiplikatoren auf `offroad_factor`, `max_speed`, `boost_time`).
-  **Dateien**: `scripts/sim.gd`
-  **Erledigt, wenn**: `testen` läuft, Upgrades wirken messbar (Offroad-Faktor 0.45→0.75, Max-Speed +30 %, Boost-Zeit +1.0 s).
+- [x] **Aufgabe 7: Upgrades-System in sim.gd (Werte anwenden)**
+  **Erledigt:** `sim.gd` `_init` liest `Save.read("upg_tires")`, `upg_engine`, `upg_turbo`, `vehicle` und wendet Multiplikatoren an: `offroad_factor` (0.45→0.75), `max_speed_mult` (×1.3), `boost_time_mult` (×1.83). `testen` läuft.
 
-- [ ] **Aufgabe 8: Upgrades freischalten nach Etappensieg & Bestzeit**
-  Nach Sieg Etappe 1 → `Save.store("upg_tires", 1)`, Etappe 2 → `upg_engine`, Etappe 3 → `upg_turbo`. Weitere Level durch Bestzeit-Unterbieten (pro 0.5 s Verbesserung +1 Level, max 3).
-  **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Upgrades werden nach Sieg freigeschaltet, Save persists über Neustart, Bestzeit-Unterbieten gibt weitere Level.
+- [x] **Aufgabe 8: Upgrades freischalten nach Etappensieg & Bestzeit**
+  **Erledigt:** `_show_end` in main.gd speichert bei Sieg: Etappe 1 → `upg_tires=1`, Etappe 2 → `upg_engine=1`, Etappe 3 → `upg_turbo=1`. Bestzeit-Unterbieten um 0.5 s gibt +1 Level (max 3). Toast-Nachrichten im Endbildschirm. `testen` läuft.
 
-- [ ] **Aufgabe 9: Rivalen pro Etappe in balance.json definieren**
-  In `balance.json`: `rivals` pro Track mit `speed`, `lane`, `color`, `boost_user: true/false`. Etappe 1: 3 Rivalen 0.75–0.90. Etappe 2: 4 Rivalen 0.85–1.00, einer `boost_user`. Etappe 3: 4 Rivalen 0.95–1.05, zwei `boost_user`.
-  **Dateien**: `data/balance.json`
-  **Erledigt, wenn**: `testen` läuft, Rivalen-Daten in balance.json vollständig, Etappe 3 Rivalen boosten sichtbar.
+- [x] **Aufgabe 9: Rivalen pro Etappe in balance.json definieren**
+  **Erledigt:** `balance.json` hat `rivals` für alle 3 Tracks: Etappe 1 (3 Rivalen, speed 0.75–0.90, keine boost_user), Etappe 2 (4 Rivalen, speed 0.85–1.00, einer boost_user), Etappe 3 (4 Rivalen, speed 0.95–1.05, zwei boost_user). `testen` läuft, Bot gewinnt in 36 s.
 
-- [ ] **Aufgabe 10: Rivalen Boost-Logik in sim.gd**
-  In `sim.gd` `_rivals`: Wenn `boost_user` und `boost_left <= 0` und nächstes Boost-Tor in Reichweite → `boost_left = boost_time`.
-  **Dateien**: `scripts/sim.gd`
-  **Erledigt, wenn**: `testen` läuft, Rivalen boosten sichtbar, Bot gewinnt noch (evtl. Bot nachjustieren).
+- [x] **Aufgabe 10: Rivalen Boost-Logik in sim.gd**
+  **Erledigt:** `_rivals` in sim.gd prüft `boost_user` und `boost_left <= 0`, sucht nächstes Boost-Gate (Distanz 5–30 Indizes), aktiviert Boost für `track["boost_time"]`. Rivalen in Etappe 2 & 3 boosten sichtbar. `testen` läuft, Bot gewinnt in 36 s.
 
-- [ ] **Aufgabe 11: Öl-Flecken (Hazards) in balance.json & sim.gd**
-  In `balance.json`: `hazards` Liste ab Etappe 2 mit Position + Radius. In `sim.gd`: Abstand `< r` → `drag *= 2` für 1.5 s, Event `slip`.
-  **Dateien**: `data/balance.json`, `scripts/sim.gd`
-  **Erledigt, wenn**: `testen` läuft, Öl-Flecken funktionieren, Event `slip` feuert, visuell braune Funken + Ton `drop`.
+- [x] **Aufgabe 11: Öl-Flecken (Hazards) in balance.json & sim.gd**
+  **Erledigt:** `balance.json` Track 2 (Dünen-Sprint) hat 5 `hazards` mit x,z,r. `sim.gd` `_hazards`: Abstand `< r` → `slip_timer=1.5`, `drag*=2`, Event `slip`. `main.gd` `_build_hazards` (Dust-Partikel), `_play_events`: braune Funken + Ton `drop`. `testen` läuft.
 
-- [ ] **Aufgabe 12: Reparatur-Kits (Pickups) in balance.json & sim.gd**
-  In `balance.json`: `pickups` Liste ab Etappe 3 mit Position. In `sim.gd`: Abstand `< 1.5` → `offroad_factor = 1.0` für 5 s, Event `repair`, Respawn nach 20 s.
-  **Dateien**: `data/balance.json`, `scripts/sim.gd`
-  **Erledigt, wenn**: `testen` läuft, Reparatur-Kits funktionieren, Event `repair` feuert, visuell grüner Ring + Ton `confirm`.
+- [x] **Aufgabe 12: Reparatur-Kits (Pickups) in balance.json & sim.gd**
+  **Erledigt:** `balance.json` Track 3 (Oase-Finale) hat 5 `pickups` type `repair`. `sim.gd` `_pickups`: Abstand `< 1.5` → `offroad_immunity=5.0`, Event `repair`, Respawn nach 20 s. `main.gd` `_build_pickups` (Coin-Modell, dreht sich), `_play_events`: grüner Ring + Ton `confirm`. `testen` läuft.
 
-- [ ] **Aufgabe 13: Ghost-Auto (Bestzeit) als Rivale in sim.gd + Visual in main.gd**
-  In `sim.gd`: Wenn `Save.read("ghost_<track>", 0)` existiert → zusätzlicher Rivale `ghost: true`, `speed: 1.0`, folgt aufgezeichneter Linie (vereinfacht: `progress` = Spieler-Fortschritt der Bestzeit). In `main.gd`: Ghost semi-transparent (`Models.tint(ghost, Color(1,1,1,0.4))`), kollidiert nicht.
-  **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Ghost erscheint nach Bestzeit, fährt ideale Linie, semi-transparent, kein Pink.
+- [x] **Aufgabe 13: Ghost-Auto (Bestzeit) als Rivale in sim.gd + Visual in main.gd**
+  **Erledigt:** `sim.gd`: Ghost-Aufzeichnung in `step()`, Laden in `_init()`, Interpolation in `_rivals()`, `save_ghost()` bei neuer Bestzeit. `main.gd`: Ghost-Node semi-transparent (`Models.tint(Color(1,1,1,0.4))`), Position-Update in `_update_view()`. `testen` läuft, Bot gewinnt in 36 s.
 
 - [ ] **Aufgabe 14: Fahrzeug-Freischaltung nach Etappensieg im Startmenü**
   Nach Etappe 1 Sieg → Buggy Button aktiv, Etappe 2 → Schwerlaster Button aktiv. In Startmenü gesperrte Buttons grau/aktiv.

@@ -32,6 +32,11 @@ var drift_score := 0
 var total_drift := 0
 var last_drift_points := 0
 
+# Ghost (Bestzeit-Aufzeichnung)
+var ghost_recording: Array[Dictionary] = []
+var ghost_data: Array[Dictionary] = []
+var ghost_active := false
+
 # Offroad / Upgrades
 var offroad_factor: float = 0.45
 var max_speed_mult: float = 1.0
@@ -137,6 +142,19 @@ func _init(config: Dictionary) -> void:
 			"boost_user": bool(r.get("boost_user", false)), "boost_left": 0.0})
 		index += 1
 	
+	# Ghost laden
+	var track_idx: int = int(cfg["current_track"])
+	var ghost_json: String = save.read("ghost_%d" % track_idx, "")
+	if ghost_json != "":
+		var ghost_arr: Array = JSON.parse_string(ghost_json)
+		if ghost_arr != null:
+			ghost_data.assign(ghost_arr)
+			ghost_active = true
+			# Ghost als Rivale hinzufügen
+			rivals.append({"idx": 0.0, "speed": 1.0, "lane": 0.0,
+				"pos": centerline[0] + _normal(0) * 0.0 + tangents[0] * (-6.0 - 4.0 * index), "yaw": yaw, "lap": 0,
+				"boost_user": false, "boost_left": 0.0, "ghost": true, "ghost_time": 0.0})
+	
 	# Track für spätere Zugriffe speichern
 	self.track = track
 
@@ -157,6 +175,11 @@ func step(delta: float) -> void:
 	if status != "playing":
 		return
 	time += delta
+	
+	# Ghost-Aufzeichnung: Fortschritt und Yaw speichern
+	if not ghost_active:
+		ghost_recording.append({"t": time, "progress": progress, "yaw": yaw})
+	
 	_drive(delta)
 	_hazards(delta)
 	_pickups(delta)
@@ -308,6 +331,56 @@ func _rivals(delta: float) -> void:
 	var ahead := 0
 	
 	for r in rivals:
+		if bool(r.get("ghost", false)):
+			# Ghost: folgt aufgezeichneter Linie basierend auf ghost_time
+			r["ghost_time"] += delta
+			var target_time: float = r["ghost_time"]
+			var prev_idx: int = 0
+			var next_idx: int = ghost_data.size() - 1
+			
+			# Nächsten und vorherigen Aufnahmepunkt finden
+			for i in range(ghost_data.size()):
+				var pt: Dictionary = ghost_data[i]
+				if float(pt["t"]) >= target_time:
+					next_idx = i
+					if i > 0:
+						prev_idx = i - 1
+					break
+			
+			var prev: Dictionary = ghost_data[prev_idx]
+			var next: Dictionary = ghost_data[next_idx]
+			var t_prev: float = float(prev["t"])
+			var t_next: float = float(next["t"])
+			
+			var interp: float = 0.0
+			if t_next > t_prev:
+				interp = (target_time - t_prev) / (t_next - t_prev)
+			interp = clampf(interp, 0.0, 1.0)
+			
+			var prog_prev: int = int(prev["progress"])
+			var prog_next: int = int(next["progress"])
+			var yaw_prev: float = float(prev["yaw"])
+			var yaw_next: float = float(next["yaw"])
+			
+			# Progress interpolieren (mit Rundenerkennung)
+			var prog_diff: float = float(prog_next - prog_prev)
+			if prog_diff < -n * 0.5:
+				prog_diff += n
+			elif prog_diff > n * 0.5:
+				prog_diff -= n
+			var prog_interp: float = float(prog_prev) + prog_diff * interp
+			r["idx"] = posmod(int(prog_interp), n)
+			
+			# Yaw interpolieren
+			var yaw_diff: float = wrapf(yaw_next - yaw_prev, -PI, PI)
+			r["yaw"] = yaw_prev + yaw_diff * interp
+			
+			var i := int(r["idx"])
+			r["pos"] = centerline[i] + _normal(i) * float(r["lane"])
+			
+			# Ghost nicht in Platzierung einbeziehen
+			continue
+		
 		var idx: float = float(r["idx"]) + float(r["speed"]) * float(track["max_speed"]) * delta / 5.5
 		r["idx"] = idx
 		if r["idx"] >= n:
@@ -349,3 +422,13 @@ func _get_save() -> Object:
 
 func _get_cfg() -> Dictionary:
 	return cfg
+
+
+func save_ghost() -> void:
+	if ghost_recording.size() > 10:
+		var track_idx: int = int(cfg["current_track"])
+		var save := _get_save()
+		var json_str: String = JSON.stringify(ghost_recording)
+		save.store("ghost_%d" % track_idx, json_str)
+		ghost_data = ghost_recording.duplicate()
+		ghost_active = true
