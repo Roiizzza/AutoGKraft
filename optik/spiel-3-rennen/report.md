@@ -3,31 +3,30 @@
 ## Startbildschirm
 
 FEHLER:
-- Kleine Steuerungstexte unter dem Titel haben geringen Kontrast zum dunklen Hintergrund (schwer lesbar).
-- Unten links zeigen die Etappen nur Bindestriche statt Zeiten oder Fortschritt (fehlende Anzeige).
+- keine
 
 IDEEN:
-- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbig dunkel gestalten.
-- Kontrast und Lesbarkeit der kleinen Info-Texte verbessern.
+- Hintergrund mit subtiler Wüsten-Canyon-Silhouette statt einfarbigem Dunkelblau gestalten.
+- Die Etappen-Scores unten (Canyon-Run, Dünen-Sprint, Oase-Finale) optisch gruppieren oder mit Icons versehen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich)
-- Zentraler Text "Runde 1 / 3" ueberlappt das Spielgeschehen und verdeckt die Strecke (Mitte des Bildes)
+- Einfarbiger, leerer Himmel ohne Wolken oder Farbverlauf (oberer Bildbereich).
+- Oberer linker Geschwindigkeitsbalken ist ein leerer grauer Balken ohne Füllung oder Skalierung.
+
 IDEEN:
-- Himmel mit Farbverlauf oder einfachen Wolken gestalten
-- Rundentext halbtransparenter machen oder an den Bildschirmrand verschieben
+- Himmel mit Wolken oder einem Farbverlauf passend zur Etappe (Tag/Abend/Nebel) gestalten.
+- Geschwindigkeitsbalken farblich hinterlegen und mit einer Füllung versehen.
 
 ## Pausenmenue
 
 FEHLER:
-- Überlappend: Gelber Button "Neu starten" (Bildmitte) verdeckt unlesbaren Hintergrundtext.
-- Zu dunkel / unlesbar: Steuerungstexte (unterer Bildrand, "W/S: Gas/Bremse...") auf schwarzem Grund kaum lesbar.
+- keine
 
 IDEEN:
-- Halbtransparentes dunkles Overlay hinter dem Menü einfügen, um Kontrast zu verbessern.
-- Steuerungstexte unten mit weißer Schrift oder heller Hintergrundbox hervorheben.
+- Einen dezenten Drop-Shadow oder Glow um die Menü-Buttons hinzufügen, damit sie sich besser vom dunklen Hintergrund abheben.
+- Die beiden unteren Buttons farblich leicht differenzieren (z. B. unterschiedliche Grauabstufungen), um eine klarere visuelle Hierarchie zu schaffen.
 
 ## Spielende (verloren)
 
@@ -35,5 +34,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit dezentem Wüsten-Canyon-Motiv statt einfarbigem Dunkelblau für mehr Atmosphäre.
-- Buttons mit leichtem Schatten oder Verlauf für bessere optische Tiefe.
+- Hintergrund ist einfarbig dunkel; ein subtiler Verlauf oder Wüsten-Motiv würde die Atmosphäre unterstützen.
+- "Bestzeit: —" wirkt wie unvollständiger Platzhalter; eine konsistente Anzeige (z. B. "0:00" oder "Keine") wäre aufgeräumter.
