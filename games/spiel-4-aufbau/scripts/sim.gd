@@ -1,0 +1,141 @@
+extends RefCounted
+## Spiellogik: Stadtbau. Darf komplett ersetzt werden.
+## Vertrag: Sim.new(cfg), step(delta), score (Einwohner), status ("playing" | "won" | "lost"), deterministisch.
+## Aktionen (Spieler per Klick, Bot per Aufruf): place(Vector2i, typ) -> bool, remove(Vector2i) -> bool.
+## Regeln: Haeuser und Tuerme zaehlen nur mit einer Strasse nebenan. Laeden brauchen Einwohner
+## (jobs_pop je Laden). Parks und Brunnen steigern angrenzende Wohnhaeuser ("bonus").
+## Gewinn: pop_goal Einwohner. Verloren: Zeit abgelaufen.
+## events: build, remove, deny (zu wenig Geld oder belegt), milestone (main.gd leert sie).
+
+var cfg: Dictionary
+var status := "playing"
+var score := 0 # Einwohner
+var time := 0.0
+var money: float
+var income := 0.0 # pro Sekunde
+var grid: Array = [] # grid[x][z] = Typ oder ""
+var version := 0 # steigt bei jeder Aenderung (main.gd baut dann neu)
+var events: Array[Dictionary] = []
+var _milestone := 0
+
+
+func _init(config: Dictionary) -> void:
+	cfg = config
+	money = float(cfg["money"])
+	var n := int(cfg["grid"])
+	for x in n:
+		var column: Array = []
+		for z in n:
+			column.append("")
+		grid.append(column)
+	_recompute()
+
+
+func size() -> int:
+	return int(cfg["grid"])
+
+
+func inside(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.x < size() and c.y < size()
+
+
+func type_at(c: Vector2i) -> String:
+	return grid[c.x][c.y] if inside(c) else ""
+
+
+func cost_of(type: String) -> float:
+	return float(cfg["types"][type]["cost"])
+
+
+func place(c: Vector2i, type: String) -> bool:
+	if status != "playing" or not inside(c) or not cfg["types"].has(type) or grid[c.x][c.y] != "":
+		events.append({"t": "deny", "cell": c})
+		return false
+	if money < cost_of(type):
+		events.append({"t": "deny", "cell": c})
+		return false
+	money -= cost_of(type)
+	grid[c.x][c.y] = type
+	version += 1
+	events.append({"t": "build", "cell": c, "type": type})
+	_recompute()
+	return true
+
+
+func remove(c: Vector2i) -> bool:
+	if status != "playing" or not inside(c) or grid[c.x][c.y] == "":
+		return false
+	money += cost_of(grid[c.x][c.y]) * float(cfg["refund"])
+	grid[c.x][c.y] = ""
+	version += 1
+	events.append({"t": "remove", "cell": c})
+	_recompute()
+	return true
+
+
+func _neighbors(c: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if inside(c + d):
+			out.append(c + d)
+	return out
+
+
+func has_road_next_to(c: Vector2i) -> bool:
+	for n in _neighbors(c):
+		if grid[n.x][n.y] == "road":
+			return true
+	return false
+
+
+func _bonus(c: Vector2i) -> float:
+	var b := 0.0
+	for n in _neighbors(c):
+		var t: String = grid[n.x][n.y]
+		if t != "" and cfg["types"][t].has("bonus"):
+			b += float(cfg["types"][t]["bonus"])
+	return b
+
+
+func _recompute() -> void:
+	var pop := 0.0
+	var home_income := 0.0
+	var shops := 0
+	for x in size():
+		for z in size():
+			var t: String = grid[x][z]
+			if t == "":
+				continue
+			var def: Dictionary = cfg["types"][t]
+			var c := Vector2i(x, z)
+			if def.get("needs_road", false) and not has_road_next_to(c):
+				continue
+			if def.has("pop"):
+				pop += float(def["pop"]) * (1.0 + _bonus(c))
+				home_income += float(def["income"]) * (1.0 + _bonus(c))
+			elif t == "shop":
+				shops += 1
+	var shop_income := 0.0
+	if shops > 0:
+		var per_shop: float = float(cfg["types"]["shop"]["income"])
+		var need := float(shops) * float(cfg["types"]["shop"]["jobs_pop"])
+		shop_income = per_shop * float(shops) * minf(1.0, pop / need)
+	score = int(pop)
+	income = home_income + shop_income
+
+
+func step(delta: float) -> void:
+	if status != "playing":
+		return
+	time += delta
+	money += income * delta
+	var step_milestone := score / 20
+	if step_milestone > _milestone:
+		_milestone = step_milestone
+		events.append({"t": "milestone", "pop": score})
+	if score >= int(cfg["pop_goal"]):
+		status = "won"
+	elif time >= float(cfg["time_limit"]):
+		status = "lost"
+	if events.size() > 200:
+		events = events.slice(events.size() - 100)
