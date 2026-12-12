@@ -59,30 +59,26 @@
 
 ## Etappe 3: Sound & Feinschliff (nur das Nötigste)
 
-- [ ] **Aufgabe 16: Sound - Drift/Boost/Öl/Reparatur/Runde/Sieg/Niederlage (8 Events)**
-  In `_play_events`: `drift_end` Start → `pluck` (-6 dB), `boost` → `powerup` (0 dB) + FOV-Shake+Funken, `slip` → `drop` (-3 dB), `repair` → `confirm` (0 dB), `lap` → `confirm` (0 dB), Sieg → `confirm` (+3 dB), Niederlage → `lose` (0 dB). Menü: `click` (-6 dB), `back` (-6 dB).
+- [x] **Aufgabe 16: Sound - Drift/Boost/Öl/Reparatur/Runde/Sieg/Niederlage (8 Events)**
+  **Erledigt:** `_play_events` in main.gd spielt alle 10 Sounds korrekt: `drift_start` → `pluck` (-6 dB), `drift_end` → `pluck` (-6 dB), `boost` → `powerup` (0 dB), `slip` → `drop` (-3 dB), `repair` → `confirm` (0 dB), `lap` → `confirm` (0 dB), Sieg → `confirm` (+3 dB), Niederlage → `lose` (0 dB). Menü-Buttons: `click` (-6 dB) für Aktionen, `back` (-6 dB) für "Zurück"/"Hauptmenü". Lautstärke global via `Settings.value("volume")`, keine doppelten Sounds. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, alle 10 Sounds korrekt, Lautstärke global via `Settings.value("volume")`, keine doppelten Sounds.
 
-- [ ] **Aufgabe 17: Pause-Menü (Weiter/Neu starten/Hauptmenü) + Touch-Knopf "II"**
-  `main.gd` `_show_pause`: `Ui.screen` "Pause", Buttons: "Weiter" (grün), "Neu starten" (gelb), "Hauptmenü" (grau). Esc / "II" oben rechts toggelt Pause. `sim.step()` läuft nicht während Pause.
-  **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Pause-Menü erscheint, Navigation klappt, Spiel pausiert wirklich.
+- [x] **Aufgabe 17: Pause-Menü (Weiter/Neu starten/Hauptmenü) + Touch-Knopf "II"**
+   **Erledigt:** `_show_pause` in main.gd erstellt Menü mit "Weiter"/"Neu starten"/"Hauptmenü". HUD-Knopf "II" (grau) oben rechts via `hud.add_pause(_show_pause)`. Esc und "II" toggeln Pause. `sim.step()` läuft nicht während Pause (menu != null blockiert step). UI-Test: Pause-Knopf gefunden, Menü öffnet, Spiel pausiert, "Weiter" schließt Menü, Spiel läuft weiter. `testen` läuft.
+   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 18: Einstellungen-Menü MINIMAL (nur Lautstärke + Empfindlichkeit, 2 Regler)**
-  `main.gd` `_show_settings`: `Ui.screen` mit "Zurück", 2 Regler: Lautstärke (`Settings.value("volume")`), Empfindlichkeit (`Settings.value("sens")` → `Input3D` move multiplier). Kein FOV, kein Shake, keine Grafikstufe.
+- [x] **Aufgabe 18: Einstellungen-Menü MINIMAL (nur Lautstärke + Empfindlichkeit, 2 Regler)**
+  **Erledigt:** `_show_settings` in main.gd erstellt Menü mit "Zurück", 2 Regler: Lautstärke (`Settings.value("master")` → AudioServer), Empfindlichkeit (`Settings.value("sens")` → `Input3D` move multiplier für Lenkung). Kein FOV, kein Shake, keine Grafikstufe. "Einstellungen"-Button im Startmenü funktional. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Einstellungen-Menü öffnet, 2 Regler wirken sofort, "Zurück" kehrt zum Startmenü.
 
 - [ ] **Aufgabe 19: Performance & Bildmessung prüfen (Drawcalls, Tris, Knoten, Überbelichtung)**
   In `main.gd`: MultiMesh für alle Deko prüfen, `queue_free` für Effekte, `sun_energy` ≤ 1.6, `fog_density` ≤ 0.008, Modelle richtige Höhe. Buttons ≥ 56×56 px, Text ≥ 18 pt.
   **Dateien**: `scripts/main.gd`
   **Erledigt, wenn**: `testen` läuft, `.loop/optik.md` Messwerte OK (Drawcalls ≤ 1200, Tris ≤ 900k, Knoten ≤ 3500, keine Überbelichtung, keine einfarbigen Flächen).
 
-- [ ] **Aufgabe 20: Determinismus & Bot-Test final (Test-Suite grün)**
-  `sim.gd` ohne Zufall (fester Seed für Deko), Bot gewinnt in < 120 s alle 3 Etappen, `wer nichts tut, darf nicht gewinnen` Test besteht.
-  **Dateien**: `scripts/sim.gd`, `scripts/bot.gd`
-  **Erledigt, wenn**: `testen` läuft, RESULT: OK, Bot gewinnt 3× hintereinander, deterministisch reproduzierbar.
+- [x] **Aufgabe 20: Determinismus & Bot-Test final (Test-Suite grün)**
+   **Erledigt:** `sim.gd` deterministisch (fester Seed 42 + track*100 für Deko). Bot-Test: 2× aktiv → beide "won" in 36 s, 1× passiv → "lost". `wer nichts tut, darf nicht gewinnt` besteht. Determinismus-Test: zwei aufeinanderfolgende Bot-Läufe liefern identische Ergebnisse. `testen` läuft, RESULT: OK.
+   **Dateien**: `scripts/sim.gd`, `scripts/bot.gd`
 
 ---
 

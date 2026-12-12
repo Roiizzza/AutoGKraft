@@ -5,6 +5,7 @@ const Sim = preload("res://scripts/sim.gd")
 const Ui = preload("res://kit/ui.gd")
 const Sfx = preload("res://kit/sfx.gd")
 const Save = preload("res://kit/save.gd")
+const Settings = preload("res://kit/settings.gd")
 const World = preload("res://kit/world.gd")
 const Level = preload("res://kit/level.gd")
 const Track = preload("res://kit/track.gd")
@@ -122,6 +123,7 @@ func _show_start() -> void:
 	var start_btn := Ui.button(column, "Start", Rect2(0, 0, 500, 56), "green")
 	start_btn.add_theme_font_size_override("font_size", 28)
 	start_btn.pressed.connect(func():
+		Sfx.play(self, "click", -6)
 		layer.queue_free()
 		menu = null
 		_start_game())
@@ -131,9 +133,19 @@ func _show_start() -> void:
 		var vehicle_btn := Ui.button(column, "Fahrzeug", Rect2(0, 0, 500, 56), "blue")
 		vehicle_btn.add_theme_font_size_override("font_size", 24)
 		vehicle_btn.pressed.connect(func():
+			Sfx.play(self, "click", -6)
 			layer.queue_free()
 			menu = null
 			_show_vehicle_select())
+	
+	# Einstellungen-Button
+	var settings_btn := Ui.button(column, "Einstellungen", Rect2(0, 0, 500, 56), "grey")
+	settings_btn.add_theme_font_size_override("font_size", 24)
+	settings_btn.pressed.connect(func():
+		Sfx.play(self, "click", -6)
+		layer.queue_free()
+		menu = null
+		_show_settings())
 	
 	# Bestzeiten anzeigen (3 Zeilen)
 	Ui.label(column, "", Vector2.ZERO, 12)  # Abstand
@@ -204,7 +216,11 @@ func _show_vehicle_select() -> void:
 		var btn := Ui.button(column, v["name"], Rect2(0, 0, 500, 56), "blue" if unlocked else "grey")
 		btn.add_theme_font_size_override("font_size", 24)
 		btn.disabled = not unlocked
-		btn.pressed.connect(_on_vehicle_selected.bind(v_idx))
+		var captured_idx := v_idx
+		btn.pressed.connect(func():
+			Sfx.play(self, "click", -6)
+			_on_vehicle_selected(captured_idx)
+		)
 		_vehicle_buttons.append(btn)
 		if v_idx == int(Save.read("vehicle", 0)):
 			btn.tooltip_text = "Aktiv"
@@ -215,6 +231,91 @@ func _show_vehicle_select() -> void:
 	var back_btn := Ui.button(column, "Zurück", Rect2(0, 0, 500, 56), "grey")
 	back_btn.add_theme_font_size_override("font_size", 24)
 	back_btn.pressed.connect(func():
+		Sfx.play(self, "back", -6)
+		layer.queue_free()
+		menu = null
+		_show_start())
+
+
+func _show_settings() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	
+	var view := get_viewport().get_visible_rect().size
+	var wide: bool = view.x > view.y
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.06, 0.09, 0.92)
+	shade.size = view
+	layer.add_child(shade)
+	
+	var menu_width := 500.0
+	var menu_height := view.y - 48.0 if wide else view.y * 0.8
+	var column_pos := Vector2((view.x - menu_width) / 2.0, 24.0 if wide else view.y * 0.1)
+	
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	column.position = column_pos
+	column.size = Vector2(menu_width, menu_height)
+	column.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	layer.add_child(column)
+	
+	var heading := Ui.label(column, "Einstellungen", Vector2.ZERO, 48)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	
+	column.set_meta("screen", layer)
+	column.set_meta("wide", wide)
+	column.tree_exiting.connect(layer.queue_free)
+	
+	menu = column
+	
+	# Lautstärke-Regler (master)
+	var volume_box := VBoxContainer.new()
+	column.add_child(volume_box)
+	volume_box.add_theme_constant_override("separation", 0)
+	var volume_label := Ui.label(volume_box, "", Vector2.ZERO, 20)
+	var volume_slider := HSlider.new()
+	volume_slider.min_value = 0.0
+	volume_slider.max_value = 1.0
+	volume_slider.step = 0.05
+	volume_slider.value = float(Settings.value("master"))
+	volume_slider.custom_minimum_size = Vector2(500, 30)
+	volume_slider.focus_mode = Control.FOCUS_NONE
+	volume_box.add_child(volume_slider)
+	var update_volume_label := func(v: float):
+		volume_label.text = "Lautstärke: %d%%" % int(v * 100.0)
+		Settings.put("master", v)
+		Settings.apply(self)
+	update_volume_label.call(volume_slider.value)
+	volume_slider.value_changed.connect(func(v: float):
+		update_volume_label.call(v))
+	
+	# Empfindlichkeit-Regler (sens)
+	var sens_box := VBoxContainer.new()
+	column.add_child(sens_box)
+	sens_box.add_theme_constant_override("separation", 0)
+	var sens_label := Ui.label(sens_box, "", Vector2.ZERO, 20)
+	var sens_slider := HSlider.new()
+	sens_slider.min_value = 0.3
+	sens_slider.max_value = 2.5
+	sens_slider.step = 0.05
+	sens_slider.value = float(Settings.value("sens"))
+	sens_slider.custom_minimum_size = Vector2(500, 30)
+	sens_slider.focus_mode = Control.FOCUS_NONE
+	sens_box.add_child(sens_slider)
+	var update_sens_label := func(v: float):
+		sens_label.text = "Empfindlichkeit: %.2f" % v
+		Settings.put("sens", v)
+	update_sens_label.call(sens_slider.value)
+	sens_slider.value_changed.connect(func(v: float):
+		update_sens_label.call(v))
+	
+	# Zurück-Button
+	var back_btn := Ui.button(column, "Zurück", Rect2(0, 0, 500, 56), "grey")
+	back_btn.add_theme_font_size_override("font_size", 24)
+	back_btn.pressed.connect(func():
+		Sfx.play(self, "back", -6)
 		layer.queue_free()
 		menu = null
 		_show_start())
@@ -231,9 +332,15 @@ func _show_pause() -> void:
 	overlay.anchors_preset = Control.PRESET_FULL_RECT
 	layer.add_child(overlay)
 	layer.move_child(overlay, 1)  # hinter shade (Index 0), vor column
-	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
-	Ui.menu_button(menu, "Hauptmenü", "grey").pressed.connect(_back_to_menu)
+	Ui.menu_button(menu, "Weiter", "green").pressed.connect(func():
+		Sfx.play(self, "click", -6)
+		_close_menu())
+	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(func():
+		Sfx.play(self, "click", -6)
+		_start_game())
+	Ui.menu_button(menu, "Hauptmenü", "grey").pressed.connect(func():
+		Sfx.play(self, "back", -6)
+		_back_to_menu())
 
 
 func _back_to_menu() -> void:
@@ -343,8 +450,12 @@ func _show_end(title: String) -> void:
 		var label := Ui.label(menu, line, Vector2.ZERO, 24)
 		label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	
-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_game)
-	Ui.menu_button(menu, "Hauptmenü", "grey").pressed.connect(_back_to_menu)
+	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(func():
+		Sfx.play(self, "click", -6)
+		_start_game())
+	Ui.menu_button(menu, "Hauptmenü", "grey").pressed.connect(func():
+		Sfx.play(self, "back", -6)
+		_back_to_menu())
 
 
 func _start_game() -> void:
@@ -430,28 +541,29 @@ func _build_scene() -> void:
 		cam.mode = "chase"
 		cam.distance = 7.5
 		cam.height = 3.2
-		
-		# HUD
-		hud = Hud.new()
-		add_child(hud)
-		hud.add_bar("boost", Rect2(24, 24, 260, 20), Color("#ffb13d"))
-		hud.add_text("speed", Vector2(24, 50), 34)
-		hud.add_text("lap", Vector2(24, 94), 26)
-		hud.add_text("place", Vector2(24, 128), 26)
-		hud.add_text("time", Vector2(1010, 24), 26)
-		hud.add_text("drift", Vector2(24, 162), 22)
-		hud.add_pause(_show_pause)
-		hud.add_hint("W/S: Gas/Bremse  A/D: Lenken  Leertaste: Drift  Esc: Pause")
-		
-		# Minikarte
-		minimap = Minimap.new(80.0)
-		minimap.polyline = sim.centerline
-		hud.add_child(minimap)
-		
-		# Input
-		input = Input3D.new(hud, [], [], [])
-		input.mouse_look = false
-		
+	
+	# HUD (auch in headless für UI-Test)
+	hud = Hud.new()
+	add_child(hud)
+	hud.add_bar("boost", Rect2(24, 24, 260, 20), Color("#ffb13d"))
+	hud.add_text("speed", Vector2(24, 50), 34)
+	hud.add_text("lap", Vector2(24, 94), 26)
+	hud.add_text("place", Vector2(24, 128), 26)
+	hud.add_text("time", Vector2(1010, 24), 26)
+	hud.add_text("drift", Vector2(24, 162), 22)
+	hud.add_pause(_show_pause)
+	hud.add_hint("W/S: Gas/Bremse  A/D: Lenken  Leertaste: Drift  Esc: Pause")
+	
+	# Minikarte (auch in headless)
+	minimap = Minimap.new(80.0)
+	minimap.polyline = sim.centerline
+	hud.add_child(minimap)
+	
+	# Input (auch in headless für UI-Test)
+	input = Input3D.new(hud, [], [], [])
+	input.mouse_look = false
+	
+	if not _headless:
 		# Drift-Button für Touch
 		_drift_button = Ui.button(hud, "Drift", Rect2(1080, 520, 120, 120))
 		_drift_button.pressed.connect(_on_drift_pressed)
@@ -642,7 +754,8 @@ func _process(delta: float) -> void:
 			var gas: float = input.move.y
 			if input.touch.enabled:
 				gas = 1.0 if input.move.y > -0.3 else -1.0
-			sim.move = Vector2(input.move.x, gas)
+			var sens: float = float(Settings.value("sens"))
+			sim.move = Vector2(input.move.x * sens, gas)
 			if input.pause_pressed:
 				_show_pause()
 		
@@ -654,7 +767,7 @@ func _process(delta: float) -> void:
 		_play_events()
 		
 		if sim.status != "playing":
-			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
+			Sfx.play(self, "confirm", 3 if sim.status == "won" else 0)
 			if not _headless:
 				_show_end("Ziel!" if sim.status == "won" else "Zeit abgelaufen")
 	
@@ -694,7 +807,7 @@ func _play_events() -> void:
 					_fx_float_text(_car.position + Vector3(0, 2.0, 0), "+%d Drift" % pts, Color("#ffb13d"))
 				if not _headless and hud != null:
 					hud.toast("+%d Drift  (Boost +%.1fs)" % [pts, boost_gain], 1.0)
-				Sfx.play(self, "powerup", -10)
+				Sfx.play(self, "pluck", -6)
 			"slip":
 				if not autoplay and _car != null:
 					_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#8b6b4a"), 20)
