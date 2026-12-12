@@ -3,31 +3,31 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Kleine Steuerungstexte unter dem Titel haben geringen Kontrast zum dunklen Hintergrund (schwer lesbar).
+- Unten links zeigen die Etappen nur Bindestriche statt Zeiten oder Fortschritt (fehlende Anzeige).
 
 IDEEN:
-- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf statt einfarbigem Dunkelblau gestalten.
-- Die Bestzeiten-Anzeigen (Canyon-Run, Dünen-Sprint, Oase-Finale) optisch gruppieren oder zentrieren, um sie besser vom Titel abzuheben.
+- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbig dunkel gestalten.
+- Kontrast und Lesbarkeit der kleinen Info-Texte verbessern.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Text in der Bildmitte zeigt "Runde 1 / 3", HUD links oben zeigt "Runde 2 / 3" (widersprüchliche Texte; Ort: Bildmitte und oben links)
-
+- Einfarbiger, leerer Himmel (oberer Bildbereich)
+- Zentraler Text "Runde 1 / 3" ueberlappt das Spielgeschehen und verdeckt die Strecke (Mitte des Bildes)
 IDEEN:
-- Himmel mit einfachem Farbverlauf oder Wolken statt einfarbig grau gestalten
-- Schatten von Auto und Bäumen auf der Fahrbahn deutlicher für mehr Tiefe
+- Himmel mit Farbverlauf oder einfachen Wolken gestalten
+- Rundentext halbtransparenter machen oder an den Bildschirmrand verschieben
 
 ## Pausenmenue
 
 FEHLER:
-- Überlappung: Der gelbe Button "Neu starten" überlappt schwach sichtbare Hintergrund-Zahlen/Text in der Mitte.
-- Technische Texte: Unten links sind Steuerungshinweise ("W/S: Gas/Bremse...") im Pausenmenü sichtbar.
-- Zu dunkel: Der untere Bildschirmbereich ist fast vollständig schwarz ohne Details.
+- Überlappend: Gelber Button "Neu starten" (Bildmitte) verdeckt unlesbaren Hintergrundtext.
+- Zu dunkel / unlesbar: Steuerungstexte (unterer Bildrand, "W/S: Gas/Bremse...") auf schwarzem Grund kaum lesbar.
 
 IDEEN:
-- Hintergrund im Pausenmenü stärker abdunkeln oder unscharf stellen, um den Fokus auf die Buttons zu lenken.
-- Steuerungshinweise unten links im Pausenmenü ausblenden.
+- Halbtransparentes dunkles Overlay hinter dem Menü einfügen, um Kontrast zu verbessern.
+- Steuerungstexte unten mit weißer Schrift oder heller Hintergrundbox hervorheben.
 
 ## Spielende (verloren)
 
@@ -35,5 +35,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit dezenter Wüsten-Canyon-Silhouette statt einfarbigem Dunkel.
-- „Zeit abgelaufen“ farblich (z. B. Rot) oder mit Symbol hervorheben.
+- Hintergrund mit dezentem Wüsten-Canyon-Motiv statt einfarbigem Dunkelblau für mehr Atmosphäre.
+- Buttons mit leichtem Schatten oder Verlauf für bessere optische Tiefe.
