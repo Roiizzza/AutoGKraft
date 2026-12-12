@@ -24,6 +24,7 @@ var boost_left := 0.0
 var offroad := false
 var rivals: Array[Dictionary] = []
 var place := 1
+var prev_place := 1
 var events: Array[Dictionary] = []
 var boosts_taken: Array[bool] = []
 
@@ -425,6 +426,12 @@ func _rivals(delta: float) -> void:
 			ahead += 1
 	
 	place = 1 + ahead
+
+	# Overtake detection
+	if place != prev_place:
+		var diff := prev_place - place
+		events.append({"t": "overtake", "diff": diff, "new_place": place})
+		prev_place = place
 
 
 # Save-Zugriff (wird von main.gd injiziert)

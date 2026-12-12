@@ -40,6 +40,80 @@ var _headless := false
 var _prev_boost_left := 0.0
 
 
+func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.position = rect.position
+	b.custom_minimum_size = rect.size
+	b.size = rect.size
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 28 if _headless else 32)
+	b.add_theme_color_override("font_color", Color("#10202c"))
+	b.add_theme_color_override("font_hover_color", Color("#10202c"))
+	b.add_theme_color_override("font_pressed_color", Color("#000000"))
+	if _headless:
+		var style_flat := StyleBoxFlat.new()
+		var colors: Dictionary = {"green": Color("#2e7d32"), "blue": Color("#1565c0"), "red": Color("#c62828"), "grey": Color("#546e7a"), "yellow": Color("#f9a825")}
+		var c: Color = colors.get(color, Color("#1565c0"))
+		style_flat.bg_color = c
+		style_flat.corner_radius_top_left = 8
+		style_flat.corner_radius_top_right = 8
+		style_flat.corner_radius_bottom_left = 8
+		style_flat.corner_radius_bottom_right = 8
+		style_flat.border_width_left = 2
+		style_flat.border_width_right = 2
+		style_flat.border_width_top = 2
+		style_flat.border_width_bottom = 2
+		style_flat.border_color = Color("#10202c")
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var box := style_flat.duplicate()
+			if state == "pressed":
+				box.bg_color = c.darkened(0.2)
+			b.add_theme_stylebox_override(state, box)
+	else:
+		var texture: Texture2D = load("res://assets/ui/button_%s.png" % color)
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var box := StyleBoxTexture.new()
+			box.texture = texture
+			box.set_texture_margin_all(16.0)
+			box.modulate_color = Color(0.8, 0.8, 0.8) if state == "pressed" else Color.WHITE
+			b.add_theme_stylebox_override(state, box)
+	b.pressed.connect(func(): Sfx.play(parent, "click", -6))
+	parent.add_child(b)
+	return b
+
+
+func _make_screen(parent: Node, title: String) -> VBoxContainer:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	parent.add_child(layer)
+	var view := get_viewport().get_visible_rect().size
+	if view.x <= 1 or view.y <= 1:
+		view = Vector2(1280, 720)
+	var wide: bool = view.x > view.y
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.06, 0.09, 0.88)
+	shade.size = view
+	layer.add_child(shade)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14 if wide else 24)
+	column.position = Vector2((view.x - 500.0) / 2.0, 24.0 if wide else view.y * 0.12)
+	column.size = Vector2(500, 560)
+	column.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	column.set_meta("wide", wide)
+	layer.add_child(column)
+	var heading := Ui.label(column, title, Vector2.ZERO, 52 if wide else 64)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.set_meta("screen", layer)
+	column.tree_exiting.connect(layer.queue_free)
+	return column
+
+
+func _make_menu_button(column: VBoxContainer, text: String, color: String) -> Button:
+	var wide: bool = column.get_meta("wide", false)
+	return _make_button(column, text, Rect2(0, 0, 500, 72 if wide else 96), color)
+
+
 func _ready() -> void:
 	var viewport_size = get_viewport().get_visible_rect().size
 	var cmd_args = OS.get_cmdline_args()
@@ -127,7 +201,7 @@ func _show_start() -> void:
 		l.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	
 	# Start-Button
-	var start_btn := Ui.button(column, "Start", Rect2(0, 0, 500, 56), "green")
+	var start_btn := _make_button(column, "Start", Rect2(0, 0, 500, 56), "green")
 	start_btn.add_theme_font_size_override("font_size", 28)
 	start_btn.pressed.connect(func():
 		Sfx.play(self, "click", -6)
@@ -139,7 +213,7 @@ func _show_start() -> void:
 	
 	# Fahrzeug-Button (nur wenn freigeschaltet)
 	if any_unlocked and config["vehicles"].size() > 1:
-		var vehicle_btn := Ui.button(column, "Fahrzeug", Rect2(0, 0, 500, 56), "blue")
+		var vehicle_btn := _make_button(column, "Fahrzeug", Rect2(0, 0, 500, 56), "blue")
 		vehicle_btn.add_theme_font_size_override("font_size", 24)
 		vehicle_btn.pressed.connect(func():
 			Sfx.play(self, "click", -6)
@@ -148,7 +222,7 @@ func _show_start() -> void:
 			_show_vehicle_select())
 	
 	# Einstellungen-Button
-	var settings_btn := Ui.button(column, "Einstellungen", Rect2(0, 0, 500, 56), "grey")
+	var settings_btn := _make_button(column, "Einstellungen", Rect2(0, 0, 500, 56), "grey")
 	settings_btn.add_theme_font_size_override("font_size", 24)
 	settings_btn.pressed.connect(func():
 		Sfx.play(self, "click", -6)
@@ -222,7 +296,7 @@ func _show_vehicle_select() -> void:
 	for v_idx in range(config["vehicles"].size()):
 		var v: Dictionary = config["vehicles"][v_idx]
 		var unlocked: bool = bool(v.get("unlocked", false)) or int(Save.read("vehicle_unlocked_%d" % v_idx, 0)) == 1
-		var btn := Ui.button(column, v["name"], Rect2(0, 0, 500, 56), "blue" if unlocked else "grey")
+		var btn := _make_button(column, v["name"], Rect2(0, 0, 500, 56), "blue" if unlocked else "grey")
 		btn.add_theme_font_size_override("font_size", 24)
 		btn.disabled = not unlocked
 		var captured_idx := v_idx
@@ -237,7 +311,7 @@ func _show_vehicle_select() -> void:
 			btn.tooltip_text = "Gesperrt"
 	
 	# Zurück-Button
-	var back_btn := Ui.button(column, "Zurück", Rect2(0, 0, 500, 56), "grey")
+	var back_btn := _make_button(column, "Zurück", Rect2(0, 0, 500, 56), "grey")
 	back_btn.add_theme_font_size_override("font_size", 24)
 	back_btn.pressed.connect(func():
 		Sfx.play(self, "back", -6)
@@ -321,7 +395,7 @@ func _show_settings() -> void:
 		update_sens_label.call(v))
 	
 	# Zurück-Button
-	var back_btn := Ui.button(column, "Zurück", Rect2(0, 0, 500, 56), "grey")
+	var back_btn := _make_button(column, "Zurück", Rect2(0, 0, 500, 56), "grey")
 	back_btn.add_theme_font_size_override("font_size", 24)
 	back_btn.pressed.connect(func():
 		Sfx.play(self, "back", -6)
@@ -336,7 +410,7 @@ func _show_pause() -> void:
 	# HUD-Hinweis während Pause ausblenden
 	if hud != null:
 		hud.visible = false
-	menu = Ui.screen(self, "Pause")
+	menu = _make_screen(self, "Pause")
 	# Halbtransparentes Overlay für bessere Lesbarkeit
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var overlay := ColorRect.new()
@@ -344,13 +418,13 @@ func _show_pause() -> void:
 	overlay.anchors_preset = Control.PRESET_FULL_RECT
 	layer.add_child(overlay)
 	layer.move_child(overlay, 1)  # hinter shade (Index 0), vor column
-	Ui.menu_button(menu, "Weiter", "green").pressed.connect(func():
+	_make_menu_button(menu, "Weiter", "green").pressed.connect(func():
 		Sfx.play(self, "click", -6)
 		_close_menu())
-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(func():
+	_make_menu_button(menu, "Neu starten", "yellow").pressed.connect(func():
 		Sfx.play(self, "click", -6)
 		_start_game())
-	Ui.menu_button(menu, "Hauptmenü", "grey").pressed.connect(func():
+	_make_menu_button(menu, "Hauptmenü", "grey").pressed.connect(func():
 		Sfx.play(self, "back", -6)
 		_back_to_menu())
 
@@ -382,7 +456,7 @@ func _clear_game_scene() -> void:
 
 func _show_end(title: String) -> void:
 	_clear_game_scene()
-	menu = Ui.screen(self, title)
+	menu = _make_screen(self, title)
 	# Halbtransparentes Overlay für bessere Lesbarkeit
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var overlay := ColorRect.new()
@@ -463,15 +537,15 @@ func _show_end(title: String) -> void:
 		label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	
 	if sim.status == "won" and config["current_track"] < 2:
-		Ui.menu_button(menu, "Nächste Etappe", "green").pressed.connect(func():
+		_make_menu_button(menu, "Nächste Etappe", "green").pressed.connect(func():
 			Sfx.play(self, "click", -6)
 			config["current_track"] += 1
 			_start_game())
 	
-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(func():
+	_make_menu_button(menu, "Neu starten", "green").pressed.connect(func():
 		Sfx.play(self, "click", -6)
 		_start_game())
-	Ui.menu_button(menu, "Hauptmenü", "grey").pressed.connect(func():
+	_make_menu_button(menu, "Hauptmenü", "grey").pressed.connect(func():
 		Sfx.play(self, "back", -6)
 		_back_to_menu())
 
@@ -853,6 +927,23 @@ func _play_events() -> void:
 				Sfx.play(self, "drop", -3)
 				if not _headless and hud != null:
 					hud.toast("Öl!", 0.6)
+			"overtake":
+				var diff: int = int(e["diff"])
+				var new_place: int = int(e["new_place"])
+				if diff > 0:
+					# Spieler hat überholt
+					Sfx.play(self, "confirm", -6)
+					if not _headless and hud != null:
+						hud.toast("Ueberholt! Platz %d" % new_place, 0.8)
+					if not autoplay and _car != null:
+						_fx_float_text(_car.position + Vector3(0, 2.0, 0), "Ueberholt!", Color("#4aff4a"))
+				else:
+					# Spieler wurde überholt
+					Sfx.play(self, "confirm", -6)
+					if not _headless and hud != null:
+						hud.toast("Ueberholt worden! Platz %d" % new_place, 0.8)
+					if not autoplay and _car != null:
+						_fx_float_text(_car.position + Vector3(0, 2.0, 0), "Ueberholt worden", Color("#ff4d4d"))
 			"repair":
 				if not autoplay and _car != null:
 					_fx_ring(_car.position, Color("#4aff4a"), 3.0)

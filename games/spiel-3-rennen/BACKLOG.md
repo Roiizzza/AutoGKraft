@@ -125,8 +125,8 @@
   **Erledigt:** In `_update_view` Offroad-Staub von `#a58a5c` auf `#8b6b4a` geändert, damit Offroad-Zustand ohne HUD besser erkennbar ist. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 30: Rivalen-Ueberholen Rueckmeldung (Ton + Float-Text)**
-  In `_play_events`: Neues Event `overtake` in sim.gd (wenn `place` sich veraendert). Ton `confirm` (-6 dB), `hud.toast("Ueberholt!" / "Ueberholt worden")` 0.8 s, `Fx3d.float_text` am Auto.
+- [x] **Aufgabe 30: Rivalen-Ueberholen Rueckmeldung (Ton + Float-Text)**
+  **Erledigt:** `sim.gd` erkennt Platzwechsel in `_rivals()` (via `prev_place`), feuert Event `overtake{diff, new_place}` (diff > 0 = Spieler überholt, diff < 0 = überholt worden). `main.gd` `_play_events`: Ton `confirm` (-6 dB), `hud.toast("Ueberholt! Platz X" / "Ueberholt worden! Platz X")` 0.8 s, `Fx3d.float_text` am Auto (Grün/Rot). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
 
 - [ ] **Aufgabe 31: Boost-Tor-Annaeherung warnen (Sound + visuell)**
