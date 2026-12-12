@@ -2,37 +2,36 @@
 
 ## Startbildschirm
 
-FEHLER:
-- In-Game-Anzeige "Platz 1 / 4" im Startmenü sichtbar (oben links), irreführend vor Rennstart
-
-IDEEN:
-- Halbtransparentes dunkles Overlay über den Hintergrund legen, um Menü und Text hervorzuheben
-- In-Game-HUD (km/h, Runde, Platz) im Startmenü ausblenden
+FEHLER: keine  
+IDEEN: 1. Helligkeit des Hintergrunds erhöhen, damit die UI besser erkennbar ist. 2. Buttons mit dezentem Hover‑Effekt animieren.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich)
+- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich).
+- Technische Steuerungstexte ("W: Gas S: Bremsen A/D: lenken Esc: Pause") dauerhaft im Spielbild sichtbar (untere linke Ecke).
+- Unfertig wirkende, graue Anzeige mit Kreis ohne erkennbaren Inhalt (rechte Bildmitte).
 
 IDEEN:
-- Schatten unter Auto und Bäumen hinzufügen für mehr Bodenhaftung und Tiefe
-- Himmel mit einfachem Farbverlauf oder stilisierten Wolken gestalten
+- Himmel mit Wolken oder Farbverlauf gestalten für mehr Atmosphäre.
+- Steuerungstexte entfernen oder in ein stylisches Menü auslagern.
 
 ## Pausenmenue
 
 FEHLER:
-- Zu dunkel: Fahrbahn, Fahrzeug und Steuerungstexte links unten sind kaum erkennbar (untere Bildhälfte).
+- Sehr dunkler, kaum erkennbarer Hintergrund im unteren Bereich und um das Menü (Ort: untere Bildhälfte, Hintergrund)
 
 IDEEN:
-- Halbtransparentes dunkles Overlay über den Spielhintergrund legen, um das Menü besser abzuheben.
-- Kontrast der Menü-Schrift zum Hintergrund erhöhen.
+- Halbtransparentes dunkles Overlay über dem Spielhintergrund einfügen, um die Menü-Buttons besser hervorzuheben.
+- Kontrast und Lesbarkeit der Steuerungstexte unten links erhöhen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Widersprüchliche Textanzeige: Oben links "Runde 2 / 3", in der Bildmitte "Runden: 1" (falsche oder technische Texte, Ort: oben links und Mitte)
-- Sehr dunkler Hintergrund, Auto und Streckenrand kaum erkennbar (zu dunkel, Ort: Hintergrund)
+- Zu dunkel: UI-Texte links oben ("87 km/h", "Runde 2 / 3", "Platz 1 / 4") auf sehr dunklem Grund kaum lesbar. Ort: Links oben.
+- Widersprüchliche Texte: Links "Runde 2 / 3", in der Mitte "Runden: 1". Ort: Links oben und Bildmitte.
+- Einfarbiger, sehr dunkler Himmel/Hintergrund. Ort: Oberer Bildbereich.
 
 IDEEN:
-- Halbtransparentes dunkles Overlay über den Hintergrund legen, um Lesbarkeit von Text und Button zu verbessern.
-- Spiel-HUD (Geschwindigkeit, Runde, Platz) im Game-Over-Screen ausblenden oder deaktivieren.
+- Einen halbtransparenten dunklen Overlay über das Spielgeschehen legen, um den Kontrast der UI zu verbessern.
+- Die inkonsistenten Rundenangaben ("Runde 2 / 3" vs. "Runden: 1") vereinheitlichen.
