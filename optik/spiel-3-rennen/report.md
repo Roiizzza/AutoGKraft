@@ -4,29 +4,30 @@
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf auflockern, statt einfarbig dunkel zu lassen.
-- Den Buttons einen leichten Schatten oder Glanz-Effekt hinzufügen, damit sie klickbarer wirken.
+- Hintergrund ist einfarbig dunkel; ein subtiles Wüsten- oder Canyon-Motiv passt besser zum Thema.
+- Buttons wirken flach; ein leichter Schatten oder Farbverlauf gibt mehr Tiefe.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Große Textanzeige "Runde 1 / 3" in der Bildmitte verdeckt die Strecke und das Fahrzeug.
-- Widersprüchliche Rundenanzeige: Oben links steht "Runde 2 / 3", in der Mitte "Runde 1 / 3".
-- Der Himmel ist komplett einfarbig ohne Details oder Wolken.
+- Widersprüchliche Rundenanzeige: oben links steht "Runde 2 / 3", in der Bildmitte "Runde 1 / 3" (falsche Texte).
+- Einfarbiger, leerer grauer Himmel ohne Wolken oder Details (oberer Bildbereich).
 
 IDEEN:
-- Himmel mit Farbverlauf oder einfachen Wolken gestalten statt einfarbig.
-- Weichere Schatten unter den Bäumen und dem Auto hinzufügen für mehr Tiefe.
+- Himmel mit einfachem Farbverlauf oder dezenten Wolken gestalten, um die atmosphärischen Etappen (Tag/Abend/Nebel) optisch zu unterscheiden.
+- Weiche Schatten unter Auto und Bäumen hinzufügen, um mehr räumliche Tiefe auf der Strecke zu erzeugen.
 
 ## Pausenmenue
 
 FEHLER:
-- Hintergrund-UI (Geschwindigkeit, Runde, Platz, Timer) bleibt sichtbar und wird von Menübuttons überlappt (schwacher Text hinter „Neu starten“ erkennbar).
+- Überlappung: Hinter dem Button "Neu starten" ist Spiel-UI (Zahlen/Text) sichtbar und überlappt den Button (Mitte).
+- Zu dunkel: Der Hintergrund ist sehr dunkel, Details im Spielgeschehen kaum erkennbar (ganzes Bild).
 
 IDEEN:
-- Dunkles, halbtransparentes Overlay über den Hintergrund legen, damit das Menü besser abgehoben ist.
-- Buttons „Hauptmenü“ und „Einstellungen“ optisch unterscheiden (z. B. durch Icons oder andere Akzentfarbe).
+- Einen semi-transparenten dunklen Overlay über den Hintergrund legen, um die Lesbarkeit der Menü-Buttons zu verbessern.
+- Die Steuerungshinweise unten links (W/S, A/D...) kontrastreicher oder größer gestalten.
 
 ## Spielende (verloren)
 
@@ -34,5 +35,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtiler Wüsten-Canyon-Silhouette oder Farbverlauf auflockern statt einfarbig dunkel.
-- Buttons mit Hover-Effekt oder stärkerer Schattierung für besseres Klick-Feedback versehen.
+- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbig dunkelgrau für mehr Atmosphäre.
+- Buttons mit leichter Abrundung oder Schatten für bessere visuelle Trennung.
