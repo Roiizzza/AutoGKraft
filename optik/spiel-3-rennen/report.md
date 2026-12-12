@@ -2,36 +2,37 @@
 
 ## Startbildschirm
 
-FEHLER: keine  
-IDEEN: 1. Helligkeit des Hintergrunds erhöhen, damit die UI besser erkennbar ist. 2. Buttons mit dezentem Hover‑Effekt animieren.
+FEHLER:
+- keine
+IDEEN:
+- Hintergrund etwas heller oder kontrastreicher gestalten, damit die 3D-Szene besser erkennbar ist
+- HUD-Elemente im Hintergrund (Geschwindigkeit, Runde, Platz) im Menü ausblenden, um Verwirrung zu vermeiden
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich).
-- Technische Steuerungstexte ("W: Gas S: Bremsen A/D: lenken Esc: Pause") dauerhaft im Spielbild sichtbar (untere linke Ecke).
-- Unfertig wirkende, graue Anzeige mit Kreis ohne erkennbaren Inhalt (rechte Bildmitte).
+- leerer oder einfarbiger Himmel (oberer Bildbereich)
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten für mehr Atmosphäre.
-- Steuerungstexte entfernen oder in ein stylisches Menü auslagern.
+- Schatten unter Fahrzeug und Bäumen hinzufügen
+- Himmel mit einfachem Farbverlauf oder Wolken gestalten
 
 ## Pausenmenue
 
 FEHLER:
-- Sehr dunkler, kaum erkennbarer Hintergrund im unteren Bereich und um das Menü (Ort: untere Bildhälfte, Hintergrund)
+- Zu dunkel / unterbelichtet: Der Hintergrund und die Straßenszene sind sehr dunkel, Details sind kaum erkennbar (Ort: Hintergrund hinter dem Menü, vor allem links und unten).
 
 IDEEN:
-- Halbtransparentes dunkles Overlay über dem Spielhintergrund einfügen, um die Menü-Buttons besser hervorzuheben.
-- Kontrast und Lesbarkeit der Steuerungstexte unten links erhöhen.
+- Halbtransparentes dunkles Overlay über die Spielszene legen, um Kontrast und Lesbarkeit des Menüs zu erhöhen.
+- Buttons mit dezentem Schatten oder hellerem Rand versehen, damit sie sich besser vom dunklen Hintergrund abheben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: UI-Texte links oben ("87 km/h", "Runde 2 / 3", "Platz 1 / 4") auf sehr dunklem Grund kaum lesbar. Ort: Links oben.
-- Widersprüchliche Texte: Links "Runde 2 / 3", in der Mitte "Runden: 1". Ort: Links oben und Bildmitte.
-- Einfarbiger, sehr dunkler Himmel/Hintergrund. Ort: Oberer Bildbereich.
+- Zu dunkel: Hintergrund, Fahrzeug und Bäume sind kaum sichtbar (gesamter Bildbereich).
+- Widersprüchliche Zeitangaben: Oben rechts "134 s" und in der Mitte "Zeit: 15.1 s" sind nicht klar differenziert (obere rechte Ecke und Bildmitte).
+- Schlechte Lesbarkeit: Links oben stehender Text ("87 km/h", "Runde 2 / 3", "Platz 1 / 4") ist grau auf sehr dunklem Grund kaum lesbar (obere linke Ecke).
 
 IDEEN:
-- Einen halbtransparenten dunklen Overlay über das Spielgeschehen legen, um den Kontrast der UI zu verbessern.
-- Die inkonsistenten Rundenangaben ("Runde 2 / 3" vs. "Runden: 1") vereinheitlichen.
+- Halbtransparentes dunkles Overlay über den Hintergrund legen, um Kontrast und Lesbarkeit der UI zu erhöhen.
+- Zeitangaben klarer beschriften (z. B. "Gesamtzeit" vs. "Rundenzeit") oder eine Anzeige entfernen.
