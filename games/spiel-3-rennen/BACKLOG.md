@@ -129,8 +129,8 @@
   **Erledigt:** `sim.gd` erkennt Platzwechsel in `_rivals()` (via `prev_place`), feuert Event `overtake{diff, new_place}` (diff > 0 = Spieler überholt, diff < 0 = überholt worden). `main.gd` `_play_events`: Ton `confirm` (-6 dB), `hud.toast("Ueberholt! Platz X" / "Ueberholt worden! Platz X")` 0.8 s, `Fx3d.float_text` am Auto (Grün/Rot). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
 
-- [ ] **Aufgabe 31: Boost-Tor-Annaeherung warnen (Sound + visuell)**
-  In `_update_view`: Naechstes Boost-Tor < 15 m vorne → leises `pluck` alle 0.5 s (nur einmal pro Tor), Tor leuchtet staerker (Emissive * 2).
+- [x] **Aufgabe 31: Boost-Tor-Annaeherung warnen (Sound + visuell)**
+  **Erledigt:** In `_update_view` wird das nächste Boost-Tor < 15 m vorne erkannt. Leiser `pluck`-Sound (-12 dB) alle 0.5 s (einmal pro Annäherung pro Tor), Tor-Emissive verdoppelt. Zurückgesetzt beim Passieren (> 15 m Distanz). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 32: Letzte 10 Sekunden Countdown (visuell + Ton)**

@@ -38,6 +38,8 @@ var _drift_button: Button
 var _vehicle_buttons: Array[Button] = []
 var _headless := false
 var _prev_boost_left := 0.0
+var _boost_gate_warned: Array[bool] = []
+var _boost_gate_warn_timer := 0.0
 
 
 func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> Button:
@@ -553,6 +555,10 @@ func _show_end(title: String) -> void:
 func _start_game() -> void:
 	_close_menu()
 	sim = Sim.new(config)
+	_boost_gate_warned.clear()
+	for _i in sim.track["boost_gates"]:
+		_boost_gate_warned.append(false)
+	_boost_gate_warn_timer = 0.0
 	_build_scene()
 	hud.toast("Los!", 1.0)
 	hud.visible = true
@@ -999,6 +1005,53 @@ func _update_view(dt: float) -> void:
 	_prev_boost_left = sim.boost_left
 	
 	cam.follow(Vector3(sim.player_pos.x, 0.0, sim.player_pos.y), sim.yaw, dt)
+	
+	# Boost-Tor-Annäherung warnen
+	_boost_gate_warn_timer -= dt
+	var n_centerline := sim.centerline.size()
+	for gate_idx in range(sim.track["boost_gates"].size()):
+		var bi: int = int(sim.track["boost_gates"][gate_idx]) % n_centerline
+		var gate_pos: Vector2 = sim.centerline[bi]
+		var dist_along := (bi - sim.progress + n_centerline) % n_centerline
+		var dist_ahead: float = 0.0
+		for k in range(dist_along + 1):
+			var idx := (sim.progress + k) % n_centerline
+			if k == 0:
+				dist_ahead += sim.player_pos.distance_to(sim.centerline[idx])
+			else:
+				dist_ahead += sim.centerline[(sim.progress + k - 1) % n_centerline].distance_to(sim.centerline[idx])
+		if dist_ahead < 15.0 and dist_ahead > 0.5:
+			# Tor leuchtet stärker
+			if gate_idx < _boost_gate_nodes.size():
+				var gate_node := _boost_gate_nodes[gate_idx]
+				for child in gate_node.get_children():
+					if child is MeshInstance3D:
+						var mesh_inst: MeshInstance3D = child
+						var mat: StandardMaterial3D = mesh_inst.material_override as StandardMaterial3D
+						if mat == null and mesh_inst.get_surface_override_material_count() > 0:
+							mat = mesh_inst.get_surface_override_material(0) as StandardMaterial3D
+						if mat != null:
+							mat.emission_energy_multiplier = 2.0
+			
+			# Warnton (alle 0.5 s, nur einmal pro Tor pro Annäherung)
+			if not _boost_gate_warned[gate_idx] and _boost_gate_warn_timer <= 0.0:
+				Sfx.play(self, "pluck", -12)
+				_boost_gate_warned[gate_idx] = true
+				_boost_gate_warn_timer = 0.5
+		elif dist_ahead >= 15.0:
+			# Zurücksetzen wenn Tor weit genug weg (nächste Runde)
+			if _boost_gate_warned[gate_idx]:
+				_boost_gate_warned[gate_idx] = false
+				if gate_idx < _boost_gate_nodes.size():
+					var gate_node := _boost_gate_nodes[gate_idx]
+					for child in gate_node.get_children():
+						if child is MeshInstance3D:
+							var mesh_inst: MeshInstance3D = child
+							var mat: StandardMaterial3D = mesh_inst.material_override as StandardMaterial3D
+							if mat == null and mesh_inst.get_surface_override_material_count() > 0:
+								mat = mesh_inst.get_surface_override_material(0) as StandardMaterial3D
+							if mat != null:
+								mat.emission_energy_multiplier = 1.0
 	
 	# Staub/Funken
 	_smoke_t -= dt
