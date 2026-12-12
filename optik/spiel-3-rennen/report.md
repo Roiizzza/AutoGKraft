@@ -4,20 +4,17 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund statt einfarbigem Dunkel mit subtiler Wüsten-Canyon-Silhouette oder Farbverlauf aufwerten.
-- Buttons mit passenden Symbolen (z. B. Lenkrad, Auto, Zahnrad) ergänzen für schnellere visuelle Erkennung.
+- Hintergrund mit subtiler Wüsten-Textur oder Farbverlauf statt einfarbigem Dunkelton
+- Buttons mit dezentem Schatten oder Glanz-Effekt für mehr Tiefe
 
 ## Laufendes Spiel
 
 FEHLER:
-- Fahrzeug ist nicht sichtbar (fehlendes Modell), Ort: Bildmitte/Fahrspur
-- Himmel ist einfarbig und leer (keine Wolken oder Details), Ort: oberer Bildbereich
-
+- Einfarbiger, leerer Himmel ohne Wolken oder Farbverlauf (oberer Bildbereich)
 IDEEN:
-- Spielerfahrzeug in die Kameraperspektive einbinden
-- Himmel mit Farbverlauf oder einfachen Wolken aufwerten
+- Himmel mit Farbverlauf oder einfachen Wolken gestalten, um die Atmosphäre der Etappen zu unterstreichen
+- Weichere Schatten unter den Bäumen und der Fahrbahn hinzufügen für mehr räumliche Tiefe
 
 ## Pausenmenue
 
@@ -25,8 +22,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht abdunkeln oder mit einem semi-transparenten Overlay versehen, damit die Menübuttons stärker hervortreten.
-- Den Buttons "Hauptmenü" und "Einstellungen" eine andere Farbe oder einen leichten Schatten geben, um sie optisch besser von den oberen Buttons abzuheben.
+- Abgerundete Ecken bei den Menü-Buttons
+- Leichter Drop-Shadow unter den Buttons für bessere Abhebung vom Hintergrund
 
 ## Spielende (verloren)
 
@@ -34,5 +31,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einfarbiger Hintergrund wirkt leer; ein unscharfer Canyon-Hintergrund wuerde die Atmosphäre erhoehen.
-- "Bestzeit: —" ist optisch karg; ein Symbol oder thematischer Platzhalter wuerde das Design abrunden.
+- Hintergrund mit subtiler Wüsten-Textur oder Farbverlauf statt einfarbigem Dunkelblau
+- Buttons mit leichterem Schatten oder Farbakzenten für bessere visuelle Hierarchie
