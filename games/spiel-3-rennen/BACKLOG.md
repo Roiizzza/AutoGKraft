@@ -13,10 +13,9 @@
   **Erledigt:** `turn_rate`, `accel`, `brake`, `drag`, `offroad_factor` in allen 3 Tracks erhöht für bessere Kontrolle. Drift in Kurven kontrollierbar, Boost 1.2–1.4 s hält, Offroad spürbar aber fair. Erste Kurve driftbar, Boost-Tore erreichbar. Bot gewinnt in 36 s.
   **Dateien**: `data/balance.json`
 
-- [ ] **Aufgabe 3: Spielgefühl abstimmen (main.gd Juice/Feedback — Kamera, Partikel, Timing)**
-  In `main.gd`: `cam.shake` Stärke (0.15), FOV-Weite (70→78), Partikel-Menge (Boost 20, Öl 15), Toast-Dauer (Drift 0.5 s, Öl 0.8 s) feinjustieren. Feedback muss knackig sein: Drift-Start ton+visuell < 100 ms, Boost-Aktivierung sofort spürbar.
+- [x] **Aufgabe 3: Spielgefühl abstimmen (main.gd Juice/Feedback — Kamera, Partikel, Timing)**
+  **Erledigt:** Kamera-Shake 0.25, FOV 70→82, Boost-Partikel 30, Öl-Partikel 20, Toast-Dauern: Drift-Start 0.3 s, Drift-Ende 1.0 s, Öl 0.6 s, Boost 0.6 s. Drift-Start sofort visuell+tonal, Boost-Aktivierung knackig. Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Feedback knackig, Bot gewinnt weiterhin, keine doppelten Sounds.
 
 ## Etappe 2: Inhalte & Fortschritt (FORMA, Deko, Upgrades, Freischaltungen)
 

@@ -623,30 +623,32 @@ func _play_events() -> void:
 				Sfx.play(self, "confirm")
 			"boost":
 				if not _headless and cam != null:
-					cam.shake(0.15)
+					cam.shake(0.25)
 				Sfx.play(self, "powerup")
 				if not autoplay and _car != null:
-					_fx_burst(_car.position + Vector3(0, 0.3, -1.5), Color("#ffb13d"), 20)
+					_fx_burst(_car.position + Vector3(0, 0.3, -1.5), Color("#ffb13d"), 30)
 				if not _headless and hud != null:
-					hud.toast("Boost!", 0.8)
+					hud.toast("Boost!", 0.6)
 			"drift_start":
 				Sfx.play(self, "pluck", -6)
+				if not autoplay and _car != null:
+					_fx_burst(_car.position + Vector3(0, 0.5, 0), Color("#ffb13d"), 12)
 				if not _headless and hud != null:
-					hud.toast("Drift!", 0.5)
+					hud.toast("Drift!", 0.3)
 			"drift_end":
 				var pts: int = int(e["points"])
 				var boost_gain: float = float(e["boost_gain"])
 				if not autoplay and _car != null:
 					_fx_float_text(_car.position + Vector3(0, 2.0, 0), "+%d Drift" % pts, Color("#ffb13d"))
 				if not _headless and hud != null:
-					hud.toast("+%d Drift  (Boost +%.1fs)" % [pts, boost_gain], 1.5)
+					hud.toast("+%d Drift  (Boost +%.1fs)" % [pts, boost_gain], 1.0)
 				Sfx.play(self, "powerup", -10)
 			"slip":
 				if not autoplay and _car != null:
-					_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#8b6b4a"), 15)
+					_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#8b6b4a"), 20)
 				Sfx.play(self, "drop", -3)
 				if not _headless and hud != null:
-					hud.toast("Öl!", 0.8)
+					hud.toast("Öl!", 0.6)
 			"repair":
 				if not autoplay and _car != null:
 					_fx_ring(_car.position, Color("#4aff4a"), 3.0)
@@ -655,7 +657,7 @@ func _play_events() -> void:
 					hud.toast("Repariert!", 1.0)
 			"finish":
 				pass
-	sim.events.clear()
+		sim.events.clear()
 
 
 func _update_view(dt: float) -> void:
@@ -679,14 +681,14 @@ func _update_view(dt: float) -> void:
 		p.rotation.y = _clock * 3.0
 	
 	# Kamera FOV bei Boost
-	cam.fov = 70.0 + (8.0 if sim.boost_left > 0.0 else 0.0)
+	cam.fov = 70.0 + (12.0 if sim.boost_left > 0.0 else 0.0)
 	cam.follow(Vector3(sim.player_pos.x, 0.0, sim.player_pos.y), sim.yaw, dt)
 	
 	# Staub/Funken
 	_smoke_t -= dt
 	if not autoplay and (sim.offroad and sim.speed > 5.0 or sim.boost_left > 0.0) and _smoke_t <= 0.0:
-		_smoke_t = 0.08
-		_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#a58a5c") if sim.offroad else Color("#ffb13d"), 5)
+		_smoke_t = 0.06
+		_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#a58a5c") if sim.offroad else Color("#ffb13d"), 8)
 	
 	# HUD
 	var track: Dictionary = config["tracks"][config["current_track"]]
