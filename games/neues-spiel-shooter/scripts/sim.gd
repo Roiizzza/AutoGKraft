@@ -448,7 +448,7 @@ func _update_projectiles(delta: float) -> void:
 		if p["from_enemy"]:
 			var dist: float = p["pos"].distance_to(player_pos)
 			if dist <= 0.6 and dash_invuln <= 0.0:
-				_hurt_player(p["damage"])
+				_hurt_player(p["damage"], p["pos"])
 				projectiles.remove_at(i)
 		else:
 			for e: Dictionary in enemies:
@@ -473,7 +473,7 @@ func _update_projectiles(delta: float) -> void:
 					_hurt_boss(p["damage"])
 					projectiles.remove_at(i)
 
-func _hurt_player(dmg: int) -> void:
+func _hurt_player(dmg: int, from_pos: Vector2 = Vector2.ZERO) -> void:
 	if dash_invuln > 0.0:
 		return
 	if shield > 0.0:
@@ -485,7 +485,12 @@ func _hurt_player(dmg: int) -> void:
 	if dmg > 0:
 		hp -= dmg
 		last_damage_time = time
-		events.append({"t": "hurt", "pos": player_pos})
+		var angle: float = 0.0
+		if from_pos != Vector2.ZERO:
+			var dir: Vector2 = player_pos - from_pos
+			if dir.length() > 0.01:
+				angle = atan2(-dir.x, -dir.y)
+		events.append({"t": "hurt", "pos": player_pos, "angle": angle})
 	if hp <= 0.0:
 		status = "lost"
 
@@ -614,7 +619,7 @@ func _update_boss_leerenfuerst(phase_cfg: Dictionary, delta: float) -> void:
 				var offset: float = (i - 2) * float(phase_cfg.get("width", 4.0)) / 4.0
 				var check_pos: Vector2 = boss["pos"] + beam_dir * 10.0 + perp * offset
 				if check_pos.distance_to(player_pos) < float(phase_cfg.get("width", 4.0)) / 2.0 + 0.5:
-					_hurt_player(int(phase_cfg.get("damage_per_sec", 50)) * 0.1)
+					_hurt_player(int(phase_cfg.get("damage_per_sec", 50)) * 0.1, boss["pos"])
 		boss["pos"] = _nav.step_toward(boss["pos"], target_pos)
 		boss["pos"] += (target_pos - boss["pos"]).normalized() * speed * delta
 

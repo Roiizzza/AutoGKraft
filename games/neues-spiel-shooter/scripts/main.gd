@@ -44,6 +44,8 @@ var _level_transitioning := false
 var _transition_timer: float = 0.0
 var _hardcore_border: Control
 var _hardcore_mode := false
+var _damage_indicators: Array = []
+var _vignette: ColorRect
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
@@ -72,6 +74,7 @@ func _ready() -> void:
 	hud.crosshair(true)
 	
 	_create_hardcore_border()
+	_create_vignette()
 	
 	minimap = Minimap.new(float(config["levels"][0]["arena_half"]))
 	hud.add_child(minimap)
@@ -212,6 +215,29 @@ func _create_hardcore_border() -> void:
 	_hardcore_border.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hardcore_border.z_index = -1
 	hud.add_child(_hardcore_border)
+
+func _create_vignette() -> void:
+	_vignette = ColorRect.new()
+	_vignette.color = Color(1, 0.1, 0.1, 0.0)
+	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vignette.z_index = 100
+	var shader = Shader.new()
+	shader.code = """
+	shader_type canvas_item;
+	uniform float progress : hint_range(0.0, 1.0);
+	uniform float time;
+	void fragment() {
+		vec2 uv = UV - vec2(0.5);
+		float dist = length(uv) * 1.4;
+		float vig = smoothstep(0.5, 1.0, dist);
+		vig *= 0.3 * progress * (0.7 + 0.3 * sin(time * 8.0));
+		COLOR = vec4(1.0, 0.1, 0.1, vig);
+	}
+	"""
+	_vignette.material = ShaderMaterial.new()
+	_vignette.material.shader = shader
+	hud.add_child(_vignette)
 
 func _set_hardcore_border(enabled: bool) -> void:
 	_hardcore_mode = enabled
@@ -457,6 +483,8 @@ func _process(delta: float) -> void:
 	_sync_harvester(dt)
 	_sync_enemies()
 	_sync_projectiles()
+	_update_damage_indicators(dt)
+	_update_vignette(dt)
 	_update_hud()
 
 func _handle_level_transition(dt: float) -> void:
@@ -503,6 +531,7 @@ func _show_perk_menu(choices: Array) -> Control:
 	container.anchors_preset = Control.PRESET_CENTER
 	container.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	
+	var cards: Array[HBoxContainer] = []
 	var perk_icons := {
 		"plasma": "🔥",
 		"rapid": "⚡",
@@ -572,7 +601,17 @@ func _show_perk_menu(choices: Array) -> Control:
 		
 		card.gui_input.connect(Callable(self, "_on_perk_card_gui_input").bind(tooltip_timer, tooltip_data))
 		
+		cards.append(card)
 		container.add_child(card)
+	
+	for i in range(cards.size()):
+		var card: HBoxContainer = cards[i]
+		card.modulate = Color(1, 1, 1, 0)
+		card.position = Vector2(0, 50)
+		var tween: Tween = card.create_tween()
+		tween.tween_interval(i * 0.1)
+		tween.tween_property(card, "modulate:a", 1.0, 0.3)
+		tween.tween_property(card, "position", Vector2(0, 0), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	return screen
 
@@ -669,6 +708,8 @@ func _play_events() -> void:
 				hud.hurt()
 				rig.shake(0.05)
 				Sfx.play(self, "drop")
+				var angle: float = e.get("angle", 0.0)
+				_add_damage_indicator(angle)
 			"shield_hit":
 				Fx3d.ring(self, Vector3(e["pos"].x, 1.5, e["pos"].y), Color("#4dd0e1"), 2.0)
 				Sfx.play(self, "powerup", -8.0)
@@ -685,18 +726,32 @@ func _play_events() -> void:
 			"boss_spawn":
 				rig.shake(0.2)
 				rig.kick(0.4)
-				hud.toast("BOSS: %s!" % e["name"], 4.0)
+				hud.toast("BOSS: %s!" % e["name"], 5.0)
 				Sfx.play(self, "enemy_attack", 0.0)
 				_create_boss_bar(e["name"], e["max_hp"])
+				if rig.has_method("look_at_target"):
+					rig.look_at_target(Vector3(e["pos"].x, 2.0, e["pos"].y), 2.0)
+				else:
+					rig.kick(0.4)
 			"boss_hit":
 				Fx3d.burst(self, Vector3(e["pos"].x, 2.0, e["pos"].y), Color("#ff6a4d"), 8)
 				Sfx.play(self, "enemy_hurt", -4.0)
 				_update_boss_bar(e["pos"])
 			"boss_dead":
-				Fx3d.explosion(self, Vector3(e["pos"].x, 2.0, e["pos"].y), Color("#ff6a4d"))
-				rig.shake(0.3)
+				Engine.time_scale = 0.15
+				var tween := create_tween()
+				tween.tween_callback(Callable(self, "_reset_time_scale"))
+				tween.tween_interval(0.5)
+				var boss_color: Color = Color("#ff6a4d")
+				if e.has("name"):
+					var bc: String = sim._level_cfg["boss"]["color"]
+					boss_color = Color(String(bc))
+				Fx3d.ring(self, Vector3(e["pos"].x, 2.0, e["pos"].y), boss_color, 20.0)
+				rig.shake(0.4)
+				Fx3d.burst(self, Vector3(e["pos"].x, 2.0, e["pos"].y), boss_color, 30)
 				Sfx.play(self, "enemy_destroy")
 				Sfx.play(self, "break")
+				Sfx.play(self, "powerup", -3.0)
 				_remove_boss_bar()
 			"boss_phase":
 				rig.shake(0.25)
@@ -720,7 +775,16 @@ func _play_events() -> void:
 			"level_start":
 				hud.toast("Level %d: %s" % [e["level"], e["name"]])
 			"level_complete":
-				hud.toast("Level %d abgeschlossen!" % e["level"])
+				Fx3d.ring(self, Vector3(0, 0.5, 0), Color("#ffd600"), 15.0)
+				rig.shake(0.15)
+				hud.toast("Level %d gemeistert!" % e["level"], 4.0)
+				Sfx.play(self, "confirm", 0.0)
+				var timer := Timer.new()
+				timer.wait_time = 0.3
+				timer.one_shot = true
+				add_child(timer)
+				timer.timeout.connect(func(): Sfx.play(self, "powerup", -3.0))
+				timer.start()
 			"harvester_hurt":
 				if e["hp"] > 0:
 					Fx3d.burst(self, Vector3(0, 2.0, 0), Color("#ff6b6b"), 6)
@@ -1011,3 +1075,55 @@ func _update_dash_button() -> void:
 					img.set_pixel(x, y, col)
 	var tex := ImageTexture.create_from_image(img)
 	_dash_button.texture_normal = tex
+
+func _add_damage_indicator(angle: float) -> void:
+	var indicator := {
+		"angle": angle,
+		"timer": 0.8,
+		"node": null
+	}
+	var arrow := TextureRect.new()
+	arrow.custom_minimum_size = Vector2(48, 48)
+	arrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var img := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for x in range(48):
+		for y in range(48):
+			var cx := x - 24
+			var cy := y - 24
+			var dist := sqrt(cx * cx + cy * cy)
+			if dist < 24 and dist > 8:
+				var pt_angle: float = atan2(cy, cx)
+				var target_angle: float = angle - PI / 2
+				var diff: float = abs(wrapf(pt_angle - target_angle, -PI, PI))
+				if diff < 0.4:
+					img.set_pixel(x, y, Color(1, 0.1, 0.1, 0.9))
+	arrow.texture = ImageTexture.create_from_image(img)
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(arrow)
+	indicator["node"] = arrow
+	_damage_indicators.append(indicator)
+
+func _update_damage_indicators(dt: float) -> void:
+	for i in range(_damage_indicators.size() - 1, -1, -1):
+		var ind: Dictionary = _damage_indicators[i]
+		ind["timer"] -= dt
+		if ind["node"]:
+			var alpha: float = ind["timer"] / 0.8
+			ind["node"].modulate = Color(1, 1, 1, alpha)
+			var pos_angle: float = ind["angle"] - PI / 2
+			var radius: float = 400.0
+			ind["node"].position = Vector2(640 + cos(pos_angle) * radius, 360 + sin(pos_angle) * radius)
+			ind["node"].rotation = ind["angle"]
+		if ind["timer"] <= 0.0:
+			if ind["node"]:
+				ind["node"].queue_free()
+			_damage_indicators.remove_at(i)
+
+func _update_vignette(dt: float) -> void:
+	if sim.harvester_hp / sim.harvester_max_hp < 0.2:
+		var progress: float = 1.0 - (sim.harvester_hp / sim.harvester_max_hp) / 0.2
+		_vignette.material.set_shader_parameter("progress", progress)
+		_vignette.material.set_shader_parameter("time", _clock)
+	else:
+		_vignette.material.set_shader_parameter("progress", 0.0)

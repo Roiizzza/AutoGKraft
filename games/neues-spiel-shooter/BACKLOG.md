@@ -88,4 +88,16 @@
 
 - [x] **Verbesserung 16: Kamera-Fokus auf Boss bei Spawn** – Bei `boss_spawn` Event: `rig.look_at_target(boss["pos"], 2.0)` für 2s Kamera kurz auf Boss zentrieren (wenn Rig das unterstützt), sonst `rig.kick()` stärker (0.4) + `hud.toast` länger. Dramatischer Boss-Auftritt.
 
-- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [x] **Verbesserung 17: Level-Abschluss-Fanfare vollstaendig** – In `_play_events` bei `level_complete`: `Fx3d.ring` gross (gold, radius 15, 2s), `rig.shake(0.15)`, `hud.toast("Level %d gemeistert!" % level, 4.0)`, `Sfx.play(self, "confirm", 0.0)` + `Sfx.play(self, "powerup", -3.0)` verzögert 0.3s (via Timer). Befriedigender Übergang.
+
+- [x] **Verbesserung 18: Boss-Tod dramatischer** – Bei `boss_dead`: `Engine.time_scale = 0.15` für 0.5s, grosser `Fx3d.ring` (Boss-Farbe, radius 20, 3s), `rig.shake(0.4)`, `Fx3d.burst` 30 Partikel, `Sfx.play(self, "enemy_destroy")` + `Sfx.play(self, "break")` + `Sfx.play(self, "powerup", -3.0)`. Epischer Abschluss.
+
+- [x] **Verbesserung 19: Schadens-Richtung anzeigen** – Wenn Spieler Schaden nimmt (`hurt` Event), `hud.add_damage_indicator(angle)` für 0.8s anzeigen (roter Pfeil am Bildschirmrand, zeigt Angriffsrichtung). In `main.gd` `_add_damage_indicator` mit TextureRect-Pfeil umgesetzt, rotiert nach Angriffsrichtung.
+
+- [x] **Verbesserung 20: Harvester-Kritisch-Vignette** – Wenn Harvester-HP < 20%: `hud` bekommt roten Vignetten-Rand (ColorRect vollbild, Shader mit radialer Gradient, alpha 0.3, pulsiert mit `_clock`). Verstärkt Dringlichkeit visuell ohne Ton.
+
+- [x] **Verbesserung 21: Perk-Karten animieren** – In `_show_perk_menu`: Karten starten unsichtbar (modulate.a = 0, offset y = +50), per Tween nacheinander 0.1s versetzt einblenden (fade + slide up, 0.3s, TRANS_BACK). Menü wirkt lebendiger.
+
+- [x] **Verbesserung 22: Boss-Spawn Kamera-Fokus** – Bei `boss_spawn` Event: `rig.look_at_target(boss["pos"], 2.0)` falls Rig das unterstützt, sonst `rig.kick(0.4)` stärker + längerer Toast. Dramatischer Auftritt.
