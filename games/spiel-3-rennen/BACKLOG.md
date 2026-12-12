@@ -118,3 +118,5 @@
   - [x] **Aufgabe 28: Ghost-Auto: Farblich abheben (Cyan statt Modell-Farbe)**  
     In `_start_game`: Ghost-Node mit `Models.tint(Color(0.2, 1, 1, 0.4))` statt `Color(1,1,1,0.4)` für bessere Erkennbarkeit im Nebel.
     **Dateien**: `scripts/main.gd`
+
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
