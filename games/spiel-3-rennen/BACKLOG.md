@@ -49,15 +49,13 @@
 - [x] **Aufgabe 13: Ghost-Auto (Bestzeit) als Rivale in sim.gd + Visual in main.gd**
   **Erledigt:** `sim.gd`: Ghost-Aufzeichnung in `step()`, Laden in `_init()`, Interpolation in `_rivals()`, `save_ghost()` bei neuer Bestzeit. `main.gd`: Ghost-Node semi-transparent (`Models.tint(Color(1,1,1,0.4))`), Position-Update in `_update_view()`. `testen` läuft, Bot gewinnt in 36 s.
 
-- [ ] **Aufgabe 14: Fahrzeug-Freischaltung nach Etappensieg im Startmenü**
-  Nach Etappe 1 Sieg → Buggy Button aktiv, Etappe 2 → Schwerlaster Button aktiv. In Startmenü gesperrte Buttons grau/aktiv.
+- [x] **Aufgabe 14: Fahrzeug-Freischaltung nach Etappensieg im Startmenü**
+  **Erledigt:** In `_show_end()` (main.gd) werden nach Sieg: Etappe 1 (Track 0) → Buggy (vehicle_unlocked_1), Etappe 2 (Track 1) → Schwerlaster (vehicle_unlocked_2) per `Save.store` freigeschaltet. Startmenü prüft `Save.read("vehicle_unlocked_%d")` für Button-Status (grau/aktiv). Toast-Nachricht im Endbildschirm. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Fahrzeuge werden freigeschaltet, Buttons im Menü aktiv/gesperrt korrekt, Save persists.
 
-- [ ] **Aufgabe 15: Drift-Rekord & Bestzeiten pro Etappe in Save + Startmenü**
-  `Save.store("best_<track>", seconds)` bei Sieg, `Save.store("drift_best_<track>", points)` pro Runde. Startmenü zeigt 3 Bestzeiten (0.1 s) + 3 Drift-Rekorde.
+- [x] **Aufgabe 15: Drift-Rekord & Bestzeiten pro Etappe in Save + Startmenü**
+  **Erledigt:** In `_show_end()` (main.gd) werden bei Sieg `best_<track>` (gerundet auf 0.1s) und `drift_best_<track>` gespeichert. In `_show_start()` werden alle 3 Bestzeiten + Drift-Rekorde aus Save gelesen und angezeigt (Format "Canyon-Run: Bestzeit 36.2 s  Drift: 1245"). Persistiert über Neustart. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, Bestzeiten + Drift-Rekorde gespeichert, im Startmenü korrekt angezeigt, persistiert über Neustart.
 
 ## Etappe 3: Sound & Feinschliff (nur das Nötigste)
 

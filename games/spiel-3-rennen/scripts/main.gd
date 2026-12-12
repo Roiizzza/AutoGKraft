@@ -295,7 +295,7 @@ func _show_end(title: String) -> void:
 		else:
 			lines.append("Drift-Rekord: %d" % drift_best)
 		
-		# Upgrades freischalten nach Etappensieg
+		# Upgrades & Fahrzeuge freischalten nach Etappensieg
 		var track_idx: int = int(config["current_track"])
 		if track_idx == 0:
 			var current: int = Save.read("upg_tires", 0)
@@ -307,6 +307,10 @@ func _show_end(title: String) -> void:
 				if new_level > current:
 					Save.store("upg_tires", new_level)
 					lines.append("REIFEN Lv.%d freigeschaltet" % new_level)
+			# Buggy freischalten nach Etappe 1
+			if Save.read("vehicle_unlocked_1", 0) == 0:
+				Save.store("vehicle_unlocked_1", 1)
+				lines.append("FAHRZEUG: Buggy freigeschaltet!")
 		elif track_idx == 1:
 			var current: int = Save.read("upg_engine", 0)
 			if current < 1:
@@ -317,6 +321,10 @@ func _show_end(title: String) -> void:
 				if new_level > current:
 					Save.store("upg_engine", new_level)
 					lines.append("MOTOR Lv.%d freigeschaltet" % new_level)
+			# Schwerlaster freischalten nach Etappe 2
+			if Save.read("vehicle_unlocked_2", 0) == 0:
+				Save.store("vehicle_unlocked_2", 1)
+				lines.append("FAHRZEUG: Schwerlaster freigeschaltet!")
 		elif track_idx == 2:
 			var current: int = Save.read("upg_turbo", 0)
 			if current < 1:
