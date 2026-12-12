@@ -3,21 +3,21 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Fehlende Anzeige: Die Bestzeiten unten (Canyon-Run, Dünen-Sprint, Oase-Finale) zeigen nur Bindestriche statt Werte.
+- Unlesbar: Die Steuerungstexte oben (W/S, A/D, Leertaste) sind sehr klein auf dem dunklen Hintergrund.
 
 IDEEN:
-- Hintergrund mit subtiler Wüsten-Canyon-Silhouette statt einfarbigem Dunkelblau gestalten.
-- Die Etappen-Scores unten (Canyon-Run, Dünen-Sprint, Oase-Finale) optisch gruppieren oder mit Icons versehen.
+- Hintergrund mit einer subtilen Wüsten-Canyon-Silhouette oder Textur auflockern, statt reinem Dunkel.
+- Die Buttons optisch stärker voneinander absetzen (z. B. durch mehr Abstand oder Schatten).
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel ohne Wolken oder Farbverlauf (oberer Bildbereich).
-- Oberer linker Geschwindigkeitsbalken ist ein leerer grauer Balken ohne Füllung oder Skalierung.
+- leerer oder einfarbiger Himmel (oberer Bildbereich)
 
 IDEEN:
-- Himmel mit Wolken oder einem Farbverlauf passend zur Etappe (Tag/Abend/Nebel) gestalten.
-- Geschwindigkeitsbalken farblich hinterlegen und mit einer Füllung versehen.
+- Himmel mit Farbverlauf oder einfachen Wolken gestalten
+- Schatten der Bäume und des Autos auf der Fahrbahn verstärken
 
 ## Pausenmenue
 
@@ -25,8 +25,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einen dezenten Drop-Shadow oder Glow um die Menü-Buttons hinzufügen, damit sie sich besser vom dunklen Hintergrund abheben.
-- Die beiden unteren Buttons farblich leicht differenzieren (z. B. unterschiedliche Grauabstufungen), um eine klarere visuelle Hierarchie zu schaffen.
+- Buttons "Hauptmenü" und "Einstellungen" wirken farblich zu blass zum dunklen Hintergrund; farblicher Akzent oder Rahmen hinzufügen.
+- Hintergrund ist sehr dunkel und kontrastarm; leichte Aufhellung oder Vignette für bessere Menü-Lesbarkeit.
 
 ## Spielende (verloren)
 
@@ -34,5 +34,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund ist einfarbig dunkel; ein subtiler Verlauf oder Wüsten-Motiv würde die Atmosphäre unterstützen.
-- "Bestzeit: —" wirkt wie unvollständiger Platzhalter; eine konsistente Anzeige (z. B. "0:00" oder "Keine") wäre aufgeräumter.
+- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv statt einfarbigem Dunkelblau unterlegen.
+- Titel "Zeit abgelaufen" in einer Signalfarbe (z. B. Rot) gestalten, um den Spielverlust deutlicher zu signalisieren.
