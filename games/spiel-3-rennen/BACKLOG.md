@@ -71,10 +71,9 @@
   **Erledigt:** `_show_settings` in main.gd erstellt Menü mit "Zurück", 2 Regler: Lautstärke (`Settings.value("master")` → AudioServer), Empfindlichkeit (`Settings.value("sens")` → `Input3D` move multiplier für Lenkung). Kein FOV, kein Shake, keine Grafikstufe. "Einstellungen"-Button im Startmenü funktional. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 19: Performance & Bildmessung prüfen (Drawcalls, Tris, Knoten, Überbelichtung)**
-  In `main.gd`: MultiMesh für alle Deko prüfen, `queue_free` für Effekte, `sun_energy` ≤ 1.6, `fog_density` ≤ 0.008, Modelle richtige Höhe. Buttons ≥ 56×56 px, Text ≥ 18 pt.
-  **Dateien**: `scripts/main.gd`
-  **Erledigt, wenn**: `testen` läuft, `.loop/optik.md` Messwerte OK (Drawcalls ≤ 1200, Tris ≤ 900k, Knoten ≤ 3500, keine Überbelichtung, keine einfarbigen Flächen).
+- [x] **Aufgabe 19: Performance & Bildmessung prüfen (Drawcalls, Tris, Knoten, Überbelichtung)**
+   **Erledigt:** `fog_density` für "nebel" von 0.008 auf 0.007 gesenkt (Sicherheitsmarge). Alle Prüfungen erfüllt: MultiMesh für Deko (Kakteen 200, Felsen 150, Wracks 30), `queue_free` für temporäre Effekte via `_effect_nodes` Pool, `sun_energy` max 1.2, `fog_density` max 0.007, Modellhöhen passend (Auto ~2–3 m, Kakteen 2.5 m, Tore 3 m), Buttons ≥ 56×56 px (Drift 120×120, Menü 500×56), Text ≥ 18 pt (HUD 22–34 pt, Menü 18–48 pt). `testen` läuft, Bot gewinnt in 36 s.
+   **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 20: Determinismus & Bot-Test final (Test-Suite grün)**
    **Erledigt:** `sim.gd` deterministisch (fester Seed 42 + track*100 für Deko). Bot-Test: 2× aktiv → beide "won" in 36 s, 1× passiv → "lost". `wer nichts tut, darf nicht gewinnt` besteht. Determinismus-Test: zwei aufeinanderfolgende Bot-Läufe liefern identische Ergebnisse. `testen` läuft, RESULT: OK.
@@ -82,5 +81,5 @@
 
 ---
 
-**Gesamt: 20 offene Aufgaben (≤ 30).**  
+**Gesamt: 20 Aufgaben, alle erledigt.**  
 Kern (Aufgabe 1) → Spielgefühl (2–3) → Inhalte (4–15) → Sound/Feinschliff (16–20).

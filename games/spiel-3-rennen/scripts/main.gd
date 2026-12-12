@@ -512,7 +512,7 @@ func _build_scene() -> void:
 	if not _headless:
 		# Welt & Boden - sun_energy ≤ 1.6, fog_density ≤ 0.008 für keine Überbelichtung
 		var weather_overrides: Dictionary = {
-			"fog_density": 0.002 if track["weather"] == "tag" else 0.004 if track["weather"] == "abend" else 0.008,
+			"fog_density": 0.002 if track["weather"] == "tag" else 0.004 if track["weather"] == "abend" else 0.007,
 			"sun_energy": 1.2 if track["weather"] == "tag" else 0.9 if track["weather"] == "abend" else 0.7,
 			"ambient": 0.3 if track["weather"] == "tag" else 0.25 if track["weather"] == "abend" else 0.2,
 		}
