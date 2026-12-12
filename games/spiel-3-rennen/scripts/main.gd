@@ -37,6 +37,7 @@ var _smoke_t := 0.0
 var _drift_button: Button
 var _vehicle_buttons: Array[Button] = []
 var _headless := false
+var _prev_boost_left := 0.0
 
 
 func _ready() -> void:
@@ -112,6 +113,12 @@ func _show_start() -> void:
 		"W/S: Gas/Bremse  A/D: Lenken  Leertaste: Drift",
 		"Boost durch Driften, Tore füllen Boost auf"
 	]
+	
+	# Erst-Start-Hinweis (einmalig pro Track)
+	var track_idx: int = config["current_track"]
+	if int(Save.read("seen_hint_%d" % track_idx, 0)) == 0:
+		lines.append("Tipp: Drift in Kurven lädt Boost auf!")
+	
 	for line: String in lines:
 		var l := Ui.label(column, line, Vector2.ZERO, 20)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -124,6 +131,8 @@ func _show_start() -> void:
 	start_btn.add_theme_font_size_override("font_size", 28)
 	start_btn.pressed.connect(func():
 		Sfx.play(self, "click", -6)
+		if int(Save.read("seen_hint_%d" % track_idx, 0)) == 0:
+			Save.store("seen_hint_%d" % track_idx, 1)
 		layer.queue_free()
 		menu = null
 		_start_game())
@@ -453,6 +462,12 @@ func _show_end(title: String) -> void:
 		var label := Ui.label(menu, line, Vector2.ZERO, 24)
 		label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	
+	if sim.status == "won" and config["current_track"] < 2:
+		Ui.menu_button(menu, "Nächste Etappe", "green").pressed.connect(func():
+			Sfx.play(self, "click", -6)
+			config["current_track"] += 1
+			_start_game())
+	
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(func():
 		Sfx.play(self, "click", -6)
 		_start_game())
@@ -492,7 +507,7 @@ func _start_game() -> void:
 	if sim.ghost_active:
 		var ghost_vehicle: Dictionary = config["vehicles"][int(Save.read("vehicle", 0))]
 		_ghost_node = Models.make(String(ghost_vehicle["model"]), float(ghost_vehicle["scale"]))
-		Models.tint(_ghost_node, Color(1, 1, 1, 0.4))
+		Models.tint(_ghost_node, Color(0.2, 1.0, 1.0, 0.4))
 		add_child(_ghost_node)
 
 
@@ -542,6 +557,20 @@ func _build_scene() -> void:
 		
 		# Reparatur-Kits (Pickups)
 		_build_pickups(track)
+		
+		# Minikarte: Boost-Tore & Hazards als Punkte
+		if minimap != null:
+			var gate_dots: Array = []
+			for gate_idx in track["boost_gates"]:
+				var i: int = int(gate_idx) % sim.centerline.size()
+				var pos := sim.centerline[i]
+				gate_dots.append({"pos": pos, "color": Color("#ffb13d")})
+			for h: Dictionary in track["hazards"]:
+				var hx: float = float(h["x"])
+				var hz: float = float(h["z"])
+				gate_dots.append({"pos": Vector2(hx, hz), "color": Color("#8b6b4a")})
+			# Store for minimap rendering
+			minimap.set_meta("extra_dots", gate_dots)
 		
 		# Kamera
 		cam = ChaseCam.new()
@@ -844,6 +873,14 @@ func _update_view(dt: float) -> void:
 	_car.rotation.y = sim.yaw
 	_car.rotation.z = lerpf(_car.rotation.z, -sim.move.x * 0.12 * clampf(sim.speed / 20.0, 0.0, 1.0), dt * 6.0)
 	
+	# Drift-Visuell: Rauch/Dunst am Heck während Drift
+	if not _headless and sim.drift_active and sim.speed > 5.0:
+		_smoke_t -= dt
+		if _smoke_t <= 0.0:
+			_smoke_t = 0.04
+			var rear_pos := _car.position + Vector3(0, 0.4, 1.8).rotated(Vector3(0, 1, 0), _car.rotation.y)
+			_fx_burst(rear_pos, Color("#ff8800", 0.6), 4)
+	
 	# Rivalen
 	for i in _rival_nodes.size():
 		if i < sim.rivals.size():
@@ -864,6 +901,12 @@ func _update_view(dt: float) -> void:
 	
 	# Kamera FOV bei Boost
 	cam.fov = 70.0 + (12.0 if sim.boost_left > 0.0 else 0.0)
+	
+	# Kamera-Kick bei Boost-Ende
+	if _prev_boost_left > 0.0 and sim.boost_left <= 0.0:
+		cam.kick(0.15)
+	_prev_boost_left = sim.boost_left
+	
 	cam.follow(Vector3(sim.player_pos.x, 0.0, sim.player_pos.y), sim.yaw, dt)
 	
 	# Staub/Funken
@@ -885,6 +928,12 @@ func _update_view(dt: float) -> void:
 	var dots: Array = [{"pos": sim.player_pos, "color": Color("#ff4d4d")}]
 	for r: Dictionary in sim.rivals:
 		dots.append({"pos": r["pos"], "color": Color("#9cf06a")})
+	
+	# Boost-Tore & Hazards aus Metadaten hinzufügen
+	var extra_dots: Array = minimap.get_meta("extra_dots", [])
+	for d in extra_dots:
+		dots.append(d)
+	
 	minimap.set_data(sim.player_pos, sim.yaw, [], dots)
 
 

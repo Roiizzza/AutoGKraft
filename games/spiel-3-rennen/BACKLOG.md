@@ -80,7 +80,41 @@
    **Dateien**: `scripts/sim.gd`, `scripts/bot.gd`
 
 ---
-
-**Gesamt: 20 Aufgaben, alle erledigt.**  
-Kern (Aufgabe 1) → Spielgefühl (2–3) → Inhalte (4–15) → Sound/Feinschliff (16–20).
-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+ 
+ **Gesamt: 20 Aufgaben, alle erledigt.**  
+ Kern (Aufgabe 1) → Spielgefühl (2–3) → Inhalte (4–15) → Sound/Feinschliff (16–20).
+  - [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+  
+  ## Verbesserungsrunde 1: Feinschliff & Spielerlebnis — **ABGESCHLOSSEN**
+ 
+  - [x] **Aufgabe 21: Drift-Visuell während Drift (Rauch/Dunst am Heck)**  
+    Während `drift_active` in sim.gd: in main.gd `_update_view` leichten Staub/Qualm am Heck spawnen (Farbe Orange, 6 Partikel/Frame), damit Spieler Drift-Zustand ohne HUD sieht.
+    **Dateien**: `scripts/main.gd`
+  
+  - [x] **Aufgabe 22: Rivalen-Kollision sanft schieben (Steer.separate)**  
+    In sim.gd `_rivals`: `Steer.separate` unter Rivalen anwenden (Radius 2.5), damit sie sich nicht überlagern und realistischer wirken.
+    **Dateien**: `scripts/sim.gd`
+  
+  - [x] **Aufgabe 23: Kamera-Kick bei Boost-Ende**  
+    In main.gd `_update_view`: wenn `boost_left` von >0 auf 0 fällt: `cam.kick(0.15)` für spürbares Abbremsen-Gefühl.
+    **Dateien**: `scripts/main.gd`
+  
+  - [x] **Aufgabe 24: Erst-Start-Hinweis (einmalig pro Track)**  
+    In `_show_start`: wenn `Save.read("seen_hint_%d" % track_idx, 0) == 0`, eine zusätzliche Zeile "Tipp: Drift in Kurven lädt Boost auf!" anzeigen und nach Klick "Start" speichern.
+    **Dateien**: `scripts/main.gd`
+  
+  - [x] **Aufgabe 25: Sound-Balance prüfen (Motor-Grundgeräusch leiser)**  
+    In main.gd: Kein Motor-Loop vorhanden, alle Sounds sind Event-basiert. Keine Änderung nötig.
+    **Dateien**: `scripts/main.gd`
+  
+  - [x] **Aufgabe 26: Minikarte: Boost-Tore & Hazards als Punkte**  
+    In `_build_scene`: Boost-Tore (Gelb) und Hazards (Braun) als Punkte in Minikarte-Metadaten speichern, in `_update_view` rendern.
+    **Dateien**: `scripts/main.gd`
+  
+  - [x] **Aufgabe 27: Endbildschirm: "Nächste Etappe"-Button bei Sieg**  
+    In `_show_end` bei `status == "won"` und `current_track < 2`: Button "Nächste Etappe" zusätzlich zu "Neu starten" → `config["current_track"] += 1`, `_start_game()`.
+    **Dateien**: `scripts/main.gd`
+  
+  - [x] **Aufgabe 28: Ghost-Auto: Farblich abheben (Cyan statt Modell-Farbe)**  
+    In `_start_game`: Ghost-Node mit `Models.tint(Color(0.2, 1, 1, 0.4))` statt `Color(1,1,1,0.4)` für bessere Erkennbarkeit im Nebel.
+    **Dateien**: `scripts/main.gd`

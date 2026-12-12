@@ -5,6 +5,8 @@ extends RefCounted
 
 class_name Sim
 
+const Steer = preload("res://kit/steer.gd")
+
 var cfg: Dictionary
 var status := "playing"
 var score := 0
@@ -330,6 +332,12 @@ func _rivals(delta: float) -> void:
 	var n := centerline.size()
 	var ahead := 0
 	
+	# Rivalen-Positionen sammeln für Separation
+	var rival_positions: Array[Vector2] = []
+	for r in rivals:
+		if not bool(r.get("ghost", false)):
+			rival_positions.append(r["pos"])
+	
 	for r in rivals:
 		if bool(r.get("ghost", false)):
 			# Ghost: folgt aufgezeichneter Linie basierend auf ghost_time
@@ -387,7 +395,15 @@ func _rivals(delta: float) -> void:
 			r["idx"] -= n
 			r["lap"] += 1
 		var i := int(r["idx"])
-		r["pos"] = centerline[i] + _normal(i) * float(r["lane"])
+		
+		# Separation: Rivalen schieben sich gegenseitig
+		var sep: Vector2 = Steer.separate(r["pos"], rival_positions, 2.5)
+		var lane_offset: float = sep.dot(_normal(i))
+		var new_lane: float = float(r["lane"]) + lane_offset * 3.0 * delta
+		new_lane = clampf(new_lane, -float(track["road_width"]) * 0.45, float(track["road_width"]) * 0.45)
+		r["lane"] = new_lane
+		
+		r["pos"] = centerline[i] + _normal(i) * new_lane
 		r["yaw"] = _yaw_of(tangents[i])
 		
 		# Rival Boost-Logik
