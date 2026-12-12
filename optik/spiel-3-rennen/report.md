@@ -3,37 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten links werden bei den Strecken nur Bindestriche angezeigt statt Zeiten (fehlende Anzeige).
+- keine
 
 IDEEN:
-- Den dunklen Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf auflockern.
-- Den Buttons einen leichten Glanz oder Schatten geben, um sie klickbarer wirken zu lassen.
+- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf statt einfarbigem Dunkelblau gestalten.
+- Die Bestzeiten-Anzeigen (Canyon-Run, Dünen-Sprint, Oase-Finale) optisch gruppieren oder zentrieren, um sie besser vom Titel abzuheben.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Widersprüchliche Textanzeige: Oben links steht "Runde 2 / 3", in der Bildmitte gross "Runde 1 / 3".
-- Einfarbiger Himmel im oberen Bildbereich.
-- Grosser Text in der Bildmitte verdeckt das Spielgeschehen.
+- Text in der Bildmitte zeigt "Runde 1 / 3", HUD links oben zeigt "Runde 2 / 3" (widersprüchliche Texte; Ort: Bildmitte und oben links)
 
 IDEEN:
-- Schatten unter den Baeumen einfuegen fuer mehr Raumeindruck.
-- Himmel mit Farbverlauf statt einfarbig gestalten.
+- Himmel mit einfachem Farbverlauf oder Wolken statt einfarbig grau gestalten
+- Schatten von Auto und Bäumen auf der Fahrbahn deutlicher für mehr Tiefe
 
 ## Pausenmenue
 
 FEHLER:
-- Unlesbarer Text auf dunklem Grund: Steuerungshinweise unten links ("W/S: Gas/Bremse...").
-- Überlappend / durchscheinend: Zwischen den Buttons "Weiter" und "Neu starten" schimmert unlesbarer Hintergrund-Text durch.
+- Überlappung: Der gelbe Button "Neu starten" überlappt schwach sichtbare Hintergrund-Zahlen/Text in der Mitte.
+- Technische Texte: Unten links sind Steuerungshinweise ("W/S: Gas/Bremse...") im Pausenmenü sichtbar.
+- Zu dunkel: Der untere Bildschirmbereich ist fast vollständig schwarz ohne Details.
 
 IDEEN:
-- Buttons vollständig undurchsichtig machen oder Hintergrund stärker abdunkeln.
-- Kontrast der Steuerungstexte unten links erhöhen (z. B. weißer Text oder heller Hintergrund).
+- Hintergrund im Pausenmenü stärker abdunkeln oder unscharf stellen, um den Fokus auf die Buttons zu lenken.
+- Steuerungshinweise unten links im Pausenmenü ausblenden.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund mit dezentem Wüsten-Canyon-Motiv statt einfarbig dunkel gestalten.
-- Statistik-Zeile (Runden, Zeit, Platz, Drift) optisch gruppieren oder mit Icons auflockern.
+- Hintergrund mit dezenter Wüsten-Canyon-Silhouette statt einfarbigem Dunkel.
+- „Zeit abgelaufen“ farblich (z. B. Rot) oder mit Symbol hervorheben.
