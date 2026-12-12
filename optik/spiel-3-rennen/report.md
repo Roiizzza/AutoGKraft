@@ -3,37 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Unten links werden bei den Strecken nur Bindestriche angezeigt statt Zeiten (fehlende Anzeige).
 
 IDEEN:
-- Hintergrund ist einfarbig dunkel; ein subtiles Wüsten- oder Canyon-Motiv passt besser zum Thema.
-- Buttons wirken flach; ein leichter Schatten oder Farbverlauf gibt mehr Tiefe.
+- Den dunklen Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf auflockern.
+- Den Buttons einen leichten Glanz oder Schatten geben, um sie klickbarer wirken zu lassen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Widersprüchliche Rundenanzeige: oben links steht "Runde 2 / 3", in der Bildmitte "Runde 1 / 3" (falsche Texte).
-- Einfarbiger, leerer grauer Himmel ohne Wolken oder Details (oberer Bildbereich).
+- Widersprüchliche Textanzeige: Oben links steht "Runde 2 / 3", in der Bildmitte gross "Runde 1 / 3".
+- Einfarbiger Himmel im oberen Bildbereich.
+- Grosser Text in der Bildmitte verdeckt das Spielgeschehen.
 
 IDEEN:
-- Himmel mit einfachem Farbverlauf oder dezenten Wolken gestalten, um die atmosphärischen Etappen (Tag/Abend/Nebel) optisch zu unterscheiden.
-- Weiche Schatten unter Auto und Bäumen hinzufügen, um mehr räumliche Tiefe auf der Strecke zu erzeugen.
+- Schatten unter den Baeumen einfuegen fuer mehr Raumeindruck.
+- Himmel mit Farbverlauf statt einfarbig gestalten.
 
 ## Pausenmenue
 
 FEHLER:
-- Überlappung: Hinter dem Button "Neu starten" ist Spiel-UI (Zahlen/Text) sichtbar und überlappt den Button (Mitte).
-- Zu dunkel: Der Hintergrund ist sehr dunkel, Details im Spielgeschehen kaum erkennbar (ganzes Bild).
+- Unlesbarer Text auf dunklem Grund: Steuerungshinweise unten links ("W/S: Gas/Bremse...").
+- Überlappend / durchscheinend: Zwischen den Buttons "Weiter" und "Neu starten" schimmert unlesbarer Hintergrund-Text durch.
 
 IDEEN:
-- Einen semi-transparenten dunklen Overlay über den Hintergrund legen, um die Lesbarkeit der Menü-Buttons zu verbessern.
-- Die Steuerungshinweise unten links (W/S, A/D...) kontrastreicher oder größer gestalten.
+- Buttons vollständig undurchsichtig machen oder Hintergrund stärker abdunkeln.
+- Kontrast der Steuerungstexte unten links erhöhen (z. B. weißer Text oder heller Hintergrund).
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbig dunkelgrau für mehr Atmosphäre.
-- Buttons mit leichter Abrundung oder Schatten für bessere visuelle Trennung.
+- Hintergrund mit dezentem Wüsten-Canyon-Motiv statt einfarbig dunkel gestalten.
+- Statistik-Zeile (Runden, Zeit, Platz, Drift) optisch gruppieren oder mit Icons auflockern.
