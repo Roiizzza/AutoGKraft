@@ -119,4 +119,36 @@
     In `_start_game`: Ghost-Node mit `Models.tint(Color(0.2, 1, 1, 0.4))` statt `Color(1,1,1,0.4)` für bessere Erkennbarkeit im Nebel.
     **Dateien**: `scripts/main.gd`
 
-- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [ ] **Aufgabe 29: Offroad-Visuell staerker (Reifenqualm Farbwechsel)**
+  In `_update_view`: Wenn `sim.offroad` und `sim.speed > 5`, statt gelbem Staub **braunen** Staub (`Color("#8b6b4a")`) spawnen, damit Offroad-Zustand ohne HUD erkennbar ist.
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 30: Rivalen-Ueberholen Rueckmeldung (Ton + Float-Text)**
+  In `_play_events`: Neues Event `overtake` in sim.gd (wenn `place` sich veraendert). Ton `confirm` (-6 dB), `hud.toast("Ueberholt!" / "Ueberholt worden")` 0.8 s, `Fx3d.float_text` am Auto.
+  **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
+
+- [ ] **Aufgabe 31: Boost-Tor-Annaeherung warnen (Sound + visuell)**
+  In `_update_view`: Naechstes Boost-Tor < 15 m vorne → leises `pluck` alle 0.5 s (nur einmal pro Tor), Tor leuchtet staerker (Emissive * 2).
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 32: Letzte 10 Sekunden Countdown (visuell + Ton)**
+  In `_update_view`: Wenn `time_limit - sim.time < 10` und `> 0`: Zeit-Text rot, `pluck` pro Sekunde, letztes 3 s: `pluck` schneller, Bildschirm-Puls (FOV ±2).
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 33: Rundenzeiten waehrend Rennen anzeigen**
+  In HUD: `lap_time` Text unten links (aktuelle Rundenzeit), nach Rundenende 2 s anzeigen "Runde X: YY.Y s" als `hud.toast`.
+  **Dateien**: `scripts/main.gd`, `scripts/sim.gd` (Event `lap` mit Zeit)
+
+- [ ] **Aufgabe 34: Fahrzeug-Stats im Auswahlmenue anzeigen**
+  In `_show_vehicle_select`: Unter jedem Button Tooltip/Label mit `turn_rate_mult`, `max_speed_mult`, `boost_time_mult` (z. B. "Wendigkeit +30%  Speed +10%  Boost -10%").
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 35: Kollision Spieler-Rivalen sanft schieben (wie Rivalen-Rivalen)**
+  In sim.gd `_rivals`: `Steer.separate` auch auf `player_pos` anwenden (Radius 2.5), `player_pos` leicht korrigieren, Event `bump` für Ton `drop` (-6 dB).
+  **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
+
+- [ ] **Aufgabe 36: Sieges-Animations-Overlay (Confetti / Puls)**
+  In `_show_end` bei Sieg: `Fx3d.burst` Gold (20 Stk.) ueber 2 s, `cam.shake(0.1)` 3x, HUD-Text "Ziel!" pulsiert (Scale 1.0→1.15).
+  **Dateien**: `scripts/main.gd`
