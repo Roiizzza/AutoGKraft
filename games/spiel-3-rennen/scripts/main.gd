@@ -585,7 +585,7 @@ func _process(delta: float) -> void:
 			get_tree().quit()
 	
 	if menu == null:
-		if not autoplay:
+		if not autoplay and input != null:
 			input.poll()
 			var gas: float = input.move.y
 			if input.touch.enabled:
@@ -595,7 +595,7 @@ func _process(delta: float) -> void:
 				_show_pause()
 		
 		# Drift-Button für Touch (gedrückt halten)
-		if input.touch.enabled:
+		if input != null and input.touch.enabled and _drift_button != null:
 			sim.sprint = _drift_button.button_pressed
 		
 		sim.step(dt)
@@ -616,41 +616,42 @@ func _play_events() -> void:
 	for e: Dictionary in sim.events:
 		match e["t"]:
 			"lap":
-				if not _headless:
+				if not _headless and hud != null:
 					hud.toast("Runde %d / %d" % [e["n"], int(config["tracks"][config["current_track"]]["laps"])], 1.5)
+				if not _headless and minimap != null:
 					minimap.flash(3, 0.5)
 				Sfx.play(self, "confirm")
 			"boost":
-				if not _headless:
+				if not _headless and cam != null:
 					cam.shake(0.15)
 				Sfx.play(self, "powerup")
-				if not autoplay:
+				if not autoplay and _car != null:
 					_fx_burst(_car.position + Vector3(0, 0.3, -1.5), Color("#ffb13d"), 20)
-				if not _headless:
+				if not _headless and hud != null:
 					hud.toast("Boost!", 0.8)
 			"drift_start":
 				Sfx.play(self, "pluck", -6)
-				if not _headless:
+				if not _headless and hud != null:
 					hud.toast("Drift!", 0.5)
 			"drift_end":
 				var pts: int = int(e["points"])
 				var boost_gain: float = float(e["boost_gain"])
-				if not autoplay:
+				if not autoplay and _car != null:
 					_fx_float_text(_car.position + Vector3(0, 2.0, 0), "+%d Drift" % pts, Color("#ffb13d"))
-				if not _headless:
+				if not _headless and hud != null:
 					hud.toast("+%d Drift  (Boost +%.1fs)" % [pts, boost_gain], 1.5)
 				Sfx.play(self, "powerup", -10)
 			"slip":
-				if not autoplay:
+				if not autoplay and _car != null:
 					_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#8b6b4a"), 15)
 				Sfx.play(self, "drop", -3)
-				if not _headless:
+				if not _headless and hud != null:
 					hud.toast("Öl!", 0.8)
 			"repair":
-				if not autoplay:
+				if not autoplay and _car != null:
 					_fx_ring(_car.position, Color("#4aff4a"), 3.0)
 				Sfx.play(self, "confirm")
-				if not _headless:
+				if not _headless and hud != null:
 					hud.toast("Repariert!", 1.0)
 			"finish":
 				pass

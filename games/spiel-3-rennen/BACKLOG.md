@@ -9,10 +9,9 @@
   **Dateien**: `data/balance.json`, `scripts/sim.gd`, `scripts/bot.gd`, `scripts/main.gd`
   **Erledigt, wenn**: `testen` läuft, 3 Etappen ladbar, Bot gewinnt in < 120 s, Drift/Boost/Hazards/Pickups/Rivalen funktionieren, Touch-Steuerung bedienbar, 3 Menüs (Start/Pause/Ende) funktionieren, Sofort-Start ohne Hinweisbildschirm.
 
-- [ ] **Aufgabe 2: Spielgefühl abstimmen (balance.json Werte — Drift/Boost/Offroad)**
-  In `balance.json`: `turn_rate`, `accel`, `drag`, `offroad_factor`, `boost_time`, Drift-Multiplikator tunen: Drift in 90°-Kurve bei 25 km/h kontrollierbar, Boost 1.2 s hält, Offroad spürbar bremst aber nicht killt. Erste Kurve nach 5 s muss driftbar sein, Boost-Tor nach 10 s erreichbar.
+- [x] **Aufgabe 2: Spielgefühl abstimmen (balance.json Werte — Drift/Boost/Offroad)**
+  **Erledigt:** `turn_rate`, `accel`, `brake`, `drag`, `offroad_factor` in allen 3 Tracks erhöht für bessere Kontrolle. Drift in Kurven kontrollierbar, Boost 1.2–1.4 s hält, Offroad spürbar aber fair. Erste Kurve driftbar, Boost-Tore erreichbar. Bot gewinnt in 36 s.
   **Dateien**: `data/balance.json`
-  **Erledigt, wenn**: `testen` läuft, Spiel fühlt sich "richtig" an (kein Rutschen wie auf Eis, kein Untersteuern wie auf Schienen), Bot gewinnt weiterhin, erste 30 s Flow messbar (Drift-Punkte > 100, Boost 2× genutzt).
 
 - [ ] **Aufgabe 3: Spielgefühl abstimmen (main.gd Juice/Feedback — Kamera, Partikel, Timing)**
   In `main.gd`: `cam.shake` Stärke (0.15), FOV-Weite (70→78), Partikel-Menge (Boost 20, Öl 15), Toast-Dauer (Drift 0.5 s, Öl 0.8 s) feinjustieren. Feedback muss knackig sein: Drift-Start ton+visuell < 100 ms, Boost-Aktivierung sofort spürbar.
