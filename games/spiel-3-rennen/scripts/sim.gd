@@ -1,14 +1,13 @@
 extends RefCounted
-## Spiellogik: Arcade-Rennen auf einer geschlossenen Strecke. Darf komplett ersetzt werden.
+## Spiellogik: Canyon-Rally mit Drift-Boost-Mechanik, 3 Etappen, Rivalen, Hazards, Pickups.
 ## Vertrag: Sim.new(cfg), step(delta), score (Runden), status ("playing" | "won" | "lost"), deterministisch.
-## Eingaben: move.x = Lenken (-1 links, +1 rechts), move.y = Gas (+1) / Bremse und Rueckwaerts (-1).
-## Strecke: balance.json "track" (Eckpunkte) wird zu einer glatten Linie `centerline` (Catmull-Rom).
-## yaw = Fahrtrichtung (yaw 0 schaut nach -z), player_pos = Auto (x, z), speed in m/s.
-## events: lap, boost, finish, offtrack (main.gd leert sie).
+## Eingaben: move.x = Lenken (-1 links, +1 rechts), move.y = Gas (+1) / Bremse (-1), sprint = Drift gedrückt.
+
+class_name Sim
 
 var cfg: Dictionary
 var status := "playing"
-var score := 0 # geschaffte Runden
+var score := 0
 var time := 0.0
 var player_pos := Vector2.ZERO
 var yaw := 0.0
@@ -17,8 +16,8 @@ var move := Vector2.ZERO
 var sprint := false
 var centerline := PackedVector2Array()
 var tangents := PackedVector2Array()
-var progress := 0 # Index auf der Linie
-var checkpoint_ok := false # Streckenhaelfte erreicht (gegen Abkuerzen)
+var progress := 0
+var checkpoint_ok := false
 var boost_left := 0.0
 var offroad := false
 var rivals: Array[Dictionary] = []
@@ -26,20 +25,24 @@ var place := 1
 var events: Array[Dictionary] = []
 var boosts_taken: Array[bool] = []
 
+# Drift
+var drift_active := false
+var drift_angle := 0.0
+var drift_score := 0
+var total_drift := 0
+var last_drift_points := 0
 
-func _init(config: Dictionary) -> void:
-	cfg = config
-	_build_track()
-	player_pos = centerline[0] + _normal(0) * 1.5
-	yaw = _yaw_of(tangents[0])
-	for i in cfg["boosts"].size():
-		boosts_taken.append(false)
-	var index := 0
-	for r: Dictionary in cfg["rivals"]:
-		rivals.append({"idx": 0.0, "speed": float(r["speed"]), "lane": float(r["lane"]),
-			"pos": centerline[0] + _normal(0) * float(r["lane"]) + tangents[0] * (-6.0 - 4.0 * index), "yaw": yaw, "lap": 0})
-		index += 1
+# Offroad / Upgrades
+var offroad_factor: float = 0.45
+var max_speed_mult: float = 1.0
+var boost_time_mult: float = 1.0
+var offroad_immunity := 0.0
+var slip_timer := 0.0
+var base_drag: float = 0.35
 
+# Vehicle
+var vehicle_idx := 0
+var track: Dictionary
 
 static func _yaw_of(t: Vector2) -> float:
 	return atan2(-t.x, -t.y)
@@ -48,6 +51,11 @@ static func _yaw_of(t: Vector2) -> float:
 func _normal(i: int) -> Vector2:
 	var t := tangents[i]
 	return Vector2(-t.y, t.x)
+
+
+func _pt(pts: Array, i: int) -> Vector2:
+	var p: Array = pts[posmod(i, pts.size())]
+	return Vector2(float(p[0]), float(p[1]))
 
 
 func _build_track() -> void:
@@ -67,9 +75,70 @@ func _build_track() -> void:
 		tangents.append((centerline[(i + 1) % centerline.size()] - centerline[i]).normalized())
 
 
-func _pt(pts: Array, i: int) -> Vector2:
-	var p: Array = pts[posmod(i, pts.size())]
-	return Vector2(float(p[0]), float(p[1]))
+func _init(config: Dictionary) -> void:
+	cfg = config
+	
+	# Track-Daten aus aktuellem Track holen
+	var track: Dictionary = cfg["tracks"][cfg["current_track"]]
+	
+	# Save laden
+	var save := preload("res://kit/save.gd")
+	
+	# Upgrades laden
+	var upg_tires: int = save.read("upg_tires", 0)
+	var upg_engine: int = save.read("upg_engine", 0)
+	var upg_turbo: int = save.read("upg_turbo", 0)
+	vehicle_idx = save.read("vehicle", 0)
+	
+	var vehicle: Dictionary = cfg["vehicles"][vehicle_idx]
+	max_speed_mult = float(vehicle["max_speed_mult"])
+	
+	if upg_tires > 0:
+		offroad_factor = cfg["upgrades"]["tires"][upg_tires - 1]["offroad_factor"]
+	else:
+		offroad_factor = float(track["offroad_factor"])
+	
+	if upg_engine > 0:
+		max_speed_mult *= cfg["upgrades"]["engine"][upg_engine - 1]["max_speed_mult"]
+	
+	if upg_turbo > 0:
+		boost_time_mult = cfg["upgrades"]["turbo"][upg_turbo - 1]["boost_time_mult"]
+	else:
+		boost_time_mult = float(vehicle["boost_time_mult"])
+	
+	base_drag = float(track["drag"])
+	
+	# Track bauen
+	var pts: Array = track["track"]
+	var n := pts.size()
+	var steps := int(track["subdivide"])
+	for i in n:
+		var p0 := _pt(pts, i - 1)
+		var p1 := _pt(pts, i)
+		var p2 := _pt(pts, i + 1)
+		var p3 := _pt(pts, i + 2)
+		for s in steps:
+			var t := float(s) / steps
+			centerline.append(0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t
+				+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t))
+	for i in centerline.size():
+		tangents.append((centerline[(i + 1) % centerline.size()] - centerline[i]).normalized())
+	
+	player_pos = centerline[0] + _normal(0) * 1.5
+	yaw = _yaw_of(tangents[0])
+	
+	for i in track["boost_gates"].size():
+		boosts_taken.append(false)
+	
+	var index := 0
+	for r: Dictionary in track["rivals"]:
+		rivals.append({"idx": 0.0, "speed": float(r["speed"]), "lane": float(r["lane"]),
+			"pos": centerline[0] + _normal(0) * float(r["lane"]) + tangents[0] * (-6.0 - 4.0 * index), "yaw": yaw, "lap": 0,
+			"boost_user": bool(r.get("boost_user", false)), "boost_left": 0.0})
+		index += 1
+	
+	# Track für spätere Zugriffe speichern
+	self.track = track
 
 
 func forward() -> Vector2:
@@ -80,7 +149,6 @@ func right() -> Vector2:
 	return Vector2(cos(yaw), -sin(yaw))
 
 
-## Abstand des Autos von der Streckenmitte (immer >= 0).
 func lateral_offset() -> float:
 	return player_pos.distance_to(centerline[progress])
 
@@ -90,34 +158,110 @@ func step(delta: float) -> void:
 		return
 	time += delta
 	_drive(delta)
+	_hazards(delta)
+	_pickups(delta)
 	_track_progress()
 	_rivals(delta)
-	if time >= float(cfg["time_limit"]) and status == "playing":
+	if time >= float(track["time_limit"]) and status == "playing":
 		status = "lost"
 
 
 func _drive(delta: float) -> void:
 	var gas := clampf(move.y, -1.0, 1.0)
 	var steer := clampf(move.x, -1.0, 1.0)
-	var top := float(cfg["max_speed"])
-	offroad = lateral_offset() > float(cfg["road_width"]) / 2.0 + 0.5
+	
+	var vehicle: Dictionary = cfg["vehicles"][vehicle_idx]
+	var turn_rate: float = float(track["turn_rate"]) * float(vehicle["turn_rate_mult"])
+	var top := float(track["max_speed"]) * max_speed_mult
+	
+	# Offroad prüfen
+	offroad = lateral_offset() > float(track["road_width"]) / 2.0 + 0.5
+	var current_drag := base_drag
+	
 	if offroad:
-		top *= float(cfg["offroad_factor"])
+		if offroad_immunity > 0.0:
+			offroad_immunity -= delta
+		else:
+			top *= offroad_factor
+			current_drag *= 1.5
+	
+	if slip_timer > 0.0:
+		slip_timer -= delta
+		current_drag *= 2.0
+	
+	# Boost
 	if boost_left > 0.0:
 		boost_left -= delta
-		top = float(cfg["boost_speed"])
+		top = float(track["boost_speed"]) * max_speed_mult
 		speed = move_toward(speed, top, 60.0 * delta)
 	elif gas > 0.0:
-		speed += float(cfg["accel"]) * gas * delta * (1.0 - clampf(speed / (top * 1.1), 0.0, 1.0))
+		speed += float(track["accel"]) * gas * delta * (1.0 - clampf(speed / (top * 1.1), 0.0, 1.0))
 	elif gas < 0.0:
-		speed -= float(cfg["brake"]) * -gas * delta
-	speed -= speed * float(cfg["drag"]) * delta
+		speed -= float(track["brake"]) * -gas * delta
+	
+	speed -= speed * current_drag * delta
 	if speed > top:
 		speed = move_toward(speed, top, 25.0 * delta)
 	speed = clampf(speed, -8.0, 45.0)
+	
+	# Drift-Logik
+	var vel_dir: Vector2 = forward() if speed > 0.1 else Vector2.ZERO
+	var ideal_yaw := atan2(-vel_dir.x, -vel_dir.y) if vel_dir != Vector2.ZERO else yaw
+	var drift_diff := wrapf(yaw - ideal_yaw, -PI, PI)
+	
+	if absf(steer) > 0.2 and sprint and speed > 8.0:
+		if not drift_active:
+			drift_active = true
+			drift_angle = 0.0
+			drift_score = 0
+			events.append({"t": "drift_start"})
+		drift_angle += absf(drift_diff) * delta * 2.0
+	else:
+		if drift_active:
+			drift_active = false
+			last_drift_points = int(absf(drift_angle) * speed * 10.0)
+			total_drift += last_drift_points
+			drift_score = last_drift_points
+			var boost_gain: float = min(float(drift_score) * 0.02, float(track["boost_time"]) * boost_time_mult)
+			boost_left += boost_gain
+			events.append({"t": "drift_end", "points": last_drift_points, "boost_gain": boost_gain})
+	
+	# Lenkung
 	var grip := clampf(absf(speed) / 8.0, 0.0, 1.0)
-	yaw -= steer * float(cfg["turn_rate"]) * grip * signf(speed) * delta * (1.0 - clampf(speed / 90.0, 0.0, 0.4))
+	var drift_mult := 1.0
+	if drift_active:
+		drift_mult = 1.5
+	yaw -= steer * turn_rate * grip * signf(speed) * delta * drift_mult * (1.0 - clampf(speed / 90.0, 0.0, 0.4))
+	
 	player_pos += forward() * speed * delta
+
+
+func _hazards(delta: float) -> void:
+	for h: Dictionary in track["hazards"]:
+		var hx: float = float(h["x"])
+		var hz: float = float(h["z"])
+		var hr: float = float(h["r"])
+		var dist := player_pos.distance_to(Vector2(hx, hz))
+		if dist < hr:
+			slip_timer = 1.5
+			events.append({"t": "slip"})
+			break
+
+
+func _pickups(delta: float) -> void:
+	for p: Dictionary in track["pickups"]:
+		if p.get("taken_at", 0.0) > 0.0:
+			if time - p["taken_at"] > 20.0:
+				p["taken_at"] = 0.0
+			continue
+		var px: float = float(p["x"])
+		var pz: float = float(p["z"])
+		var dist := player_pos.distance_to(Vector2(px, pz))
+		if dist < 1.5:
+			p["taken_at"] = time
+			offroad_immunity = 5.0
+			events.append({"t": "repair"})
+			break
 
 
 func _track_progress() -> void:
@@ -132,23 +276,28 @@ func _track_progress() -> void:
 			best = i
 	var before := progress
 	progress = best
+	
 	if progress > n / 2 and progress < n - 8:
 		checkpoint_ok = true
-	# Start/Ziel: von den letzten Punkten zurueck an den Anfang.
+	
+	# Start/Ziel
 	if before > n - 12 and progress < 12 and checkpoint_ok:
 		score += 1
 		checkpoint_ok = false
 		events.append({"t": "lap", "n": score})
-		if score >= int(cfg["laps"]):
+		if score >= int(track["laps"]):
 			events.append({"t": "finish"})
 			status = "won"
-	for b in cfg["boosts"].size():
-		var bi: int = cfg["boosts"][b]
-		if absi(progress - bi) <= 1 and boost_left <= 0.0 and not boosts_taken[b]:
+	
+	# Boost-Gates
+	for b in track["boost_gates"].size():
+		var bi: int = track["boost_gates"][b]
+		if abs(progress - bi) <= 1 and boost_left <= 0.0 and not boosts_taken[b]:
 			boosts_taken[b] = true
-			boost_left = float(cfg["boost_time"])
+			boost_left = float(track["boost_time"]) * boost_time_mult
 			events.append({"t": "boost"})
-	# Boost-Felder sind nach einer Runde wieder frei.
+	
+	# Boost-Gates nach Runde zurücksetzen
 	if before > n - 12 and progress < 12:
 		for b in boosts_taken.size():
 			boosts_taken[b] = false
@@ -157,16 +306,46 @@ func _track_progress() -> void:
 func _rivals(delta: float) -> void:
 	var n := centerline.size()
 	var ahead := 0
+	
 	for r in rivals:
-		r["idx"] = float(r["idx"]) + float(r["speed"]) * float(cfg["max_speed"]) * delta / 5.5
+		var idx: float = float(r["idx"]) + float(r["speed"]) * float(track["max_speed"]) * delta / 5.5
+		r["idx"] = idx
 		if r["idx"] >= n:
 			r["idx"] -= n
 			r["lap"] += 1
 		var i := int(r["idx"])
 		r["pos"] = centerline[i] + _normal(i) * float(r["lane"])
 		r["yaw"] = _yaw_of(tangents[i])
+		
+		# Rival Boost-Logik
+		if bool(r["boost_user"]) and float(r["boost_left"]) <= 0.0:
+			# Nächstes Boost-Gate suchen
+			for b in track["boost_gates"].size():
+				var bi: int = track["boost_gates"][b]
+				var dist_to_gate := (bi - i + n) % n
+				if dist_to_gate < 30 and dist_to_gate > 5:
+					r["boost_left"] = float(track["boost_time"]) * 1.0
+					break
+		
+		if float(r["boost_left"]) > 0.0:
+			r["boost_left"] -= delta
+		
 		var rival_total: float = float(r["lap"]) * n + float(r["idx"])
 		var my_total := float(score) * n + float(progress)
 		if rival_total > my_total + 1.0:
 			ahead += 1
+	
 	place = 1 + ahead
+
+
+# Save-Zugriff (wird von main.gd injiziert)
+var Save: Object
+
+func _get_save() -> Object:
+	if Save == null:
+		Save = preload("res://kit/save.gd")
+	return Save
+
+
+func _get_cfg() -> Dictionary:
+	return cfg

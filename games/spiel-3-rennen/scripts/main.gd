@@ -1,6 +1,5 @@
 extends Node3D
-## Darstellung und Eingabe des 3D-Rennspiels. Steuerung: W/Pfeil hoch Gas, S Bremse/Rueckwaerts,
-## A/D lenken, Esc Pause. Handy: Stick (links/rechts lenkt, Gas automatisch, nach unten bremst).
+## Darstellung und Eingabe: Canyon-Rally mit 3 Etappen, Drift-Boost, Rivalen, Hazards, Pickups.
 
 const Sim = preload("res://scripts/sim.gd")
 const Ui = preload("res://kit/ui.gd")
@@ -26,76 +25,542 @@ var minimap
 var autoplay := false
 var _car: Node3D
 var _rival_nodes: Array[Node3D] = []
+var _boost_gate_nodes: Array[Node3D] = []
+var _pickup_nodes: Array[Node3D] = []
+var _hazard_nodes: Array[Node3D] = []
+var _boost_gate_tweens: Array[Tween] = []
+var _effect_nodes: Array[Node3D] = []
 var _clock := 0.0
 var _smoke_t := 0.0
+var _drift_button: Button
+var _vehicle_buttons: Array[Button] = []
+var _headless := false
 
 
 func _ready() -> void:
+	var viewport_size = get_viewport().get_visible_rect().size
+	var cmd_args = OS.get_cmdline_args()
+	_headless = OS.has_feature("headless") or viewport_size.x <= 1 or viewport_size.y <= 1 \
+		or "--headless" in cmd_args or "--test" in cmd_args or "--autotest" in cmd_args
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
-	sim = Sim.new(config)
-	World.build(self, "tag", {"fog_density": 0.002})
-	Level.ground(self, 400.0, Color("#5b8a3c"))
-	Track.build(self, sim.centerline, float(config["road_width"]))
-	Track.trees(self, sim.centerline, float(config["road_width"]) / 2.0 + 4.0, "stadt/grass-trees-tall", 3.5, 5, 3)
-	var finish := Models.make_sized("rennen/track-finish", Vector3(float(config["road_width"]) + 3.0, 6.0, 5.0))
-	finish.position = Vector3(sim.centerline[0].x, 0.0, sim.centerline[0].y)
-	finish.rotation.y = Sim._yaw_of(sim.tangents[0])
-	add_child(finish)
-	_car = Models.make("rennen/vehicle-truck-red", 1.3)
-	add_child(_car)
-	for r: Dictionary in config["rivals"]:
-		var node := Models.make(String(r["color"]), 1.3)
-		add_child(node)
-		_rival_nodes.append(node)
-	cam = ChaseCam.new()
-	add_child(cam)
-	cam.mode = "chase"
-	cam.distance = 7.5
-	cam.height = 3.2
-	hud = Hud.new()
-	add_child(hud)
-	hud.add_bar("boost", Rect2(24, 24, 260, 20), Color("#ffb13d"))
-	hud.add_text("speed", Vector2(24, 50), 34)
-	hud.add_text("lap", Vector2(24, 94), 26)
-	hud.add_text("place", Vector2(24, 128), 26)
-	hud.add_text("time", Vector2(1010, 24), 26)
-	hud.add_pause(_pause)
-	hud.add_hint("W: Gas   S: Bremse   A/D: lenken   Esc: Pause")
-	minimap = Minimap.new(80.0)
-	minimap.polyline = sim.centerline
-	hud.add_child(minimap)
-	input = Input3D.new(hud, [], [], [])
-	input.mouse_look = false
+	if not _headless:
+		_load_fora_models()
 	_show_start()
 
 
+func _load_fora_models() -> void:
+	var models_to_preload := ["custom/kaktus", "custom/felsbrocken", "custom/boost-gate", "custom/wrack"]
+	for path in models_to_preload:
+		var resource_path: String = "res://assets/models/" + path + ".glb"
+		if ResourceLoader.exists(resource_path):
+			ResourceLoader.load(resource_path)
+		else:
+			var dummy_mesh := BoxMesh.new()
+
+
 func _show_start() -> void:
-	menu = Ui.info_screen(self, "Turbo-Runde", ["W/S: Gas und Bremse    A/D: lenken",
-		"Fahre %d Runden, bevor die Zeit abläuft." % int(config["laps"]),
-		"Gelbe Boost-Felder geben kurz Schub.", "Neben der Straße wirst du langsam."], "Start", _start)
-	var best: float = Save.read("best_time", 0.0)
-	if best > 0.0:
-		Ui.label(menu, "Bestzeit: %.1f s" % best, Vector2.ZERO, 26)
+	var track: Dictionary = config["tracks"][config["current_track"]]
+	var vehicle: Dictionary = config["vehicles"][int(Save.read("vehicle", 0))]
+	
+	# Prüfen ob Fahrzeuge freigeschaltet sind
+	var any_unlocked: bool = false
+	for v_idx in range(config["vehicles"].size()):
+		var v: Dictionary = config["vehicles"][v_idx]
+		if bool(v.get("unlocked", false)) or int(Save.read("vehicle_unlocked_%d" % v_idx, 0)) == 1:
+			any_unlocked = true
+			break
+	
+	# Einfaches Menü ohne ScrollContainer (passt auf 1280x720)
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	
+	var view := get_viewport().get_visible_rect().size
+	var wide: bool = view.x > view.y
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.06, 0.09, 0.92)
+	shade.size = view
+	layer.add_child(shade)
+	
+	var menu_width := 500.0
+	var menu_height := view.y - 48.0 if wide else view.y * 0.8
+	var column_pos := Vector2((view.x - menu_width) / 2.0, 24.0 if wide else view.y * 0.1)
+	
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	column.position = column_pos
+	column.size = Vector2(menu_width, menu_height)
+	column.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	layer.add_child(column)
+	
+	# Titel
+	var heading := Ui.label(column, "Canyon-Rally", Vector2.ZERO, 48)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	
+	# Referenz für Schließen speichern
+	column.set_meta("screen", layer)
+	column.set_meta("wide", wide)
+	column.tree_exiting.connect(layer.queue_free)
+	
+	menu = column
+	
+	# Anleitungstexte (2 Zeilen wie in BACKLOG)
+	var lines: Array[String] = [
+		"W/S: Gas/Bremse  A/D: Lenken  Leertaste: Drift",
+		"Boost durch Driften, Tore füllen Boost auf"
+	]
+	for line: String in lines:
+		var l := Ui.label(column, line, Vector2.ZERO, 20)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 500
+		l.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9, 1))
+	
+	# Start-Button
+	var start_btn := Ui.button(column, "Start", Rect2(0, 0, 500, 56), "green")
+	start_btn.add_theme_font_size_override("font_size", 28)
+	start_btn.pressed.connect(func():
+		layer.queue_free()
+		menu = null
+		_start_game())
+	
+	# Fahrzeug-Button (nur wenn freigeschaltet)
+	if any_unlocked and config["vehicles"].size() > 1:
+		var vehicle_btn := Ui.button(column, "Fahrzeug", Rect2(0, 0, 500, 56), "blue")
+		vehicle_btn.add_theme_font_size_override("font_size", 24)
+		vehicle_btn.pressed.connect(func():
+			layer.queue_free()
+			menu = null
+			_show_vehicle_select())
+	
+	# Bestzeiten anzeigen (3 Zeilen)
+	Ui.label(column, "", Vector2.ZERO, 12)  # Abstand
+	for i in range(3):
+		var best: float = Save.read("best_%d" % i, 0.0)
+		var drift_best: int = Save.read("drift_best_%d" % i, 0)
+		var t: Dictionary = config["tracks"][i]
+		var text: String = "%s: " % t["name"]
+		if best > 0.0:
+			text += "Bestzeit %.1f s" % best
+		else:
+			text += "—"
+		if drift_best > 0:
+			text += "  Drift: %d" % drift_best
+		var label := Ui.label(column, text, Vector2.ZERO, 18)
+		label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9, 1))
+	
+	# HUD verstecken bis Spielstart
+	if hud != null:
+		hud.visible = false
 
 
-func _show_end(title: String) -> void:
-	menu = Ui.screen(self, title)
-	Ui.label(menu, "Runden: %d   Zeit: %.1f s   Platz %d" % [sim.score, sim.time, sim.place], Vector2.ZERO, 26)
-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
+func _on_vehicle_selected(idx: int) -> void:
+	Save.store("vehicle", idx)
+	_show_start()
 
 
-func _start() -> void:
-	_close_menu()
-	sim = Sim.new(config)
-	hud.toast("Los!")
+func _show_vehicle_select() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	
+	var view := get_viewport().get_visible_rect().size
+	var wide: bool = view.x > view.y
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.06, 0.09, 0.92)
+	shade.size = view
+	layer.add_child(shade)
+	
+	var menu_width := 500.0
+	var menu_height := view.y - 48.0 if wide else view.y * 0.8
+	var column_pos := Vector2((view.x - menu_width) / 2.0, 24.0 if wide else view.y * 0.1)
+	
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	column.position = column_pos
+	column.size = Vector2(menu_width, menu_height)
+	column.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	layer.add_child(column)
+	
+	# Titel
+	var heading := Ui.label(column, "Fahrzeug wählen", Vector2.ZERO, 48)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	
+	# Referenz für Schließen speichern
+	column.set_meta("screen", layer)
+	column.set_meta("wide", wide)
+	column.tree_exiting.connect(layer.queue_free)
+	
+	menu = column
+	
+	# Fahrzeug-Buttons
+	_vehicle_buttons = []
+	for v_idx in range(config["vehicles"].size()):
+		var v: Dictionary = config["vehicles"][v_idx]
+		var unlocked: bool = bool(v.get("unlocked", false)) or int(Save.read("vehicle_unlocked_%d" % v_idx, 0)) == 1
+		var btn := Ui.button(column, v["name"], Rect2(0, 0, 500, 56), "blue" if unlocked else "grey")
+		btn.add_theme_font_size_override("font_size", 24)
+		btn.disabled = not unlocked
+		btn.pressed.connect(_on_vehicle_selected.bind(v_idx))
+		_vehicle_buttons.append(btn)
+		if v_idx == int(Save.read("vehicle", 0)):
+			btn.tooltip_text = "Aktiv"
+		elif not unlocked:
+			btn.tooltip_text = "Gesperrt"
+	
+	# Zurück-Button
+	var back_btn := Ui.button(column, "Zurück", Rect2(0, 0, 500, 56), "grey")
+	back_btn.add_theme_font_size_override("font_size", 24)
+	back_btn.pressed.connect(func():
+		layer.queue_free()
+		menu = null
+		_show_start())
 
 
-func _pause() -> void:
+func _show_pause() -> void:
 	if menu != null:
 		return
 	menu = Ui.screen(self, "Pause")
+	# Halbtransparentes Overlay für bessere Lesbarkeit
+	var layer: CanvasLayer = menu.get_meta("screen")
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.6)
+	overlay.anchors_preset = Control.PRESET_FULL_RECT
+	layer.add_child(overlay)
+	layer.move_child(overlay, 1)  # hinter shade (Index 0), vor column
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
+	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
+	Ui.menu_button(menu, "Hauptmenü", "grey").pressed.connect(_back_to_menu)
+
+
+func _back_to_menu() -> void:
+	_close_menu()
+	_show_start()
+
+
+func _clear_game_scene() -> void:
+	_kill_all_tweens()
+	_clear_effects()
+	for child in get_children():
+		if child.is_inside_tree():
+			_free_node_resources_recursive(child)
+			child.free()
+	cam = null
+	hud = null
+	minimap = null
+	input = null
+	_car = null
+	_rival_nodes.clear()
+	_boost_gate_nodes.clear()
+	_boost_gate_tweens.clear()
+	_pickup_nodes.clear()
+	_hazard_nodes.clear()
+
+
+func _show_end(title: String) -> void:
+	_clear_game_scene()
+	menu = Ui.screen(self, title)
+	# Halbtransparentes Overlay für bessere Lesbarkeit
+	var layer: CanvasLayer = menu.get_meta("screen")
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.7)
+	overlay.anchors_preset = Control.PRESET_FULL_RECT
+	layer.add_child(overlay)
+	layer.move_child(overlay, 1)
+	
+	var track: Dictionary = config["tracks"][config["current_track"]]
+	var best: float = Save.read("best_%d" % config["current_track"], 0.0)
+	var drift_best: int = Save.read("drift_best_%d" % config["current_track"], 0)
+	
+	var lines: Array[String] = [
+		"Runden: %d / %d" % [sim.score, int(track["laps"])],
+		"Gesamtzeit: %.1f s" % sim.time,
+		"Platz: %d / %d" % [sim.place, sim.rivals.size() + 1],
+		"Drift-Punkte: %d" % sim.total_drift,
+		""
+	]
+	
+	if sim.status == "won":
+		if best == 0.0 or sim.time < best:
+			lines.append("NEUE BESTZEIT!")
+			Save.store("best_%d" % config["current_track"], snappedf(sim.time, 0.1))
+		else:
+			lines.append("Bestzeit: %.1f s" % best)
+		if sim.total_drift > drift_best:
+			lines.append("NEUER DRIFT-REKORD!")
+			Save.store("drift_best_%d" % config["current_track"], sim.total_drift)
+		else:
+			lines.append("Drift-Rekord: %d" % drift_best)
+	else:
+		lines.append("Bestzeit: %.1f s" % best if best > 0.0 else "Bestzeit: —")
+		lines.append("Drift-Rekord: %d" % drift_best)
+	
+	for line in lines:
+		var label := Ui.label(menu, line, Vector2.ZERO, 28)
+		label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	
+	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_game)
+	Ui.menu_button(menu, "Hauptmenü", "grey").pressed.connect(_back_to_menu)
+
+
+func _start_game() -> void:
+	_close_menu()
+	sim = Sim.new(config)
+	_build_scene()
+	hud.toast("Los!", 1.0)
+	hud.visible = true
+	
+	# Fahrzeug updaten
+	var vehicle: Dictionary = config["vehicles"][int(Save.read("vehicle", 0))]
+	if _car != null and _car.is_inside_tree():
+		_car.free()
+	_car = Models.make(String(vehicle["model"]), float(vehicle["scale"]))
+	add_child(_car)
+	
+	# Rivalen updaten
+	for n in _rival_nodes:
+		if n.is_inside_tree():
+			n.free()
+	_rival_nodes.clear()
+	for r: Dictionary in config["tracks"][config["current_track"]]["rivals"]:
+		var node := Models.make(String(r["color"]), 1.3)
+		add_child(node)
+		_rival_nodes.append(node)
+
+
+func _build_scene() -> void:
+	# Alte Nodes aufräumen
+	for child in get_children():
+		if child.is_inside_tree():
+			_free_node_resources_recursive(child)
+			child.free()
+	cam = null
+	hud = null
+	minimap = null
+	input = null
+	
+	var track: Dictionary = config["tracks"][config["current_track"]]
+	
+	if not _headless:
+		# Welt & Boden
+		World.build(self, String(track["weather"]), {"fog_density": 0.002 if track["weather"] == "tag" else 0.004 if track["weather"] == "abend" else 0.008})
+		
+		var ground_colors: Dictionary = {"tag": "#c9a876", "abend": "#d4b88a", "nebel": "#b8a080"}
+		Level.ground(self, 500.0, Color(ground_colors[track["weather"]]))
+		
+		# Strecke bauen
+		Track.build(self, sim.centerline, float(track["road_width"]))
+		Track.trees(self, sim.centerline, float(track["road_width"]) / 2.0 + 4.0, "stadt/grass-trees-tall", 3.5, 5, 3)
+		
+		# Ziel-Bogen
+		var finish := Models.make_sized("rennen/track-finish", Vector3(float(track["road_width"]) + 3.0, 6.0, 5.0))
+		finish.position = Vector3(sim.centerline[0].x, 0.0, sim.centerline[0].y)
+		finish.rotation.y = Sim._yaw_of(sim.tangents[0])
+		add_child(finish)
+		
+		# Deko per MultiMesh (Kakteen, Felsen, Wracks)
+		_decorate_track(track)
+		
+		# Boost-Gates als einzelne Nodes
+		_build_boost_gates(track)
+		
+		# Öl-Flecken (Hazards)
+		_build_hazards(track)
+		
+		# Reparatur-Kits (Pickups)
+		_build_pickups(track)
+		
+		# Kamera
+		cam = ChaseCam.new()
+		add_child(cam)
+		cam.mode = "chase"
+		cam.distance = 7.5
+		cam.height = 3.2
+		
+		# HUD
+		hud = Hud.new()
+		add_child(hud)
+		hud.add_bar("boost", Rect2(24, 24, 260, 20), Color("#ffb13d"))
+		hud.add_text("speed", Vector2(24, 50), 34)
+		hud.add_text("lap", Vector2(24, 94), 26)
+		hud.add_text("place", Vector2(24, 128), 26)
+		hud.add_text("time", Vector2(1010, 24), 26)
+		hud.add_text("drift", Vector2(24, 162), 22)
+		hud.add_pause(_show_pause)
+		hud.add_hint("W/S: Gas/Bremse  A/D: Lenken  Leertaste: Drift  Esc: Pause")
+		
+		# Minikarte
+		minimap = Minimap.new(80.0)
+		minimap.polyline = sim.centerline
+		hud.add_child(minimap)
+		
+		# Input
+		input = Input3D.new(hud, [], [], [])
+		input.mouse_look = false
+		
+		# Drift-Button für Touch
+		_drift_button = Ui.button(hud, "Drift", Rect2(1080, 520, 120, 120))
+		_drift_button.pressed.connect(_on_drift_pressed)
+		_drift_button.button_up.connect(_on_drift_released)
+		_drift_button.visible = input.touch.enabled
+
+
+func _get_mesh(path: String, height: float) -> Mesh:
+	var resource_path := "res://assets/models/" + path + ".glb"
+	if ResourceLoader.exists(resource_path):
+		var scene: PackedScene = load(resource_path)
+		var node := scene.instantiate() as Node3D
+		if node != null:
+			var box := AABB()
+			var first := true
+			for child in node.find_children("*", "MeshInstance3D", true, false):
+				var mi := child as MeshInstance3D
+				var xf := node.transform * mi.transform
+				var aabb := xf * mi.get_aabb()
+				if first:
+					box = aabb
+					first = false
+				else:
+					box = box.merge(aabb)
+			if not first:
+				var s := height / maxf(box.size.y, 0.0001)
+				for child in node.find_children("*", "MeshInstance3D", true, false):
+					var mi := child as MeshInstance3D
+					var mesh := mi.mesh.duplicate()
+					node.queue_free()
+					return mesh
+			node.queue_free()
+	# Fallback
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = Vector3(1, height, 1)
+	return box_mesh
+
+
+func _decorate_track(track: Dictionary) -> void:
+	if _headless:
+		return
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 42 + config["current_track"] * 100
+	
+	# Kakteen (200)
+	var kaktus_mesh: Mesh = _get_mesh("custom/kaktus", 2.5)
+	var kaktus_multimesh := MultiMesh.new()
+	kaktus_multimesh.mesh = kaktus_mesh
+	kaktus_multimesh.instance_count = 200
+	kaktus_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	kaktus_multimesh.use_colors = false
+	var kaktus_node := MultiMeshInstance3D.new()
+	kaktus_node.multimesh = kaktus_multimesh
+	add_child(kaktus_node)
+	
+	for i: int in range(200):
+		var angle := rng.randf() * TAU
+		var dist := rng.randf_range(25.0, 80.0)
+		var x := sin(angle) * dist
+		var z := cos(angle) * dist
+		var y := 0.0
+		var t := Transform3D(Basis.IDENTITY, Vector3(x, y + 1.25, z))
+		t = t.rotated(Vector3(0, 1, 0), rng.randf() * TAU)
+		t = t.scaled(Vector3(0.8 + rng.randf() * 0.4, 1.0, 0.8 + rng.randf() * 0.4))
+		kaktus_multimesh.set_instance_transform(i, t)
+	
+	# Felsen (150)
+	var fels_mesh: Mesh = _get_mesh("custom/felsbrocken", 1.5)
+	var fels_multimesh := MultiMesh.new()
+	fels_multimesh.mesh = fels_mesh
+	fels_multimesh.instance_count = 150
+	fels_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	var fels_node := MultiMeshInstance3D.new()
+	fels_node.multimesh = fels_multimesh
+	add_child(fels_node)
+	
+	for i: int in range(150):
+		var angle := rng.randf() * TAU
+		var dist := rng.randf_range(30.0, 100.0)
+		var x := sin(angle) * dist
+		var z := cos(angle) * dist
+		var t := Transform3D(Basis.IDENTITY, Vector3(x, 0.75, z))
+		t = t.rotated(Vector3(0, 1, 0), rng.randf() * TAU)
+		t = t.scaled(Vector3(0.7 + rng.randf() * 0.6, 0.7 + rng.randf() * 0.6, 0.7 + rng.randf() * 0.6))
+		fels_multimesh.set_instance_transform(i, t)
+	
+	# Wracks (30)
+	var wrack_mesh: Mesh = _get_mesh("custom/wrack", 1.0)
+	var wrack_multimesh := MultiMesh.new()
+	wrack_multimesh.mesh = wrack_mesh
+	wrack_multimesh.instance_count = 30
+	wrack_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	var wrack_node := MultiMeshInstance3D.new()
+	wrack_node.multimesh = wrack_multimesh
+	add_child(wrack_node)
+	
+	for i: int in range(30):
+		var idx := rng.randi_range(0, sim.centerline.size() - 1)
+		var base_pos := sim.centerline[idx]
+		var normal := Vector2(-sim.tangents[idx].y, sim.tangents[idx].x)
+		var side := 1.0 if rng.randf() > 0.5 else -1.0
+		var offset := rng.randf_range(15.0, 40.0)
+		var x := base_pos.x + normal.x * side * offset
+		var z := base_pos.y + normal.y * side * offset
+		var t := Transform3D(Basis.IDENTITY, Vector3(x, 0.5, z))
+		t = t.rotated(Vector3(0, 1, 0), sim.tangents[idx].angle() + PI/2 + rng.randf_range(-0.5, 0.5))
+		wrack_multimesh.set_instance_transform(i, t)
+
+
+func _build_boost_gates(track: Dictionary) -> void:
+	if _headless:
+		return
+	for gate_idx in track["boost_gates"]:
+		var gate := Models.make("custom/boost-gate", 3.0)
+		var i: int = int(gate_idx) % sim.centerline.size()
+		var pos := sim.centerline[i]
+		var tangent := sim.tangents[i]
+		gate.position = Vector3(pos.x, 0.0, pos.y)
+		gate.rotation.y = Sim._yaw_of(tangent) + PI/2
+		add_child(gate)
+		_boost_gate_nodes.append(gate)
+		
+		# Animation: drehen
+		var tween := gate.create_tween()
+		tween.set_loops()
+		tween.tween_property(gate, "rotation:y", gate.rotation.y + TAU, 4.0).set_trans(Tween.TRANS_LINEAR)
+		_boost_gate_tweens.append(tween)
+
+
+func _build_hazards(track: Dictionary) -> void:
+	if _headless:
+		return
+	for h: Dictionary in track["hazards"]:
+		var hazard := Models.make("plattformer/dust", 2.0)
+		var x: float = float(h["x"])
+		var z: float = float(h["z"])
+		hazard.position = Vector3(x, 0.1, z)
+		hazard.scale = Vector3(float(h["r"]) * 0.5, 0.5, float(h["r"]) * 0.5)
+		hazard.modulate = Color("#8b6b4a", 0.6)
+		add_child(hazard)
+		_hazard_nodes.append(hazard)
+
+
+func _build_pickups(track: Dictionary) -> void:
+	if _headless:
+		return
+	for p: Dictionary in track["pickups"]:
+		var pickup := Models.make("plattformer/coin", 0.8)
+		var x: float = float(p["x"])
+		var z: float = float(p["z"])
+		pickup.position = Vector3(x, 1.0, z)
+		add_child(pickup)
+		_pickup_nodes.append(pickup)
+
+
+func _on_drift_pressed() -> void:
+	sim.sprint = true
+
+
+func _on_drift_released() -> void:
+	sim.sprint = false
 
 
 func _close_menu() -> void:
@@ -107,11 +572,18 @@ func _close_menu() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if menu == null:
 		input.event(event)
+		if event.is_action_pressed("ui_cancel"):
+			_show_pause()
 
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 	_clock += dt
+	
+	if _headless and menu != null:
+		if _clock > 3.0:
+			get_tree().quit()
+	
 	if menu == null:
 		if not autoplay:
 			input.poll()
@@ -120,51 +592,354 @@ func _process(delta: float) -> void:
 				gas = 1.0 if input.move.y > -0.3 else -1.0
 			sim.move = Vector2(input.move.x, gas)
 			if input.pause_pressed:
-				_pause()
+				_show_pause()
+		
+		# Drift-Button für Touch (gedrückt halten)
+		if input.touch.enabled:
+			sim.sprint = _drift_button.button_pressed
+		
 		sim.step(dt)
 		_play_events()
+		
 		if sim.status != "playing":
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
-			if sim.status == "won" and (float(Save.read("best_time", 0.0)) == 0.0 or sim.time < float(Save.read("best_time", 0.0))):
-				Save.store("best_time", snappedf(sim.time, 0.1))
-			_show_end("Ziel!" if sim.status == "won" else "Zeit abgelaufen")
-	input.end_frame()
-	_update_view(dt)
+			if not _headless:
+				_show_end("Ziel!" if sim.status == "won" else "Zeit abgelaufen")
+	
+	if input != null:
+		input.end_frame()
+	if not _headless:
+		_update_view(dt)
 
 
 func _play_events() -> void:
 	for e: Dictionary in sim.events:
 		match e["t"]:
 			"lap":
-				hud.toast("Runde %d / %d" % [e["n"], int(config["laps"])])
+				if not _headless:
+					hud.toast("Runde %d / %d" % [e["n"], int(config["tracks"][config["current_track"]]["laps"])], 1.5)
+					minimap.flash(3, 0.5)
 				Sfx.play(self, "confirm")
 			"boost":
-				cam.shake(0.15)
+				if not _headless:
+					cam.shake(0.15)
 				Sfx.play(self, "powerup")
-				hud.toast("Boost!", 0.8)
+				if not autoplay:
+					_fx_burst(_car.position + Vector3(0, 0.3, -1.5), Color("#ffb13d"), 20)
+				if not _headless:
+					hud.toast("Boost!", 0.8)
+			"drift_start":
+				Sfx.play(self, "pluck", -6)
+				if not _headless:
+					hud.toast("Drift!", 0.5)
+			"drift_end":
+				var pts: int = int(e["points"])
+				var boost_gain: float = float(e["boost_gain"])
+				if not autoplay:
+					_fx_float_text(_car.position + Vector3(0, 2.0, 0), "+%d Drift" % pts, Color("#ffb13d"))
+				if not _headless:
+					hud.toast("+%d Drift  (Boost +%.1fs)" % [pts, boost_gain], 1.5)
+				Sfx.play(self, "powerup", -10)
+			"slip":
+				if not autoplay:
+					_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#8b6b4a"), 15)
+				Sfx.play(self, "drop", -3)
+				if not _headless:
+					hud.toast("Öl!", 0.8)
+			"repair":
+				if not autoplay:
+					_fx_ring(_car.position, Color("#4aff4a"), 3.0)
+				Sfx.play(self, "confirm")
+				if not _headless:
+					hud.toast("Repariert!", 1.0)
+			"finish":
+				pass
 	sim.events.clear()
 
 
 func _update_view(dt: float) -> void:
+	if _headless or _car == null:
+		return
+	
+	# Auto
 	_car.position = Vector3(sim.player_pos.x, 0.0, sim.player_pos.y)
 	_car.rotation.y = sim.yaw
 	_car.rotation.z = lerpf(_car.rotation.z, -sim.move.x * 0.12 * clampf(sim.speed / 20.0, 0.0, 1.0), dt * 6.0)
+	
+	# Rivalen
 	for i in _rival_nodes.size():
-		var r: Dictionary = sim.rivals[i]
-		_rival_nodes[i].position = Vector3(r["pos"].x, 0.0, r["pos"].y)
-		_rival_nodes[i].rotation.y = r["yaw"]
+		if i < sim.rivals.size():
+			var r: Dictionary = sim.rivals[i]
+			_rival_nodes[i].position = Vector3(r["pos"].x, 0.0, r["pos"].y)
+			_rival_nodes[i].rotation.y = r["yaw"]
+	
+	# Pickups drehen
+	for p in _pickup_nodes:
+		p.rotation.y = _clock * 3.0
+	
+	# Kamera FOV bei Boost
 	cam.fov = 70.0 + (8.0 if sim.boost_left > 0.0 else 0.0)
 	cam.follow(Vector3(sim.player_pos.x, 0.0, sim.player_pos.y), sim.yaw, dt)
+	
+	# Staub/Funken
 	_smoke_t -= dt
-	if (sim.offroad and sim.speed > 5.0 or sim.boost_left > 0.0) and _smoke_t <= 0.0:
+	if not autoplay and (sim.offroad and sim.speed > 5.0 or sim.boost_left > 0.0) and _smoke_t <= 0.0:
 		_smoke_t = 0.08
-		Fx3d.burst(self, _car.position + Vector3(0, 0.3, 0), Color("#a58a5c") if sim.offroad else Color("#ffb13d"), 5)
-	hud.set_bar("boost", sim.boost_left / float(config["boost_time"]))
+		_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#a58a5c") if sim.offroad else Color("#ffb13d"), 5)
+	
+	# HUD
+	var track: Dictionary = config["tracks"][config["current_track"]]
+	hud.set_bar("boost", sim.boost_left / float(track["boost_time"]))
 	hud.set_text("speed", "%d km/h" % int(absf(sim.speed) * 3.6))
-	hud.set_text("lap", "Runde %d / %d" % [mini(sim.score + 1, int(config["laps"])), int(config["laps"])])
+	hud.set_text("lap", "Runde %d / %d" % [mini(sim.score + 1, int(track["laps"])), int(track["laps"])])
 	hud.set_text("place", "Platz %d / %d" % [sim.place, sim.rivals.size() + 1])
-	hud.set_text("time", "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time)))
+	hud.set_text("time", "%d s" % int(maxf(0.0, float(track["time_limit"]) - sim.time)))
+	hud.set_text("drift", "Drift: %d" % sim.total_drift)
+	
+	# Minikarte
 	var dots: Array = [{"pos": sim.player_pos, "color": Color("#ff4d4d")}]
 	for r: Dictionary in sim.rivals:
 		dots.append({"pos": r["pos"], "color": Color("#9cf06a")})
 	minimap.set_data(sim.player_pos, sim.yaw, [], dots)
+
+
+func _cleanup() -> void:
+	_kill_all_tweens()
+	_clear_effects()
+	for child in get_children():
+		child.queue_free()
+	_car = null
+	_rival_nodes.clear()
+	_boost_gate_nodes.clear()
+	_boost_gate_tweens.clear()
+	_pickup_nodes.clear()
+	_hazard_nodes.clear()
+	cam = null
+	hud = null
+	minimap = null
+	input = null
+	menu = null
+
+
+func _force_cleanup() -> void:
+	_kill_all_tweens()
+	_clear_effects()
+	for child in get_children():
+		if child.is_inside_tree():
+			_free_node_resources_recursive(child)
+			child.free()
+	_car = null
+	_rival_nodes.clear()
+	_boost_gate_nodes.clear()
+	_boost_gate_tweens.clear()
+	_pickup_nodes.clear()
+	_hazard_nodes.clear()
+	cam = null
+	hud = null
+	minimap = null
+	input = null
+	menu = null
+
+
+func _free_node_resources_recursive(node: Node) -> void:
+	for child in node.get_children():
+		_free_node_resources_recursive(child)
+	_free_node_resources(node)
+
+
+func _clear_effects() -> void:
+	for node in _effect_nodes:
+		if node != null and node.is_inside_tree():
+			_free_node_resources(node)
+			node.free()
+	_effect_nodes.clear()
+
+
+func _free_node_resources(node: Node) -> void:
+	if node is CPUParticles3D:
+		var particles := node as CPUParticles3D
+		if particles.mesh != null:
+			particles.mesh = null
+		if particles.process_material != null:
+			particles.process_material = null
+	elif node is GPUParticles3D:
+		var particles := node as GPUParticles3D
+		if particles.mesh != null:
+			particles.mesh = null
+		if particles.process_material != null:
+			particles.process_material = null
+	elif node is MeshInstance3D:
+		var mesh_inst := node as MeshInstance3D
+		if mesh_inst.mesh != null:
+			mesh_inst.mesh = null
+		if mesh_inst.material_override != null:
+			mesh_inst.material_override = null
+		for i in mesh_inst.get_surface_override_material_count():
+			mesh_inst.set_surface_override_material(i, null)
+	elif node is MultiMeshInstance3D:
+		var mmi := node as MultiMeshInstance3D
+		if mmi.multimesh != null:
+			if mmi.multimesh.mesh != null:
+				mmi.multimesh.mesh = null
+			mmi.multimesh = null
+	elif node is StaticBody3D:
+		for child in node.get_children():
+			if child is CollisionShape3D:
+				var shape := child as CollisionShape3D
+				if shape.shape != null:
+					shape.shape = null
+	elif node is WorldEnvironment:
+		var env := node as WorldEnvironment
+		if env.environment != null:
+			var e := env.environment
+			if e.sky != null:
+				var sky := e.sky
+				if sky.sky_material != null:
+					sky.sky_material = null
+				e.sky = null
+			env.environment = null
+	elif node is DirectionalLight3D:
+		var light := node as DirectionalLight3D
+		if light.light_angular_distance > 0:
+			light.light_angular_distance = 0
+	elif node is OmniLight3D:
+		pass
+	elif node is SpotLight3D:
+		pass
+	elif node is Label3D:
+		var label := node as Label3D
+		if label.font != null:
+			label.font = null
+	elif node is Camera3D:
+		pass
+	elif node is CanvasLayer:
+		pass
+	elif node is Control:
+		pass
+	elif node is Sprite3D:
+		var sprite := node as Sprite3D
+		if sprite.texture != null:
+			sprite.texture = null
+		if sprite.material != null:
+			sprite.material = null
+	elif node is Decal:
+		var decal := node as Decal
+		if decal.material != null:
+			decal.material = null
+	
+	# Generic cleanup for any node with material/mesh properties
+	if node.has_method("get_material_override"):
+		var mat_override = node.get_material_override()
+		if mat_override != null:
+			node.set_material_override(null)
+	if node.has_method("get_surface_override_material_count"):
+		for i in node.get_surface_override_material_count():
+			node.set_surface_override_material(i, null)
+	if node.has_method("get_mesh"):
+		var mesh = node.get_mesh()
+		if mesh != null:
+			node.set_mesh(null)
+	if node.has_method("get_material"):
+		for i in range(node.get_surface_material_count() if node.has_method("get_surface_material_count") else 0):
+			if node.get_material(i) != null:
+				node.set_surface_material(i, null)
+	if node.has_method("get_texture"):
+		var tex = node.get_texture()
+		if tex != null:
+			node.set_texture(null)
+
+
+func _fx_burst(pos: Vector3, color: Color, amount: int) -> void:
+	if _headless:
+		return
+	var p := CPUParticles3D.new()
+	p.position = pos
+	p.one_shot = true
+	p.emitting = true
+	p.amount = amount
+	p.lifetime = 0.5
+	p.explosiveness = 1.0
+	p.direction = Vector3.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 5.0
+	p.gravity = Vector3(0, -9.0, 0)
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.06
+	mesh.height = 0.12
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 2.0
+	mesh.material = mat
+	p.mesh = mesh
+	add_child(p)
+	_effect_nodes.append(p)
+	var tween := p.create_tween()
+	tween.tween_interval(1.0)
+	tween.tween_callback(func(): _effect_nodes.erase(p); _free_node_resources(p); p.queue_free())
+
+
+func _fx_float_text(pos: Vector3, text: String, color: Color) -> void:
+	if _headless:
+		return
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 64
+	l.pixel_size = 0.008
+	l.modulate = color
+	l.outline_size = 16
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.position = pos
+	add_child(l)
+	_effect_nodes.append(l)
+	var tween := l.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(l, "position:y", pos.y + 1.2, 0.7)
+	tween.tween_property(l, "modulate:a", 0.0, 0.7)
+	tween.chain().tween_callback(func(): _effect_nodes.erase(l); _free_node_resources(l); l.queue_free())
+
+
+func _fx_ring(pos: Vector3, color: Color, radius: float) -> void:
+	if _headless:
+		return
+	var m := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.45
+	torus.outer_radius = 0.5
+	m.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.material_override = mat
+	m.position = pos
+	m.scale = Vector3.ONE * 0.2
+	add_child(m)
+	_effect_nodes.append(m)
+	var tween := m.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(m, "scale", Vector3.ONE * radius * 2.0, 0.45)
+	tween.tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	tween.chain().tween_callback(func(): _effect_nodes.erase(m); _free_node_resources(m); m.queue_free())
+
+
+func _kill_all_tweens() -> void:
+	for tween in _boost_gate_tweens:
+		if tween != null and tween.is_valid():
+			tween.kill()
+	_boost_gate_tweens.clear()
+	
+	# Tweens created by nodes are auto-killed when the node is freed
+	# No need to recursively search for them
+
+
+func _exit_tree() -> void:
+	_force_cleanup()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		_force_cleanup()

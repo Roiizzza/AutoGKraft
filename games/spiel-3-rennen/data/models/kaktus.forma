@@ -1,0 +1,11 @@
+# Kaktus: zylindrischer Stamm mit 3 Armen
+_trunk = cyl(0.15, 2.5) | mat(color=(0.2, 0.5, 0.1), roughness=0.8)
+
+# Arm 1
+_arm1 = cyl(0.1, 0.8) | move(0, 1.2, 0) | mat(color=(0.2, 0.5, 0.1), roughness=0.8)
+# Arm 2
+_arm2 = cyl(0.1, 0.8) | move(0, 1.2, 0) | rot(0, 120, 0) | mat(color=(0.2, 0.5, 0.1), roughness=0.8)
+# Arm 3
+_arm3 = cyl(0.1, 0.8) | move(0, 1.2, 0) | rot(0, 240, 0) | mat(color=(0.2, 0.5, 0.1), roughness=0.8)
+
+kaktus = _trunk | add(_arm1) | add(_arm2) | add(_arm3) | move(0, 0, 1.25)
