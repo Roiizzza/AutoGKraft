@@ -3,54 +3,54 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten links: Steuerungstext ist auf dunklem Grund kaum lesbar (zu dunkel).
-- Oben rechts: Pause-Symbol ist auf dem Startbildschirm platziert (falsche UI-Anzeige im Menue).
-- Links oben: Spiel-HUD "Abschuesse 0 / 50" und "Welle 1" ist im Menue sichtbar (falsche Platzierung).
+- Textzeile am unteren Bildrand ist zu dunkel und kaum lesbar.
+- Fehlende Umlaute in den Texten (z. B. "Abschuesse", "waehlst").
 
 IDEEN:
-- Hintergrund leicht aufhellen oder Text mit Schatten/Umrandung versehen fuer bessere Lesbarkeit.
-- Spiel-HUD und Pause-Button im Startmenue ausblenden.
+- Kontrast der unteren Info-Zeile erhöhen.
+- Umlaute in den Spieltexten korrigieren.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger Himmel (oberer Bildbereich)
-- Technischer Text unten links ("V: Kamera...")
+- Text unten ("V Kamera...") schlecht lesbar aufgrund geringem Kontrast auf hellem Grund (unten)
+- Himmel komplett einfarbig und leer (Hintergrund)
+- Text "Abschuesse" nutzt "ss" statt "ß" (oben links)
 
 IDEEN:
-- Himmel mit Farbverlauf oder Wolken gestalten statt einfarbig
-- Steuerungstext unten links entfernen oder nur im Menü anzeigen
+- Text unten mit Schatten oder dunklem Hintergrund hinterlegen
+- Himmel mit Farbverlauf oder Wolken auflockern
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger, leerer Himmel (obere Bildhälfte)
-- Technischer Text (Steuerungshinweise unten: "V: Kamera...")
-- Abgeschnittener grüner Balken (oben links)
-- Abgeschnittener grauer Balken (oben rechts)
+- Einfarbiger, leerer Hintergrund ohne Arena-Details (Hintergrund)
+- Weiße Würfel schweben ohne sichtbaren Bodenkontakt (rechte Bildseite)
+- Text "Abschuesse" enthält Tippfehler (fehlendes ß) (oben links)
+- Großes blaues Objekt im Vordergrund ist stark abgeschnitten (linke Bildseite)
 
 IDEEN:
-- Himmel mit Farbverlauf oder Wolken gestalten
-- Steuerungstexte semi-transparent oder zeitlich begrenzt einblenden
+- Hintergrund mit Textur oder Nebel aufwerten, um Tiefe zu erzeugen
+- Rechtschreibung im UI korrigieren ("Abschüsse")
 
 ## Pausenmenue
 
 FEHLER:
-- (unlesbarer Text unten links: Steuerungshinweise sind zu klein und kontrastarm)
-- (zu dunkle Anzeige oben links: "Abschüsse 6 / 50" und "Welle 1" sind im Hintergrund kaum erkennbar)
-- (redundantes Element oben rechts: Ein zweites Pause-Symbol ist im Hintergrund sichtbar, obwohl das Menü bereits geöffnet ist)
+- Oben links: "Abschuesse" fehlt der Umlaut (falscher Text).
+- Unten links: Technische Steuerungstexte ("V: Kamera...") sind im Pausenmenü sichtbar.
+- Oben rechts: Zweites Pause-Symbol im Hintergrund sichtbar (UI-Überlappung).
 
 IDEEN:
-- (ein dunkles, halbtransparentes Overlay hinter dem Menü einfügen, um den Kontrast zum Hintergrund zu verbessern)
-- (den Buttons einen leichten Schatten oder 3D-Effekt geben, um sie optisch hervorzuheben)
+- Menü-Hintergrund abdunkeln oder unscharf stellen für bessere Lesbarkeit.
+- "Ton: Ein" optisch als Umschalter (Toggle) gestalten.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Abschüsse 6 / 50" und "Welle 1" oben links ist auf dunklem Grund kaum lesbar (geringer Kontrast).
-- Steuerungstext unten links ("V: Kamera...") ist auf schwarzem Grund kaum lesbar.
-- Gesamtbild/Hintergrund ist zu dunkel, Arena-Details sind kaum erkennbar.
+- Zu dunkler Hintergrund (rechte und untere Bildseite, 3D-Objekte kaum erkennbar)
+- Steuerungstexte unten links ("V: Kamera...") im Game-Over-Screen sichtbar
+- Pause-Symbol oben rechts im Game-Over-Screen sichtbar
 
 IDEEN:
-- UI-Texte heller gestalten oder mit semi-transparentem Hintergrund hinterlegen.
-- Hintergrundarena leicht aufhellen oder Konturen betonen.
+- Hintergrund hinter dem Menü abdunkeln oder mit Vignette versehen für bessere Lesbarkeit
+- Steuerungstexte und Pause-Button im Game-Over-Screen ausblenden
