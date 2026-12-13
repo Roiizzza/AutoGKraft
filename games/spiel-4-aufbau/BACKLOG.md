@@ -57,3 +57,5 @@
 - [x] **HUD: Ressourcen-Raten (Einkommen/O₂-Rate/Energie-Rate) anzeigen** – In `_update_hud`: `money`-Text um `sim.o2_rate`/`sim.energy_rate`/`sim.research_rate` erweitern (z. B. "Geld %d (+%.1f/s)  O₂: %+.1f/s  E: %+.1f/s  F: %+.1f/s"). *Erledigt, wenn `testen` läuft, HUD zeigt aktuelle Raten pro Sekunde.*
 
 - [x] **Toolbar: Modul-Namen kürzen für kleine Buttons** – In `_refresh_toolbar`: Lange Namen (Gewächshaus, Hydroponik, Geothermie) auf max. 10 Zeichen kürzen ("Gewächshaus" → "Gewächsh.", "Hydroponik" → "Hydropon.", "Geothermie" → "Geotherm."), Tooltip bleibt voll. *Erledigt, wenn `testen` läuft, Toolbar-Buttons zeigen lesbare Kurztexte, Tooltips unverändert.*
+
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
