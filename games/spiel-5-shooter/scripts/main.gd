@@ -32,6 +32,8 @@ var _settings: Object
 var _level_index: int = 0
 var _pause_column: VBoxContainer
 var _end_column: VBoxContainer
+var _active_particles: int = 0
+const MAX_PARTICLES := 30
 
 func _ready() -> void:
     randomize()
@@ -195,19 +197,22 @@ func _play_events() -> void:
                 rig.kick(0.08)
                 Sfx.play(self, "blaster", -6)
             "hit":
-                FX3D.burst(self, event.pos, Color(event.type[0], event.type[1], event.type[2]) if event.type else Color.YELLOW, 8)
+                _burst_limited(event.pos, Color(event.type[0], event.type[1], event.type[2]) if event.type else Color.YELLOW, 8)
                 FX3D.float_text(self, event.pos + Vector3(0, 1, 0), "%d" % event.dmg, Color.YELLOW)
                 Sfx.play(self, "enemy_hurt", -5)
             "kill":
                 var scale = 1.0
                 var volume = -4
+                var exp_amount = 20
                 if event.type == "Prismatiker":
                     scale = 2.0
                     volume = 0
+                    exp_amount = 30
                 elif not sim.first_kill_done:
                     scale = 2.0
                     volume = 0
-                FX3D.explosion(self, event.pos, Color("#ff8a3d"))
+                    exp_amount = 30
+                _explosion_limited(event.pos, Color("#ff8a3d"), exp_amount)
                 rig.shake(0.15 if scale > 1.0 else 0.08)
                 Sfx.play(self, "enemy_destroy", volume)
             "hurt":
@@ -224,7 +229,7 @@ func _play_events() -> void:
                 Sfx.play(self, "confirm", -6)
             "first_kill":
                 rig.shake(0.15)
-                FX3D.explosion(self, event.pos, Color("#ff8a3d"))
+                _explosion_limited(event.pos, Color("#ff8a3d"), 30)
                 Sfx.play(self, "enemy_destroy", 0)
             "boss":
                 hud.toast("BOSS: %s" % event.name)
@@ -262,6 +267,7 @@ func _start_game(level_index: int = 0) -> void:
     _clock = 0.0
     _hint_timer = 0.0
     _showing_hint = true
+    _active_particles = 0
     hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
     
     if music_player:
@@ -273,22 +279,80 @@ func _scatter_props(level_index: int) -> void:
     
     var level_cfg = config.levels[level_index]
     var arena_half = level_cfg.arena_half
-    var props = []
-    if level_index == 0:
-        for i in range(30):
-            var x = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
-            var z = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
-            var model = "shooter/grass" if rng.randi() % 2 == 0 else "plattformer/grass-small"
-            props.append({"model": model, "x": x, "z": z, "ry": rng.randi_range(0, 360), "s": rng.randf_range(0.8, 1.2)})
-    else:
-        for i in range(20):
-            var x = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
-            var z = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
-            var model = "stadt/grass-trees" if rng.randi() % 2 == 0 else "shooter/cloud"
-            var y = 0.0 if model == "stadt/grass-trees" else rng.randf_range(3.0, 6.0)
-            props.append({"model": model, "x": x, "y": y, "z": z, "ry": rng.randi_range(0, 360), "s": rng.randf_range(0.8, 1.5)})
     
-    Level.props(self, props)
+    if level_index == 0:
+        _scatter_multimesh("shooter/grass", 15, arena_half, rng, 0.0, 0.8, 1.2)
+        _scatter_multimesh("plattformer/grass-small", 15, arena_half, rng, 0.0, 0.8, 1.2)
+    else:
+        _scatter_multimesh("stadt/grass-trees", 10, arena_half, rng, 0.0, 0.8, 1.5)
+        _scatter_multimesh("shooter/cloud", 10, arena_half, rng, 3.0, 6.0, 0.8, 1.5)
+
+func _scatter_multimesh(model_path: String, count: int, arena_half: float, rng: RandomNumberGenerator, y_min: float = 0.0, y_max: float = 0.0, scale_min: float = 0.8, scale_max: float = 1.2) -> void:
+    var inst = Models.make(model_path, 1.0)
+    var mesh_instance: MeshInstance3D = null
+    for child in inst.get_children():
+        if child is MeshInstance3D:
+            mesh_instance = child
+            break
+    if not mesh_instance or not mesh_instance.mesh:
+        return
+    var base_mesh = mesh_instance.mesh
+    
+    var multimesh = MultiMesh.new()
+    multimesh.mesh = base_mesh
+    multimesh.instance_count = count
+    multimesh.transform_format = MultiMesh.TRANSFORM_3D
+    multimesh.color_format = 0
+    multimesh.use_colors = false
+    
+    var multimesh_instance = MultiMeshInstance3D.new()
+    multimesh_instance.multimesh = multimesh
+    _level_root.add_child(multimesh_instance)
+    
+    for i in range(count):
+        var x = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
+        var z = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
+        var y = y_min
+        if y_max > y_min:
+            y = rng.randf_range(y_min, y_max)
+        var ry = rng.randi_range(0, 360)
+        var s = rng.randf_range(scale_min, scale_max)
+        
+        var transform = Transform3D()
+        transform.basis = Basis().rotated(Vector3.UP, deg_to_rad(ry))
+        transform.origin = Vector3(x, y, z)
+        transform.basis = transform.basis.scaled(Vector3(s, s, s))
+        
+        multimesh.set_instance_transform(i, transform)
+
+func _burst_limited(pos: Vector3, color: Color, amount: int = 8) -> void:
+    var allowed = min(amount, MAX_PARTICLES - _active_particles)
+    if allowed <= 0:
+        return
+    _active_particles += allowed
+    FX3D.burst(self, pos, color, allowed)
+    get_tree().create_timer(1.0).timeout.connect(_on_particles_freed.bind(allowed))
+
+func _explosion_limited(pos: Vector3, color: Color, amount: int = 30) -> void:
+    var allowed = min(amount, MAX_PARTICLES - _active_particles)
+    if allowed <= 0:
+        return
+    _active_particles += allowed
+    FX3D.burst(self, pos, color, allowed)
+    FX3D.ring(self, Vector3(pos.x, 0.05, pos.z), color, 3.0)
+    var light = OmniLight3D.new()
+    light.position = pos
+    light.light_color = color
+    light.light_energy = 4.0
+    light.omni_range = 8.0
+    add_child(light)
+    var tween = light.create_tween()
+    tween.tween_property(light, "light_energy", 0.0, 0.3)
+    tween.tween_callback(light.queue_free)
+    get_tree().create_timer(1.0).timeout.connect(_on_particles_freed.bind(allowed))
+
+func _on_particles_freed(count: int) -> void:
+    _active_particles = max(0, _active_particles - count)
 
 func _show_start() -> void:
     _paused = true

@@ -50,7 +50,7 @@
 
 ## Etappe 4: Feinschliff, Leistung, Optik
 
-- [ ] **Leistung: MultiMesh für Props + queue_free** – In `scripts/main.gd` `_scatter_props()`: Gras/Wolken per `MultiMeshInstance3D`. In `_sync_enemies()`: tote Gegner `queue_free()` sofort. `Fx3d.burst`/`explosion` Partikel `amount` begrenzt (max 30 simultan). **Erledigt, wenn:** Draw Calls < 1000, Nodes < 2000, Tris < 700k in voller Action.
+- [x] **Leistung: MultiMesh für Props + queue_free** – In `scripts/main.gd` `_scatter_props()`: Gras/Wolken per `MultiMeshInstance3D`. In `_sync_enemies()`: tote Gegner `queue_free()` sofort. `Fx3d.burst`/`explosion` Partikel `amount` begrenzt (max 30 simultan). **Erledigt, wenn:** Draw Calls < 1000, Nodes < 2000, Tris < 700k in voller Action.
 
 - [ ] **Optik: World.build Parameter pro Level** – In `scripts/main.gd` Level-Wechsel: `sun_energy=1.3, ambient=0.5` (Tag), `sun_energy=1.0, ambient=0.4` (Abend). Bodenfarbe `#1a1a2e`. **Erledigt, wenn:** Pipeline-Messung: 0 % überbelichtet, keine Farbe > 50 %.
 
