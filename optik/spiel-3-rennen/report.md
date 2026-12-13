@@ -6,27 +6,27 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf aufwerten, statt einfarbig dunkel zu bleiben.
-- Den Button "Optionen" optisch stärker hervorheben (z. B. Farbe anpassen), da er aktuell wie deaktiviert wirkt.
+- Der einfarbige dunkle Hintergrund wirkt leer; ein subtiler Wüsten-Canyon-Hintergrund oder Farbverlauf würde die Atmosphäre stärken.
+- Die Statusanzeigen unten links ("Canyon-Run: —") wirken isoliert; sie könnten in einem dezenten Infobereich gruppiert werden.
 
 ## Laufendes Spiel
 
 FEHLER:
-- einfarbiger Himmel (oberer Bildbereich)
-- technische Texte in der Spielansicht ("Esc: Pause", unten links)
+- "0 km/h" angezeigt, obwohl sich das Fahrzeug offensichtlich bewegt (oben links)
+- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich)
 
 IDEEN:
-- Schatten unter dem Auto hinzufügen für bessere Bodenhaftung
-- UI-Texte in einem einheitlichen, halbtransparenten Panel gruppieren
+- Schatten unter Fahrzeug und Bogen hinzufügen für bessere Bodenhaftung und Tiefe
+- Himmel mit einfachem Farbverlauf oder wenigen Wolken gestalten
 
 ## Pausenmenue
 
 FEHLER:
-- (zu dunkel; untere Bildmitte / Fahrbahn)
+- keine
 
 IDEEN:
-- (Hintergrund hinter dem Menü leicht aufhellen oder Abdunklung reduzieren)
-- (Buttons mit schwachem Schatten oder Kontur versehen für besseren Kontrast zum dunklen Hintergrund)
+- Hintergrund leicht abdunkeln oder unscharf stellen, damit die Buttons stärker hervortreten
+- Buttons mit einem dezenten Schatten oder Glow versehen für besseren Kontrast
 
 ## Spielende (verloren)
 
@@ -34,5 +34,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit unscharfem Wüsten-Canyon-Motiv statt einfarbigem Dunkel für mehr Atmosphäre.
-- Statistiken (Runden, Zeit, Platz) optisch absetzen, z. B. durch dezenten Hintergrund oder Trennlinie.
+- Hintergrund mit einem subtilen Farbverlauf oder Muster auflockern, statt einfarbig dunkel.
+- Buttons mit einem leichten Schatten oder Hover-Effekt versehen, um die Interaktivität besser hervorzuheben.
