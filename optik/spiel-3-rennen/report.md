@@ -3,20 +3,20 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Unten links bei „Canyon-Run“, „Dünen-Sprint“ und „Oase-Finale“ werden nur Bindestriche angezeigt statt Werte oder Fortschritt (fehlende Anzeige / Platzhalter-Text).
 
 IDEEN:
-- Die drei Etappen-Zeilen unten links (Canyon-Run, Dünen-Sprint, Oase-Finale) sind sehr klein und kontrastarm; eine hellere Schrift oder ein dezenter Hintergrund würde die Lesbarkeit verbessern.
-- Die Buttons wirken sehr flach; ein leichter Schatten oder Farbverlauf würde sie als interaktive Elemente besser kennzeichnen.
+- Hintergrund mit subtiler Wüsten-Canyon-Grafik oder Verlauf statt einfarbigem Dunkelgrau auflockern.
+- Kontrast der kleinen Info-Texte (Steuerung, Tipps) erhöhen für bessere Lesbarkeit.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich).
 
 IDEEN:
-- Den einfarbigen Himmel mit einem sanften Farbverlauf oder einfachen Wolken aufwerten.
-- Die Bäume nahtloser in den Boden integrieren, anstatt auf isolierten Plattformen zu stehen.
+- Himmel mit Wolken oder Farbverlauf aufwerten, um mehr Atmosphäre zu erzeugen.
+- Eigenes Fahrzeugteil (z. B. Motorhaube) im unteren Bildrand einblenden für bessere Rennperspektive.
 
 ## Pausenmenue
 
@@ -24,13 +24,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einen dezenten Textschatten oder eine Kontur um den Titel "Pause" hinzufügen, um den Kontrast zum dunklen Hintergrund zu stärken.
-- Den Hintergrund leicht aufhellen oder einen subtilen Farbverlauf einbauen, damit die Wüsten-Canyon-Atmosphäre im Hintergrund besser erkennbar bleibt.
+- Einen leichten Schatten oder Kontur um die Buttons hinzufügen, um die Abhebung vom dunklen Hintergrund zu verbessern.
+- Den Hintergrund leicht abdunkeln oder mit einem Unschärfe-Effekt versehen, um den Fokus stärker auf das Menü zu lenken.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund mit Wüsten-Canyon-Motiv statt einfarbigem Dunkelblau
-- Statistik-Zeile optisch auflockern (z.B. durch Zeilenumbruch oder größere Abstände)
+- Hintergrund mit einem subtilen Verlauf oder unscharfen Canyon-Motiv statt einfarbigem Dunkelblau gestalten.
+- Zwischen den Statistik-Zeilen mehr vertikalen Abstand einplanen für bessere Lesbarkeit auf kleinen Bildschirmen.
