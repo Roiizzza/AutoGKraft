@@ -6,18 +6,17 @@ FEHLER:
 - keine
 
 IDEEN:
-- Buttons mit dezentem Schatten oder Hover-Effekt versehen, um Interaktivität deutlicher zu machen.
-- Die drei Level-Zeilen unten links (Canyon-Run, Dünen-Sprint, Oase-Finale) optisch gruppieren oder absetzen.
+- Hintergrund mit dezenter Wüsten-Canyon-Textur oder Farbverlauf statt einfarbig dunkel gestalten.
+- Platzhalter-Texte unten (z. B. „Canyon-Run: —“) durch Fortschrittsanzeige oder Sterne ersetzen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich)
-- Kein Fahrzeugmodell sichtbar (Kamera zeigt nur die Straße, kein Auto im Bild)
+- leerer oder einfarbiger Himmel (oberer Bildbereich)
 
 IDEEN:
-- Himmel mit Farbverlauf oder einfachen Wolken gestalten
-- Fahrzeugmodell in die Kameraperspektive einbauen (Third-Person-Ansicht)
+- Himmel mit Farbverlauf oder einfachen Wolken gestalten, um die beschriebene Atmosphäre zu unterstützen.
+- Fahrbahn und Boden mit einfachen Texturen oder Schatten versehen, um mehr Tiefe zu erzeugen.
 
 ## Pausenmenue
 
@@ -25,8 +24,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Buttons mit einem leichten Drop-Shadow versehen für mehr Tiefe
-- Hintergrund leicht abdunkeln, um den Fokus auf das Menü zu lenken
+- Halbtransparentes dunkles Overlay über dem Hintergrund, um die Menü-Buttons besser hervorzuheben
+- Dezenter Drop-Shadow oder Innen-Schattierung auf den Buttons für mehr räumliche Tiefe
 
 ## Spielende (verloren)
 
@@ -34,5 +33,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Subtiler Farbverlauf im Hintergrund statt einfarbigem Dunkelton
-- Kleine Icons neben den Button-Beschriftungen (z. B. Pfeil, Haus)
+- Hintergrund mit subtiler Wüsten-Textur oder Farbverlauf statt einfarbig dunkel gestalten.
+- Titel "Zeit abgelaufen" in Signalrot oder mit Warnsymbol hervorheben, um den Game-Over-Zustand deutlicher zu machen.
