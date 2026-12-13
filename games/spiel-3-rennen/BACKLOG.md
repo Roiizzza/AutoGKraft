@@ -142,8 +142,8 @@
   **Erledigt:** `sim.gd` trackt `lap_start_time` und `last_lap_time`, feuert Event `lap{n, lap_time}`. `main.gd` zeigt aktuelle Rundenzeit unten links im HUD (`lap_time` Text) und nach Rundenende Toast "Runde X: YY.Y s" (2 s). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`, `scripts/sim.gd`
 
-- [ ] **Aufgabe 34: Fahrzeug-Stats im Auswahlmenue anzeigen**
-  In `_show_vehicle_select`: Unter jedem Button Tooltip/Label mit `turn_rate_mult`, `max_speed_mult`, `boost_time_mult` (z. B. "Wendigkeit +30%  Speed +10%  Boost -10%").
+- [x] **Aufgabe 34: Fahrzeug-Stats im Auswahlmenue anzeigen**
+  **Erledigt:** In `_show_vehicle_select` in main.gd werden unter jedem Fahrzeug-Button die Stats als Label angezeigt: Wendigkeit/Speed/Boost in Prozent (z. B. "Wendigkeit +30%  Speed +10%  Boost -10%"). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 35: Kollision Spieler-Rivalen sanft schieben (wie Rivalen-Rivalen)**

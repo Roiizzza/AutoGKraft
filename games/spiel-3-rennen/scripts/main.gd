@@ -313,6 +313,25 @@ func _show_vehicle_select() -> void:
 			btn.tooltip_text = "Aktiv"
 		elif not unlocked:
 			btn.tooltip_text = "Gesperrt"
+		
+		# Fahrzeug-Stats anzeigen (Tooltip/Label)
+		var turn_mult: float = float(v["turn_rate_mult"])
+		var speed_mult: float = float(v["max_speed_mult"])
+		var boost_mult: float = float(v["boost_time_mult"])
+		var turn_pct: int = int((turn_mult - 1.0) * 100.0)
+		var speed_pct: int = int((speed_mult - 1.0) * 100.0)
+		var boost_pct: int = int((boost_mult - 1.0) * 100.0)
+		var stats_text: String = ""
+		if turn_pct != 0:
+			stats_text += "Wendigkeit %+d%%  " % turn_pct
+		if speed_pct != 0:
+			stats_text += "Speed %+d%%  " % speed_pct
+		if boost_pct != 0:
+			stats_text += "Boost %+d%%" % boost_pct
+		if stats_text != "":
+			var stats_label := Ui.label(column, stats_text, Vector2.ZERO, 16)
+			stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			stats_label.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8, 1))
 	
 	# Zurück-Button
 	var back_btn := _make_button(column, "Zurück", Rect2(0, 0, 500, 56), "grey")
