@@ -3,38 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben: Die Leiste mit den Modultabs (Habitat 100, Solarpanele 80...) ist am oberen Bildrand abgeschnitten.
-- Unten links: Der Text "Module müssen ans Netz ange..." ist abgeschnitten.
+- Oben links: UI-Leisten (Habitat 100, Solarpanele 80...) sind abgeschnitten und überlappen sich.
+- Links unten: Text "Module müssen ans Netz ange..." ist abgeschnitten.
+- Links oben: Spielinfos (Geld, Crew, Zeit) sind zu dunkel und schlecht lesbar.
 
 IDEEN:
-- Den Hintergrund hinter dem zentralen Textblock abdunkeln oder unscharf stellen, um die Lesbarkeit zu verbessern.
-- Die HUD-Infos oben links (Geld, Crew, Zeit) im Startmenü ausblenden, da sie hier nicht relevant sind.
+- Hintergrund-UI oben links entfernen oder ausblenden.
+- Kontrast der linken Infospalte erhöhen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Unlesbarer Text auf hellem Grund: Die Meldung "Module müssen ans Netz angebunden werden (grüne Leitung)!" ist weiß auf hellem Beige und schwer lesbar (untere Bildmitte).
-- Fehlende Anzeige: Die beiden Fortschrittsbalken unter der oberen Leiste besitzen keine Beschriftung oder Werte (obere linke Ecke).
-
+- keine
 IDEEN:
-- Hinweistext unten mit dunklem, halbtransparenten Hintergrund hinterlegen.
-- Die Fortschrittsbalken oben mit kurzen Textlabels versehen.
+- Bodentextur abwechslungsreicher gestalten (aktuell sehr eintöniges Muster)
+- Hinweistext unten besser vom Hintergrund abheben (z.B. durch Schatten oder dunkleren Untergrund)
 
 ## Pausenmenue
 
 FEHLER:
-- Der Menüpunkt "Einstellungen" ist doppelt vorhanden (zweite und unterste Schaltfläche). Ort: Bildmitte, untere Hälfte.
+- Doppelte Beschriftung "Einstellungen" bei zwei aufeinanderfolgenden Buttons (untere Button-Reihe).
 IDEEN:
-- Den doppelten "Einstellungen"-Button entfernen oder durch eine andere Option (z. B. "Hauptmenü") ersetzen.
-- Abstand zwischen den Schaltflächen leicht erhöhen für eine klarere visuelle Trennung.
+- Unterschiedliche Bezeichnungen oder Icons für die beiden "Einstellungen"-Buttons verwenden.
+- Einen visuellen Abstand oder Trenner zwischen den Button-Gruppen hinzufügen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Bei "Grund:" ist kein Wert lesbar, nur ein unklarer grüner Block dahinter (fehlende Anzeige), Mitte oben.
-- Der Hintergrund ist fast vollständig dunkelgrau und einfarbig (zu dunkel), gesamtes Bild.
-- Ein kleiner grüner Block schwebt oberhalb des Textes "Grund:" (schwebendes Objekt), Mitte oben.
+- Unlesbarer Text/Icon neben "Grund:" (Mitte, oberer Textblock)
+- Englischer Begriff "Hazards" im deutschen Textkontext (Mitte, Textblock)
+- Sehr dunkler, einfarbiger Hintergrund (ganzes Bild)
 
 IDEEN:
-- Hintergrund leicht aufhellen oder mit einem dezenten Muster versehen.
-- Wert bei "Grund:" ergänzen oder den unklaren Block durch ein Symbol ersetzen.
+- Leichten Textschatten oder dunkles Hintergrundpanel hinter den Statistiken für bessere Lesbarkeit
+- Das unlesbare Element neben "Grund:" durch einen klaren Wert oder ein lesbares Icon ersetzen
