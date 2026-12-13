@@ -46,7 +46,7 @@
 
 - [x] **Sfx-Lautstärken exakt laut PLAN.md** – In `scripts/main.gd` `_play_events()`: `Sfx.play` Lautstärken: blaster -6, enemy_hurt -5, enemy_destroy -4 (first_kill: 0), drop -3, powerup -5, confirm -6, break -2, lose 0, click -10. **Erledigt, wenn:** `testen` läuft, Sounds passen zur Tabelle.
 
-- [ ] **Musik-Lautstärke & Mute** – In `scripts/main.gd`: `AudioStreamPlayer.volume_db = Settings.value("vol") * -20`, `Sfx.muted` beachtet. **Erledigt, wenn:** Einstellungen-Lautstärke wirkt auf Musik & SFX, Mute schaltet beides aus.
+- [x] **Musik-Lautstärke & Mute** – In `scripts/main.gd`: `AudioStreamPlayer.volume_db = Settings.value("master") * -20`, `Sfx.muted` beachtet. **Erledigt, wenn:** Einstellungen-Lautstärke wirkt auf Musik & SFX, Mute schaltet beides aus.
 
 ## Etappe 4: Feinschliff, Leistung, Optik
 
