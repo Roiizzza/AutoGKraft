@@ -348,6 +348,12 @@ func _rivals(delta: float) -> void:
 		if not bool(r.get("ghost", false)):
 			rival_positions.append(r["pos"])
 	
+	# Spieler-Rivalen Separation: Spieler wird leicht weggeschoben
+	var player_sep: Vector2 = Steer.separate(player_pos, rival_positions, 2.5)
+	if player_sep.length() > 0.01:
+		player_pos += player_sep * delta * 5.0
+		events.append({"t": "bump"})
+	
 	for r in rivals:
 		if bool(r.get("ghost", false)):
 			# Ghost: folgt aufgezeichneter Linie basierend auf ghost_time

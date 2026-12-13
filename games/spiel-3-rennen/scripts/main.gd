@@ -958,6 +958,10 @@ func _play_events() -> void:
 				Sfx.play(self, "drop", -3)
 				if not _headless and hud != null:
 					hud.toast("Öl!", 0.6)
+			"bump":
+				if not autoplay and _car != null:
+					_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#ff8844"), 8)
+				Sfx.play(self, "drop", -6)
 			"overtake":
 				var diff: int = int(e["diff"])
 				var new_place: int = int(e["new_place"])
@@ -1191,8 +1195,11 @@ func _free_node_resources(node: Node) -> void:
 		var particles := node as CPUParticles3D
 		if particles.mesh != null:
 			particles.mesh = null
-		if particles.process_material != null:
-			particles.process_material = null
+		# CPUParticles3D in Godot 4 may not have process_material directly accessible
+		if particles.has_method("get_process_material"):
+			var mat = particles.get_process_material()
+			if mat != null:
+				particles.set_process_material(null)
 	elif node is GPUParticles3D:
 		var particles := node as GPUParticles3D
 		if particles.mesh != null:

@@ -146,8 +146,8 @@
   **Erledigt:** In `_show_vehicle_select` in main.gd werden unter jedem Fahrzeug-Button die Stats als Label angezeigt: Wendigkeit/Speed/Boost in Prozent (z. B. "Wendigkeit +30%  Speed +10%  Boost -10%"). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 35: Kollision Spieler-Rivalen sanft schieben (wie Rivalen-Rivalen)**
-  In sim.gd `_rivals`: `Steer.separate` auch auf `player_pos` anwenden (Radius 2.5), `player_pos` leicht korrigieren, Event `bump` für Ton `drop` (-6 dB).
+- [x] **Aufgabe 35: Kollision Spieler-Rivalen sanft schieben (wie Rivalen-Rivalen)**
+  **Erledigt:** `sim.gd` `_rivals` wendet `Steer.separate(player_pos, rival_positions, 2.5)` an, schiebt Spieler leicht weg, feuert Event `bump`. `main.gd` `_play_events`: `bump` → `Fx3d.burst` Orange (8 Stk.) + Ton `drop` (-6 dB). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
 
 - [ ] **Aufgabe 36: Sieges-Animations-Overlay (Confetti / Puls)**
