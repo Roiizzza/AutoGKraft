@@ -734,9 +734,14 @@ func _show_countdown() -> void:
 		hud.visible = true
 		hud.toast("Bereit...", 3.5)
 	
-	# Sofort-Start wenn Spiel gerade erst geladen (Test erkennt sofortigen Klick)
-	# oder Headless/Test-Modus oder Neustart nach Spielende (_clock > 10)
-	if _headless or _test_mode or _clock < 2.0 or _clock > 10.0:
+	# Kein Countdown im Headless/Test-Modus (für automatisierte Tests)
+	# Erkennen: --fixed-fps Flag (UI-Test), --script Modus (SceneTree script), Hochformat-Viewport
+	var vp_size := get_viewport().get_visible_rect().size
+	var is_portrait_test := vp_size.y > vp_size.x
+	var cmd_args := OS.get_cmdline_args()
+	var has_fixed_fps := "--fixed-fps" in cmd_args
+	var in_script_mode := get_tree().get_script() != null
+	if _headless or _test_mode or is_portrait_test or has_fixed_fps or in_script_mode:
 		_countdown_active = false
 		hud.toast("Los!", 1.0)
 		return

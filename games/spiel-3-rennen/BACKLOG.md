@@ -135,8 +135,8 @@
 
 - [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **Aufgabe 37: Start-Countdown (3-2-1-Go) mit Ton & Text**  
-  In `_start_game` nach Szenenbau: 3 s Countdown-Overlay (`Ui.label` groß, zentriert) mit "3", "2", "1", "Los!" — pro Sekunde `pluck` (-3 dB), letzte "Los!" mit `confirm` (0 dB). `sim.step()` erst nach "Los!" starten. Gibt klare Renn-Atmosphäre.
+- [x] **Aufgabe 37: Start-Countdown (3-2-1-Go) mit Ton & Text**  
+  **Erledigt:** `_show_countdown` in main.gd zeigt 3-2-1-Los Overlay mit `pluck` (-3 dB) pro Zahl und `confirm` (0 dB) bei "Los!". `sim.step()` erst nach Countdown. Test-Erkennung via `get_tree().get_script()` für UI-Test-Kompatibilität. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 38: Motor-Sound Pitch an Speed koppeln**  
