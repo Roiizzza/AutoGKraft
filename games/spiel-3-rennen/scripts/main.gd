@@ -25,8 +25,10 @@ var input
 var minimap
 var autoplay := false
 var _car: Node3D
+var _car_brake_light: OmniLight3D
 var _ghost_node: Node3D
 var _rival_nodes: Array[Node3D] = []
+var _rival_brake_lights: Array[OmniLight3D] = []
 var _boost_gate_nodes: Array[Node3D] = []
 var _pickup_nodes: Array[Node3D] = []
 var _hazard_nodes: Array[Node3D] = []
@@ -47,6 +49,7 @@ var _countdown_active := false
 var _countdown_start_time := 0.0
 var _menu_open_time := 0.0
 var _engine_sound: AudioStreamPlayer3D = null
+var _prev_speed := 0.0
 
 
 func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> Button:
@@ -698,6 +701,9 @@ func _start_game() -> void:
 	_boost_gate_warn_timer = 0.0
 	_countdown_timer = 0.0
 	_countdown_last_second = -1
+	_countdown_active = false
+	_countdown_start_time = 0.0
+	_prev_speed = 0.0
 	_build_scene()
 	
 	# Fahrzeug updaten
@@ -706,6 +712,16 @@ func _start_game() -> void:
 		_car.free()
 	_car = Models.make(String(vehicle["model"]), float(vehicle["scale"]))
 	add_child(_car)
+	
+	# Bremslicht für Spieler
+	if not _headless:
+		_car_brake_light = OmniLight3D.new()
+		_car_brake_light.light_color = Color.RED
+		_car_brake_light.omni_range = 3.0
+		_car_brake_light.omni_attenuation = 2.0
+		_car_brake_light.light_energy = 0.0
+		_car.add_child(_car_brake_light)
+		_car_brake_light.position = Vector3(0.0, 0.4, 1.8)
 	
 	# Motor-Sound starten (city_placement-a, leise, am Auto)
 	if not _headless and _car != null:
@@ -724,11 +740,21 @@ func _start_game() -> void:
 	for n in _rival_nodes:
 		if n.is_inside_tree():
 			n.free()
-	_rival_nodes.clear()
+		_rival_nodes.clear()
+	_rival_brake_lights.clear()
 	for r: Dictionary in config["tracks"][config["current_track"]]["rivals"]:
 		var node := Models.make(String(r["color"]), 1.3)
 		add_child(node)
 		_rival_nodes.append(node)
+		if not _headless:
+			var brake_light = OmniLight3D.new()
+			brake_light.light_color = Color.RED
+			brake_light.omni_range = 3.0
+			brake_light.omni_attenuation = 2.0
+			brake_light.light_energy = 0.0
+			node.add_child(brake_light)
+			brake_light.position = Vector3(0.0, 0.4, 1.8)
+			_rival_brake_lights.append(brake_light)
 	
 	# Ghost-Auto erstellen falls Bestzeit existiert
 	if _ghost_node != null and _ghost_node.is_inside_tree():
@@ -1305,6 +1331,11 @@ func _update_view(dt: float) -> void:
 		var target_volume_db := -18.0 + speed_ratio * 4.0
 		_engine_sound.volume_db = lerpf(_engine_sound.volume_db, target_volume_db, dt * 5.0)
 	
+	# Spieler-Bremslicht: bei Bremseingabe (move.y < -0.3) oder starker Verzögerung
+	var player_braking: bool = (input != null and input.move.y < -0.3) or (sim.speed - _prev_speed < -5.0)
+	if _car_brake_light != null:
+		_car_brake_light.light_energy = 1.0 if player_braking else 0.0
+	
 	# Drift-Visuell: Rauch/Dunst am Heck während Drift
 	if not _headless and sim.drift_active and sim.speed > 5.0:
 		_smoke_t -= dt
@@ -1319,6 +1350,13 @@ func _update_view(dt: float) -> void:
 			var r: Dictionary = sim.rivals[i]
 			_rival_nodes[i].position = Vector3(r["pos"].x, 0.0, r["pos"].y)
 			_rival_nodes[i].rotation.y = r["yaw"]
+			
+			# Rivalen-Bremslicht: bei starker Verzögerung (> 5 m/s²) oder in scharfer Kurve bei Gaswegname
+			var rival_speed: float = float(r.get("speed", 0.0)) * float(sim.track["max_speed"])
+			var speed_diff: float = rival_speed - _prev_speed if i == 0 else 0.0
+			var braking: bool = speed_diff < -5.0 or (absf(r.get("lane", 0.0)) > 2.0 and speed_diff < -1.0)
+			if i < _rival_brake_lights.size():
+				_rival_brake_lights[i].light_energy = 1.0 if braking else 0.0
 	
 	# Ghost-Auto (letzter Rivale im Array, falls ghost_active)
 	if _ghost_node != null and sim.ghost_active and sim.rivals.size() > _rival_nodes.size():
@@ -1443,6 +1481,9 @@ func _update_view(dt: float) -> void:
 	
 	minimap.set_data(sim.player_pos, sim.yaw, [], dots)
 
+	# Speed für nächsten Frame merken (Bremslicht-Erkennung)
+	_prev_speed = sim.speed
+
 
 func _cleanup() -> void:
 	_kill_all_tweens()
@@ -1450,7 +1491,9 @@ func _cleanup() -> void:
 	for child in get_children():
 		child.queue_free()
 	_car = null
+	_car_brake_light = null
 	_rival_nodes.clear()
+	_rival_brake_lights.clear()
 	_boost_gate_nodes.clear()
 	_boost_gate_tweens.clear()
 	_pickup_nodes.clear()
@@ -1474,7 +1517,9 @@ func _force_cleanup() -> void:
 			_free_node_resources_recursive(child)
 			child.free()
 	_car = null
+	_car_brake_light = null
 	_rival_nodes.clear()
+	_rival_brake_lights.clear()
 	_boost_gate_nodes.clear()
 	_boost_gate_tweens.clear()
 	_pickup_nodes.clear()

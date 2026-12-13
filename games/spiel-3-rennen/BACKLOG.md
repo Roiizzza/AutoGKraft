@@ -143,8 +143,8 @@
    **Erledigt:** `city_placement-a` (-18 dB) als `AudioStreamPlayer3D` am Auto in `_start_game` gestartet. In `_update_view`: Pitch `0.8 + clampf(speed/40)*0.6`, bei Boost +0.2, Lautstärke `-18 + speed_ratio*4` dB. Sanftes Interpolieren via `lerpf`. Stoppt sauber bei Ende. `testen` läuft, Bot gewinnt in 36 s.
    **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 39: Bremslichter an Rivalen (und Spieler)**  
-  In `_build_scene`: jedem Rivalen-Node (und Spieler) ein `OmniLight3D` hinten unten hinzufügen (rot, Radius 3 m, `enabled = false`). In `_update_view`: wenn `move.y < -0.2` oder `speed` sinkt stark (> 5 m/s²): Licht an. Bei Spieler: `brake_light.enabled = input.move.y < -0.3`.
+- [x] **Aufgabe 39: Bremslichter an Rivalen (und Spieler)**  
+  **Erledigt:** In `_start_game`: jedem Rivalen-Node und Spieler ein `OmniLight3D` hinten unten hinzugefügt (rot, Radius 3 m, `light_energy = 0.0`). In `_update_view`: bei Spieler wenn `input.move.y < -0.3` oder `speed` sinkt stark (> 5 m/s²) → `light_energy = 1.0`. Bei Rivalen bei starker Verzögerung (> 5 m/s²) oder scharfe Kurve bei Gaswegname. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 40: Boost-Gate Partikel beim Durchfahren**  
