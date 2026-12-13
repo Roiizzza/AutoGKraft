@@ -49,6 +49,7 @@ var _toolbar_scroll_right: Button
 var _toolbar_abriss_btn: Button
 var _game_ended: bool = false
 var _connection_hint_shown: bool = false
+var _research_float_timer: float = 0.0
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
@@ -203,6 +204,12 @@ func _build_hud() -> void:
 	hud.add_bar("energy", Rect2(24, 58, 300, 28), Color("#ffaa00"))
 	hud.add_bar("research", Rect2(24, 92, 300, 28), Color("#ff44ff"))
 	
+	for bar_name in ["o2", "energy", "research"]:
+		var bar: ProgressBar = hud.get_node_or_null(bar_name)
+		if bar:
+			bar.add_theme_stylebox_override("progress", _make_bar_style(hud.get_bar_color(bar_name)))
+			bar.add_theme_stylebox_override("background", _make_bar_bg_style())
+	
 	hud.add_text("money", Vector2(24, 130), 24)
 	hud.add_text("crew", Vector2(24, 158), 24)
 	hud.add_text("time", Vector2(24, 186), 22)
@@ -211,9 +218,10 @@ func _build_hud() -> void:
 	
 	var connection_icon := ColorRect.new()
 	connection_icon.name = "connection_icon"
-	connection_icon.size = Vector2(16, 16)
-	connection_icon.position = Vector2(24 + 200, 242 + 3)
+	connection_icon.size = Vector2(20, 20)
+	connection_icon.position = Vector2(24 + 200, 242 + 1)
 	connection_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	connection_icon.add_theme_stylebox_override("normal", _make_icon_style())
 	hud.add_child(connection_icon)
 	
 	var pause_btn := hud.add_pause(_pause)
@@ -248,6 +256,39 @@ func _reposition_pause_button(btn: Button) -> void:
 	btn.position = Vector2(viewport_width - btn_w - padding, padding)
 	btn.size = Vector2(btn_w, btn_h)
 	btn.custom_minimum_size = Vector2(btn_w, btn_h)
+
+func _make_bar_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(4)
+	style.border_width_bottom = 2
+	style.border_width_top = 2
+	style.border_width_left = 2
+	style.border_width_right = 2
+	style.border_color = Color(0, 0, 0, 0.8)
+	return style
+
+func _make_bar_bg_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0.6)
+	style.set_corner_radius_all(4)
+	style.border_width_bottom = 2
+	style.border_width_top = 2
+	style.border_width_left = 2
+	style.border_width_right = 2
+	style.border_color = Color(0, 0, 0, 0.8)
+	return style
+
+func _make_icon_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	style.set_corner_radius_all(4)
+	style.border_width_bottom = 2
+	style.border_width_top = 2
+	style.border_width_left = 2
+	style.border_width_right = 2
+	style.border_color = Color(0, 0, 0, 0.8)
+	return style
 
 func _build_toolbar() -> void:
 	for child in _toolbar_layer.get_children():
@@ -350,7 +391,8 @@ func _refresh_toolbar() -> void:
 		if not sim.is_unlocked(key) and key not in ["habitat", "solar", "wind", "greenhouse", "storage"]:
 			continue
 		var cost: int = int(config["types"][key]["cost"])
-		var label: String = "%s %d" % [config["types"][key]["name"], cost]
+		var def: Dictionary = config["types"][key]
+		var label: String = "%s %d" % [def["name"], cost]
 		var btn_color: String = "blue"
 		if not sim.is_unlocked(key):
 			btn_color = "grey"
@@ -360,6 +402,23 @@ func _refresh_toolbar() -> void:
 		b.add_theme_font_size_override("font_size", 14)
 		b.pressed.connect(func(k=key): _select_tool(k))
 		b.set_meta("toolbar", true)
+		
+		var tooltip_lines: Array[String] = [def["name"], "Kosten: %d" % cost]
+		if def.has("o2") and def["o2"] != 0:
+			tooltip_lines.append("O₂: %+.1f/s" % def["o2"])
+		if def.has("energy") and def["energy"] != 0:
+			tooltip_lines.append("Energie: %+.1f/s" % def["energy"])
+		if def.has("crew") and def["crew"] != 0:
+			tooltip_lines.append("Crew: %+d" % def["crew"])
+		if def.has("research") and def["research"] != 0:
+			tooltip_lines.append("Forschung: %+.1f/s" % def["research"])
+		if def.has("income") and def["income"] != 0:
+			tooltip_lines.append("Einkommen: %+.1f/s" % def["income"])
+		if def.has("o2_buffer"):
+			tooltip_lines.append("O₂-Puffer: %d" % def["o2_buffer"])
+		if def.has("energy_buffer"):
+			tooltip_lines.append("E-Puffer: %d" % def["energy_buffer"])
+		b.tooltip_text = "\n".join(tooltip_lines)
 		_tool_buttons[key] = b
 	
 	for key: String in _tool_buttons:
@@ -649,6 +708,16 @@ func _show_end(won: bool) -> void:
 			best_label.add_theme_constant_override("outline_size", 4)
 			best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			column.add_child(best_label)
+		
+		Fx3d.explosion(self, _world(Vector2i(0, 0)) + Vector3(0, 2, 0), Color("#ffd800"))
+		Fx3d.burst(self, _world(Vector2i(0, 0)) + Vector3(0, 3, 0), Color("#ffff00"), 50)
+		cam.shake(0.2)
+		Sfx.play(self, "powerup", 3.0)
+	else:
+		Fx3d.explosion(self, _world(Vector2i(0, 0)) + Vector3(0, 2, 0), Color("#ff3333"))
+		cam.shake(0.3)
+		cam.zoom_by(1.2)
+		Sfx.play(self, "blaster", 2.0)
 	
 	var btn := Button.new()
 	btn.text = "Neu starten"
@@ -756,6 +825,7 @@ func _process(delta: float) -> void:
 	_update_cursor()
 	_update_hud()
 	_update_hints(dt)
+	_update_research_float(dt)
 
 func _play_events() -> void:
 	for e: Dictionary in sim.events:
@@ -764,6 +834,7 @@ func _play_events() -> void:
 				var p := _world(e["cell"])
 				Fx3d.ring(self, p + Vector3(0, 0.05, 0), Color("#ffffff"), 1.8)
 				Fx3d.burst(self, p + Vector3(0, 0.8, 0), Color("#ffd86b"), 8)
+				cam.shake(0.02)
 				Sfx.play(self, "city_placement-b", -3.0)
 				var def: Dictionary = config["types"][e["type"]]
 				var o2_str: String = "" if def.get("o2", 0) == 0 else " O₂ %+.1f/s" % def["o2"]
@@ -868,7 +939,21 @@ func _play_events() -> void:
 	sim.events.clear()
 
 func _fx_hazard_warn() -> void:
-	pass
+	var viewport_size := get_viewport().get_visible_rect().size
+	var pulse := ColorRect.new()
+	pulse.name = "hazard_pulse"
+	pulse.size = viewport_size
+	pulse.color = Color(1, 0.3, 0.3, 0)
+	pulse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pulse.z_index = 100
+	add_child(pulse)
+	
+	var tween := create_tween()
+	tween.set_parallel(true)
+	for i in range(3):
+		tween.tween_property(pulse, "color:a", 0.3, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(pulse, "color:a", 0.0, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.finished.connect(func(): pulse.queue_free())
 
 func _rebuild_city() -> void:
 	_built_version = sim.version
@@ -883,26 +968,70 @@ func _rebuild_city() -> void:
 	var cell: float = float(config["cell"])
 	var n: int = sim.size()
 	
+	var type_counts: Dictionary = {}
+	var type_instances: Dictionary = {}
+	
 	for x in n:
 		for z in n:
 			var c := Vector2i(x, z)
 			var t: String = sim.type_at(c)
 			if t == "":
 				continue
-			var def: Dictionary = config["types"][t]
-			var model_path: String = str(def["model"])
 			var connected: bool = sim._is_connected(c)
 			var is_storage: bool = t == "storage"
-			
 			if not connected and not is_storage:
 				continue
+			if not type_counts.has(t):
+				type_counts[t] = 0
+				type_instances[t] = []
+			type_counts[t] += 1
+			type_instances[t].append(c)
+	
+	for t in type_instances:
+		var instances: Array = type_instances[t]
+		var count: int = instances.size()
+		var def: Dictionary = config["types"][t]
+		var model_path: String = str(def["model"])
+		var base_color: Color = Color(def["color"])
+		var disconnected_color: Color = Color(0.4, 0.4, 0.4)
+		
+		if count > 5:
+			var sample_node := Models.make(model_path, 0.0, cell)
+			var sample_mi := sample_node.find_child("*") as MeshInstance3D
+			var mesh: Mesh
+			if sample_mi:
+				mesh = sample_mi.mesh
+			else:
+				mesh = sample_node.mesh
+			sample_node.queue_free()
 			
-			var node := Models.make(model_path, 0.0, cell)
-			Models.tint(node, Color(def["color"]))
-			if not connected:
-				Models.tint(node, Color(0.4, 0.4, 0.4))
-			node.position = _world(c) + Vector3(0, cell * 0.5, 0)
-			_city.add_child(node)
+			if not mesh:
+				continue
+			
+			var multimesh_node := MultiMeshInstance3D.new()
+			var multimesh := MultiMesh.new()
+			multimesh.mesh = mesh
+			multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			multimesh.use_colors = true
+			multimesh.instance_count = count
+			multimesh_node.multimesh = multimesh
+			_city.add_child(multimesh_node)
+			
+			for i in range(count):
+				var c: Vector2i = instances[i]
+				var connected: bool = sim._is_connected(c)
+				var tf := Transform3D.IDENTITY
+				tf.origin = _world(c) + Vector3(0, cell * 0.5, 0)
+				multimesh.set_instance_transform(i, tf)
+				multimesh.set_instance_color(i, base_color if connected else disconnected_color)
+		else:
+			for c_raw in instances:
+				var c: Vector2i = c_raw
+				var connected: bool = sim._is_connected(c)
+				var node := Models.make(model_path, 0.0, cell)
+				Models.tint(node, base_color if connected else disconnected_color)
+				node.position = _world(c) + Vector3(0, cell * 0.5, 0)
+				_city.add_child(node)
 	
 	_connection_lines = []
 	if _piping_multimesh.multimesh:
@@ -1030,3 +1159,17 @@ func _update_hints(dt: float) -> void:
 	if _hint_index < hints.size() and _hint_timer >= timings[_hint_index]:
 		hud.toast(hints[_hint_index], 4.0)
 		_hint_index += 1
+
+func _update_research_float(dt: float) -> void:
+	if sim.status != "playing":
+		return
+	_research_float_timer += dt
+	if _research_float_timer >= 2.0:
+		_research_float_timer = 0.0
+		for x in sim.size():
+			for z in sim.size():
+				var c := Vector2i(x, z)
+				if sim.type_at(c) == "lab" and sim._is_connected(c):
+					var p := _world(c) + Vector3(0, 3.0, 0)
+					var rate: float = config["types"]["lab"]["research"]
+					Fx3d.float_text(self, p, "+%.1f Forschung/s" % rate, Color("#ff88ff"))
