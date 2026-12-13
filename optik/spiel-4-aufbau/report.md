@@ -3,38 +3,38 @@
 ## Startbildschirm
 
 FEHLER:
-- Falscher Spieltitel "Mini-Stadt" im Kontext des beschriebenen Spiels "Sternenposten" (zentral oben).
-- Text am unteren Rand ("Linksklicks bauen...") ist klein und gering kontrastiert (schlecht lesbar).
+- Abgeschnittene Menüleisten oben links (Texte wie "Habitat 100" sind teilweise nicht sichtbar).
+- Abgeschnittener Text unten links ("Module müssen ans Netz ange..." endet abrupt).
+- HUD-Informationen links (Geld, Crew, Zeit) liegen über dem Menühintergrund und stören die Optik.
 
 IDEEN:
-- Schriftgröße und Kontrast der Tastenhinweise am unteren Rand erhöhen.
-- Farbgebung und Schriftart an ein Sci-Fi/Forschungs-Thema anpassen.
+- Kontrast des Textes links erhöhen (z.B. weiße Schrift statt grau).
+- Abgeschnittene UI-Elemente am oberen und unteren Rand entfernen oder vollständig einblenden.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Fehlende Beschriftung der beiden farbigen Balken unter den Modul-Buttons (Oberer Bildschirmrand).
+- Einfarbiger, leerer Hintergrund ohne Sterne oder Weltraum-Elemente (Gesamter Hintergrund).
+
 IDEEN:
-- Den einfarbigen gruenen Boden mit mehr Texturvariation versehen
-- Gebaeude und Strasse mit staerkeren Schatten versehen, um sie besser vom Grund abzuheben
+- Füge Icons oder kurze Textlabels zu den beiden Balken oben hinzu, um die Ressourcen kenntlich zu machen.
+- Füge dem Hintergrund einfache Sterne oder einen subtilen Farbverlauf hinzu.
 
 ## Pausenmenue
 
 FEHLER:
-- Hintergrund-UI (Ressourcenanzeige oben links, Baustein-Leiste unten) ist im offenen Pausenmenü noch sichtbar (Ort: oben links, unten).
-- Ein zweiter Pause-Button ist oben rechts im Menü sichtbar (Ort: oben rechts).
+- Zwei identische Buttons mit dem Text "Einstellungen" (untere Bildmitte, doppelt vorhanden)
 
 IDEEN:
-- Einen halbtransparenten dunklen Overlay über den Spielhintergrund legen.
-- Hintergrund-UI-Elemente automatisch ausblenden, wenn das Menü geöffnet ist.
+- Den vierten Button umbenennen (z. B. "Hauptmenü")
+- Abstand zwischen den Buttons vergrößern
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text oben links (Geld, Einwohner, Zeit) ist zu dunkel und kaum lesbar.
-- Steuerungshinweise unten links sind zu klein und kontrastarm.
-- Hintergrund ist stark unterbelichtet, Szenerie kaum erkennbar.
+- Fehlender/unlesbarer Wert neben „Grund:“ (Mitte oben)
 
 IDEEN:
-- Kontrast der UI-Texte erhöhen (z. B. weiße Schrift oder semi-transparenter Hintergrund).
-- Hintergrund abdunkeln oder ausblenden, um Fokus auf den zentralen Button zu lenken.
+- Konkreten Wert für „Grund:“ anzeigen (z. B. Planetenname)
+- Hintergrund leicht aufhellen für besseren Kontrast
