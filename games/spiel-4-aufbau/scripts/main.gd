@@ -247,6 +247,19 @@ func _build_hud() -> void:
 	hud.add_text("crew", Vector2(24, 158), 24)
 	hud.add_text("time", Vector2(24, 186), 22)
 	hud.add_text("hazard", Vector2(24, 214), 22)
+	
+	var hazard_icon := Label.new()
+	hazard_icon.name = "hazard_icon"
+	hazard_icon.text = ""
+	hazard_icon.position = Vector2(24 + 280, 214)
+	hazard_icon.size = Vector2(60, 22)
+	hazard_icon.add_theme_font_size_override("font_size", 22)
+	hazard_icon.add_theme_color_override("font_color", Color.WHITE)
+	hazard_icon.add_theme_color_override("font_outline_color", Color.BLACK)
+	hazard_icon.add_theme_constant_override("outline_size", 3)
+	hazard_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hud.add_child(hazard_icon)
+	
 	hud.add_text("connection", Vector2(24, 242), 22)
 	
 	var connection_icon := ColorRect.new()
@@ -1191,9 +1204,21 @@ func _update_hud() -> void:
 	hud.set_text("time", "Zeit %d / %d s" % [int(sim.time), int(config["time_limit"])])
 	
 	var hazard_str: String = "Nächstes Hazard: %.0f s" % max(0.0, sim.hazard_timer)
+	var hazard_icon_text: String = ""
 	if sim.hazard_warn_timer > 0.0:
 		hazard_str = "⚠ %s in %.0f s!" % [sim.hazard_warn_type.capitalize(), sim.hazard_warn_timer]
+		match sim.hazard_warn_type:
+			"dust":
+				hazard_icon_text = "☀"
+			"flare":
+				hazard_icon_text = "☀"
+			"fauna":
+				hazard_icon_text = "👁"
 	hud.set_text("hazard", hazard_str)
+	
+	var hazard_icon: Label = hud.get_node_or_null("hazard_icon")
+	if hazard_icon:
+		hazard_icon.text = hazard_icon_text
 	
 	var connected_count: int = 0
 	var total_count: int = 0

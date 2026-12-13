@@ -63,7 +63,7 @@
 ## Verbesserungsrunde 3: Feinschliff & Komfort
 
 - [x] **HUD: Schwierigkeits-Indikator** – In `_build_hud` kleinen Text "Schwierigkeit: Normal" (oder Einfach/Schwer) oben links anzeigen (Schrift 18, weiß mit Rand). *Erledigt, wenn `testen` läuft, aktuelle Schwierigkeit im Spiel sichtbar.*
-- [ ] **HUD: Hazard-Art als Icon** – Neben Hazard-Countdown kleines Icon/Text für Art (☀ Staub, ☀ Flare, 👁 Fauna) anzeigen, sobald Warnung aktiv. *Erledigt, wenn `testen` läuft, Hazard-Art vor Start erkennbar.*
+- [x] **HUD: Hazard-Art als Icon** – Neben Hazard-Countdown kleines Icon/Text für Art (☀ Staub, ☀ Flare, 👁 Fauna) anzeigen, sobald Warnung aktiv. *Erledigt, wenn `testen` läuft, Hazard-Art vor Start erkennbar.*
 - [ ] **Bau-Vorschau: Verbindungslinie** – In `_update_cursor`: Wenn Modul gewählt und Cursor auf freiem, verbindbarem Feld, dünne Linie (LineMesh) zum nächsten verbundenen Nachbarn zeichnen. *Erledigt, wenn `testen` läuft, Vorschau zeigt wo Leitung hingeht.*
 - [ ] **Forschung: Float-Text für alle Quellen** – In `_update_research_float`: Nicht nur Labor, sondern auch Relais (0.8/s) Float-Text anzeigen. *Erledigt, wenn `testen` läuft, Forschung pro Modul sichtbar.*
 - [ ] **Pause: Aktuelle Stats anzeigen** – In `_pause`: Unter Buttons Labels mit Zeit, Module, O₂/Energie, Forschung, Crew einblenden. *Erledigt, wenn `testen` läuft, Pause-Menü zeigt Spielstand.*
