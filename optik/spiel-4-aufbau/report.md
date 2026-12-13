@@ -3,37 +3,36 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: UI-Leisten (Habitat 100, Solarpanele 80...) sind abgeschnitten und überlappen sich.
-- Links unten: Text "Module müssen ans Netz ange..." ist abgeschnitten.
-- Links oben: Spielinfos (Geld, Crew, Zeit) sind zu dunkel und schlecht lesbar.
+- Oben links: Abgeschnittene Texte und Balken (z. B. "Geld 300", "Crew 4").
+- Unten links: Abgeschnittener Text ("Module müssen ans Netz ange...").
 
 IDEEN:
-- Hintergrund-UI oben links entfernen oder ausblenden.
-- Kontrast der linken Infospalte erhöhen.
+- Debug-Informationen (Geld, Crew, Zeit) im oberen linken Bereich vom Startbildschirm entfernen.
+- Abschnittenen Text am unteren linken Rand entfernen oder vollständig sichtbar machen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- leerer oder einfarbiger Himmel (Hintergrund ist komplett einfarbig beige, Ort: oberer Bildbereich)
+
 IDEEN:
-- Bodentextur abwechslungsreicher gestalten (aktuell sehr eintöniges Muster)
-- Hinweistext unten besser vom Hintergrund abheben (z.B. durch Schatten oder dunkleren Untergrund)
+- Schatten unter den Gebäuden hinzufügen, um sie besser im Boden zu verankern.
+- Visuelle Netzleitungen zwischen den Modulen zeichnen, passend zur Meldung unten links.
 
 ## Pausenmenue
 
 FEHLER:
-- Doppelte Beschriftung "Einstellungen" bei zwei aufeinanderfolgenden Buttons (untere Button-Reihe).
+- keine
+
 IDEEN:
-- Unterschiedliche Bezeichnungen oder Icons für die beiden "Einstellungen"-Buttons verwenden.
-- Einen visuellen Abstand oder Trenner zwischen den Button-Gruppen hinzufügen.
+- Die beiden grauen Buttons ("Optionen" und "Einstellungen") farblich unterscheiden oder mit Icons versehen, um Verwechslungen zu vermeiden.
+- Den einfarbigen dunklen Hintergrund mit einem dezenten Muster oder dem unscharfen Spielgeschehen auflockern.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Unlesbarer Text/Icon neben "Grund:" (Mitte, oberer Textblock)
-- Englischer Begriff "Hazards" im deutschen Textkontext (Mitte, Textblock)
-- Sehr dunkler, einfarbiger Hintergrund (ganzes Bild)
+- "Grund:" ohne folgenden Wert oder Text (zentrales Statistik-Fenster).
 
 IDEEN:
-- Leichten Textschatten oder dunkles Hintergrundpanel hinter den Statistiken für bessere Lesbarkeit
-- Das unlesbare Element neben "Grund:" durch einen klaren Wert oder ein lesbares Icon ersetzen
+- Hintergrund des Endbildschirms mit leicht verschwommenem Spielgeschehen statt aktueller abstrakter Fläche gestalten.
+- Statistikwerte mit kleinen thematischen Icons (z. B. Uhr, Crew-Mitglied, Forschungssymbol) auflockern.
