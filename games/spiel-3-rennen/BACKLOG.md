@@ -147,9 +147,9 @@
   **Erledigt:** In `_start_game`: jedem Rivalen-Node und Spieler ein `OmniLight3D` hinten unten hinzugefügt (rot, Radius 3 m, `light_energy = 0.0`). In `_update_view`: bei Spieler wenn `input.move.y < -0.3` oder `speed` sinkt stark (> 5 m/s²) → `light_energy = 1.0`. Bei Rivalen bei starker Verzögerung (> 5 m/s²) oder scharfe Kurve bei Gaswegname. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 40: Boost-Gate Partikel beim Durchfahren**  
-  In `_play_events` Event `boost`: zusätzlich `Fx3d.ring` (Gold, Radius 4 m) an Tor-Position + `Fx3d.burst` 40 Stk. Gold aufwärts. Macht Boost-Tore sichtbarer als Belohnung.
-  **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 40: Boost-Gate Partikel beim Durchfahren**  
+  **Erledigt:** In `_play_events` Event `boost`: `Fx3d.ring` (Gold, Radius 4 m) und `Fx3d.burst` 40 Stk. Gold an Tor-Position, Tor leuchtet kurz auf. In sim.gd Boost-Event um `gate`-Index erweitert. `testen` läuft, Bot gewinnt in 36 s.
+  **Dateien**: `scripts/main.gd`, `scripts/sim.gd`
 
 - [ ] **Aufgabe 41: Bildschirm-Rütteln bei Öl-Flecken & Kollisionen**  
   In `_play_events`: `slip` → `cam.shake(0.12, 0.3)`; `bump` → `cam.shake(0.08, 0.15)`. Gibt haptisches Feedback ohne Force-Feedback-Hardware.

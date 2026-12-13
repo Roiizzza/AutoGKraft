@@ -330,7 +330,7 @@ func _track_progress() -> void:
 		if abs(progress - bi) <= 1 and boost_left <= 0.0 and not boosts_taken[b]:
 			boosts_taken[b] = true
 			boost_left = float(track["boost_time"]) * boost_time_mult
-			events.append({"t": "boost"})
+			events.append({"t": "boost", "gate": b})
 	
 	# Boost-Gates nach Runde zurücksetzen
 	if before > n - 12 and progress < 12:

@@ -1258,6 +1258,25 @@ func _play_events() -> void:
 				Sfx.play(self, "powerup")
 				if not autoplay and _car != null:
 					_fx_burst(_car.position + Vector3(0, 0.3, -1.5), Color("#ffb13d"), 30)
+				# Boost-Gate Partikel an Tor-Position
+				if not _headless and e.has("gate"):
+					var gate_idx: int = int(e["gate"])
+					if gate_idx < _boost_gate_nodes.size():
+						var gate_node := _boost_gate_nodes[gate_idx]
+						var gate_pos := gate_node.position
+						Fx3d.ring(self, gate_pos, Color("#ffd700"), 4.0)
+						Fx3d.burst(self, gate_pos + Vector3(0, 0.5, 0), Color("#ffd700"), 40)
+						# Tor kurz aufleuchten lassen
+						for child in gate_node.get_children():
+							if child is MeshInstance3D:
+								var mesh_inst: MeshInstance3D = child
+								var mat: StandardMaterial3D = mesh_inst.material_override as StandardMaterial3D
+								if mat == null and mesh_inst.get_surface_override_material_count() > 0:
+									mat = mesh_inst.get_surface_override_material(0) as StandardMaterial3D
+								if mat != null:
+									var tween := gate_node.create_tween()
+									tween.tween_property(mat, "emission_energy_multiplier", 5.0, 0.1)
+									tween.tween_property(mat, "emission_energy_multiplier", 1.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 				if not _headless and hud != null:
 					hud.toast("Boost!", 0.6)
 			"drift_start":
