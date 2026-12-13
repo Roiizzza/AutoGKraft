@@ -3,54 +3,50 @@
 ## Startbildschirm
 
 FEHLER:
-- Titel "Prismatiker" weicht vom Spielnamen "PRISMA-ARENA" ab (zentriert oben).
-- Text links oben ("Abschüsse 0 / 40", "Welle 1") hat geringen Kontrast und ist schlecht lesbar.
-- Text unten links ("V: Kamera...") ist im dunklen Hintergrund fast unsichtbar.
-- Pause-Button rechts oben ist auf dem Startbildschirm sichtbar.
+- Links oben sind Spiel-HUD-Texte ("Abschüsse 0 / 40", "Welle 1") auf dem Startbildschirm sichtbar.
+- Rechts oben ist ein Pause-Symbol platziert, das vor Spielstart keine Funktion hat.
+- Unten links ist der Steuerungstext zu dunkel und kaum lesbar auf dem dunklen Hintergrund.
 
 IDEEN:
-- Kontrast der UI-Texte erhöhen oder hinterlegte dunkle Flächen hinzufügen.
-- Pause-Button auf dem Startbildschirm entfernen oder ausblenden.
+- Den Hintergrund abdunkeln oder unscharf stellen, um die Menütexte und Buttons besser hervorzuheben.
+- Den großen Titel "Prismatiker" an den Spielnamen "PRISMA-ARENA" anpassen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- leerer oder einfarbiger Himmel (oberer Bildbereich)
-- abgeschnittenes Objekt: Waffe im Vordergrund (rechter und unterer Bildrand)
+- Einfarbiger, grauer Himmel ohne Details (Ort: oberer Bildbereich)
+- Graues Objekt am oberen Bildrand ist abgeschnitten (Ort: oberer Bildrand, Mitte)
+- Steuerungstext unten links ist sehr klein und schwer lesbar (Ort: untere linke Ecke)
 
 IDEEN:
-- Hintergrundhimmel mit Farbverlauf oder Wolken gestalten
-- Boden mit Textur oder Schatten versehen für mehr Tiefe
+- Himmel mit Farbverlauf oder einfachen Wolken gestalten
+- Schriftgröße der Steuerungshinweise unten links erhöhen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Technischer Text am unteren Bildschirmrand ("V: Kamera (Third Person)...")
-- Einfarbiger, leerer Himmel ohne Details
-- Grüner Fortschrittsbalken oben links am oberen Rand abgeschnitten
-- Weisser Gegenstand ragt von oben unvollständig ins Bild
+- Einfarbiger, leerer Himmel (oberer Bildbereich)
+- Technischer Debug-Text am unteren Rand ("V: Kamera (Third Person) Leertaste/Klick: Schliessen Shift: Rennen")
+- Grüner Fortschrittsbalken oben links direkt am oberen Bildrand abgeschnitten
 
 IDEEN:
 - Himmel mit Farbverlauf oder einfachen Wolken gestalten
-- Debug-Text entfernen oder durch poliertes Menü-UI ersetzen
+- Debug-Steuerungstext unten entfernen oder nur im Entwicklermodus anzeigen
 
 ## Pausenmenue
 
 FEHLER:
-- Oben rechts: Ein weiterer Pause-Button (||) ist sichtbar, obwohl das Pausenmenü bereits geöffnet ist.
-- Unten links: Steuerungstexte ("V: Kamera...", "Leertaste/Klick...") sind im Pausenmenü sichtbar.
-
+- keine
 IDEEN:
-- Menü-Hintergrund abdunkeln oder unscharf stellen, um die Buttons besser hervorzuheben.
-- Buttons "Ton: Ein" und "Einstellungen" farlich stärker vom Hintergrund abheben.
+- Dunkles Overlay hinter dem Menü hinzufügen für besseren Fokus
+- Kontrast und Lesbarkeit der Randtexte (Zähler, Steuerung) verbessern
 
 ## Spielende (verloren)
 
 FEHLER:
-- Unten links: Steuerungstext auf dunklem Grund kaum lesbar.
-- Unten rechts: Waffe am unteren Bildrand abgeschnitten und in den Boden ragend.
-- Oben links: HUD-Texte im Hintergrund sichtbar und durch Menue ueberlagert.
-
+- Text oben links ("Abschüsse 5 / 40", "Welle 1") ist auf dunklem Grund kaum lesbar (unlesbar, oben links).
+- Steuerungstexte unten ("V: Kamera...", "Shift: Rennen") sind zu klein und kontrastarm (unlesbar, unten).
+- Grüner Button "Neu starten" verdeckt die zentrale 3D-Ansicht und die Waffe (Anzeige verdeckt Spielgeschehen, Mitte).
 IDEEN:
-- Menue-Hintergrund verdunkeln, um Kontrast zu Statistiken und Button zu erhoehen.
-- Steuerungstipp unten links heller oder grosser darstellen.
+- Kontrast der Texte erhöhen (hellere Schrift oder dunklerer Hintergrund hinter den Infos).
+- Button "Neu starten" verkleinern oder mit semi-transparentem Hintergrund versehen, um mehr vom Spielhintergrund zu zeigen.
