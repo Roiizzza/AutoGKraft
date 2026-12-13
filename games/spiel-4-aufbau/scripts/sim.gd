@@ -402,7 +402,7 @@ func step(delta: float) -> void:
 		status = "won"
 	elif o2 <= 0.0:
 		status = "lost"
-		loss_reason = "O₂ leer"
+		loss_reason = "O2 leer"
 	elif energy <= 0.0:
 		status = "lost"
 		loss_reason = "Energie leer"

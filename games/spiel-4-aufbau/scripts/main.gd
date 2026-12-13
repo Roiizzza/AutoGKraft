@@ -213,17 +213,17 @@ func _build_hud() -> void:
 		var label := Label.new()
 		label.name = bar_name + "_label"
 		label.text = bar_labels[bar_name]
-		label.position = Vector2(24, y_pos - 20)
-		label.size = Vector2(300, 20)
-		label.add_theme_font_size_override("font_size", 18)
+		label.position = Vector2(24, y_pos - 22)
+		label.size = Vector2(300, 22)
+		label.add_theme_font_size_override("font_size", 20)
 		label.add_theme_color_override("font_color", Color.WHITE)
 		label.add_theme_color_override("font_outline_color", Color.BLACK)
-		label.add_theme_constant_override("outline_size", 2)
+		label.add_theme_constant_override("outline_size", 3)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		hud.add_child(label)
 		
 		hud.add_bar(bar_name, Rect2(24, y_pos, 300, 28), bar_colors[bar_name])
-		y_pos += 34
+		y_pos += 38
 	
 	for bar_name in ["o2", "energy", "research"]:
 		var bar: ProgressBar = hud.get_node_or_null(bar_name)
@@ -399,10 +399,10 @@ func _shorten_name(name: String) -> String:
 	if name.length() <= 10:
 		return name
 	var short_map: Dictionary = {
-		"Gewächshaus": "Gewächsh.",
-		"Hydroponik": "Hydropon.",
-		"Geothermie": "Geotherm.",
-		"Solarmodul": "Solarmod.",
+		"Gewächshaus": "Gewächshs",
+		"Hydroponik": "Hydropon",
+		"Geothermie": "Geotherm",
+		"Solarmodul": "Solarmod",
 		"Windrad": "Windrad",
 		"Relais": "Relais",
 		"Geschütz": "Geschütz",

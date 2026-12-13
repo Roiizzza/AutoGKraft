@@ -58,4 +58,13 @@
 
 - [x] **Toolbar: Modul-Namen kürzen für kleine Buttons** – In `_refresh_toolbar`: Lange Namen (Gewächshaus, Hydroponik, Geothermie) auf max. 10 Zeichen kürzen ("Gewächshaus" → "Gewächsh.", "Hydroponik" → "Hydropon.", "Geothermie" → "Geotherm."), Tooltip bleibt voll. *Erledigt, wenn `testen` läuft, Toolbar-Buttons zeigen lesbare Kurztexte, Tooltips unverändert.*
 
-- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+## Verbesserungsrunde 3: Feinschliff & Komfort
+
+- [ ] **HUD: Schwierigkeits-Indikator** – In `_build_hud` kleinen Text "Schwierigkeit: Normal" (oder Einfach/Schwer) oben rechts anzeigen (Schrift 16, weiß mit Rand). *Erledigt, wenn `testen` läuft, aktuelle Schwierigkeit im Spiel sichtbar.*
+- [ ] **HUD: Hazard-Art als Icon** – Neben Hazard-Countdown kleines Icon/Text für Art (☀ Staub, ☀ Flare, 👁 Fauna) anzeigen, sobald Warnung aktiv. *Erledigt, wenn `testen` läuft, Hazard-Art vor Start erkennbar.*
+- [ ] **Bau-Vorschau: Verbindungslinie** – In `_update_cursor`: Wenn Modul gewählt und Cursor auf freiem, verbindbarem Feld, dünne Linie (LineMesh) zum nächsten verbundenen Nachbarn zeichnen. *Erledigt, wenn `testen` läuft, Vorschau zeigt wo Leitung hingeht.*
+- [ ] **Forschung: Float-Text für alle Quellen** – In `_update_research_float`: Nicht nur Labor, sondern auch Relais (0.8/s) Float-Text anzeigen. *Erledigt, wenn `testen` läuft, Forschung pro Modul sichtbar.*
+- [ ] **Pause: Aktuelle Stats anzeigen** – In `_pause`: Unter Buttons Labels mit Zeit, Module, O₂/Energie, Forschung, Crew einblenden. *Erledigt, wenn `testen` läuft, Pause-Menü zeigt Spielstand.*
+- [ ] **Kamera: Doppelklick zentriert Basis** – In `_unhandled_input`: Doppelklick (Maus/Touch) auf leeren Boden → `cam.snap_to(_world(Vector2i(0,0)))`. *Erledigt, wenn `testen` läuft, Doppelklick zentriert Kamera auf Habitat.*
