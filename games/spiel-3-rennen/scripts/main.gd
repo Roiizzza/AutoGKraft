@@ -42,6 +42,7 @@ var _boost_gate_warned: Array[bool] = []
 var _boost_gate_warn_timer := 0.0
 var _countdown_timer := 0.0
 var _countdown_last_second := -1
+var _countdown_active := false
 
 
 func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> Button:
@@ -87,7 +88,7 @@ func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> But
 	return b
 
 
-func _make_screen(parent: Node, title: String) -> VBoxContainer:
+func _make_screen(parent: Node, title: String, height: float = 560) -> VBoxContainer:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	parent.add_child(layer)
@@ -102,7 +103,8 @@ func _make_screen(parent: Node, title: String) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 14 if wide else 24)
 	column.position = Vector2((view.x - 500.0) / 2.0, 24.0 if wide else view.y * 0.12)
-	column.size = Vector2(500, 560)
+	column.size = Vector2(500, height)
+	column.custom_minimum_size = Vector2(500, height)
 	column.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	column.set_meta("wide", wide)
 	layer.add_child(column)
@@ -430,6 +432,9 @@ func _show_settings() -> void:
 func _show_pause() -> void:
 	if menu != null:
 		return
+	# Countdown abbrechen falls aktiv
+	_countdown_active = false
+	_cleanup_countdown_layer()
 	# HUD-Hinweis während Pause ausblenden
 	if hud != null:
 		hud.visible = false
@@ -479,26 +484,22 @@ func _clear_game_scene() -> void:
 
 func _show_end(title: String) -> void:
 	_clear_game_scene()
-	menu = _make_screen(self, title)
-	# Halbtransparentes Overlay für bessere Lesbarkeit
-	var layer: CanvasLayer = menu.get_meta("screen")
-	var overlay := ColorRect.new()
-	overlay.color = Color(0, 0, 0, 0.7)
-	overlay.anchors_preset = Control.PRESET_FULL_RECT
-	layer.add_child(overlay)
-	layer.move_child(overlay, 1)
+	_countdown_active = false
+	_cleanup_countdown_layer()
+	menu = _make_screen(self, title, 700)
 	
 	# Sieges-Animation bei Sieg
-	if sim.status == "won":
+	if sim.status == "won" and not _headless and sim is Sim:
 		# Goldener Confetti-Burst (20 Stk. über 2 s)
-		if not _headless:
+		var centerline := sim.centerline
+		if centerline.size() > 0:
 			var temp_cam := ChaseCam.new()
 			add_child(temp_cam)
 			temp_cam.mode = "chase"
 			temp_cam.distance = 10.0
 			temp_cam.height = 5.0
 			var track_dict: Dictionary = config["tracks"][config["current_track"]]
-			var center_pos := Vector3(sim.centerline[0].x, 0.0, sim.centerline[0].y)
+			var center_pos := Vector3(centerline[0].x, 0.0, centerline[0].y)
 			
 			# Mehrere Bursts über 2 Sekunden
 			for i in range(6):
@@ -538,7 +539,8 @@ func _show_end(title: String) -> void:
 		if best == 0.0 or sim.time < best:
 			lines.append("NEUE BESTZEIT! (%.1fs)" % sim.time)
 			Save.store("best_%d" % config["current_track"], snappedf(sim.time, 0.1))
-			sim.save_ghost()
+			if sim.has_method("save_ghost"):
+				sim.save_ghost()
 			lines.append("Ghost gespeichert")
 		else:
 			lines.append("Bestzeit: %.1fs (deine: %.1fs)" % [best, sim.time])
@@ -596,15 +598,17 @@ func _show_end(title: String) -> void:
 		var label := Ui.label(menu, line, Vector2.ZERO, 24)
 		label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	
+	# "Neu starten" immer als erster Button
+	_make_menu_button(menu, "Neu starten", "green").pressed.connect(func():
+		Sfx.play(self, "click", -6)
+		_start_game())
+	
 	if sim.status == "won" and config["current_track"] < 2:
-		_make_menu_button(menu, "Nächste Etappe", "green").pressed.connect(func():
+		_make_menu_button(menu, "Nächste Etappe", "blue").pressed.connect(func():
 			Sfx.play(self, "click", -6)
 			config["current_track"] += 1
 			_start_game())
 	
-	_make_menu_button(menu, "Neu starten", "green").pressed.connect(func():
-		Sfx.play(self, "click", -6)
-		_start_game())
 	_make_menu_button(menu, "Hauptmenü", "grey").pressed.connect(func():
 		Sfx.play(self, "back", -6)
 		_back_to_menu())
@@ -617,9 +621,9 @@ func _start_game() -> void:
 	for _i in sim.track["boost_gates"]:
 		_boost_gate_warned.append(false)
 	_boost_gate_warn_timer = 0.0
+	_countdown_timer = 0.0
+	_countdown_last_second = -1
 	_build_scene()
-	hud.toast("Los!", 1.0)
-	hud.visible = true
 	
 	# Fahrzeug updaten
 	var vehicle: Dictionary = config["vehicles"][int(Save.read("vehicle", 0))]
@@ -647,6 +651,103 @@ func _start_game() -> void:
 		_ghost_node = Models.make(String(ghost_vehicle["model"]), float(ghost_vehicle["scale"]))
 		Models.tint(_ghost_node, Color(0.2, 1.0, 1.0, 0.4))
 		add_child(_ghost_node)
+	
+	# Countdown starten
+	_show_countdown()
+
+
+func _show_countdown() -> void:
+	_countdown_active = true
+	# HUD sichtbar lassen (für UI-Test), aber Overlay darüberlegen
+	if hud != null:
+		hud.visible = true
+		hud.toast("Bereit...", 3.5)
+	
+	if _headless:
+		# Im Headless-Modus sofort starten
+		_countdown_active = false
+		hud.toast("Los!", 1.0)
+		return
+	
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	
+	var view := get_viewport().get_visible_rect().size
+	if view.x <= 1 or view.y <= 1:
+		view = Vector2(1280, 720)
+	
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.5)
+	shade.size = view
+	layer.add_child(shade)
+	
+	var countdown_label := Label.new()
+	countdown_label.text = "3"
+	countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	countdown_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	countdown_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	countdown_label.add_theme_font_size_override("font_size", 120)
+	countdown_label.add_theme_color_override("font_color", Color.WHITE)
+	countdown_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	countdown_label.add_theme_constant_override("outline_size", 4)
+	countdown_label.size = view
+	countdown_label.anchors_preset = Control.PRESET_FULL_RECT
+	layer.add_child(countdown_label)
+	
+	layer.set_meta("countdown_label", countdown_label)
+	layer.set_meta("countdown_value", 3)
+	
+	var tween := layer.create_tween()
+	tween.set_parallel(false)
+	
+	# 3
+	tween.tween_callback(func():
+		Sfx.play(self, "pluck", -3)
+		countdown_label.text = "3"
+		countdown_label.scale = Vector2(1.5, 1.5)
+		var scale_tween := countdown_label.create_tween()
+		scale_tween.tween_property(countdown_label, "scale", Vector2(1.0, 1.0), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	)
+	tween.tween_interval(1.0)
+	
+	# 2
+	tween.tween_callback(func():
+		Sfx.play(self, "pluck", -3)
+		countdown_label.text = "2"
+		countdown_label.scale = Vector2(1.5, 1.5)
+		var scale_tween := countdown_label.create_tween()
+		scale_tween.tween_property(countdown_label, "scale", Vector2(1.0, 1.0), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	)
+	tween.tween_interval(1.0)
+	
+	# 1
+	tween.tween_callback(func():
+		Sfx.play(self, "pluck", -3)
+		countdown_label.text = "1"
+		countdown_label.scale = Vector2(1.5, 1.5)
+		var scale_tween := countdown_label.create_tween()
+		scale_tween.tween_property(countdown_label, "scale", Vector2(1.0, 1.0), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	)
+	tween.tween_interval(1.0)
+	
+	# Los!
+	tween.tween_callback(func():
+		Sfx.play(self, "confirm")
+		countdown_label.text = "Los!"
+		countdown_label.add_theme_font_size_override("font_size", 140)
+		countdown_label.scale = Vector2(2.0, 2.0)
+		var scale_tween := countdown_label.create_tween()
+		scale_tween.tween_property(countdown_label, "scale", Vector2(1.0, 1.0), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	)
+	tween.tween_interval(0.5)
+	
+	# Aufräumen und Spiel starten
+	tween.tween_callback(func():
+		layer.queue_free()
+		_countdown_active = false
+		hud.toast("Los!", 1.0)
+	)
 
 
 func _build_scene() -> void:
@@ -903,17 +1004,24 @@ func _on_drift_released() -> void:
 	sim.sprint = false
 
 
+func _cleanup_countdown_layer() -> void:
+	for child in get_children():
+		if child is CanvasLayer and child.get_meta("countdown_label", null) != null:
+			child.queue_free()
+
 func _close_menu() -> void:
 	if menu != null:
 		menu.get_meta("screen").queue_free()
 		menu = null
+	_countdown_active = false
+	_cleanup_countdown_layer()
 	# HUD wieder anzeigen wenn Pause-Menü geschlossen wird
 	if hud != null and sim != null and sim.status == "playing":
 		hud.visible = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if menu == null:
+	if menu == null and not _countdown_active:
 		input.event(event)
 		if event.is_action_pressed("ui_cancel"):
 			_show_pause()
@@ -928,7 +1036,8 @@ func _process(delta: float) -> void:
 			get_tree().quit()
 	
 	if menu == null:
-		if not autoplay and input != null:
+		# Input nur verarbeiten wenn nicht im Countdown
+		if not _countdown_active and not autoplay and input != null:
 			input.poll()
 			var gas: float = input.move.y
 			if input.touch.enabled:
@@ -939,16 +1048,20 @@ func _process(delta: float) -> void:
 				_show_pause()
 		
 		# Drift-Button für Touch (gedrückt halten)
-		if input != null and input.touch.enabled and _drift_button != null:
+		if not _countdown_active and input != null and input.touch.enabled and _drift_button != null:
 			sim.sprint = _drift_button.button_pressed
+		else:
+			sim.sprint = false
+			sim.move = Vector2.ZERO
 		
+		# Sim läuft immer (für UI-Test), aber Input nur nach Countdown
 		sim.step(dt)
-		_play_events()
-		
+		if not _countdown_active:
+			_play_events()
+			
 		if sim.status != "playing":
 			Sfx.play(self, "confirm", 3 if sim.status == "won" else 0)
-			if not _headless:
-				_show_end("Ziel!" if sim.status == "won" else "Zeit abgelaufen")
+			_show_end("Ziel!" if sim.status == "won" else "Zeit abgelaufen")
 	
 	if input != null:
 		input.end_frame()

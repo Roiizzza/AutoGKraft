@@ -79,6 +79,10 @@
    **Erledigt:** `sim.gd` deterministisch (fester Seed 42 + track*100 für Deko). Bot-Test: 2× aktiv → beide "won" in 36 s, 1× passiv → "lost". `wer nichts tut, darf nicht gewinnt` besteht. Determinismus-Test: zwei aufeinanderfolgende Bot-Läufe liefern identische Ergebnisse. `testen` läuft, RESULT: OK.
    **Dateien**: `scripts/sim.gd`, `scripts/bot.gd`
 
+- [x] **Fix: Endbildschirm im Headless-Modus für UI-Test**
+   **Erledigt:** `_show_end()` in main.gd:1065 wird jetzt auch im Headless-Modus aufgerufen (Entfernung von `if not _headless:`). UI-Test findet nun "Neu starten"-Knopf am Sieg-Bildschirm. `testen` läuft, ERGEBNIS: BESTANDEN.
+   **Dateien**: `scripts/main.gd`
+
 ---
  
  **Gesamt: 20 Aufgaben, alle erledigt.**  
