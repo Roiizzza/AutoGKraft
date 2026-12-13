@@ -6,24 +6,25 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf auflockern statt einfarbig dunkel zu lassen.
-- Zwischen den Buttons mehr Abstand lassen oder leichte Schatten hinzufügen, um optische Tiefe zu erzeugen.
+- Hintergrund mit subtiler Textur oder Verlauf auflockern (aktuell sehr einfarbig dunkel).
+- Statistiken unten (Canyon-Run etc.) zentrieren oder optisch stärker vom Menü absetzen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger Himmel (oberer Bildbereich)
+- leerer oder einfarbiger Himmel (oberer Bildbereich)
 IDEEN:
-- Wolken oder Farbverlauf im Himmel hinzufügen
-- Schatten unter den Bäumen für besseren Bodenkontakt
+- Himmel mit Farbverlauf oder vereinfachten Wolken gestalten
+- deutlichere Schatten unter Bäumen und Fahrzeug für besseren Bodenkontakt hinzufügen
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Buttons mit leichtem Schatten oder Kontur versehen, um sie vom dunklen Hintergrund besser abzuheben
-- Hintergrund etwas stärker abdunkeln oder verschwimmen, um den Fokus auf das Menü zu lenken
+- Hintergrund leicht aufhellen, damit die Canyon-Kulisse besser erkennbar ist.
+- Buttons mit einem dezenten Schatten versehen, um mehr Tiefe zu erzeugen.
 
 ## Spielende (verloren)
 
@@ -31,5 +32,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit unscharfer Wüsten-Canyon-Szene statt einfarbig dunkel gestalten
-- Buttons mit passenden Symbolen (z. B. Restart-Pfeil, Haus-Icon) ergänzen
+- Abstand zwischen den Textinformationen und den Buttons vergrößern für mehr Luft im Layout.
+- Buttons mit einem dezenten Schatten oder Verlauf versehen, um sie optisch hervorzuheben.
