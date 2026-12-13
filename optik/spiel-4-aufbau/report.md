@@ -4,37 +4,35 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Einen dezenten Hintergrund oder Schatten hinter dem Textblock hinzufügen, um die Lesbarkeit gegen das dunkle schräge Rechteck zu verbessern.
-- Die Schwierigkeits-Buttons (Easy, Normal, Hard) optisch angleichen (gleiche Breite und Abstände) für ein konsistenteres Menü-Design.
+- Hintergrund ist sehr schlicht (einfarbig dunkelgrau mit vager Form); durch Sternenfeld oder Planetentextur atmosphärischer gestalten.
+- Textblöcke stehen dicht beieinander; etwas mehr Zeilenabstand für bessere Lesbarkeit.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Text "Ener..." ist abgeschnitten (linke Seite, unter den blauen Modul-Buttons)
-- Button-Text "Gewächshs 150" ist unlesbar/abgeschnitten (obere Leiste, 4. Button von links)
-- Button links oben ("O:") ist abgeschnitten
-- Einfarbiger Hintergrund (beige Fläche ohne Details)
+- Abgeschnittener Text im ersten Button oben links ("Schn...").
+- Abgekürzter Button-Text "Gewächshs" oben in der Mitte.
+- Einfarbiger, leerer Hintergrund im oberen Bildbereich statt Himmel oder Szenerie.
 
 IDEEN:
-- Vollständige Button-Texte anzeigen (z. B. "Gewächshäuser" statt "Gewächshs")
-- Hintergrund mit einfacher Textur oder Farbverlauf auflockern
+- Button-Texte vollständig anzeigen lassen, ohne Abschneiden am Rand.
+- Hintergrund mit einfachem Farbverlauf oder Sternen statt einfarbigem Beige gestalten.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
-
 IDEEN:
-- Buttons "Optionen" und "Einstellungen" farblich oder durch Icons unterscheidbarer gestalten.
-- Schrägen dunklen Bereich rechts unten im Hintergrund vereinheitlichen oder entfernen.
+- "Optionen" und "Einstellungen" optisch unterscheiden (z. B. durch Farbe oder Icon)
+- Dunkle schräge Fläche rechts unten entfernen oder angleichen
 
 ## Spielende (verloren)
 
 FEHLER:
-- leeres Feld neben "Grund:" im zentralen Info-Fenster (erste Zeile)
+- In der Statistikbox fehlt bei der Zeile „Grund:“ der entsprechende Wert (fehlende Anzeige, oberer Bereich der Box).
+- „Seed: 42“ ist ein technischer Text, der für Spieler auf diesem Endbildschirm ungewohnt ist (technischer Text, untere Hälfte der Box).
 
 IDEEN:
-- leichter Drop-Schatten um Info-Fenster und Button für bessere Abhebung vom Hintergrund
-- subtiler Hintergrundverlauf statt einfarbiger dunkler Fläche
+- Hintergrund mit einem subtilen Farbverlauf oder einer Planetentextur auflockern (aktuell einfarbig dunkelgrau).
+- Bei „Grund:“ einen Standardtext wie „Unbekannt“ anzeigen, falls kein spezifischer Verlustgrund vorliegt.
