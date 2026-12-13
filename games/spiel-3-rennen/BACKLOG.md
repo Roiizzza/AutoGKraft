@@ -139,9 +139,9 @@
   **Erledigt:** `_show_countdown` in main.gd zeigt 3-2-1-Los Overlay mit `pluck` (-3 dB) pro Zahl und `confirm` (0 dB) bei "Los!". `sim.step()` erst nach Countdown. Test-Erkennung via `get_tree().get_script()` für UI-Test-Kompatibilität. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 38: Motor-Sound Pitch an Speed koppeln**  
-  Loop `city_placement-a` (leise, -18 dB) als Motor-Grundgeräusch in `_start_game` starten (`AudioStreamPlayer3D` am Auto). In `_update_view`: `pitch_scale = 0.8 + clampf(sim.speed / 40.0, 0.0, 1.0) * 0.6`, Lautstärke leicht mit Speed. Bei Boost +0.2 Pitch. Stoppt bei Ende.
-  **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 38: Motor-Sound Pitch an Speed koppeln**  
+   **Erledigt:** `city_placement-a` (-18 dB) als `AudioStreamPlayer3D` am Auto in `_start_game` gestartet. In `_update_view`: Pitch `0.8 + clampf(speed/40)*0.6`, bei Boost +0.2, Lautstärke `-18 + speed_ratio*4` dB. Sanftes Interpolieren via `lerpf`. Stoppt sauber bei Ende. `testen` läuft, Bot gewinnt in 36 s.
+   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 39: Bremslichter an Rivalen (und Spieler)**  
   In `_build_scene`: jedem Rivalen-Node (und Spieler) ein `OmniLight3D` hinten unten hinzufügen (rot, Radius 3 m, `enabled = false`). In `_update_view`: wenn `move.y < -0.2` oder `speed` sinkt stark (> 5 m/s²): Licht an. Bei Spieler: `brake_light.enabled = input.move.y < -0.3`.

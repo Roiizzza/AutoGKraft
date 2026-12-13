@@ -46,6 +46,7 @@ var _countdown_last_second := -1
 var _countdown_active := false
 var _countdown_start_time := 0.0
 var _menu_open_time := 0.0
+var _engine_sound: AudioStreamPlayer3D = null
 
 
 func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> Button:
@@ -488,6 +489,10 @@ func _back_to_menu() -> void:
 func _clear_game_scene() -> void:
 	_kill_all_tweens()
 	_clear_effects()
+	# Motor-Sound stoppen
+	if _engine_sound != null and _engine_sound.is_inside_tree():
+		_engine_sound.stop()
+		_engine_sound = null
 	for child in get_children():
 		if child.is_inside_tree():
 			_free_node_resources_recursive(child)
@@ -701,6 +706,19 @@ func _start_game() -> void:
 		_car.free()
 	_car = Models.make(String(vehicle["model"]), float(vehicle["scale"]))
 	add_child(_car)
+	
+	# Motor-Sound starten (city_placement-a, leise, am Auto)
+	if not _headless and _car != null:
+		_engine_sound = AudioStreamPlayer3D.new()
+		var engine_stream = load("res://assets/sounds/city_placement-a.ogg")
+		if engine_stream != null:
+			_engine_sound.stream = engine_stream
+			_engine_sound.volume_db = -18.0
+			_engine_sound.pitch_scale = 0.8
+			_engine_sound.max_distance = 30.0
+			_engine_sound.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+			_car.add_child(_engine_sound)
+			_engine_sound.play()
 	
 	# Rivalen updaten
 	for n in _rival_nodes:
@@ -1277,6 +1295,16 @@ func _update_view(dt: float) -> void:
 	_car.rotation.y = sim.yaw
 	_car.rotation.z = lerpf(_car.rotation.z, -sim.move.x * 0.12 * clampf(sim.speed / 20.0, 0.0, 1.0), dt * 6.0)
 	
+	# Motor-Sound Pitch und Lautstärke an Speed koppeln
+	if _engine_sound != null and _engine_sound.is_inside_tree():
+		var speed_ratio := clampf(sim.speed / 40.0, 0.0, 1.0)
+		var target_pitch := 0.8 + speed_ratio * 0.6
+		if sim.boost_left > 0.0:
+			target_pitch += 0.2
+		_engine_sound.pitch_scale = lerpf(_engine_sound.pitch_scale, target_pitch, dt * 8.0)
+		var target_volume_db := -18.0 + speed_ratio * 4.0
+		_engine_sound.volume_db = lerpf(_engine_sound.volume_db, target_volume_db, dt * 5.0)
+	
 	# Drift-Visuell: Rauch/Dunst am Heck während Drift
 	if not _headless and sim.drift_active and sim.speed > 5.0:
 		_smoke_t -= dt
@@ -1437,6 +1465,10 @@ func _cleanup() -> void:
 func _force_cleanup() -> void:
 	_kill_all_tweens()
 	_clear_effects()
+	# Motor-Sound stoppen
+	if _engine_sound != null and _engine_sound.is_inside_tree():
+		_engine_sound.stop()
+		_engine_sound = null
 	for child in get_children():
 		if child.is_inside_tree():
 			_free_node_resources_recursive(child)
