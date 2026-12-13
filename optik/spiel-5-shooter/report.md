@@ -3,49 +3,50 @@
 ## Startbildschirm
 
 FEHLER:
-- Fehlende Umlaute im Text "Abschuesse" (oben links).
-- Fehlende Umlaute im Text "waehlst" und "Abschussen" (Mitte).
-- Geringer Kontrast des Erläuterungstextes auf dunklem Hintergrund (Mitte).
+- Links oben: Texte "Abschüsse 0 / 40" und "Welle 1" haben zu geringen Kontrast zum dunklen Hintergrund und sind kaum lesbar.
+- Unten links: Zusatztext zur Steuerung ("V: Kamera...") ist fast unsichtbar / zu dunkel.
+- Rechts oben: Pause-Symbol ist auf dem Startbildschirm platziert.
+- Mitte: Hinweistext "Alle 10 Abschüsse..." steht sehr nah am grünen Start-Button.
 
 IDEEN:
-- Hintergrund des Menüs stärker abdunkeln oder unscharf stellen.
-- Buttons mit einem Schatten oder Rahmen optisch hervorheben.
+- Kontrast der UI-Texte an den Bildschirmrändern erhöhen (z. B. heller hinterlegt oder weiße Schrift).
+- Pause-Button vom Startbildschirm entfernen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Kamera steckt in der grossen roten Wand (linke Bildhaelfte, verdeckt die Sicht stark).
-- Text "Abschuesse" oben links orthografisch falsch (ss statt ß).
-
+- Oben links: Grauer/weißer Block ist am oberen Bildrand abgeschnitten.
+- Zentrum: Orangefarbene Struktur weist eine sichtbare vertikale Spaltung/Naht in der Mitte auf.
+- Himmel: Einfarbig und leer (ohne Wolken oder Details).
 IDEEN:
-- Kamera aus der Wand bewegen, um das Spielgeschehen freizugeben.
-- Kontrast der Steuerungstexte unten links erhoehen.
+- Himmel mit Wolken oder Farbverlauf aufwerten.
+- Spaltung der orangefarbenen Struktur im 3D-Modell kaschieren.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Rechtschreibfehler "Abschuesse" statt "Abschüsse" (oben links)
-- Einfarbiger, leerer Himmel (Hintergrund)
+- Oben links: Weisses UI-Element neben dem grünen Balken ist abgeschnitten.
+- Himmel: Einfarbiger, leerer Himmel ohne Details.
 
 IDEEN:
-- Schriftgröße der Bedienungshinweise am unteren Bildrand erhöhen
-- Himmel mit Farbverlauf oder einfachen Wolken aufwerten
+- Himmel mit Farbverlauf oder einfachen Wolken gestalten.
+- UI-Element oben links vollständig ins Bild rücken.
 
 ## Pausenmenue
 
 FEHLER:
-- Text "Abschuesse 6 / 40" und "Welle 1" oben links ist schlecht lesbar (zu geringer Kontrast zum dunklen Hintergrund).
-- Steuerungstext unten links ("V: Kamera...") ist kaum lesbar (zu dunkel).
+- keine
 
 IDEEN:
-- Einen semi-transparenten dunklen Hintergrund hinter dem Menü und den UI-Texten einfügen.
-- Die Schriftfarbe der nicht-button UI-Elemente aufhellen oder mit einem Schatten versehen.
+- Hintergrund hinter dem Menü stärker abdunkeln für besseren Kontrast
+- Steuerungstexte unten links kontrastreicher oder lesbarer gestalten
 
 ## Spielende (verloren)
 
 FEHLER:
-- Texte "Abschuesse 6 / 40" und "Welle 1" oben links sind auf dem dunklen Hintergrund kaum lesbar.
+- Unten links: Steuerungstexte ("V: Kamera...", "Leertaste...", "Shift: Rennen") sind zu dunkelgrau auf schwarzem Grund und kaum lesbar.
+- Oben links: Texte "Abschüsse 5 / 40" und "Welle 1" haben geringen Kontrast zum dunklen Hintergrund und sind schlecht lesbar.
 
 IDEEN:
-- Kontrast der oben links stehenden HUD-Texte erhoehen (z.B. durch Textschatten oder hinterlegten Balken).
-- Zentralen Statistik-Block mit einem semi-transparenten Hintergrund unterlegen, um die Lesbarkeit zu sichern.
+- Ein dunkles, halbtransparentes Overlay über den Hintergrund legen, um die Lesbarkeit der Texte zu verbessern.
+- Den Button "Neu starten" mit einem leichten Schatten oder einer Umrandung hervorheben.
