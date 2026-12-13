@@ -4,20 +4,18 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Der einfarbige dunkle Hintergrund wirkt leer; ein subtiler Wüsten-Canyon-Hintergrund oder Farbverlauf würde die Atmosphäre stärken.
-- Die Statusanzeigen unten links ("Canyon-Run: —") wirken isoliert; sie könnten in einem dezenten Infobereich gruppiert werden.
+- Hintergrund mit einem subtilen Wüsten-Motiv statt einfarbig dunkel gestalten.
+- Buttons mit kleinen Icons (z. B. Lenkrad, Auto, Zahnrad) versehen für schnellere Erkennung.
 
 ## Laufendes Spiel
 
 FEHLER:
-- "0 km/h" angezeigt, obwohl sich das Fahrzeug offensichtlich bewegt (oben links)
 - Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich)
 
 IDEEN:
-- Schatten unter Fahrzeug und Bogen hinzufügen für bessere Bodenhaftung und Tiefe
-- Himmel mit einfachem Farbverlauf oder wenigen Wolken gestalten
+- Himmel mit Farbverlauf oder einfachen Wolken gestalten
+- UI-Texte (Geschwindigkeit, Runde, Platz) mit halbtransparenter Hintergrundfläche hinterlegen für bessere Lesbarkeit
 
 ## Pausenmenue
 
@@ -25,8 +23,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht abdunkeln oder unscharf stellen, damit die Buttons stärker hervortreten
-- Buttons mit einem dezenten Schatten oder Glow versehen für besseren Kontrast
+- Buttons mit leichtem Schatten oder 3D-Effekt versehen für bessere Tiefenwirkung
+- Hintergrund hinter dem Menü leicht abdunkeln oder mit halbtransparenter Overlay-Fläche versehen, um Kontrast zu erhoehen
 
 ## Spielende (verloren)
 
@@ -34,5 +32,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit einem subtilen Farbverlauf oder Muster auflockern, statt einfarbig dunkel.
-- Buttons mit einem leichten Schatten oder Hover-Effekt versehen, um die Interaktivität besser hervorzuheben.
+- Hintergrund ist einfarbig dunkel; subtiler Verlauf oder dezente Textur auflockern
+- Buttons wirken flach; leichter Schatten oder abgerundete Ecken für mehr Tiefe
