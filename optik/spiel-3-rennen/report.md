@@ -4,34 +4,32 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund mit passender Wüsten-Canyon-Grafik statt einfarbigem Dunkelgrau.
-- Buttons mit abgerundeten Ecken und subtilerer Schattierung optisch aufwerten.
+- Hintergrund aufwerten (z.B. dezenter Canyon-Silhouette-Hintergrund statt einfarbig dunkel)
+- Statistik-Liste unten links zentriert unter den Buttons anordnen
 
 ## Laufendes Spiel
 
 FEHLER:
-- falscher Text "0 km/h" obwohl das Fahrzeug fährt (oben links)
-- leerer, einfarbiger Himmel (oberer Bildbereich)
+- "0 km/h" angezeigt, obwohl das Fahrzeug sich bewegt (oben links).
+- Einfarbiger, leerer Himmel ohne Details (Hintergrund).
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf auflockern
-- Schatten unter Auto und Tor verstärken für bessere Bodenhaftung
+- Schatten unter dem Fahrzeug hinzufügen für bessere Bodenhaftung.
+- Animierte Straßenmarkierungen für mehr Geschwindigkeitsgefühl.
 
 ## Pausenmenue
 
 FEHLER:
-- Hintergrund stark unterbelichtet / zu dunkel, Szenerie kaum erkennbar (im gesamten Hintergrund)
-
+- keine
 IDEEN:
-- Einen semi-transparenten dunklen Overlay hinter den Menü-Buttons einfügen, um Kontrast und Lesbarkeit zu erhöhen.
-- Den Buttons einen leichten Schatten oder Umrandung geben, damit sie sich optisch besser vom Hintergrund abheben.
+- Buttons mit leichtem Drop-Shadow versehen für mehr Tiefe
+- Hintergrund mit semi-transparentem Overlay abdunkeln für besseren Fokus
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
 IDEEN:
-- Hintergrund mit Wüsten-Canyon-Motiv statt einfarbigem Dunkel
-- Buttons mit Schatten oder 3D-Effekt für bessere Haptik
+- Einfarbigen Hintergrund durch einen subtilen Verlauf oder ein dezentes Muster ersetzen, um visuelle Tiefe zu erzeugen.
+- Ein kleines Symbol (z. B. Stoppuhr) neben der Überschrift hinzufügen, um die Meldung optisch aufzulockern.
