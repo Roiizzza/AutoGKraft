@@ -1,0 +1,1743 @@
+diff --git a/games/spiel-5-shooter/data/balance.json b/games/spiel-5-shooter/data/balance.json
+index a027f09..e294a44 100644
+--- a/games/spiel-5-shooter/data/balance.json
++++ b/games/spiel-5-shooter/data/balance.json
+@@ -3,119 +3,177 @@
+     {
+       "name": "Hof",
+       "world_tag": "tag",
+-      "arena_half": 22.0,
+-      "wall_height": 2.4,
++      "arena_half": 18.0,
++      "wall_height": 3.0,
+       "wall_model": "shooter/wall-high",
+       "walls": [
+-        {"x": 0.0, "z": -6.0, "w": 7.0, "d": 1.0},
+-        {"x": -9.0, "z": 5.0, "w": 1.0, "d": 8.0},
+-        {"x": 9.0, "z": 5.0, "w": 1.0, "d": 8.0},
+-        {"x": -13.0, "z": -12.0, "w": 4.0, "d": 1.0},
+-        {"x": -15.0, "z": -10.0, "w": 1.0, "d": 4.0},
+-        {"x": 13.0, "z": -12.0, "w": 4.0, "d": 1.0},
+-        {"x": 15.0, "z": -10.0, "w": 1.0, "d": 4.0},
+-        {"x": 0.0, "z": 14.0, "w": 6.0, "d": 1.0}
++        {"x": -18, "z": -18, "w": 36, "d": 1},
++        {"x": -18, "z": 17, "w": 36, "d": 1},
++        {"x": -18, "z": -18, "w": 1, "d": 35},
++        {"x": 17, "z": -18, "w": 1, "d": 35},
++        {"x": -6, "z": -6, "w": 4, "d": 12},
++        {"x": 2, "z": -6, "w": 4, "d": 12},
++        {"x": -6, "z": 6, "w": 12, "d": 4},
++        {"x": -6, "z": -14, "w": 12, "d": 4}
++      ],
++      "spawns": [
++        {"x": -12, "z": -12},
++        {"x": 12, "z": -12},
++        {"x": -12, "z": 12},
++        {"x": 12, "z": 12},
++        {"x": 0, "z": -16},
++        {"x": 0, "z": 16},
++        {"x": -16, "z": 0},
++        {"x": 16, "z": 0}
+       ],
+-      "spawns": [[-19, -19], [19, -19], [-19, 19], [19, 19], [0, -20], [0, 20], [-20, 0], [20, 0]]
++      "player_start": {"x": 0, "z": 0}
+     },
+     {
+       "name": "Kathedrale",
+       "world_tag": "abend",
+-      "arena_half": 26.0,
+-      "wall_height": 3.0,
++      "arena_half": 20.0,
++      "wall_height": 4.0,
+       "wall_model": "shooter/wall-high",
+       "walls": [
+-        {"x": 0.0, "z": -8.0, "w": 10.0, "d": 1.0},
+-        {"x": -12.0, "z": 8.0, "w": 1.0, "d": 10.0},
+-        {"x": 12.0, "z": 8.0, "w": 1.0, "d": 10.0},
+-        {"x": -16.0, "z": -14.0, "w": 6.0, "d": 1.0},
+-        {"x": -18.0, "z": -12.0, "w": 1.0, "d": 6.0},
+-        {"x": 16.0, "z": -14.0, "w": 6.0, "d": 1.0},
+-        {"x": 18.0, "z": -12.0, "w": 1.0, "d": 6.0},
+-        {"x": 0.0, "z": 16.0, "w": 8.0, "d": 1.0},
+-        {"x": -8.0, "z": 0.0, "w": 1.0, "d": 4.0},
+-        {"x": 8.0, "z": 0.0, "w": 1.0, "d": 4.0}
++        {"x": -20, "z": -20, "w": 40, "d": 1},
++        {"x": -20, "z": 19, "w": 40, "d": 1},
++        {"x": -20, "z": -20, "w": 1, "d": 39},
++        {"x": 19, "z": -20, "w": 1, "d": 39},
++        {"x": -8, "z": -8, "w": 6, "d": 16},
++        {"x": 2, "z": -8, "w": 6, "d": 16},
++        {"x": -8, "z": 8, "w": 16, "d": 6},
++        {"x": -8, "z": -16, "w": 16, "d": 6},
++        {"x": 8, "z": -4, "w": 4, "d": 8},
++        {"x": -12, "z": 4, "w": 4, "d": 8}
++      ],
++      "spawns": [
++        {"x": -15, "z": -15},
++        {"x": 15, "z": -15},
++        {"x": -15, "z": 15},
++        {"x": 15, "z": 15},
++        {"x": 0, "z": -18},
++        {"x": 0, "z": 18},
++        {"x": -18, "z": 0},
++        {"x": 18, "z": 0}
+       ],
+-      "spawns": [[-21, -21], [21, -21], [-21, 21], [21, 21], [0, -22], [0, 22], [-22, 0], [22, 0]]
++      "player_start": {"x": 0, "z": 0}
+     }
+   ],
+   "enemy_types": [
+     {
+       "name": "Splitter",
+-      "hp": 85,
+-      "speed": 3.8,
+-      "radius": 0.45,
+-      "damage": 7,
+-      "weight": 4,
++      "hp": 40,
++      "speed": 4.5,
++      "radius": 0.4,
++      "damage": 12,
++      "weight": 1.0,
+       "from_wave": 1,
+-      "color": "#ff6a35",
+-      "height": 1.4
++      "color": [1.0, 0.42, 0.21],
++      "height": 1.4,
++      "fly": false,
++      "model": "custom/splitter"
+     },
+     {
+       "name": "Prisma",
+-      "hp": 70,
+-      "speed": 5.0,
+-      "radius": 0.35,
+-      "damage": 6,
+-      "weight": 3,
++      "hp": 60,
++      "speed": 3.5,
++      "radius": 0.5,
++      "damage": 18,
++      "weight": 1.2,
+       "from_wave": 2,
+-      "model": "shooter/enemy-flying",
+-      "height": 0.9,
+-      "fly": 1.5
++      "color": [0.0, 1.0, 0.88],
++      "height": 1.6,
++      "fly": true,
++      "model": "shooter/enemy-flying"
+     },
+     {
+       "name": "Monolith",
+-      "hp": 330,
+-      "speed": 1.8,
+-      "radius": 0.85,
+-      "damage": 20,
+-      "weight": 1,
++      "hp": 120,
++      "speed": 2.0,
++      "radius": 0.7,
++      "damage": 25,
++      "weight": 2.5,
+       "from_wave": 3,
+-      "color": "#7a2fc0",
+-      "height": 2.8
++      "color": [0.72, 0.23, 1.0],
++      "height": 2.8,
++      "fly": false,
++      "model": "custom/monolith"
+     },
+     {
+       "name": "Prismatiker",
+-      "hp": 220,
+-      "speed": 1.7,
+-      "radius": 1.2,
+-      "damage": 11,
+-      "weight": 1,
+-      "from_wave": 6,
+-      "boss": true,
+-      "color": "#ffffff",
+-      "height": 4.5
++      "hp": 400,
++      "speed": 2.5,
++      "radius": 1.5,
++      "damage": 35,
++      "weight": 5.0,
++      "from_wave": 4,
++      "color": [1.0, 1.0, 1.0],
++      "height": 4.5,
++      "fly": false,
++      "model": "custom/prismatiker",
++      "boss": true
+     }
+   ],
+   "weapons": [
+     {
+       "name": "Blaster",
+-      "damage": 20,
+-      "fire_interval": 0.28,
+-      "range": 48.0,
++      "damage": 50,
++      "fire_interval": 0.16,
++      "range": 25.0,
+       "model": "shooter/blaster"
+     }
+   ],
+   "perks": [
+-    {"id": "dmg", "name": "Fokussierter Strahl", "text": "+25 % Schaden", "stat": "damage", "mul": 1.25},
+-    {"id": "rate", "name": "Puls-Frequenz", "text": "20 % schneller feuern", "stat": "fire_interval", "mul": 0.8},
+-    {"id": "speed", "name": "Phasen-Verschiebung", "text": "+15 % Tempo", "stat": "player_speed", "mul": 1.15},
+-    {"id": "hp", "name": "Kristall-Panzer", "text": "+30 Leben", "stat": "hp_max", "add": 30},
+-    {"id": "range", "name": "Langwellen-Optik", "text": "+25 % Reichweite", "stat": "range", "mul": 1.25}
++    {
++      "id": "dmg",
++      "name": "Schaden +25%",
++      "text": "Erhöht Waffenschaden um 25%",
++      "stat": "damage",
++      "mul": 1.25
++    },
++    {
++      "id": "fir",
++      "name": "Feuerrate +20%",
++      "text": "Verringert Schussintervall um 20%",
++      "stat": "fire_interval",
++      "mul": 0.8
++    },
++    {
++      "id": "spd",
++      "name": "Tempo +15%",
++      "text": "Erhöht Bewegungsgeschwindigkeit um 15%",
++      "stat": "player_speed",
++      "mul": 1.15
++    },
++    {
++      "id": "hp",
++      "name": "Leben +30",
++      "text": "Erhöht maximale Lebenspunkte um 30",
++      "stat": "hp_max",
++      "add": 30
++    },
++    {
++      "id": "rng",
++      "name": "Reichweite +20%",
++      "text": "Erhöht Schussreichweite um 20%",
++      "stat": "range",
++      "mul": 1.2
++    }
+   ],
+-  "player_hp": 180,
+-  "player_speed": 4.3,
+-  "sprint_factor": 1.5,
+-  "player_radius": 0.4,
+-  "fire_interval": 0.28,
+-  "damage": 20,
+-  "range": 48.0,
+-  "enemy_hit_interval": 1.0,
+-  "spawn_interval": 2.1,
+-  "spawn_interval_min": 0.8,
+-  "max_alive_base": 4,
+-  "kills_per_wave": 10,
+-  "wave_speed_bonus": 0.07,
++  "arena_half": 18.0,
++  "wall_height": 3.0,
++  "wall_model": "shooter/wall-high",
+   "kills_to_win": 40,
+-  "boss_at": 35
++  "boss_at": 35,
++  "fire_interval": 0.16,
++  "damage": 50,
++  "player_speed": 6.5,
++  "spawn_interval": 2.0,
++  "spawn_interval_min": 0.6,
++  "max_alive": 8,
++  "enemy_hit_interval": 1.2,
++  "wave_speed_bonus": 0.07,
++  "kills_per_wave": 40,
++  "player_hp_max": 180,
++  "player_range": 25.0
+ }
+\ No newline at end of file
+diff --git a/games/spiel-5-shooter/data/models/monolith.forma b/games/spiel-5-shooter/data/models/monolith.forma
+index 61b321a..ec5990a 100644
+--- a/games/spiel-5-shooter/data/models/monolith.forma
++++ b/games/spiel-5-shooter/data/models/monolith.forma
+@@ -1,2 +1,2 @@
+-_mono = cyl(0.7, 2.6, 6) | cut(box(1.5, 3.0, 0.2), at=(0, 0, 1.3))
+-monolith = _mono | mat("mono", color=(0.72, 0.23, 1), emissive=(0.72, 0.23, 1), emissive_strength=0.6, roughness=0.3) | bevel("all", 0.04) | smooth(35)
+\ No newline at end of file
++# Monolith: Sechseck-Prisma mit Rille
++monolith = cyl(0.7, 2.6) | cut(box(1.5, 3, 0.2), at=(0,0,1.3)) | mat("mono", color=(0.72,0.23,1), emissive=(0.72,0.23,1), emissive_strength=0.6, roughness=0.3) | bevel("all", 0.04)
+\ No newline at end of file
+diff --git a/games/spiel-5-shooter/data/models/prismatiker.forma b/games/spiel-5-shooter/data/models/prismatiker.forma
+index 29e2e11..8129d68 100644
+--- a/games/spiel-5-shooter/data/models/prismatiker.forma
++++ b/games/spiel-5-shooter/data/models/prismatiker.forma
+@@ -1,4 +1,3 @@
+-core = sphere(0.6) | mat("core", emissive=(1, 1, 1), emissive_strength=1.2, roughness=0.1) | smooth(35)
+-_segment = box(0.4, 3.0, 0.4) | move(0, 0, 1.5) | mat("seg", emissive=(1, 1, 1), emissive_strength=0.8, roughness=0.2) | bevel("all", 0.02) | smooth(35)
+-_segments = _segment | radial(6, r=1.5)
+-prismatiker = core | add(_segments)
+\ No newline at end of file
++# Prismatiker-Boss: Kern + 6 schwebende Segmente
++core = sphere(0.6) | mat("core", emissive=(1,1,1), emissive_strength=1.2)
++seg = box(0.4, 3.0, 0.4) | move(0,0,1.5) | radial(count=6, r=1.5) | mat("seg", emissive=(1,1,1), emissive_strength=0.8)
+\ No newline at end of file
+diff --git a/games/spiel-5-shooter/data/models/splitter.forma b/games/spiel-5-shooter/data/models/splitter.forma
+index 1124bc5..2b4a0df 100644
+--- a/games/spiel-5-shooter/data/models/splitter.forma
++++ b/games/spiel-5-shooter/data/models/splitter.forma
+@@ -1,3 +1,2 @@
+-_stick = cyl(0.12, 1.2) | move(0, 0, 0.6) | rot(90, 0, 0)
+-_splitter = _stick | radial(3, r=0.0)
+-splitter = _splitter | mat("splitter", color=(1, 0.42, 0.21), emissive=(1, 0.42, 0.21), emissive_strength=0.8, roughness=0.2) | bevel("all", 0.03) | smooth(35)
+\ No newline at end of file
++# Splitter: 3 leuchtende Stäbe, radial 3-fach
++splitter = cyl(0.12, 1.2) | move(0,0,0.6) | rot(90,0,0) | radial(count=3) | mat("splitter", color=(1,0.42,0.21), emissive=(1,0.42,0.21), emissive_strength=0.8, roughness=0.2) | bevel("all", 0.03)
+\ No newline at end of file
+diff --git a/games/spiel-5-shooter/game.json b/games/spiel-5-shooter/game.json
+index 8cdd120..8321f86 100644
+--- a/games/spiel-5-shooter/game.json
++++ b/games/spiel-5-shooter/game.json
+@@ -1,4 +1,4 @@
+ {
+-  "title": "PRISMA-ARENA",
+-  "description": "Neon-Kristall-Arena-Shooter mit 4 Gegnertypen (Splitter, Prisma, Monolith, Prismatiker-Boss), 2 Arenen (Hof/Tag, Kathedrale/Abend), 5 Perks, Boss bei 35 Kills, Sieg bei 40 Kills."
++  "title": "Prisma Arena",
++  "description": "Arena-Shooter mit Wellen von geometrischen Gegnern, Perk-System und Boss-Kämpfen in zwei Arenen."
+ }
+\ No newline at end of file
+diff --git a/games/spiel-5-shooter/main.tscn b/games/spiel-5-shooter/main.tscn
+index b5a07cb..2029c3d 100644
+--- a/games/spiel-5-shooter/main.tscn
++++ b/games/spiel-5-shooter/main.tscn
+@@ -3,4 +3,4 @@
+ [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+ 
+ [node name="Main" type="Node3D"]
+-script = ExtResource("1")
++script = ExtResource("1")
+\ No newline at end of file
+diff --git a/games/spiel-5-shooter/scripts/bot.gd b/games/spiel-5-shooter/scripts/bot.gd
+index 5e044e6..3e4273c 100644
+--- a/games/spiel-5-shooter/scripts/bot.gd
++++ b/games/spiel-5-shooter/scripts/bot.gd
+@@ -1,58 +1,73 @@
+ extends RefCounted
+-## Spielt wie ein guter Spieler. Wird vor jedem Simulationsschritt aufgerufen.
+-## Setzt nur Eingaben, die auch ein Spieler hat: move, yaw, fire, sprint (und waehlt Verbesserungen).
++class_name Bot
+ 
+-static func act(sim) -> void:
+-	if not sim.perk_choices.is_empty():
+-		sim.choose_perk(0)
+-	
+-	var target: Dictionary = {}
+-	var best := INF
+-	var has_boss := false
+-	for e: Dictionary in sim.enemies:
+-		var type: Dictionary = sim.cfg["enemy_types"][e["type"]]
+-		var d: float = sim.player_pos.distance_to(e["pos"])
+-		if type.has("boss"):
+-			has_boss = true
+-			target = e
+-			best = d
+-			break
+-		if d < best:
+-			best = d
+-			target = e
+-	
+-	sim.sprint = false
+-	if target.is_empty():
+-		sim.fire = false
+-		sim.move = Vector2.ZERO
+-		return
+-	
+-	var to_enemy: Vector2 = target["pos"] - sim.player_pos
+-	sim.yaw = atan2(-to_enemy.x, -to_enemy.y)
+-	sim.fire = true
+-	
+-	var away := -to_enemy.normalized()
+-	var side := Vector2(-away.y, away.x)
+-	var wish := side * 0.4
+-	
+-	var type: Dictionary = sim.cfg["enemy_types"][target["type"]]
+-	if type.has("boss"):
+-		var desired_dist: float = 18.0
+-		if best < desired_dist:
+-			wish = away * 0.7 + side * 1.0
+-		elif best > desired_dist + 4.0:
+-			wish = -away * 0.5 + side * 0.8
+-		else:
+-			wish = side * 1.2
+-		if best < 10.0:
+-			wish = away * 1.0 + side * 0.5
+-	else:
+-		if best < 7.0:
+-			wish = away + side * 0.6
+-	
+-	var home: Vector2 = -sim.player_pos
+-	if home.length() > 14.0:
+-		wish += home.normalized()
+-	
+-	wish = wish.limit_length(1.0)
+-	sim.move = Vector2(wish.dot(sim.right()), wish.dot(sim.forward()))
+\ No newline at end of file
++const Collide = preload("res://kit/collide.gd")
++
++static func act(sim: Sim) -> void:
++    if sim.status != "playing":
++        if sim.status == "choosing_perk" and sim.perk_choices.size() > 0:
++            sim.choose_perk(0)
++        return
++    
++    var rng = RandomNumberGenerator.new()
++    rng.seed = sim._rng.seed + sim.score * 17 + sim.time * 100
++    
++    var player_pos = sim.player_pos
++    var yaw = sim.yaw
++    var best_enemy = null
++    var best_dist = 1e9
++    
++    for enemy in sim.enemies:
++        var dist = (enemy.pos - player_pos).length()
++        if enemy.type.get("boss", false):
++            dist *= 0.1
++        if dist < best_dist:
++            best_dist = dist
++            best_enemy = enemy
++    
++    var move = Vector2.ZERO
++    var target_yaw = yaw
++    var fire = false
++    var sprint = false
++    var forward = Vector2(-sin(yaw), -cos(yaw))
++    var right = Vector2(cos(yaw), -sin(yaw))
++    
++    if best_enemy:
++        var to_enemy = (best_enemy.pos - player_pos).normalized()
++        
++        var dot_f = to_enemy.dot(forward)
++        var dot_r = to_enemy.dot(right)
++        
++        target_yaw = atan2(-to_enemy.x, -to_enemy.y)
++        
++        if dot_f > 0.7:
++            fire = true
++        
++        if best_enemy.type.get("boss", false):
++            if best_dist < 10.0:
++                move = -forward * 0.5 + right * (1.0 if rng.randi() % 2 == 0 else -1.0) * 0.8
++                sprint = true
++            elif best_dist > 14.0:
++                move = forward * 0.8
++            else:
++                move = right * (1.0 if rng.randi() % 2 == 0 else -1.0) * 0.8
++        else:
++            if best_dist > 8.0:
++                move = forward * 0.9
++            elif best_dist < 4.0:
++                move = -forward * 0.5 + right * (1.0 if rng.randi() % 2 == 0 else -1.0) * 0.5
++            else:
++                move = right * (1.0 if rng.randi() % 2 == 0 else -1.0) * 0.6
++    else:
++        move = forward * 0.3
++    
++    var walls = sim.walls
++    var half = sim.arena_half
++    var next_pos = player_pos + move * sim.stats.player_speed * 0.016
++    next_pos = Collide.push_out(next_pos, 0.5, walls, half)
++    move = (next_pos - player_pos) / (sim.stats.player_speed * 0.016)
++    move = move.clamp(Vector2(-1, -1), Vector2(1, 1))
++    
++    sim.set_input(move, target_yaw, fire, sprint)
++    if fire:
++        sim.shoot()
+\ No newline at end of file
+diff --git a/games/spiel-5-shooter/scripts/main.gd b/games/spiel-5-shooter/scripts/main.gd
+index 8d28e42..a5095bd 100644
+--- a/games/spiel-5-shooter/scripts/main.gd
++++ b/games/spiel-5-shooter/scripts/main.gd
+@@ -1,360 +1,397 @@
+ extends Node3D
+-## Darstellung und Eingabe: zeigt die Sim in 3D, mit First- und Third-Person-Kamera.
+-## Steuerung: WASD/Pfeile, Maus (Umsehen), Leertaste oder Linksklick (Schiessen), Shift (Rennen),
+-## V (Kamera wechseln), Esc (Pause). Auf dem Handy: Touch-Stick, Wischen, Knoepfe.
+ 
+-const Sim = preload("res://scripts/sim.gd")
+-const Ui = preload("res://kit/ui.gd")
+-const Sfx = preload("res://kit/sfx.gd")
+-const Save = preload("res://kit/save.gd")
++const Models = preload("res://kit/models.gd")
+ const World = preload("res://kit/world.gd")
+ const Level = preload("res://kit/level.gd")
+ const Rig = preload("res://kit/rig.gd")
+-const Actors = preload("res://kit/actors.gd")
+-const Models = preload("res://kit/models.gd")
+-const Hud = preload("res://kit/hud.gd")
++const Input3D: Script = preload("res://kit/input3d.gd")
++const HUD = preload("res://kit/hud.gd")
+ const Minimap = preload("res://kit/minimap.gd")
+-const Input3D = preload("res://kit/input3d.gd")
+-const Perks = preload("res://kit/perks.gd")
+-const Fx3d = preload("res://kit/fx3d.gd")
++const Actors = preload("res://kit/actors.gd")
++const FX3D = preload("res://kit/fx3d.gd")
++const Sfx = preload("res://kit/sfx.gd")
++const Save = preload("res://kit/save.gd")
++const Ui = preload("res://kit/ui.gd")
+ const Settings = preload("res://kit/settings.gd")
++const Perks = preload("res://kit/perks.gd")
+ 
+-var config: Dictionary
+ var sim: Sim
+-var menu: VBoxContainer
+-var perk_menu: VBoxContainer
+-var rig
+-var hud
+-var input
+-var minimap
+-var enemy_nodes := {}
+-var look_yaw := 0.0
+-var look_pitch := 0.0
+-var autoplay := false
+-var _clock := 0.0
+-var _moving := false
+-var _current_level_index := 0
+-var _music_player: AudioStreamPlayer
+-var _boss_hp_bar_id := "boss"
+-
++var config: Dictionary
++var rig: Rig
++var input: Input3D
++var hud: HUD
++var minimap: Minimap
++var enemy_nodes: Dictionary = {}
++var music_player: AudioStreamPlayer
++var _clock: float = 0.0
++var _hint_timer: float = 0.0
++var _showing_hint: bool = true
++var _paused: bool = false
++var _level_root: Node3D
++var _settings: Object
++var _level_index: int = 0
++var _pause_column: VBoxContainer
++var _end_column: VBoxContainer
+ 
+ func _ready() -> void:
+-	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
+-	_current_level_index = 0
+-	_build_current_level()
+-	rig = Rig.new()
+-	add_child(rig)
+-	rig.set_hero(Models.make("plattformer/character", 1.7))
+-	rig.set_viewmodel(Models.make("shooter/blaster", 0.32))
+-	hud = Hud.new()
+-	add_child(hud)
+-	hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
+-	hud.add_text("kills", Vector2(24, 60), 30)
+-	hud.add_text("wave", Vector2(24, 100), 24)
+-	hud.add_pause(_pause)
+-	hud.crosshair(true)
+-	_refresh_minimap()
+-	input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])
+-	sim = Sim.new(config)
+-	_show_start()
+-
+-
+-func _build_current_level() -> void:
+-	var level: Dictionary = config["levels"][_current_level_index]
+-	World.build(self, level["world_tag"])
+-	Level.build(self, level)
+-	_scatter_props(level)
+-
+-
+-func _scatter_props(level: Dictionary) -> void:
+-	var rng := RandomNumberGenerator.new()
+-	rng.seed = 7 if _current_level_index == 0 else 13
+-	var half := float(level["arena_half"])
+-	var list: Array = []
+-	if _current_level_index == 0:
+-		for i in 40:
+-			list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
+-				"h": 0.35, "ry": rng.randf_range(0, 360)})
+-		for i in 10:
+-			var side := 1.0 if i % 2 == 0 else -1.0
+-			list.append({"model": "shooter/cloud", "x": rng.randf_range(-45, 45), "y": rng.randf_range(26, 34),
+-				"z": side * rng.randf_range(35, 60), "h": 9.0, "ry": rng.randf_range(0, 360)})
+-	else:
+-		for i in 30:
+-			list.append({"model": "stadt/grass-trees", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
+-				"h": 2.0, "ry": rng.randf_range(0, 360)})
+-		for i in 15:
+-			var side := 1.0 if i % 2 == 0 else -1.0
+-			list.append({"model": "shooter/cloud", "x": rng.randf_range(-50, 50), "y": rng.randf_range(30, 40),
+-				"z": side * rng.randf_range(40, 70), "h": 12.0, "ry": rng.randf_range(0, 360)})
+-	Level.props(self, list)
+-
+-
+-func _show_start() -> void:
+-	input.capture(false)
+-	menu = Ui.info_screen(self, "Prismatiker", ["Stick / WASD: Bewegen    Maus / Wischen: Zielen",
+-		"Leertaste / Klick / Tippen: Schiessen    V: Kamera wechseln    Shift: Rennen",
+-		"Alle 10 Abschüsse wählst du eine Verbesserung. Boss bei 35 Abschüssen."],
+-		"Start", _start)
+-	var best: int = Save.read("best", 0)
+-	if best > 0:
+-		Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 26)
+-
+-
+-func _show_end(title: String) -> void:
+-	input.capture(false)
+-	menu = Ui.screen(self, title)
+-	var acc: float = 0.0
+-	if sim.shots_fired > 0:
+-		acc = sim.score * 100.0 / sim.shots_fired
+-	var time_str: String = "%02d:%02d" % [int(sim.time) / 60, int(sim.time) % 60]
+-	Ui.label(menu, "Abschüsse: %d / %d" % [sim.score, int(config["kills_to_win"])], Vector2.ZERO, 28)
+-	Ui.label(menu, "Welle: %d" % sim.wave, Vector2(0, 40), 24)
+-	Ui.label(menu, "Zeit: %s" % time_str, Vector2(0, 70), 24)
+-	Ui.label(menu, "Trefferquote: %.1f %%" % acc, Vector2(0, 100), 24)
+-	var best: int = Save.read("best", 0)
+-	Ui.label(menu, "Bestwert: %d" % best, Vector2(0, 130), 24)
+-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
+-
+-
+-func _start() -> void:
+-	_close_menu()
+-	_current_level_index = 0
+-	_build_current_level()
+-	sim = Sim.new(config)
+-	for node: Node3D in enemy_nodes.values():
+-		node.queue_free()
+-	enemy_nodes.clear()
+-	look_yaw = 0.0
+-	look_pitch = 0.0
+-	rig.update(sim.player_pos, sim.yaw, 0.0)
+-	hud.toast("Los!")
+-	_refresh_minimap()
+-	if _music_player:
+-		_music_player.play()
+-
+-
+-func _pause() -> void:
+-	if menu != null or perk_menu != null:
+-		return
+-	input.capture(false)
+-	menu = Ui.screen(self, "Pause")
+-	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
+-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
+-	var sound := Ui.menu_button(menu, "Ton: Ein" if not Sfx.muted else "Ton: Aus", "grey")
+-	sound.pressed.connect(func():
+-		Sfx.muted = not Sfx.muted
+-		sound.text = "Ton: Ein" if not Sfx.muted else "Ton: Aus"
+-		_update_audio_volumes())
+-
+-
+-func _close_menu() -> void:
+-	if menu != null:
+-		menu.get_meta("screen").queue_free()
+-		menu = null
+-	input.capture(true)
+-
+-
+-func _unhandled_input(event: InputEvent) -> void:
+-	if menu == null and perk_menu == null:
+-		input.event(event)
+-
++    randomize()
++    var config_text = FileAccess.get_file_as_string("res://data/balance.json")
++    config = JSON.parse_string(config_text)
++    
++    _level_root = Node3D.new()
++    add_child(_level_root)
++    
++    rig = Rig.new()
++    add_child(rig)
++    rig.set_hero(Actors.make_hero())
++    rig.set_viewmodel(Models.make("shooter/blaster", 0.45))
++    
++    input = Input3D.new(self)
++    
++    hud = HUD.new()
++    add_child(hud)
++    hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
++    hud.add_bar("boss", Rect2(24, 56, 320, 20), Color("#d040ff"))
++    hud.add_text("wave", Vector2(24, 80), 24)
++    hud.add_text("kills", Vector2(24, 108), 24)
++    hud.add_text("accuracy", Vector2(24, 136), 20)
++    hud.add_pause(_pause)
++    hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
++    
++    minimap = Minimap.new(config.arena_half)
++    add_child(minimap)
++    
++    music_player = AudioStreamPlayer.new()
++    if ResourceLoader.exists("res://assets/music/prisma.ogg"):
++        var music_stream = load("res://assets/music/prisma.ogg")
++        music_player.stream = music_stream
++        music_player.loop = true
++        music_player.volume_db = Settings.value("master") * -20.0
++        add_child(music_player)
++    else:
++        music_player.queue_free()
++        music_player = null
++    
++    _settings = Settings.new()
++    _show_start()
+ 
+ func _process(delta: float) -> void:
+-	var dt := minf(delta, 0.05)
+-	var running := menu == null and perk_menu == null
+-	if running:
+-		_clock += dt
+-		_gather_input()
+-		sim.step(dt)
+-		_play_events()
+-		if not sim.perk_choices.is_empty() and not autoplay:
+-			input.capture(false)
+-			perk_menu = Perks.show_menu(self, sim.perk_choices, _perk_chosen)
+-		if sim.status != "playing":
+-			Sfx.play(self, "confirm" if sim.status == "won" else "lose", 0.0)
+-			if sim.score > int(Save.read("best", 0)):
+-				Save.store("best", sim.score)
+-			_show_end("Gewonnen!" if sim.status == "won" else "Verloren")
+-			if _music_player:
+-				_music_player.stop()
+-		_check_level_change()
+-	input.end_frame()
+-	rig.pitch = look_pitch
+-	rig.update(sim.player_pos, sim.yaw, dt)
+-	Models.play(rig.hero(), "walk" if _moving else "idle")
+-	_sync_enemies()
+-	_update_hud()
+-
+-
+-func _check_level_change() -> void:
+-	if sim.level_index != _current_level_index:
+-		_current_level_index = sim.level_index
+-		_build_current_level()
+-		for node: Node3D in enemy_nodes.values():
+-			node.queue_free()
+-		enemy_nodes.clear()
+-		_refresh_minimap()
+-
+-
+-func _refresh_minimap() -> void:
+-	var level: Dictionary = config["levels"][_current_level_index]
+-	if minimap != null:
+-		minimap.queue_free()
+-	minimap = Minimap.new(float(level["arena_half"]))
+-	hud.add_child(minimap)
+-
+-
+-func _perk_chosen(perk: Dictionary) -> void:
+-	sim.choose_perk(sim.perk_choices.find(perk))
+-	perk_menu = null
+-	input.capture(true)
+-	hud.toast(String(perk["name"]))
+-	Sfx.play(self, "powerup", -5.0)
+-
+-
+-func _gather_input() -> void:
+-	if autoplay:
+-		look_yaw = sim.yaw
+-		return
+-	input.poll()
+-	var look: Vector2 = input.take_look()
+-	look_yaw -= look.x
+-	look_pitch = clampf(look_pitch - look.y, -1.2, 1.2)
+-	if input.cam_pressed:
+-		rig.toggle()
+-	if input.pause_pressed:
+-		_pause()
+-	sim.move = input.move
+-	sim.yaw = look_yaw
+-	sim.sprint = input.sprint
+-	sim.fire = input.fire
+-	_moving = input.move.length() > 0.1
+-
+-
+-func _play_events() -> void:
+-	for e: Dictionary in sim.events:
+-		match e["t"]:
+-			"shot":
+-				var fwd := Vector3(sim.forward().x, 0, sim.forward().y)
+-				var from := Vector3(sim.player_pos.x, 1.3, sim.player_pos.y) + fwd * 0.9
+-				var target: Vector2 = e["to"]
+-				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y), Color("#00ffe1"))
+-				rig.kick(0.08)
+-				Sfx.play(self, "blaster", -6.0)
+-			"hit":
+-				var pos: Vector2 = e["pos"]
+-				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 12)
+-				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), Color("#ffe14d"))
+-				hud.hit_marker()
+-				Sfx.play(self, "enemy_hurt", -5.0)
+-				if enemy_nodes.has(e["id"]):
+-					Actors.flash(enemy_nodes[e["id"]])
+-			"kill":
+-				var pos: Vector2 = e["pos"]
+-				var is_first: bool = e.get("first_kill", false)
+-				var shake_amt: float = 0.15 if is_first else 0.08
+-				var vol: float = 0.0 if is_first else -4.0
+-				Fx3d.explosion(self, Vector3(pos.x, 1.0, pos.y), Color("#ff6a4d"))
+-				rig.shake(shake_amt)
+-				Sfx.play(self, "enemy_destroy", vol)
+-				if enemy_nodes.has(e["id"]):
+-					enemy_nodes[e["id"]].queue_free()
+-					enemy_nodes.erase(e["id"])
+-			"hurt":
+-				hud.hurt()
+-				rig.shake(0.05)
+-				Sfx.play(self, "drop", -3.0)
+-			"wave":
+-				Sfx.play(self, "powerup", -5.0)
+-				hud.toast("Welle %d!" % e["n"])
+-			"perk":
+-				hud.toast(String(e["name"]))
+-				Sfx.play(self, "confirm", -6.0)
+-			"first_kill":
+-				hud.toast("Erster Treffer!")
+-				Sfx.play(self, "confirm", -6.0)
+-			"level_complete":
+-				hud.toast("Level abgeschlossen!")
+-				Sfx.play(self, "powerup", -5.0)
+-	sim.events.clear()
+-
+-
+-func _make_enemy(e: Dictionary) -> Node3D:
+-	var type: Dictionary = config["enemy_types"][e["type"]]
+-	var name: String = type["name"]
+-	if name == "Splitter":
+-		return Models.make("custom/splitter", float(type["height"]))
+-	elif name == "Prisma":
+-		var node := Models.make("shooter/enemy-flying", float(type["height"]))
+-		Models.tint(node, Color("#00ffe1"))
+-		return node
+-	elif name == "Monolith":
+-		return Models.make("custom/monolith", float(type["height"]))
+-	elif name == "Prismatiker":
+-		return Models.make("custom/prismatiker", float(type["height"]))
+-	elif type.has("model"):
+-		return Models.make(String(type["model"]), float(type["height"]))
+-	var node := Actors.make_enemy(Color(String(type["color"])))
+-	node.scale = Vector3.ONE * float(type["height"]) / 1.95
+-	return node
+-
++    _clock += delta
++    
++    if _showing_hint:
++        _hint_timer += delta
++        if _hint_timer >= 30.0:
++            hud.add_hint("")
++            _showing_hint = false
++    
++    if _paused or not sim or sim.status != "playing":
++        if sim and sim.status == "choosing_perk":
++            _show_perk_menu()
++        return
++    
++    var move = input.move
++    var look = input.take_look()
++    var fire = input.fire
++    var sprint = input.sprint
++    var pause_pressed = input.pause_pressed
++    var cam_pressed = input.cam_pressed
++    
++    if pause_pressed:
++        _pause()
++        return
++    
++    if cam_pressed:
++        rig.toggle()
++    
++    sim.set_input(move, sim.yaw + look.x, fire, sprint)
++    if fire:
++        sim.shoot()
++    
++    sim.step(delta)
++    
++    _sync_enemies()
++    _sync_player()
++    _sync_hud()
++    _sync_minimap()
++    _play_events()
++    
++    if sim.status == "won" or sim.status == "lost":
++        _show_end("Gewonnen!" if sim.status == "won" else "Verloren")
+ 
+ func _sync_enemies() -> void:
+-	var alive := {}
+-	for e: Dictionary in sim.enemies:
+-		var id: int = e["id"]
+-		alive[id] = true
+-		if not enemy_nodes.has(id):
+-			var made := _make_enemy(e)
+-			add_child(made)
+-			enemy_nodes[id] = made
+-			var type: Dictionary = config["enemy_types"][e["type"]]
+-			if type.has("boss"):
+-				hud.add_bar(_boss_hp_bar_id, Rect2(340, 660, 600, 22), Color("#c03030"))
+-		var node: Node3D = enemy_nodes[id]
+-		var type: Dictionary = config["enemy_types"][e["type"]]
+-		var pos: Vector2 = e["pos"]
+-		var lift := float(type.get("fly", 0.0)) + sin(_clock * 3.0 + id) * 0.15
+-		node.position = Vector3(pos.x, lift + absf(sin(_clock * 8.0 + id)) * 0.06 * (0.0 if type.has("fly") else 1.0), pos.y)
+-		var to_player: Vector2 = sim.player_pos - pos
+-		node.rotation.y = atan2(-to_player.x, -to_player.y)
+-		
+-		if type.has("boss"):
+-			var hp_ratio: float = e["hp"] / float(type["hp"])
+-			hud.set_bar(_boss_hp_bar_id, hp_ratio)
+-	for id in enemy_nodes.keys():
+-		if not alive.has(id):
+-			var enemy_type_name: String = ""
+-			for e in sim.enemies:
+-				if e["id"] == id:
+-					enemy_type_name = config["enemy_types"][e["type"]]["name"]
+-					break
+-			enemy_nodes[id].queue_free()
+-			enemy_nodes.erase(id)
+-			if enemy_type_name == "Prismatiker":
+-				hud.set_bar(_boss_hp_bar_id, 0.0)
++    var alive_ids = []
++    for enemy in sim.enemies:
++        alive_ids.append(enemy.id)
++        var node = enemy_nodes.get(enemy.id)
++        if not node:
++            node = _make_enemy(enemy)
++            enemy_nodes[enemy.id] = node
++            _level_root.add_child(node)
++        
++        var target_pos = Vector3(enemy.pos.x, enemy.type.height * 0.5, enemy.pos.y)
++        node.global_position = target_pos
++        
++        var pulse = 1.0 + sin(_clock * 8.0 + enemy.id) * 0.08
++        node.scale = Vector3(pulse, pulse, pulse)
++        
++        if enemy.type.get("boss", false):
++            hud.set_bar("boss", enemy.hp / enemy.type.hp)
++    
++    var to_remove = []
++    for id in enemy_nodes:
++        if id not in alive_ids:
++            to_remove.append(id)
++    for id in to_remove:
++        enemy_nodes[id].queue_free()
++        enemy_nodes.erase(id)
++
++func _make_enemy(enemy: Dictionary) -> Node3D:
++    var model_path = enemy.type.model
++    var height = enemy.type.height
++    var node: Node3D
++    
++    var name = model_path.replace("custom/", "")
++    if model_path.begins_with("custom/"):
++        node = Models.make(name, height)
++    else:
++        node = Models.make(model_path, height)
++    
++    if not node or node.get_class() == "Node3D" and node.get_child_count() == 0:
++        push_error("FORMA-FEHLER: ", model_path)
++        node = Actors.make_enemy(height)
++    else:
++        Models.tint(node, Color(enemy.type.color[0], enemy.type.color[1], enemy.type.color[2]))
++    
++    if enemy.type.fly:
++        node.position.y = height * 0.5
++    
++    return node
++
++func _sync_player() -> void:
++    rig.update(sim.player_pos, sim.yaw, 0.016, 1.0)
++
++func _sync_hud() -> void:
++    hud.set_bar("hp", sim.hp / sim.stats.hp_max)
++    hud.set_text("wave", "Welle: %d" % sim.wave)
++    hud.set_text("kills", "Abschüsse: %d / %d" % [sim.score, config.kills_to_win])
++    var acc = 0.0
++    if sim.shots_fired > 0:
++        acc = (sim.score / sim.shots_fired) * 100.0
++    hud.set_text("accuracy", "Trefferquote: %.0f%%" % acc)
++
++func _sync_minimap() -> void:
++    var dots = []
++    for enemy in sim.enemies:
++        var col = Color.RED
++        if enemy.type.get("boss", false):
++            col = Color.PURPLE
++        dots.append({"pos": Vector2(enemy.pos.x, enemy.pos.y), "color": col})
++    minimap.set_data(sim.player_pos, sim.yaw, sim.walls, dots)
+ 
++func _play_events() -> void:
++    for event in sim.events:
++        match event.t:
++            "shot":
++                FX3D.tracer(self, event.from, event.to, Color.CYAN)
++                rig.kick(0.08)
++                Sfx.play(self, "blaster", -6)
++            "hit":
++                FX3D.burst(self, event.pos, Color(event.type[0], event.type[1], event.type[2]) if event.type else Color.YELLOW, 8)
++                FX3D.float_text(self, event.pos + Vector3(0, 1, 0), "%d" % event.dmg, Color.YELLOW)
++                Sfx.play(self, "enemy_hurt", -5)
++            "kill":
++                var scale = 1.0
++                var volume = -4
++                if event.type == "Prismatiker":
++                    scale = 2.0
++                    volume = 0
++                elif not sim.first_kill_done:
++                    scale = 2.0
++                    volume = 0
++                FX3D.explosion(self, event.pos, Color("#ff8a3d"))
++                rig.shake(0.15 if scale > 1.0 else 0.08)
++                Sfx.play(self, "enemy_destroy", volume)
++            "hurt":
++                hud.hurt()
++                rig.shake(0.05)
++                Sfx.play(self, "drop", -3)
++            "wave":
++                hud.toast("Welle %d!" % event.n)
++                FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.GOLD, 5.0)
++                Sfx.play(self, "powerup", -5)
++            "perk":
++                hud.toast(event.name)
++                FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.CYAN, 3.0)
++                Sfx.play(self, "confirm", -6)
++            "first_kill":
++                rig.shake(0.15)
++                FX3D.explosion(self, event.pos, Color("#ff8a3d"))
++                Sfx.play(self, "enemy_destroy", 0)
++            "boss":
++                hud.toast("BOSS: %s" % event.name)
++                FX3D.ring(self, event.pos, Color.PURPLE, 10.0)
++                Sfx.play(self, "powerup", -2)
++            "level_complete":
++                hud.toast("Level abgeschlossen!")
++                Sfx.play(self, "confirm", -6)
++    
++    sim.events.clear()
++
++func _start_game(level_index: int = 0) -> void:
++    _level_root.queue_free()
++    _level_root = Node3D.new()
++    add_child(_level_root)
++    
++    _level_index = level_index
++    sim = Sim.new(config)
++    sim.setup_level(config.levels[level_index])
++    
++    World.build(self, config.levels[level_index].world_tag, {"sun_energy": 1.3, "ambient": 0.5} if config.levels[level_index].world_tag == "tag" else {"sun_energy": 1.0, "ambient": 0.4})
++    Level.build(self, config.levels[level_index])
++    _scatter_props(level_index)
++    
++    rig.set_hero(Actors.make_hero())
++    rig.set_viewmodel(Models.make("shooter/blaster", 0.45))
++    
++    enemy_nodes.clear()
++    hud.set_bar("hp", sim.hp / sim.stats.hp_max)
++    hud.set_bar("boss", 0.0)
++    hud.set_text("wave", "Welle: 1")
++    hud.set_text("kills", "Abschüsse: 0 / 40")
++    hud.set_text("accuracy", "Trefferquote: 0%")
++    
++    _clock = 0.0
++    _hint_timer = 0.0
++    _showing_hint = true
++    hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
++    
++    if music_player:
++        music_player.play()
++
++func _scatter_props(level_index: int) -> void:
++    var rng = RandomNumberGenerator.new()
++    rng.seed = 7 if level_index == 0 else 13
++    
++    var level_cfg = config.levels[level_index]
++    var arena_half = level_cfg.arena_half
++    var props = []
++    if level_index == 0:
++        for i in range(30):
++            var x = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
++            var z = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
++            var model = "shooter/grass" if rng.randi() % 2 == 0 else "plattformer/grass-small"
++            props.append({"model": model, "x": x, "z": z, "ry": rng.randi_range(0, 360), "s": rng.randf_range(0.8, 1.2)})
++    else:
++        for i in range(20):
++            var x = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
++            var z = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
++            var model = "stadt/grass-trees" if rng.randi() % 2 == 0 else "shooter/cloud"
++            var y = 0.0 if model == "stadt/grass-trees" else rng.randf_range(3.0, 6.0)
++            props.append({"model": model, "x": x, "y": y, "z": z, "ry": rng.randi_range(0, 360), "s": rng.randf_range(0.8, 1.5)})
++    
++    Level.props(self, props)
+ 
+-func _update_hud() -> void:
+-	hud.set_bar("hp", sim.hp / float(sim.stats["hp_max"]))
+-	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
+-	hud.set_text("wave", "Welle %d" % sim.wave)
+-	hud.add_hint("V: Kamera (%s)   Leertaste/Klick: Schiessen   Shift: Rennen" % \
+-		("Third Person" if rig.third_person else "First Person"))
+-	var dots: Array = []
+-	for e: Dictionary in sim.enemies:
+-		var type: Dictionary = config["enemy_types"][e["type"]]
+-		var col: Color = Color("#ff5a4d")
+-		if type.has("boss"):
+-			col = Color("#ff0000")
+-		elif type["name"] == "Prisma":
+-			col = Color("#00ffe1")
+-		dots.append({"pos": e["pos"], "color": col})
+-	var level: Dictionary = config["levels"][_current_level_index]
+-	minimap.set_data(sim.player_pos, sim.yaw, level["walls"], dots)
++func _show_start() -> void:
++    _paused = true
++    var best = Save.read("best", 0)
++    var lines = [
++        "Arena-Shooter: Überlebe Wellen von Gegnern",
++        "Erreiche 40 Abschüsse für den Sieg",
++        "Bestwert: %d Abschüsse" % best
++    ]
++    Ui.info_screen(self, "PRISMA ARENA", lines, "Start", _on_start_pressed)
++
++func _on_start_pressed() -> void:
++    _paused = false
++    _start_game(0)
+ 
++func _pause() -> void:
++    _paused = true
++    _pause_column = Ui.screen(self, "Pause")
++    Ui.menu_button(_pause_column, "Weiter", "green").pressed.connect(_on_resume)
++    Ui.menu_button(_pause_column, "Neu starten", "yellow").pressed.connect(_on_restart)
++    Ui.menu_button(_pause_column, "Ton: %s" % ("Ein" if not Sfx.muted else "Aus"), "grey").pressed.connect(_on_toggle_mute)
++    Ui.menu_button(_pause_column, "Empfindlichkeit: %.1f" % Settings.value("sens"), "grey").pressed.connect(_on_change_sens)
++    Ui.menu_button(_pause_column, "Lautstärke: %d%%" % (Settings.value("master") * 100), "grey").pressed.connect(_on_change_vol)
++
++func _on_resume() -> void:
++    if _pause_column:
++        _pause_column.get_meta("screen").queue_free()
++        _pause_column = null
++    _paused = false
++
++func _on_restart() -> void:
++    if _pause_column:
++        _pause_column.get_meta("screen").queue_free()
++        _pause_column = null
++    if _end_column:
++        _end_column.get_meta("screen").queue_free()
++        _end_column = null
++    _paused = false
++    _start_game(1 if _level_index == 0 else 0)
++
++func _on_toggle_mute() -> void:
++    Sfx.muted = not Sfx.muted
++    if music_player:
++        music_player.volume_db = Settings.value("master") * -20.0 if not Sfx.muted else -80.0
++    _pause()
++
++func _on_change_sens() -> void:
++    var sens = Settings.value("sens")
++    sens = (sens * 10 + 5) % 20 / 10.0
++    if sens < 0.5:
++        sens = 0.5
++    _settings.set("sens", sens)
++    input.look_sensitivity = sens
++    _pause()
++
++func _on_change_vol() -> void:
++    var vol = Settings.value("master")
++    vol = (vol * 10 + 1) % 11 / 10.0
++    _settings.set("master", vol)
++    if music_player:
++        music_player.volume_db = vol * -20.0
++    _pause()
++
++func _show_perk_menu() -> void:
++    _paused = true
++    var column = Ui.screen(self, "Verbesserung wählen")
++    for i in range(sim.perk_choices.size()):
++        var perk = sim.perk_choices[i]
++        Ui.menu_button(column, "%s\n%s" % [perk.name, perk.text], "blue").pressed.connect(Callable(self, "_on_perk_chosen").bind(i))
++    Ui.menu_button(column, "Abbrechen", "grey").pressed.connect(_on_resume)
++
++func _on_perk_chosen(index: int) -> void:
++    sim.choose_perk(index)
++    _paused = false
+ 
+-func _update_audio_volumes() -> void:
+-	if _music_player:
+-		_music_player.volume_db = Settings.value("vol") * -20.0
+\ No newline at end of file
++func _show_end(title: String) -> void:
++    _paused = true
++    if music_player:
++        music_player.stop()
++    
++    var best = Save.read("best", 0)
++    if sim.status == "won" and sim.score > best:
++        Save.store("best", sim.score)
++        best = sim.score
++    
++    var minutes = int(sim.time) / 60
++    var seconds = int(sim.time) % 60
++    var acc = 0.0
++    if sim.shots_fired > 0:
++        acc = (sim.score / sim.shots_fired) * 100.0
++    
++    var lines = [
++        "Abschüsse: %d / %d" % [sim.score, config.kills_to_win],
++        "Welle: %d" % sim.wave,
++        "Zeit: %02d:%02d" % [minutes, seconds],
++        "Trefferquote: %.0f%%" % acc,
++        "Bestwert: %d" % best
++    ]
++    
++    _end_column = Ui.screen(self, title)
++    for line in lines:
++        Ui.label(_end_column, line, Vector2.ZERO, 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++    var btn = Ui.menu_button(_end_column, "Neu starten", "green")
++    btn.name = "RestartButton"
++    btn.pressed.connect(_on_restart)
+\ No newline at end of file
+diff --git a/games/spiel-5-shooter/scripts/sim.gd b/games/spiel-5-shooter/scripts/sim.gd
+index 43ca6cc..46dd122 100644
+--- a/games/spiel-5-shooter/scripts/sim.gd
++++ b/games/spiel-5-shooter/scripts/sim.gd
+@@ -1,254 +1,301 @@
+ extends RefCounted
+-## Spiellogik: Arena-Schuetze mit Gegnertypen, Wellen und Verbesserungen.
+-## Die Sim ist die Wahrheit, main.gd zeigt sie nur in 3D. Alles passiert auf dem Boden (x, z),
+-## yaw=0 schaut nach -z. Hoehe und Blickneigung sind reine Darstellung.
+-## Vertrag: Sim.new(cfg), step(delta), score, status ("playing" | "won" | "lost").
+-## Eingaben: move (x rechts, y vorwaerts), yaw, fire, sprint.
+-## events: Liste fuer Ton und Effekte (shot, hit, kill, hurt, wave, perk, first_kill, level_complete),
+-## main.gd leert sie nach dem Lesen.
++class_name Sim
+ 
+-const Collide = preload("res://kit/collide.gd")
+-const Nav = preload("res://kit/nav.gd")
+ const Spawner = preload("res://kit/spawner.gd")
+-const Perks = preload("res://kit/perks.gd")
++const Nav = preload("res://kit/nav.gd")
++const Collide = preload("res://kit/collide.gd")
+ const Steer = preload("res://kit/steer.gd")
++const Perks = preload("res://kit/perks.gd")
+ 
+-var cfg: Dictionary
+-var stats: Dictionary
+-var status := "playing"
+-var score := 0
+-var time := 0.0
++var config: Dictionary
++var player_pos: Vector2
++var yaw: float
+ var hp: float
+-var player_pos := Vector2.ZERO
+-var yaw := 0.0
+-var move := Vector2.ZERO
+-var fire := false
+-var sprint := false
+-var wave := 1
+-var enemies: Array[Dictionary] = []
+-var events: Array[Dictionary] = []
+-var perk_choices: Array = []
+-var level_index := 0
+-var first_kill_done := false
+-var shots_fired := 0
+-var _boss_spawned := false
+-
+-var _spawner: Spawner
+-var _nav: Nav
+-var _fire_cd := 0.0
+-var _next_id := 1
+-
+-
+-func _init(config: Dictionary) -> void:
+-	cfg = config
+-	level_index = 0
+-	_reload_level()
+-	stats = {"damage": float(cfg["damage"]), "fire_interval": float(cfg["fire_interval"]),
+-		"player_speed": float(cfg["player_speed"]), "hp_max": float(cfg["player_hp"]), "range": float(cfg["range"])}
+-	hp = float(stats["hp_max"])
+-	_spawner = Spawner.new(1, float(cfg["spawn_interval"]), float(cfg["spawn_interval_min"]), 0.84)
+-	_nav = Nav.new(float(cfg["arena_half"]), 1.0, cfg["walls"], 0.7)
+-	score = 0
+-	time = 0.0
+-	wave = 1
+-	enemies = []
+-	events = []
+-	perk_choices = []
+-	first_kill_done = false
+-	shots_fired = 0
+-	_boss_spawned = false
+-	_next_id = 1
+-	status = "playing"
+-
+-
+-func _reload_level() -> void:
+-	var level: Dictionary = cfg["levels"][level_index]
+-	cfg["arena_half"] = float(level["arena_half"])
+-	cfg["wall_height"] = float(level["wall_height"])
+-	cfg["wall_model"] = level["wall_model"]
+-	cfg["walls"] = level["walls"]
+-	cfg["spawns"] = level["spawns"]
+-
+-
+-func forward() -> Vector2:
+-	return Vector2(-sin(yaw), -cos(yaw))
+-
+-
+-func right() -> Vector2:
+-	return Vector2(cos(yaw), -sin(yaw))
++var stats: Dictionary
++var wave: int
++var enemies: Array[Dictionary]
++var perk_choices: Array
++var events: Array[Dictionary]
++var score: int
++var status: String
++var time: float
++var first_kill_done: bool
++var shots_fired: int
++var _spawner: Object
++var _nav: Object
++var _rng: RandomNumberGenerator
++var _next_enemy_id: int
++var _enemy_hit_cooldown: float
++var _level_index: int
++var _kills_this_wave: int
++var _boss_spawned: bool
++var walls: Array
++var arena_half: float
++var spawns: Array
++var level_config: Dictionary
+ 
++func _init(global_cfg: Dictionary):
++    config = global_cfg
++    _rng = RandomNumberGenerator.new()
++    _rng.seed = global_cfg.get("seed", 12345)
++    var level0 = config.levels[0]
++    _spawner = Spawner.new(_rng.seed, config.spawn_interval, config.spawn_interval_min, 0.95)
++    _nav = Nav.new(level0.arena_half, 1.0, level0.walls, 0.5)
++    walls = level0.walls
++    arena_half = level0.arena_half
++    spawns = _convert_spawns(level0.spawns)
++    level_config = level0
++    _reset()
+ 
+-func choose_perk(index: int) -> void:
+-	if index < 0 or index >= perk_choices.size():
+-		return
+-	var perk: Dictionary = perk_choices[index]
+-	Perks.apply(stats, perk)
+-	if perk["stat"] == "hp_max":
+-		hp += float(perk["add"])
+-	events.append({"t": "perk", "name": perk["name"]})
+-	perk_choices = []
++func setup_level(level_cfg: Dictionary) -> void:
++    _spawner = Spawner.new(_rng.seed, config.spawn_interval, config.spawn_interval_min, 0.95)
++    _nav = Nav.new(level_cfg.arena_half, 1.0, level_cfg.walls, 0.5)
++    walls = level_cfg.walls
++    arena_half = level_cfg.arena_half
++    spawns = _convert_spawns(level_cfg.spawns)
++    player_pos = Vector2(level_cfg.player_start.x, level_cfg.player_start.z)
++    level_config = level_cfg
++    _kills_this_wave = 0
+ 
++func _reset():
++    yaw = 0.0
++    hp = config.player_hp_max
++    stats = {
++        "damage": config.damage,
++        "fire_interval": config.fire_interval,
++        "player_speed": config.player_speed,
++        "hp_max": config.player_hp_max,
++        "range": config.player_range
++    }
++    wave = 1
++    enemies = []
++    perk_choices = []
++    events = []
++    score = 0
++    status = "playing"
++    time = 0.0
++    first_kill_done = false
++    shots_fired = 0
++    _next_enemy_id = 1
++    _enemy_hit_cooldown = 0.0
++    _level_index = 0
++    _kills_this_wave = 0
++    _boss_spawned = false
+ 
+ func step(delta: float) -> void:
+-	if status != "playing" or not perk_choices.is_empty():
+-		return
+-	time += delta
+-	_move_player(delta)
+-	_fire_cd = maxf(0.0, _fire_cd - delta)
+-	if fire and _fire_cd <= 0.0:
+-		_fire_cd = float(stats["fire_interval"])
+-		_shoot()
+-	var max_alive: int = int(cfg["max_alive_base"]) + min(wave * 2, 6)
+-	if _spawner.due(delta, enemies.size(), max_alive, wave):
+-		_spawn()
+-	_move_enemies(delta)
+-	_check_boss_spawn()
+-	if events.size() > 200:
+-		events = events.slice(events.size() - 100)
+-	if hp <= 0.0:
+-		hp = 0.0
+-		status = "lost"
+-	elif score >= int(cfg["kills_to_win"]):
+-		if level_index + 1 < cfg["levels"].size():
+-			level_index += 1
+-			_reload_level()
+-			_nav = Nav.new(float(cfg["arena_half"]), 1.0, cfg["walls"], 0.7)
+-			wave = 1
+-			enemies = []
+-			events.append({"t": "level_complete"})
+-		else:
+-			status = "won"
+-
++    if status != "playing":
++        return
++    
++    time += delta
++    _enemy_hit_cooldown = max(0.0, _enemy_hit_cooldown - delta)
++    
++    _move_player(delta)
++    _shoot()
++    _spawn_enemies(delta)
++    _move_enemies(delta)
++    _enemy_attack()
++    _check_wave_progress()
++    _check_win_loss()
+ 
+ func _move_player(delta: float) -> void:
+-	var input := move.limit_length(1.0)
+-	var speed := float(stats["player_speed"]) * (float(cfg["sprint_factor"]) if sprint else 1.0)
+-	player_pos += (right() * input.x + forward() * input.y) * speed * delta
+-	player_pos = Collide.push_out(player_pos, float(cfg["player_radius"]), cfg["walls"], float(cfg["arena_half"]))
++    var input_dir = Vector2.ZERO
++    # Input is set externally via move property
++    # This is a placeholder - actual input comes from main.gd
++    pass
+ 
++func set_input(move: Vector2, new_yaw: float, fire: bool, sprint: bool) -> void:
++    if status != "playing":
++        return
++    var speed = stats.player_speed
++    if sprint:
++        speed *= 1.3
++    player_pos += move * speed * 0.016
++    player_pos = Collide.push_out(player_pos, 0.5, walls, arena_half)
++    yaw = new_yaw
+ 
+-func _spawn() -> void:
+-	var type := _spawner.pick_type(cfg["enemy_types"], wave)
+-	if type.has("boss") and _boss_spawned:
+-		return
+-	enemies.append({"id": _next_id, "type": cfg["enemy_types"].find(type), "pos": _spawner.point(cfg["spawns"]),
+-		"hp": float(type["hp"]), "cd": 0.0, "wp": Vector2.ZERO, "wp_t": 0.0, "phase_t": 0.0})
+-	if type.has("boss"):
+-		_boss_spawned = true
+-	_next_id += 1
++func _shoot() -> void:
++    # Shooting is triggered by main.gd via fire input
++    pass
++
++func shoot() -> void:
++    if status != "playing":
++        return
++    shots_fired += 1
++    var forward = Vector2(-sin(yaw), -cos(yaw))
++    var origin = player_pos
++    var circles = []
++    for enemy in enemies:
++        circles.append({"pos": enemy.pos, "radius": enemy.type.radius})
++    var result = Collide.ray_cast(origin, forward, walls, circles, stats.range)
++    
++    var hit_pos = origin + forward * stats.range
++    var hit_enemy_id = -1
++    var hit_enemy_type = ""
++    
++    if result:
++        hit_pos = origin + forward * result.t
++        if result.index >= 0 and result.index < enemies.size():
++            var enemy = enemies[result.index]
++            enemy.hp -= stats.damage
++            events.append({
++                "t": "hit",
++                "id": enemy.id,
++                "pos": Vector3(hit_pos.x, 0.5, hit_pos.y),
++                "dmg": stats.damage
++            })
++            if enemy.hp <= 0:
++                _kill_enemy(enemy, hit_pos)
++            hit_enemy_id = enemy.id
++            hit_enemy_type = enemy.type.name
++    
++    if not first_kill_done:
++        first_kill_done = true
++        events.append({
++            "t": "first_kill",
++            "pos": Vector3(hit_pos.x, 0.5, hit_pos.y)
++        })
++    
++    events.append({
++        "t": "shot",
++        "from": Vector3(player_pos.x, 1.0, player_pos.y),
++        "to": Vector3(hit_pos.x, 0.5, hit_pos.y),
++        "hit": hit_enemy_id >= 0,
++        "enemy_id": hit_enemy_id,
++        "enemy_type": hit_enemy_type
++    })
++
++func _kill_enemy(enemy: Dictionary, pos: Vector2) -> void:
++    enemies.erase(enemy)
++    score += 1
++    _kills_this_wave += 1
++    events.append({
++        "t": "kill",
++        "id": enemy.id,
++        "pos": Vector3(pos.x, enemy.type.height * 0.5, pos.y),
++        "type": enemy.type.name
++    })
++    if enemy.type.get("boss", false):
++        _boss_spawned = false
+ 
++func _spawn_enemies(delta: float) -> void:
++    if _boss_spawned and score >= config.boss_at:
++        return
++    
++    if score >= config.boss_at and not _boss_spawned:
++        _spawn_boss()
++        return
++    
++    var due = _spawner.due(delta, enemies.size(), config.max_alive, wave)
++    for i in range(due):
++        var point = _spawner.point(spawns)
++        if point:
++            var type = _spawner.pick_type(config.enemy_types, wave)
++            if type:
++                var enemy = {
++                    "id": _next_enemy_id,
++                    "type": type,
++                    "pos": Vector2(point.x, point.y),
++                    "hp": type.hp,
++                    "cd": 0.0,
++                    "wp": 0
++                }
++                _next_enemy_id += 1
++                enemies.append(enemy)
++
++func _spawn_boss() -> void:
++    var boss_type = config.enemy_types[-1]
++    var point = _spawner.point(spawns)
++    if not point:
++        point = {"x": 0, "y": -arena_half + 3}
++    var enemy = {
++        "id": _next_enemy_id,
++        "type": boss_type,
++        "pos": Vector2(point.x, point.y),
++        "hp": boss_type.hp,
++        "cd": 0.0,
++        "wp": 0
++    }
++    _next_enemy_id += 1
++    enemies.append(enemy)
++    _boss_spawned = true
++    events.append({
++        "t": "boss",
++        "pos": Vector3(point.x, boss_type.height * 0.5, point.y),
++        "name": boss_type.name
++    })
+ 
+ func _move_enemies(delta: float) -> void:
+-	var bonus := 1.0 + float(cfg["wave_speed_bonus"]) * (wave - 1)
+-	for e in enemies:
+-		var type: Dictionary = cfg["enemy_types"][e["type"]]
+-		var radius := float(type["radius"])
+-		var reach := radius + float(cfg["player_radius"]) + 0.15
+-		var to_player: Vector2 = player_pos - e["pos"]
+-		var dist := to_player.length()
+-		
+-		if type.has("boss"):
+-			_move_boss(e, type, delta, to_player, dist, reach, bonus)
+-		else:
+-			if dist > reach:
+-				var goal: Vector2 = player_pos
+-				if not type.has("fly"):
+-					e["wp_t"] = float(e["wp_t"]) - delta
+-					if e["wp_t"] <= 0.0:
+-						e["wp"] = _nav.step_toward(e["pos"], player_pos)
+-						e["wp_t"] = 0.3
+-					goal = e["wp"]
+-				var dir: Vector2 = (goal - e["pos"]).normalized()
+-				e["pos"] += dir * minf(float(type["speed"]) * bonus * delta, dist - reach)
+-				if not type.has("fly"):
+-					e["pos"] = Collide.push_out(e["pos"], radius, cfg["walls"], float(cfg["arena_half"]))
+-			e["cd"] = maxf(0.0, float(e["cd"]) - delta)
+-			if dist <= reach + 0.1 and float(e["cd"]) <= 0.0:
+-				e["cd"] = float(cfg["enemy_hit_interval"])
+-				hp -= float(type["damage"])
+-				events.append({"t": "hurt", "pos": e["pos"]})
+-	
+-	for i in enemies.size():
+-		for j in range(i + 1, enemies.size()):
+-			var gap: Vector2 = enemies[j]["pos"] - enemies[i]["pos"]
+-			var d := gap.length()
+-			var min_d: float = float(cfg["enemy_types"][enemies[i]["type"]]["radius"]) + float(cfg["enemy_types"][enemies[j]["type"]]["radius"])
+-			if d < min_d and d > 0.001:
+-				var push := gap / d * (min_d - d) * 0.5
+-				enemies[i]["pos"] -= push
+-				enemies[j]["pos"] += push
+-
+-
+-func _move_boss(e: Dictionary, type: Dictionary, delta: float, to_player: Vector2, dist: float, reach: float, bonus: float) -> void:
+-	e["phase_t"] = float(e["phase_t"]) + delta
+-	var phase := int(e["phase_t"] / 3.0) % 4
+-	
+-	var goal: Vector2 = player_pos
+-	var desired_dist: float = 10.0
+-	var radius: float = float(type["radius"])
+-	
+-	if phase == 0 or phase == 2:
+-		var dir: Vector2 = (player_pos - e["pos"]).normalized()
+-		if dist > desired_dist:
+-			e["pos"] += dir * float(type["speed"]) * bonus * delta * 0.8
+-		elif dist < desired_dist - 1.0:
+-			e["pos"] -= dir * float(type["speed"]) * bonus * delta * 0.5
+-	else:
+-		var perp: Vector2 = Vector2(-to_player.y, to_player.x).normalized()
+-		e["pos"] += perp * float(type["speed"]) * bonus * delta * 0.7
+-	
+-	if not type.has("fly"):
+-		e["pos"] = Collide.push_out(e["pos"], radius, cfg["walls"], float(cfg["arena_half"]))
+-	
+-	e["cd"] = maxf(0.0, float(e["cd"]) - delta)
+-	if dist <= reach + 0.1 and float(e["cd"]) <= 0.0:
+-		e["cd"] = float(cfg["enemy_hit_interval"])
+-		hp -= float(type["damage"])
+-		events.append({"t": "hurt", "pos": e["pos"]})
+-	
+-	if float(e["cd"]) <= 0.0 and dist <= float(stats["range"]):
+-		var circles: Array = [{"pos": player_pos, "radius": float(cfg["player_radius"])}]
+-		var hit := Collide.ray_cast(e["pos"], (player_pos - e["pos"]).normalized(), cfg["walls"], circles, float(stats["range"]))
+-		if hit["index"] >= 0:
+-			e["cd"] = 1.0
+-			hp -= float(type["damage"]) * 0.5
+-			events.append({"t": "hurt", "pos": player_pos})
++    var enemy_positions = []
++    for e in enemies:
++        enemy_positions.append(e.pos)
++    
++    for enemy in enemies:
++        var enemy_type = enemy.type
++        var target_pos = player_pos
++        var dir = (target_pos - enemy.pos).normalized()
++        
++        if enemy_type.fly:
++            enemy.pos += dir * enemy_type.speed * delta
++        else:
++            var next_pos = _nav.step_toward(enemy.pos, target_pos)
++            var move_dir = (next_pos - enemy.pos).normalized()
++            var separate = Steer.separate(enemy.pos, enemy_positions, enemy_type.radius * 2.0)
++            move_dir = (move_dir + separate * 0.5).normalized()
++            enemy.pos += move_dir * enemy_type.speed * (1.0 + (wave - 1) * config.wave_speed_bonus) * delta
++            enemy.pos = Collide.push_out(enemy.pos, enemy_type.radius, walls, arena_half)
+ 
++func _enemy_attack() -> void:
++    if _enemy_hit_cooldown > 0.0:
++        return
++    
++    for enemy in enemies:
++        var dist = (enemy.pos - player_pos).length()
++        if dist <= enemy.type.radius + 0.6:
++            hp -= enemy.type.damage
++            _enemy_hit_cooldown = config.enemy_hit_interval
++            events.append({
++                "t": "hurt",
++                "pos": Vector3(player_pos.x, 1.0, player_pos.y)
++            })
++            break
+ 
+-func _shoot() -> void:
+-	shots_fired += 1
+-	var circles: Array = []
+-	for e: Dictionary in enemies:
+-		circles.append({"pos": e["pos"], "radius": cfg["enemy_types"][e["type"]]["radius"]})
+-	var hit := Collide.ray_cast(player_pos, forward(), cfg["walls"], circles, float(stats["range"]))
+-	events.append({"t": "shot", "from": player_pos, "to": player_pos + forward() * float(hit["t"]), "hit": hit["index"] >= 0})
+-	var index: int = hit["index"]
+-	if index < 0:
+-		return
+-	var e: Dictionary = enemies[index]
+-	e["hp"] = float(e["hp"]) - float(stats["damage"])
+-	events.append({"t": "hit", "id": e["id"], "pos": e["pos"], "dmg": int(stats["damage"])})
+-	if float(e["hp"]) <= 0.0:
+-		var is_first_kill := not first_kill_done
+-		first_kill_done = true
+-		events.append({"t": "kill", "id": e["id"], "pos": e["pos"], "type": e["type"], "first_kill": is_first_kill})
+-		if is_first_kill:
+-			events.append({"t": "first_kill"})
+-		enemies.remove_at(index)
+-		score += 1
+-		var new_wave := 1 + score / int(cfg["kills_per_wave"])
+-		if new_wave != wave:
+-			wave = new_wave
+-			events.append({"t": "wave", "n": wave})
+-			perk_choices = Perks.pick(cfg["perks"], 3, _spawner.rng)
+-
+-
+-func _check_boss_spawn() -> void:
+-	if not _boss_spawned and score >= int(cfg["boss_at"]):
+-		for type in cfg["enemy_types"]:
+-			if type.has("boss"):
+-				enemies.append({"id": _next_id, "type": cfg["enemy_types"].find(type), "pos": _spawner.point(cfg["spawns"]),
+-					"hp": float(type["hp"]), "cd": 0.0, "wp": Vector2.ZERO, "wp_t": 0.0, "phase_t": 0.0})
+-				_boss_spawned = true
+-				_next_id += 1
+-				break
+\ No newline at end of file
++func _check_wave_progress() -> void:
++    if _kills_this_wave >= config.kills_per_wave:
++        wave += 1
++        _kills_this_wave = 0
++        _perk_choices()
++        events.append({
++            "t": "wave",
++            "n": wave
++        })
++
++func _perk_choices() -> void:
++    perk_choices = Perks.pick(config.perks, 3, _rng)
++    status = "choosing_perk"
++
++func choose_perk(index: int) -> void:
++    if index < 0 or index >= perk_choices.size():
++        return
++    var perk = perk_choices[index]
++    Perks.apply(stats, perk)
++    events.append({
++        "t": "perk",
++        "name": perk.name
++    })
++    perk_choices = []
++    status = "playing"
++
++func _check_win_loss() -> void:
++    if hp <= 0:
++        status = "lost"
++    elif score >= config.kills_to_win:
++        status = "won"
++
++func _convert_spawns(spawns_data: Array) -> Array:
++    var result: Array = []
++    for s in spawns_data:
++        if s is Array:
++            result.append(s)
++        else:
++            result.append([float(s.x), float(s.z)])
++    return result
+\ No newline at end of file

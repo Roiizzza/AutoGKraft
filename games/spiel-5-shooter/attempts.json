@@ -1,0 +1,1 @@
+{"task": "- [ ] **Main: Musik (AudioStreamPlayer prisma.ogg)** – In `scripts/main.gd` `_ready()`: `AudioStreamPlayer` für `res://assets/music/prisma.ogg` (Loop). In `_start()`: `play()`, in `_show_end()`: `stop()`. Lautstärke per `Settings.value(\"vol\")`. **Erledigt, wenn:** `testen` läuft, Musik spielt in Partie, stoppt im Menü.", "count": 1}
