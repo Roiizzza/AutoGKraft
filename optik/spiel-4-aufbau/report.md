@@ -6,19 +6,20 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtilen Sternen oder Nebel aufwerten, um das Weltraum-Thema zu unterstreichen.
-- Schwierigkeits-Buttons optisch angleichen (gleiche Breite, konsistente Schatten) für ein aufgeräumteres Layout.
+- Einen dezenten Hintergrund oder Schatten hinter dem Textblock hinzufügen, um die Lesbarkeit gegen das dunkle schräge Rechteck zu verbessern.
+- Die Schwierigkeits-Buttons (Easy, Normal, Hard) optisch angleichen (gleiche Breite und Abstände) für ein konsistenteres Menü-Design.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Abgeschnittener Text bei den Ressourcenanzeigen oben links ("O2", "Ener...", "Forschung").
-- Unvollständiger oder technischer Text auf dem Button "Gewächshs 150" (oben Mitte).
-- Einfarbiger, leerer Hintergrund/Himmel (oberer Bildbereich).
+- Text "Ener..." ist abgeschnitten (linke Seite, unter den blauen Modul-Buttons)
+- Button-Text "Gewächshs 150" ist unlesbar/abgeschnitten (obere Leiste, 4. Button von links)
+- Button links oben ("O:") ist abgeschnitten
+- Einfarbiger Hintergrund (beige Fläche ohne Details)
 
 IDEEN:
-- Schatten unter den Gebäuden hinzufügen, um Bodenhaftung und Tiefe zu erzeugen.
-- Den einfarbigen Hintergrund mit einem einfachen Farbverlauf oder Sternenhimmel gestalten.
+- Vollständige Button-Texte anzeigen (z. B. "Gewächshäuser" statt "Gewächshs")
+- Hintergrund mit einfacher Textur oder Farbverlauf auflockern
 
 ## Pausenmenue
 
@@ -26,13 +27,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht aufhellen oder Spiel im Hintergrund verschwommen einblenden, um Kontext zu behalten.
-- Buttons "Optionen" und "Einstellungen" optisch unterscheiden (z. B. andere Farbe oder Icon), da sie sich stark ähneln.
+- Buttons "Optionen" und "Einstellungen" farblich oder durch Icons unterscheidbarer gestalten.
+- Schrägen dunklen Bereich rechts unten im Hintergrund vereinheitlichen oder entfernen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- (fehlender Wert neben "Grund:" im zentralen Infokasten)
+- leeres Feld neben "Grund:" im zentralen Info-Fenster (erste Zeile)
+
 IDEEN:
-- (den leeren Wert bei "Grund:" ersetzen oder die Zeile entfernen)
-- (den einfarbigen dunklen Hintergrund mit einem subtilen Weltraum-Muster oder Planeten-Silhouette auflockern)
+- leichter Drop-Schatten um Info-Fenster und Button für bessere Abhebung vom Hintergrund
+- subtiler Hintergrundverlauf statt einfarbiger dunkler Fläche
