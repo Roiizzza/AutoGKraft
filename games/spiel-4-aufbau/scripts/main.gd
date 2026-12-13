@@ -48,6 +48,7 @@ var _toolbar_scroll_left: Button
 var _toolbar_scroll_right: Button
 var _toolbar_abriss_btn: Button
 var _game_ended: bool = false
+var _connection_hint_shown: bool = false
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
@@ -208,6 +209,13 @@ func _build_hud() -> void:
 	hud.add_text("hazard", Vector2(24, 214), 22)
 	hud.add_text("connection", Vector2(24, 242), 22)
 	
+	var connection_icon := ColorRect.new()
+	connection_icon.name = "connection_icon"
+	connection_icon.size = Vector2(16, 16)
+	connection_icon.position = Vector2(24 + 200, 242 + 3)
+	connection_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(connection_icon)
+	
 	var pause_btn := hud.add_pause(_pause)
 	_reposition_pause_button(pause_btn)
 	
@@ -216,11 +224,18 @@ func _build_hud() -> void:
 	hud._hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hud._hint.add_theme_constant_override("outline_size", 4)
 	
+	for name in ["money", "crew", "time", "hazard", "connection"]:
+		if hud._texts.has(name):
+			var label: Label = hud._texts[name]
+			label.add_theme_color_override("font_color", Color.WHITE)
+			label.add_theme_color_override("font_outline_color", Color.BLACK)
+			label.add_theme_constant_override("outline_size", 3)
+	
 	var hints := [
 		"Wähle ein Modul unten, dann tippe ein freies Feld",
 		"Solar billig/wetteranfällig, Wind stabiler, Geothermie stark/spät",
-		"Warnungen lesen – Hazards kommen alle 70–100 s!",
-		"Module müssen ans Netz angebunden werden (grüne Leitung)!"
+		"Warnungen lesen – Gefahren kommen alle 70–100 s!",
+		"Module müssen ans Netz angebunden werden!"
 	]
 	for h in hints:
 		hud.add_hint(h, 614.0)
@@ -364,6 +379,9 @@ func _show_start() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
+	
+	if _toolbar_layer:
+		_toolbar_layer.visible = false
 	
 	var view := get_viewport().get_visible_rect().size
 	var shade := ColorRect.new()
@@ -531,6 +549,7 @@ func _start_game() -> void:
 	_hint_timer = 0.0
 	_hint_index = 0
 	_relay_ring_shown = false
+	_connection_hint_shown = false
 	_game_ended = false
 	hud.toast("Baue dein erstes Habitat bei (0,0)!", 3.0)
 	Sfx.play(self, "confirm")
@@ -543,7 +562,7 @@ func _pause() -> void:
 	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
-	Ui.menu_button(menu, "Einstellungen", "grey").pressed.connect(_open_settings)
+	Ui.menu_button(menu, "Optionen", "grey").pressed.connect(_open_settings)
 
 func _close_menu() -> void:
 	if menu != null:
@@ -564,7 +583,7 @@ func _show_end(won: bool) -> void:
 	add_child(layer)
 	var view := get_viewport().get_visible_rect().size
 	var shade := ColorRect.new()
-	shade.color = Color(0.0, 0.0, 0.0, 0.75)
+	shade.color = Color(0.05, 0.1, 0.15, 0.9)
 	shade.size = view
 	layer.add_child(shade)
 	var column := VBoxContainer.new()
@@ -581,12 +600,27 @@ func _show_end(won: bool) -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(heading)
 	
-	var stats_y: float = 20.0
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", StyleBoxFlat.new())
+	var panel_style: StyleBoxFlat = panel.get_theme_stylebox("panel")
+	panel_style.bg_color = Color(0.0, 0.0, 0.0, 0.6)
+	panel_style.set_corner_radius_all(12)
+	panel_style.border_width_bottom = 2
+	panel_style.border_width_top = 2
+	panel_style.border_width_left = 2
+	panel_style.border_width_right = 2
+	panel_style.border_color = Color(0.3, 0.5, 0.7, 0.8)
+	column.add_child(panel)
+	
+	var stats_column := VBoxContainer.new()
+	stats_column.add_theme_constant_override("separation", 8)
+	panel.add_child(stats_column)
+	
 	var labels: Array[String] = [
 		"Zeit: %d s" % int(sim.time),
 		"Module: %d" % _count_modules(),
 		"Max. Crew: %d" % sim._max_crew,
-		"Überlebte Hazards: %d" % sim._survived_hazards,
+		"Überlebte Gefahren: %d" % sim._survived_hazards,
 		"Forschung: %.0f / %d" % [sim.research, int(config["research_goal"])],
 		"Seed: %d" % sim._start_seed
 	]
@@ -601,7 +635,7 @@ func _show_end(won: bool) -> void:
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", 3)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		column.add_child(l)
+		stats_column.add_child(l)
 	
 	if won:
 		var best: float = Save.read("best_time", 0.0)
@@ -746,6 +780,9 @@ func _play_events() -> void:
 						hud.toast("Nicht genug Geld!", 1.0)
 					"no_connection":
 						hud.toast("Keine Verbindung zum Netz!", 1.5)
+						if not _connection_hint_shown:
+							hud.toast("Module müssen ans Netz angebunden werden!", 3.0)
+							_connection_hint_shown = true
 					"locked":
 						hud.toast("Modul noch nicht freigeschaltet!", 1.5)
 					"base":
@@ -968,6 +1005,17 @@ func _update_hud() -> void:
 		hud.set_text("connection", "Verbunden: %d / %d" % [connected_count, total_count])
 	else:
 		hud.set_text("connection", "Verbunden: 0 / 0")
+	
+	var icon: ColorRect = hud.get_node_or_null("connection_icon")
+	if icon:
+		if total_count == 0:
+			icon.color = Color(0.5, 0.5, 0.5, 0.5)
+		elif connected_count == total_count:
+			icon.color = Color(0.2, 1.0, 0.2, 1.0)
+		elif connected_count > 0:
+			icon.color = Color(1.0, 1.0, 0.2, 1.0)
+		else:
+			icon.color = Color(1.0, 0.2, 0.2, 1.0)
 
 func _update_hints(dt: float) -> void:
 	if sim.status != "playing":
@@ -976,8 +1024,9 @@ func _update_hints(dt: float) -> void:
 	var hints: Array[String] = [
 		"Wähle ein Modul unten, dann tippe ein freies Feld",
 		"Solar billig/wetteranfällig, Wind stabiler, Geothermie stark/spät",
-		"Warnungen lesen – Hazards kommen alle 70–100 s!"
+		"Warnungen lesen – Gefahren kommen alle 70–100 s!"
 	]
-	if _hint_index < hints.size() and _hint_timer >= 10.0 * (_hint_index + 1):
+	var timings: Array[float] = [5.0, 15.0, 25.0]
+	if _hint_index < hints.size() and _hint_timer >= timings[_hint_index]:
 		hud.toast(hints[_hint_index], 4.0)
 		_hint_index += 1

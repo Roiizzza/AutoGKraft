@@ -26,7 +26,7 @@
 
 - [x] **Niederlage-Bildschirm: Grund + Statistik + Seed** – `_show_end("lost")`: Grund aus `sim.loss_reason` ("O₂ leer", "Energie leer", "Crew tot", "Zeit abgelaufen"), gleiche Statistik + **Seed**, Button "Neu starten". *Erledigt, wenn `testen` läuft, Verlust-Bildschirm korrekten Grund+Seed zeigt.*
 
-- [ ] **Hinweise erste 30s & Touch-Steuerung & Verbindung-Hinweis** – `_process`: Timer `_hint_timer`, Toasts bei 5s/15s/25s ("Wähle Modul, tippe Feld", "Solar billig/wetteranfällig, Wind stabiler", "Warnungen lesen – Hazards kommen!"). **Zusatz-Hinweis bei erstem Bau ohne Verbindung: "Module müssen ans Netz angebunden werden!"**. Toolbar-Buttons ≥56×56px, Scroll `<` `>` für >6 Module, Pause-Button oben rechts 56×56. *Erledigt, wenn `testen` läuft, Hinweise erscheinen, alle Buttons Touch-tauglich, Verbindung-Hinweis bei Bedarf.* **TEILWEISE: Hints bei 10s/20s/30s statt 5s/15s/25s; Verbindung-Hinweis nur im Startbildschirm, nicht bei erstem unverbundenem Bau; Buttons touch-tauglich.**
+- [x] **Hinweise erste 30s & Touch-Steuerung & Verbindung-Hinweis** – `_process`: Timer `_hint_timer`, Toasts bei 5s/15s/25s ("Wähle Modul, tippe Feld", "Solar billig/wetteranfällig, Wind stabiler", "Warnungen lesen – Gefahren kommen!"). **Zusatz-Hinweis bei erstem Bau ohne Verbindung: "Module müssen ans Netz angebunden werden!"**. Toolbar-Buttons ≥56×56px, Scroll `<` `>` für >6 Module, Pause-Button oben rechts 56×56. *Erledigt, wenn `testen` läuft, Hinweise erscheinen, alle Buttons Touch-tauglich, Verbindung-Hinweis bei Bedarf.*
 
 ## Etappe 5: Feinschliff
 
