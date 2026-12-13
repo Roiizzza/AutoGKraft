@@ -3,35 +3,39 @@
 ## Startbildschirm
 
 FEHLER:
-- (unlesbarer Text auf sehr dunklem Grund, oben links)
-- (abgeschnittener Text, unten links)
+- Links oben: Technische Texte (Geld, Crew, Zeit) sind zu dunkel und klein auf dunklem Grund, kaum lesbar.
+- Links unten: Text "Module müssen ans Netz ange..." ist abgeschnitten.
+- Oben links: Unbeschriftete dunkle Balken ohne erkennbare Funktion.
+- Oben rechts: Pause-Symbol auf einem Startbildschirm ist kontextuell unpassend.
+
 IDEEN:
-- (Kontrast der Statusanzeigen oben links durch hellere Schrift oder Hintergrund verbessern)
-- (abgeschnittenen Text unten links entfernen oder vollständig anzeigen)
+- Kontrast der Informationen links oben erhöhen oder diese Debug-Anzeigen entfernen.
+- Abgeschnittenen Text links unten entfernen oder vollständig sichtbar machen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Fehlende Beschriftung der Fortschrittsbalken (Ort: oben links unter den Modul-Buttons)
-- Einfarbiger, leerer Hintergrund statt Himmel (Ort: rund um die Spielkarte)
+- Fehlende Beschriftung der beiden Fortschrittsbalken unter der Modulleiste (Ort: oberer Bildschirmrand)
+- Einfarbiger, leerer Hintergrund ohne Himmelsgrafik (Ort: gesamte obere Bildhälfte)
+
 IDEEN:
-- Icons (z. B. Sauerstoff, Energie) zu den Fortschrittsbalken hinzufügen
-- Hintergrund mit einfachem Sternenmuster oder Farbverlauf gestalten
+- Den Balken klare Labels (z. B. "Sauerstoff", "Energie") hinzufügen
+- Den einfarbigen Hintergrund durch einen einfachen Farbverlauf oder Sternenmuster ersetzen
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Buttons "Optionen" und "Einstellungen" sehen fast identisch aus (beide hellgrau); farbliche Unterscheidung oder Icons wuerden helfen.
-- Hintergrund ist generisch dunkel; ein subtiler Bezug zum Spielthema (z.B. Planetsoberfläche) wuerde das Menü einbinden.
+- Hintergrund statt einfarbigem Dunkelgrau das abgedunkelte Spielgeschehen zeigen, um den Kontext zu bewahren.
+- Buttons "Optionen" und "Einstellungen" farblich leicht unterscheiden (z. B. andere Akzentfarbe), um die Menü-Hierarchie klarer zu machen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Bei „Grund:“ fehlt der zugehörige Wert/die Anzeige.
-- „Seed: 42“ ist ein technischer Text auf dem Endbildschirm.
+- Bei "Grund:" steht kein Wert daneben (fehlende Anzeige / unvollständiger Text).
 
 IDEEN:
-- Einen weiteren Button (z. B. „Hauptmenü“) neben „Neu starten“ hinzufügen.
-- Den dunklen Hintergrund mit einem dezenten Muster oder Farbverlauf auflockern.
+- Einen kurzen Erklärungstext unter dem Titel ergänzen, der den Verlustgrund beschreibt.
+- Den Kontrast zwischen dem Info-Fenster und dem Hintergrund leicht erhöhen (z. B. durch einen schmalen Rahmen oder Schatten).
