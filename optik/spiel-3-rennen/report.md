@@ -6,26 +6,27 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtiler Wüsten-Textur statt einfarbigem Dunkelgrau
-- Buttons mit Farbverlauf oder stärkerem Schatten für mehr Tiefe
+- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf aufwerten, statt einfarbig dunkel zu bleiben.
+- Den Button "Optionen" optisch stärker hervorheben (z. B. Farbe anpassen), da er aktuell wie deaktiviert wirkt.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich)
+- einfarbiger Himmel (oberer Bildbereich)
+- technische Texte in der Spielansicht ("Esc: Pause", unten links)
 
 IDEEN:
-- Weiche Schatten unter dem Auto und den Bäumen hinzufügen für mehr Tiefe
-- Kontrast und Schriftgröße der Steuerungstexte am unteren Rand verbessern
+- Schatten unter dem Auto hinzufügen für bessere Bodenhaftung
+- UI-Texte in einem einheitlichen, halbtransparenten Panel gruppieren
 
 ## Pausenmenue
 
 FEHLER:
-- Hintergrund stark unterbelichtet, besonders untere Bildhälfte und Fahrbahnränder (zentral/unten)
+- (zu dunkel; untere Bildmitte / Fahrbahn)
 
 IDEEN:
-- Halbtransparenter dunkler Overlay hinter dem Menü für besseren Kontrast
-- Leichter Drop-Schonder auf den Buttons für räumliche Trennung vom Hintergrund
+- (Hintergrund hinter dem Menü leicht aufhellen oder Abdunklung reduzieren)
+- (Buttons mit schwachem Schatten oder Kontur versehen für besseren Kontrast zum dunklen Hintergrund)
 
 ## Spielende (verloren)
 
@@ -33,5 +34,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Textfarbe auf dem grünen Button "Neu starten" auf Weiß ändern für besseren Kontrast
-- Hintergrund mit dezentem Wüsten-Canyon-Motiv statt einfarbigem Dunkel gestalten
+- Hintergrund mit unscharfem Wüsten-Canyon-Motiv statt einfarbigem Dunkel für mehr Atmosphäre.
+- Statistiken (Runden, Zeit, Platz) optisch absetzen, z. B. durch dezenten Hintergrund oder Trennlinie.
