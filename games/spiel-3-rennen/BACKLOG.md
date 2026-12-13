@@ -163,8 +163,8 @@
   **Erledigt:** In `_show_start` nach "Fahrzeug"-Button 3 Buttons "Canyon", "Dünen", "Oase" hinzugefügt. Nur freigeschaltete aktiv (Etappe 1 immer, Etappe 2 nach Sieg in Etappe 1, Etappe 3 nach Sieg in Etappe 2). Klick setzt `config["current_track"]` und ruft `_show_start()` neu auf. Tooltip zeigt Bestzeit. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 44: Partikel-Farben an Boden anpassen (Sand vs. Fels)**  
-  In `_fx_burst` und Drift/Offroad-Staub: `track["weather"]` prüfen → "tag"/"abend" = Sandfarbe `#c9a876`/`#d4b88a`, "nebel" = heller `#b8a080`. Macht Staub in jeder Etappe passend zum Boden.
+- [x] **Aufgabe 44: Partikel-Farben an Boden anpassen (Sand vs. Fels)**  
+  **Erledigt:** `_get_dust_color()` in main.gd gibt wetterabhängige Farbe zurück (Tag `#c9a876`, Abend `#d4b88a`, Nebel `#b8a080`). Drift-Start-Partikel, Drift-Rauch am Heck, Offroad-Staub nutzen jetzt `_get_dust_color()`. Boost-Funken bleiben Gold. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 29: Offroad-Visuell staerker (Reifenqualm Farbwechsel)**

@@ -53,6 +53,19 @@ var _prev_speed := 0.0
 var _ghost_warned := false
 
 
+func _get_dust_color() -> Color:
+	var weather: String = config["tracks"][config["current_track"]]["weather"]
+	match weather:
+		"tag":
+			return Color("#c9a876")
+		"abend":
+			return Color("#d4b88a")
+		"nebel":
+			return Color("#b8a080")
+		_:
+			return Color("#c9a876")
+
+
 func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -1310,7 +1323,7 @@ func _play_events() -> void:
 			"drift_start":
 				Sfx.play(self, "pluck", -6)
 				if not autoplay and _car != null:
-					_fx_burst(_car.position + Vector3(0, 0.5, 0), Color("#ffb13d"), 12)
+					_fx_burst(_car.position + Vector3(0, 0.5, 0), _get_dust_color(), 12)
 				if not _headless and hud != null:
 					hud.toast("Drift!", 0.3)
 			"drift_end":
@@ -1393,7 +1406,9 @@ func _update_view(dt: float) -> void:
 		if _smoke_t <= 0.0:
 			_smoke_t = 0.04
 			var rear_pos := _car.position + Vector3(0, 0.4, 1.8).rotated(Vector3(0, 1, 0), _car.rotation.y)
-			_fx_burst(rear_pos, Color("#ff8800", 0.6), 4)
+			var dust_col := _get_dust_color()
+			dust_col.a = 0.6
+			_fx_burst(rear_pos, dust_col, 4)
 	
 	# Rivalen
 	for i in _rival_nodes.size():
@@ -1491,7 +1506,8 @@ func _update_view(dt: float) -> void:
 	_smoke_t -= dt
 	if not autoplay and (sim.offroad and sim.speed > 5.0 or sim.boost_left > 0.0) and _smoke_t <= 0.0:
 		_smoke_t = 0.06
-		_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#8b6b4a") if sim.offroad else Color("#ffb13d"), 8)
+		var dust_col := _get_dust_color() if sim.offroad else Color("#ffb13d")
+		_fx_burst(_car.position + Vector3(0, 0.3, 0), dust_col, 8)
 	
 	# HUD
 	var track: Dictionary = config["tracks"][config["current_track"]]
