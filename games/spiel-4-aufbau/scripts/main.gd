@@ -26,6 +26,7 @@ var _tool_buttons: Dictionary = {}
 var _toolbar_names: Array[String] = []
 var _toolbar_offset: int = 0
 var _cursor: MeshInstance3D
+var _connection_preview: MeshInstance3D
 var _cursor_cell := Vector2i(-1, -1)
 var _city: Node3D
 var _built_version: int = -1
@@ -172,6 +173,15 @@ func _cleanup_all() -> void:
 		_cursor.queue_free()
 		_cursor = null
 	
+	if _connection_preview and _connection_preview.is_inside_tree():
+		if _connection_preview.mesh:
+			_connection_preview.mesh = null
+		if _connection_preview.material_override:
+			_connection_preview.material_override = null
+		remove_child(_connection_preview)
+		_connection_preview.queue_free()
+		_connection_preview = null
+	
 	if cam and cam.is_inside_tree():
 		remove_child(cam)
 		cam.queue_free()
@@ -203,6 +213,23 @@ func _build_cursor() -> void:
 	_cursor.material_override = mat
 	_cursor.visible = false
 	add_child(_cursor)
+	
+	_connection_preview = MeshInstance3D.new()
+	var line_mesh := ArrayMesh.new()
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(0, 0, 0), Vector3(0, 0, 0)])
+	line_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+	_connection_preview.mesh = line_mesh
+	var preview_mat := StandardMaterial3D.new()
+	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	preview_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	preview_mat.albedo_color = Color(0.2, 0.8, 1.0, 0.7)
+	preview_mat.emission_enabled = true
+	preview_mat.emission = Color(0.2, 0.8, 1.0) * 0.5
+	_connection_preview.material_override = preview_mat
+	_connection_preview.visible = false
+	add_child(_connection_preview)
 
 func _build_hud() -> void:
 	var bar_labels: Dictionary = {"o2": "O₂", "energy": "Energie", "research": "Forschung"}
@@ -1158,22 +1185,41 @@ func _rebuild_city() -> void:
 
 func _update_cursor() -> void:
 	_cursor.visible = menu == null and sim.inside(_cursor_cell)
+	_connection_preview.visible = false
+	
 	if _cursor.visible:
 		_cursor.position = _world(_cursor_cell) + Vector3(0, 0.1, 0)
 		var free := sim.type_at(_cursor_cell) == ""
 		var ok: bool = false
+		var nearest_connected: Vector2i = Vector2i(-1, -1)
+		
 		if selected == "abriss":
 			ok = not free and sim.type_at(_cursor_cell) != "habitat"
 		else:
 			ok = free and sim.money >= sim.cost_of(selected) and sim.is_unlocked(selected)
 			if ok and selected != "habitat":
 				var can_connect: bool = false
+				var best_dist: int = 999
 				for n in sim._neighbors(_cursor_cell):
 					if sim.type_at(n) != "" and sim._is_connected(n):
 						can_connect = true
+						var dist := _cursor_cell.distance_to(n)
+						if dist < best_dist:
+							best_dist = dist
+							nearest_connected = n
 						break
 				if not can_connect:
 					ok = false
+				elif nearest_connected != Vector2i(-1, -1):
+					_connection_preview.visible = true
+					var from_pos := _world(_cursor_cell) + Vector3(0, 0.2, 0)
+					var to_pos := _world(nearest_connected) + Vector3(0, 0.2, 0)
+					var line_mesh: ArrayMesh = _connection_preview.mesh as ArrayMesh
+					var arrays: Array = []
+					arrays.resize(Mesh.ARRAY_MAX)
+					arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([from_pos, to_pos])
+					line_mesh.clear_surfaces()
+					line_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
 		
 		var mat: StandardMaterial3D = _cursor.material_override as StandardMaterial3D
 		if ok:
