@@ -52,16 +52,16 @@
 
 - [x] **Leistung: MultiMesh für Props + queue_free** – In `scripts/main.gd` `_scatter_props()`: Gras/Wolken per `MultiMeshInstance3D`. In `_sync_enemies()`: tote Gegner `queue_free()` sofort. `Fx3d.burst`/`explosion` Partikel `amount` begrenzt (max 30 simultan). **Erledigt, wenn:** Draw Calls < 1000, Nodes < 2000, Tris < 700k in voller Action.
 
-- [ ] **Optik: World.build Parameter pro Level** – In `scripts/main.gd` Level-Wechsel: `sun_energy=1.3, ambient=0.5` (Tag), `sun_energy=1.0, ambient=0.4` (Abend). Bodenfarbe `#1a1a2e`. **Erledigt, wenn:** Pipeline-Messung: 0 % überbelichtet, keine Farbe > 50 %.
+- [x] **Optik: World.build Parameter pro Level** – In `scripts/main.gd` Level-Wechsel: `sun_energy=1.3, ambient=0.5` (Tag), `sun_energy=1.0, ambient=0.4` (Abend). Bodenfarbe `#1a1a2e`. **Erledigt, wenn:** Pipeline-Messung: 0 % überbelichtet, keine Farbe > 50 %.
 
-- [ ] **Lesbarkeit: HUD & Minimap** – HP-Balken 320×26 px, Text 24–30 px, Kontrast. Minimap 180×180 px, Punkte 4 px, Wände grau. **Erledigt, wenn:** Auf 1280×720 alles lesbar, WCAG AA Kontrast.
+- [x] **Lesbarkeit: HUD & Minimap** – HP-Balken 320×26 px, Text 24–30 px, Kontrast. Minimap 180×180 px, Punkte 4 px, Wände grau. **Erledigt, wenn:** Auf 1280×720 alles lesbar, WCAG AA Kontrast.
 
-- [ ] **Lesbarkeit: Kreuzhaar & Toasts** – Kreuzhaar 24 px, Weiss mit schwarzem Rand. Toasts 28 px, 2 s Anzeige, nicht überlappend. **Erledigt, wenn:** Kreuzhaar immer sichtbar, Toasts nicht stören.
+- [x] **Lesbarkeit: Kreuzhaar & Toasts** – Kreuzhaar 24 px, Weiss mit schwarzem Rand. Toasts 28 px, 2 s Anzeige, nicht überlappend. **Erledigt, wenn:** Kreuzhaar immer sichtbar, Toasts nicht stören.
 
-- [ ] **Feinschliff: Kein Pink, deterministisch, Speichern** – Suche nach `pink` / `FORMA-FEHLER` in Testergebnis → 0. `sim.events.clear()` in `_play_events`. `sim` deterministisch: 2× `play(config, true)` identisch. `Save.store("best", sim.score)` bei Sieg. **Erledigt, wenn:** `testen` → OK, keine Fehler, Pipeline-Messung grün.
+- [x] **Feinschliff: Kein Pink, deterministisch, Speichern** – Suche nach `pink` / `FORMA-FEHLER` in Testergebnis → 0. `sim.events.clear()` in `_play_events`. `sim` deterministisch: 2× `play(config, true)` identisch. `Save.store("best", sim.score)` bei Sieg. **Erledigt, wenn:** `testen` → OK, keine Fehler, Pipeline-Messung grün.
 
-- [ ] **FORMA: Splitter-Modell (data/models/splitter.forma)** – 3 Prismen `cyl(0.12, 1.2) | move(0,0,0.6) | rot(90,0,0)` radial 3-fach, Material `mat("splitter", color=(1,0.42,0.21), emissive=(1,0.42,0.21), emissive_strength=0.8, roughness=0.2)`, `bevel(0.03)`. **Erledigt, wenn:** `testen` ohne `FORMA-FEHLER`, `Models.make("custom/splitter", 1.4)` zeigt 3 leuchtende Stäbe.
+- [x] **FORMA: Splitter-Modell (data/models/splitter.forma)** – 3 Prismen `cyl(0.12, 1.2) | move(0,0,0.6) | rot(90,0,0)` radial 3-fach, Material `mat("splitter", color=(1,0.42,0.21), emissive=(1,0.42,0.21), emissive_strength=0.8, roughness=0.2)`, `bevel(0.03)`. **Erledigt, wenn:** `testen` ohne `FORMA-FEHLER`, `Models.make("custom/splitter", 1.4)` zeigt 3 leuchtende Stäbe.
 
-- [ ] **FORMA: Monolith-Modell (data/models/monolith.forma)** – Sechseck-Prisma `prism(6, 0.7, 2.6) | cut(box(1.5, 3, 0.2), at=(0,0,1.3))` für Rille, Material `mat("mono", color=(0.72,0.23,1), emissive=(0.72,0.23,1), emissive_strength=0.6, roughness=0.3)`, `bevel(0.04)`. **Erledigt, wenn:** `testen` ohne Fehler, Modell 2.8 m hoch, violett leuchtend.
+- [x] **FORMA: Monolith-Modell (data/models/monolith.forma)** – Sechseck-Prisma `prism(6, 0.7, 2.6) | cut(box(1.5, 3, 0.2), at=(0,0,1.3))` für Rille, Material `mat("mono", color=(0.72,0.23,1), emissive=(0.72,0.23,1), emissive_strength=0.6, roughness=0.3)`, `bevel(0.04)`. **Erledigt, wenn:** `testen` ohne Fehler, Modell 2.8 m hoch, violett leuchtend.
 
-- [ ] **FORMA: Prismatiker-Boss-Modell (data/models/prismatiker.forma)** – Kern `sphere(0.6) | mat("core", emissive=(1,1,1), emissive_strength=1.2)` + 6 Segmente `radial(6, r=1.5) | box(0.4, 3.0, 0.4) | move(0,0,1.5) | mat("seg", emissive=(1,1,1), emissive_strength=0.8)`. **Erledigt, wenn:** `testen` ohne Fehler, 4.5 m, weiss pulsierend, 6 Segmente schweben.
+- [x] **FORMA: Prismatiker-Boss-Modell (data/models/prismatiker.forma)** – Kern `sphere(0.6) | mat("core", emissive=(1,1,1), emissive_strength=1.2)` + 6 Segmente `radial(6, r=1.5) | box(0.4, 3.0, 0.4) | move(0,0,1.5) | mat("seg", emissive=(1,1,1), emissive_strength=0.8)`. **Erledigt, wenn:** `testen` ohne Fehler, 4.5 m, weiss pulsierend, 6 Segmente schweben.

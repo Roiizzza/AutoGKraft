@@ -54,14 +54,18 @@ func _ready() -> void:
     add_child(hud)
     hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
     hud.add_bar("boss", Rect2(24, 56, 320, 20), Color("#d040ff"))
-    hud.add_text("wave", Vector2(24, 80), 24)
-    hud.add_text("kills", Vector2(24, 108), 24)
-    hud.add_text("accuracy", Vector2(24, 136), 20)
+    hud.add_text("wave", Vector2(24, 80), 28)
+    hud.add_text("kills", Vector2(24, 110), 28)
+    hud.add_text("accuracy", Vector2(24, 140), 28)
     hud.add_pause(_pause)
     hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
+    hud.crosshair(true)
     
     minimap = Minimap.new(config.arena_half)
     add_child(minimap)
+    minimap.custom_minimum_size = Vector2(180, 180)
+    minimap.size = Vector2(180, 180)
+    minimap.position = Vector2(1080, 100)
     
     music_player = AudioStreamPlayer.new()
     if ResourceLoader.exists("res://assets/music/prisma.ogg"):
@@ -220,11 +224,11 @@ func _play_events() -> void:
                 rig.shake(0.05)
                 Sfx.play(self, "drop", -3)
             "wave":
-                hud.toast("Welle %d!" % event.n)
+                hud.toast("Welle %d!" % event.n, 2.0)
                 FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.GOLD, 5.0)
                 Sfx.play(self, "powerup", -5)
             "perk":
-                hud.toast(event.name)
+                hud.toast(event.name, 2.0)
                 FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.CYAN, 3.0)
                 Sfx.play(self, "confirm", -6)
             "first_kill":
@@ -232,11 +236,11 @@ func _play_events() -> void:
                 _explosion_limited(event.pos, Color("#ff8a3d"), 30)
                 Sfx.play(self, "enemy_destroy", 0)
             "boss":
-                hud.toast("BOSS: %s" % event.name)
+                hud.toast("BOSS: %s" % event.name, 2.0)
                 FX3D.ring(self, event.pos, Color.PURPLE, 10.0)
                 Sfx.play(self, "powerup", -2)
             "level_complete":
-                hud.toast("Level abgeschlossen!")
+                hud.toast("Level abgeschlossen!", 2.0)
                 Sfx.play(self, "confirm", -6)
     
     sim.events.clear()
@@ -250,7 +254,9 @@ func _start_game(level_index: int = 0) -> void:
     sim = Sim.new(config)
     sim.setup_level(config.levels[level_index])
     
-    World.build(self, config.levels[level_index].world_tag, {"sun_energy": 1.3, "ambient": 0.5} if config.levels[level_index].world_tag == "tag" else {"sun_energy": 1.0, "ambient": 0.4})
+    var level_tag = config.levels[level_index].world_tag
+    var overrides = {"sun_energy": 1.3, "ambient": 0.5, "ground_color": Color("#1a1a2e")} if level_tag == "tag" else {"sun_energy": 1.0, "ambient": 0.4, "ground_color": Color("#1a1a2e")}
+    World.build(self, level_tag, overrides)
     Level.build(self, config.levels[level_index])
     _scatter_props(level_index)
     
@@ -356,6 +362,8 @@ func _on_particles_freed(count: int) -> void:
 
 func _show_start() -> void:
     _paused = true
+    hud.visible = false
+    minimap.visible = false
     var best = Save.read("best", 0)
     var lines = [
         "Arena-Shooter: Überlebe Wellen von Gegnern",
@@ -366,6 +374,8 @@ func _show_start() -> void:
 
 func _on_start_pressed() -> void:
     _paused = false
+    hud.visible = true
+    minimap.visible = true
     _start_game(0)
 
 func _pause() -> void:
@@ -391,6 +401,8 @@ func _on_restart() -> void:
         _end_column.get_meta("screen").queue_free()
         _end_column = null
     _paused = false
+    hud.visible = true
+    minimap.visible = true
     _start_game(1 if _level_index == 0 else 0)
 
 func _on_toggle_mute() -> void:
@@ -463,6 +475,8 @@ func _on_perk_chosen(index: int) -> void:
 
 func _show_end(title: String) -> void:
     _paused = true
+    hud.visible = false
+    minimap.visible = false
     if music_player:
         music_player.stop()
     
