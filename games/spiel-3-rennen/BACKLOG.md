@@ -159,8 +159,8 @@
   **Erledigt:** In `_update_view` prüft Distanz Spieler zu Ghost (< 30 m). Bei Annäherung `hud.toast("Ghost: %.1fs" % best_time, 0.5)` einmal pro Annäherung via `_ghost_warned`-Flag. Zurückgesetzt bei Distanz >= 30 m. Bestzeit aus Save gelesen. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 43: Strecken-Auswahl im Startmenü (3 Buttons)**  
-  In `_show_start`: nach "Fahrzeug"-Button 3 kleine Buttons "Canyon", "Dünen", "Oase" (nur freigeschaltete aktiv). Klick → `config["current_track"] = idx`, `_show_start()` neu. Tooltip zeigt Bestzeit. Ersetzt "Nächste Etappe"-Logik partiell.
+- [x] **Aufgabe 43: Strecken-Auswahl im Startmenü (3 Buttons)**  
+  **Erledigt:** In `_show_start` nach "Fahrzeug"-Button 3 Buttons "Canyon", "Dünen", "Oase" hinzugefügt. Nur freigeschaltete aktiv (Etappe 1 immer, Etappe 2 nach Sieg in Etappe 1, Etappe 3 nach Sieg in Etappe 2). Klick setzt `config["current_track"]` und ruft `_show_start()` neu auf. Tooltip zeigt Bestzeit. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 44: Partikel-Farben an Boden anpassen (Sand vs. Fels)**  

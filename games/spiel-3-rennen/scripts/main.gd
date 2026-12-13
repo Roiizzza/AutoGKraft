@@ -252,6 +252,32 @@ func _show_start() -> void:
 			menu = null
 			_show_vehicle_select())
 	
+	# Strecken-Auswahl (3 Buttons)
+	Ui.label(column, "", Vector2.ZERO, 12)  # Abstand
+	var track_names: Array[String] = ["Canyon", "Dünen", "Oase"]
+	for i in range(3):
+		var t: Dictionary = config["tracks"][i]
+		var best: float = Save.read("best_%d" % i, 0.0)
+		var unlocked: bool = (i == 0) or (Save.read("best_%d" % (i - 1), 0.0) > 0.0)
+		var btn_text: String = track_names[i]
+		var color: String = "blue" if unlocked else "grey"
+		var btn := _make_button(column, btn_text, Rect2(0, 0, 500, 44), color)
+		btn.add_theme_font_size_override("font_size", 20)
+		btn.disabled = not unlocked
+		if best > 0.0:
+			btn.tooltip_text = "Bestzeit: %.1f s" % best
+		else:
+			btn.tooltip_text = "Noch nicht gespielt"
+		if i == config["current_track"]:
+			btn.tooltip_text += " (aktiv)"
+		var captured_idx := i
+		btn.pressed.connect(func():
+			Sfx.play(self, "click", -6)
+			config["current_track"] = captured_idx
+			layer.queue_free()
+			menu = null
+			_show_start())
+	
 	# Einstellungen-Button
 	var settings_btn := _make_button(column, "Optionen", Rect2(0, 0, 500, 56), "grey")
 	settings_btn.add_theme_font_size_override("font_size", 24)
