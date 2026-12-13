@@ -50,6 +50,7 @@ var _countdown_start_time := 0.0
 var _menu_open_time := 0.0
 var _engine_sound: AudioStreamPlayer3D = null
 var _prev_speed := 0.0
+var _ghost_warned := false
 
 
 func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> Button:
@@ -704,6 +705,7 @@ func _start_game() -> void:
 	_countdown_active = false
 	_countdown_start_time = 0.0
 	_prev_speed = 0.0
+	_ghost_warned = false
 	_build_scene()
 	
 	# Fahrzeug updaten
@@ -1387,6 +1389,16 @@ func _update_view(dt: float) -> void:
 		var r: Dictionary = sim.rivals[ghost_idx]
 		_ghost_node.position = Vector3(r["pos"].x, 0.0, r["pos"].y)
 		_ghost_node.rotation.y = r["yaw"]
+		
+		# Ghost-Näherung: Toast mit Bestzeit anzeigen
+		var ghost_dist: float = sim.player_pos.distance_to(r["pos"])
+		if ghost_dist < 30.0 and not _ghost_warned:
+			var best: float = Save.read("best_%d" % config["current_track"], 0.0)
+			if best > 0.0:
+				hud.toast("Ghost: %.1fs" % best, 0.5)
+			_ghost_warned = true
+		elif ghost_dist >= 30.0:
+			_ghost_warned = false
 	
 	# Pickups drehen
 	for p in _pickup_nodes:

@@ -155,8 +155,8 @@
    In `_play_events`: `slip` → `cam.shake(0.12)`; `bump` → `cam.shake(0.08)`. Gibt haptisches Feedback ohne Force-Feedback-Hardware.
    **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 42: Ghost-Auto Name/Zeit als Tooltip im HUD**  
-  In `_update_view` Minikarte: wenn Ghost in Sichtnähe (< 30 m), `hud.toast("Ghost: %.1fs" % best_time, 0.5)` einmal pro Annäherung. Hilft Spieler, Ghost als Ziel zu erkennen.
+- [x] **Aufgabe 42: Ghost-Auto Name/Zeit als Tooltip im HUD**  
+  **Erledigt:** In `_update_view` prüft Distanz Spieler zu Ghost (< 30 m). Bei Annäherung `hud.toast("Ghost: %.1fs" % best_time, 0.5)` einmal pro Annäherung via `_ghost_warned`-Flag. Zurückgesetzt bei Distanz >= 30 m. Bestzeit aus Save gelesen. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 43: Strecken-Auswahl im Startmenü (3 Buttons)**  
