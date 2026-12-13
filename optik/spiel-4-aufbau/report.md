@@ -3,36 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: Abgeschnittene Texte und Balken (z. B. "Geld 300", "Crew 4").
-- Unten links: Abgeschnittener Text ("Module müssen ans Netz ange...").
+- Unten links abgeschnittener Text ("Module müssen ans Netz ange...")
+- Links oben kaum lesbare, technische Overlay-Texte ("Geld 300", "Crew 4", "Zeit...") im Menü sichtbar
+- (keine weiteren)
 
 IDEEN:
-- Debug-Informationen (Geld, Crew, Zeit) im oberen linken Bereich vom Startbildschirm entfernen.
-- Abschnittenen Text am unteren linken Rand entfernen oder vollständig sichtbar machen.
+- Hintergrundkontrast erhöhen für bessere Textlesbarkeit
+- Überflüssige HUD-Elemente links oben entfernen oder ausblenden
 
 ## Laufendes Spiel
 
 FEHLER:
-- leerer oder einfarbiger Himmel (Hintergrund ist komplett einfarbig beige, Ort: oberer Bildbereich)
+- Gebäude wirken schwebend ohne sichtbare Verankerung oder Schatten am Boden (Mitte oben)
+- Bodenoberfläche ist komplett einfarbig und ohne Details (große Fläche unten)
 
 IDEEN:
-- Schatten unter den Gebäuden hinzufügen, um sie besser im Boden zu verankern.
-- Visuelle Netzleitungen zwischen den Modulen zeichnen, passend zur Meldung unten links.
+- Weiche Schatten unter den Modulen hinzufügen, um Standfestigkeit zu zeigen
+- Boden mit kleinen Kratern, Steinen oder Staubtextur auflockern
 
 ## Pausenmenue
 
 FEHLER:
 - keine
-
 IDEEN:
-- Die beiden grauen Buttons ("Optionen" und "Einstellungen") farblich unterscheiden oder mit Icons versehen, um Verwechslungen zu vermeiden.
-- Den einfarbigen dunklen Hintergrund mit einem dezenten Muster oder dem unscharfen Spielgeschehen auflockern.
+- Buttons "Optionen" und "Einstellungen" farblich unterscheiden oder mit Icons versehen, um sie besser unterscheidbar zu machen.
+- Hintergrund mit einem subtilen Verlauf oder Muster aufwerten, um die eintönige Dunkelfläche zu beleben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- "Grund:" ohne folgenden Wert oder Text (zentrales Statistik-Fenster).
+- Fehlender Wert neben "Grund:" in der Statistikbox (mittig im Bild).
 
 IDEEN:
-- Hintergrund des Endbildschirms mit leicht verschwommenem Spielgeschehen statt aktueller abstrakter Fläche gestalten.
-- Statistikwerte mit kleinen thematischen Icons (z. B. Uhr, Crew-Mitglied, Forschungssymbol) auflockern.
+- Hintergrund der Statistikbox leicht aufhellen, um den Kontrast zum dunklen Hintergrund zu verbessern.
+- Titel "Posten verloren" in einer Signalfarbe (z. B. Rot) gestalten, um den Spielverlust deutlicher zu signalisieren.
