@@ -3,29 +3,31 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
-
+- Hintergrund ist sehr dunkel und einfarbig (ganzer Bildschirm).
+- Die Anzeigen für Canyon-Run, Dünen-Sprint und Oase-Finale zeigen nur Bindestriche statt Werte (untere linke Ecke).
 IDEEN:
-- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf auflockern (aktuell einfarbig dunkel).
-- Die Fortschrittsanzeigen unten links (z. B. "Canyon-Run: —") optisch hervorheben oder abgrenzen, da sie derzeit kaum sichtbar sind.
+- Hintergrund mit einem subtilen Canyon- oder Wüstenmotiv belegen.
+- Buttons mit einem dezenten Schatten oder Farbverlauf versehen, um mehr Tiefe zu erzeugen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Einfarbiger Himmel (oberer Bildbereich)
+- Technische Texte im Spielbildschirm (unten links: "Esc: Pause", Tastenbelegung)
 
 IDEEN:
-- Text links oben (Geschwindigkeit, Runde, Platz) mit Schatten oder Hintergrund hinterlegen für bessere Lesbarkeit vor dem hellen Bogen.
-- Den großen Bogen im Vordergrund etwas verkleinern oder transparenter machen, um die Sicht auf die Strecke zu verbessern.
+- Himmel mit Farbverlauf oder einfachen Wolken für mehr Atmosphäre gestalten
+- UI-Texte mit leichtem Hintergrund oder größerer Schrift für bessere Lesbarkeit versehen
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Zu dunkler Hintergrund, besonders im unteren Bereich und an den Bildrändern (zentral)
+- Fahrzeug im Hintergrund stark unscharf und kaum erkennbar (Mitte unter den Buttons)
 
 IDEEN:
-- Halbtransparentes dunkles Overlay über den Hintergrund legen, um den Fokus auf die Menü-Buttons zu lenken.
-- Unter den Buttons eine kurze Bedienungshilfe (z. B. „ESC zum Fortsetzen“) hinzufügen.
+- Einen halbtransparenten dunklen Overlay über das Spielgeschehen legen, um Menü-Kontrast zu verbessern
+- Buttons mit dezentem Schatten oder hellerem Glanz versehen, um sie vom Hintergrund abzuheben
 
 ## Spielende (verloren)
 
@@ -33,5 +35,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit dezentem Wüsten-Canyon-Motiv oder Farbverlauf statt einfarbigem Dunkelblau gestalten.
-- Zu den Buttons passende Icons hinzufügen (z. B. Pfeil für "Neu starten", Haus-Symbol für "Hauptmenü").
+- Hintergrund mit subtiler Wüsten-Canyon-Grafik statt einfarbigem Dunkelblau, um das Spielthema zu unterstützen.
+- Buttons mit leichtem Schatten oder Hover-Effekt für bessere visuelle Rückmeldung.
