@@ -4,35 +4,36 @@
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund ist sehr schlicht (einfarbig dunkelgrau mit vager Form); durch Sternenfeld oder Planetentextur atmosphärischer gestalten.
-- Textblöcke stehen dicht beieinander; etwas mehr Zeilenabstand für bessere Lesbarkeit.
+- Hintergrund mit subtilen Sternen oder Planetentextur auflockern, statt nur dunklem Rechteck
+- Zwischen den Textabsätzen mehr vertikalen Abstand für bessere Lesbarkeit einplanen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Abgeschnittener Text im ersten Button oben links ("Schn...").
-- Abgekürzter Button-Text "Gewächshs" oben in der Mitte.
-- Einfarbiger, leerer Hintergrund im oberen Bildbereich statt Himmel oder Szenerie.
+- Text oben links ("Schw...", "Ener...") ist am Bildrand abgeschnitten.
+- Button-Text "Gewächshs 150" ist unvollständig/abgeschnitten.
+- Zwei Gebäude oben auf der Fläche überlappen sich optisch.
+- Fortschrittsbalken unter "Forschung" ist am linken Rand abgeschnitten.
 
 IDEEN:
-- Button-Texte vollständig anzeigen lassen, ohne Abschneiden am Rand.
-- Hintergrund mit einfachem Farbverlauf oder Sternen statt einfarbigem Beige gestalten.
+- Kontrast des Textes links erhöhen für bessere Lesbarkeit.
+- Gebäude voneinander absetzen, um Überlappungen zu vermeiden.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
 IDEEN:
-- "Optionen" und "Einstellungen" optisch unterscheiden (z. B. durch Farbe oder Icon)
-- Dunkle schräge Fläche rechts unten entfernen oder angleichen
+- Buttons "Optionen" und "Einstellungen" haben identisches Design (gleiche Farbe), was die Unterscheidung erschwert.
+- Hintergrund ist sehr schlicht und dunkel; ein unscharfes Spielszenario dahinter würde das Menü optisch aufwerten.
 
 ## Spielende (verloren)
 
 FEHLER:
-- In der Statistikbox fehlt bei der Zeile „Grund:“ der entsprechende Wert (fehlende Anzeige, oberer Bereich der Box).
-- „Seed: 42“ ist ein technischer Text, der für Spieler auf diesem Endbildschirm ungewohnt ist (technischer Text, untere Hälfte der Box).
+- "Grund:" ohne Wert daneben (fehlende Anzeige / leeres Kästchen) im zentralen Info-Fenster.
 
 IDEEN:
-- Hintergrund mit einem subtilen Farbverlauf oder einer Planetentextur auflockern (aktuell einfarbig dunkelgrau).
-- Bei „Grund:“ einen Standardtext wie „Unbekannt“ anzeigen, falls kein spezifischer Verlustgrund vorliegt.
+- Button "Neu starten" mit Schatten oder Verlauf versehen, um Klickbarkeit zu signalisieren.
+- "Grund:" mit konkretem Text füllen oder die Zeile ausblenden, falls kein Grund vorliegt.
