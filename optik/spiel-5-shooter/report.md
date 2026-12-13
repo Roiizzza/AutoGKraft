@@ -3,31 +3,31 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten links: Steuerungstexte ("Stick: Bewegen...") sind auf schwarzem Grund kaum lesbar (zu geringer Kontrast).
-- Oben links: Zwei farbige Balken (grün, lila) ohne Beschriftung oder erkennbare Funktion sichtbar.
+- Oben links: Grüne und lila Balken sind am linken Bildrand abgeschnitten.
+- Unten links: Steuerungstexte sind sehr klein und schlecht lesbar.
+- Oben rechts: Graues Quadrat wirkt wie unplatziertes UI-Element.
 
 IDEEN:
-- Steuerungstexte unten links heller gestalten oder hinterlegt unterlegen für bessere Lesbarkeit.
-- Oben links die farbigen Balken entfernen oder mit Text beschriften.
+- Hintergrund leicht aufhellen oder mit einem subtilen Muster versehen.
+- Buttons mit Schatten oder Glanz versehen, um Interaktivität zu signalisieren.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Leerer/einfarbiger Hintergrund (Bildmitte, keine Arena-Struktur oder Gegner sichtbar)
-
+- (Leerer, einfarbiger Hintergrund ohne sichtbare Arena-Geometrie; gesamtes Bild)
+- (Waffe schwebt ohne sichtbaren Bodenkontakt; Bildmitte rechts)
 IDEEN:
-- Hintergrund mit einfacher Geometrie oder Textur versehen, um Leere zu vermeiden.
-- Waffe mit Schatten oder Lichteffekten versehen, um räumliche Tiefe zu erzeugen.
+- (Bodentextur oder einfache Wände für die Arena hinzufügen)
+- (Waffe mit mehr Oberflächen-Details versehen)
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Technischer Text "V: Kamera" trotz Touch-Interface (Joystick sichtbar), Ort: unten links
-- Einfarbiger, leerer Hintergrund ohne Details, Ort: gesamte Spieloberfläche
+- Einfarbiger, leerer Hintergrund/Himmel ohne Details oder Texturen (obere Bildhälfte)
 
 IDEEN:
-- Hintergrund mit subtilen geometrischen Mustern oder Farbverläufen aufwerten
-- HUD-Schriftarten und -Farben an das geometrische "Prisma"-Thema anpassen
+- Hintergrund mit geometrischen Mustern oder Farbverläufen versehen
+- Schatten unter dem blauen Objekt hinzufügen für bessere Bodenhaftung
 
 ## Pausenmenue
 
@@ -35,17 +35,16 @@ FEHLER:
 - keine
 
 IDEEN:
-- Kontrast der Steuerungstexte unten links erhoehen (z.B. weisser Text).
-- Graue Einstellungs-Buttons optisch vom farbigen Hauptmenue abheben (z.B. durch Rahmen oder Hintergrundfarbe).
+- Kontrast der kleinen Info-Texte (oben links, unten links) erhoehen
+- Hintergrund leicht abdunkeln, damit die Menue-Buttons besser hervorstechen
 
 ## Spielende (verloren)
 
 FEHLER:
-- UI-Texte links oben ("Welle: 1", "Abschüsse: 6 / 40") sind im Hintergrund sichtbar und überlappen den Game-Over-Screen (Ort: oben links).
-- Steuerungstexte unten ("Sticks: Bewegen...") sind zu dunkel auf dunklem Grund und kaum lesbar (Ort: unten).
-- Dunkles, unscharfes 3D-Objekt schwebt unklar im Vordergrund rechts (Ort: rechts mitte).
-- Grüner Fortschrittsbalken oben links ist abgeschnitten (Ort: oben links).
+- Text links oben ("Welle: 1", "Abschüsse: 6 / 40", "Trefferquote: 0%") ist auf sehr dunklem Hintergrund kaum lesbar (zu geringer Kontrast).
+- Text unten ("Stick: Bewegen | Wischen: Zielen | Tippen: Schießen | V: Kamera") ist auf sehr dunklem Hintergrund kaum lesbar (zu geringer Kontrast).
+- Dunkles Objekt rechts/rechts unten ist abgeschnitten und kaum erkennbar.
 
 IDEEN:
-- Hintergrund-UI-Elemente beim Game-Over-Screen ausblenden.
-- Kontrast der unteren Steuerungstexte erhöhen (z. B. weiße Schrift oder halbtransparenter Hintergrund).
+- Kontrast der UI-Texte links oben und unten erhöhen (hellere Schrift oder semi-transparenter Hintergrund).
+- Dunkles Objekt rechts entfernen oder besser ausleuchten.
