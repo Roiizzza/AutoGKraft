@@ -1,3 +1,2 @@
-_stick = cyl(0.12, 1.2) | move(0, 0, 0.6) | rot(90, 0, 0)
-_splitter = _stick | radial(3, r=0.0)
-splitter = _splitter | mat("splitter", color=(1, 0.42, 0.21), emissive=(1, 0.42, 0.21), emissive_strength=0.8, roughness=0.2) | bevel("all", 0.03) | smooth(35)
+# Splitter: 3 leuchtende Stäbe, radial 3-fach
+splitter = cyl(0.12, 1.2) | move(0,0,0.6) | rot(90,0,0) | radial(count=3) | mat("splitter", color=(1,0.42,0.21), emissive=(1,0.42,0.21), emissive_strength=0.8, roughness=0.2) | bevel("all", 0.03)

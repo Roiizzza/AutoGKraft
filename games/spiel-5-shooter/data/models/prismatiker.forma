@@ -1,4 +1,3 @@
-core = sphere(0.6) | mat("core", emissive=(1, 1, 1), emissive_strength=1.2, roughness=0.1) | smooth(35)
-_segment = box(0.4, 3.0, 0.4) | move(0, 0, 1.5) | mat("seg", emissive=(1, 1, 1), emissive_strength=0.8, roughness=0.2) | bevel("all", 0.02) | smooth(35)
-_segments = _segment | radial(6, r=1.5)
-prismatiker = core | add(_segments)
+# Prismatiker-Boss: Kern + 6 schwebende Segmente
+core = sphere(0.6) | mat("core", emissive=(1,1,1), emissive_strength=1.2)
+seg = box(0.4, 3.0, 0.4) | move(0,0,1.5) | radial(count=6, r=1.5) | mat("seg", emissive=(1,1,1), emissive_strength=0.8)

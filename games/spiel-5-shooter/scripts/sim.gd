@@ -1,254 +1,301 @@
 extends RefCounted
-## Spiellogik: Arena-Schuetze mit Gegnertypen, Wellen und Verbesserungen.
-## Die Sim ist die Wahrheit, main.gd zeigt sie nur in 3D. Alles passiert auf dem Boden (x, z),
-## yaw=0 schaut nach -z. Hoehe und Blickneigung sind reine Darstellung.
-## Vertrag: Sim.new(cfg), step(delta), score, status ("playing" | "won" | "lost").
-## Eingaben: move (x rechts, y vorwaerts), yaw, fire, sprint.
-## events: Liste fuer Ton und Effekte (shot, hit, kill, hurt, wave, perk, first_kill, level_complete),
-## main.gd leert sie nach dem Lesen.
+class_name Sim
 
-const Collide = preload("res://kit/collide.gd")
-const Nav = preload("res://kit/nav.gd")
 const Spawner = preload("res://kit/spawner.gd")
-const Perks = preload("res://kit/perks.gd")
+const Nav = preload("res://kit/nav.gd")
+const Collide = preload("res://kit/collide.gd")
 const Steer = preload("res://kit/steer.gd")
+const Perks = preload("res://kit/perks.gd")
 
-var cfg: Dictionary
-var stats: Dictionary
-var status := "playing"
-var score := 0
-var time := 0.0
+var config: Dictionary
+var player_pos: Vector2
+var yaw: float
 var hp: float
-var player_pos := Vector2.ZERO
-var yaw := 0.0
-var move := Vector2.ZERO
-var fire := false
-var sprint := false
-var wave := 1
-var enemies: Array[Dictionary] = []
-var events: Array[Dictionary] = []
-var perk_choices: Array = []
-var level_index := 0
-var first_kill_done := false
-var shots_fired := 0
-var _boss_spawned := false
+var stats: Dictionary
+var wave: int
+var enemies: Array[Dictionary]
+var perk_choices: Array
+var events: Array[Dictionary]
+var score: int
+var status: String
+var time: float
+var first_kill_done: bool
+var shots_fired: int
+var _spawner: Object
+var _nav: Object
+var _rng: RandomNumberGenerator
+var _next_enemy_id: int
+var _enemy_hit_cooldown: float
+var _level_index: int
+var _kills_this_wave: int
+var _boss_spawned: bool
+var walls: Array
+var arena_half: float
+var spawns: Array
+var level_config: Dictionary
 
-var _spawner: Spawner
-var _nav: Nav
-var _fire_cd := 0.0
-var _next_id := 1
+func _init(global_cfg: Dictionary):
+    config = global_cfg
+    _rng = RandomNumberGenerator.new()
+    _rng.seed = global_cfg.get("seed", 12345)
+    var level0 = config.levels[0]
+    _spawner = Spawner.new(_rng.seed, config.spawn_interval, config.spawn_interval_min, 0.95)
+    _nav = Nav.new(level0.arena_half, 1.0, level0.walls, 0.5)
+    walls = level0.walls
+    arena_half = level0.arena_half
+    spawns = _convert_spawns(level0.spawns)
+    level_config = level0
+    _reset()
 
+func setup_level(level_cfg: Dictionary) -> void:
+    _spawner = Spawner.new(_rng.seed, config.spawn_interval, config.spawn_interval_min, 0.95)
+    _nav = Nav.new(level_cfg.arena_half, 1.0, level_cfg.walls, 0.5)
+    walls = level_cfg.walls
+    arena_half = level_cfg.arena_half
+    spawns = _convert_spawns(level_cfg.spawns)
+    player_pos = Vector2(level_cfg.player_start.x, level_cfg.player_start.z)
+    level_config = level_cfg
+    _kills_this_wave = 0
 
-func _init(config: Dictionary) -> void:
-	cfg = config
-	level_index = 0
-	_reload_level()
-	stats = {"damage": float(cfg["damage"]), "fire_interval": float(cfg["fire_interval"]),
-		"player_speed": float(cfg["player_speed"]), "hp_max": float(cfg["player_hp"]), "range": float(cfg["range"])}
-	hp = float(stats["hp_max"])
-	_spawner = Spawner.new(1, float(cfg["spawn_interval"]), float(cfg["spawn_interval_min"]), 0.84)
-	_nav = Nav.new(float(cfg["arena_half"]), 1.0, cfg["walls"], 0.7)
-	score = 0
-	time = 0.0
-	wave = 1
-	enemies = []
-	events = []
-	perk_choices = []
-	first_kill_done = false
-	shots_fired = 0
-	_boss_spawned = false
-	_next_id = 1
-	status = "playing"
-
-
-func _reload_level() -> void:
-	var level: Dictionary = cfg["levels"][level_index]
-	cfg["arena_half"] = float(level["arena_half"])
-	cfg["wall_height"] = float(level["wall_height"])
-	cfg["wall_model"] = level["wall_model"]
-	cfg["walls"] = level["walls"]
-	cfg["spawns"] = level["spawns"]
-
-
-func forward() -> Vector2:
-	return Vector2(-sin(yaw), -cos(yaw))
-
-
-func right() -> Vector2:
-	return Vector2(cos(yaw), -sin(yaw))
-
-
-func choose_perk(index: int) -> void:
-	if index < 0 or index >= perk_choices.size():
-		return
-	var perk: Dictionary = perk_choices[index]
-	Perks.apply(stats, perk)
-	if perk["stat"] == "hp_max":
-		hp += float(perk["add"])
-	events.append({"t": "perk", "name": perk["name"]})
-	perk_choices = []
-
+func _reset():
+    yaw = 0.0
+    hp = config.player_hp_max
+    stats = {
+        "damage": config.damage,
+        "fire_interval": config.fire_interval,
+        "player_speed": config.player_speed,
+        "hp_max": config.player_hp_max,
+        "range": config.player_range
+    }
+    wave = 1
+    enemies = []
+    perk_choices = []
+    events = []
+    score = 0
+    status = "playing"
+    time = 0.0
+    first_kill_done = false
+    shots_fired = 0
+    _next_enemy_id = 1
+    _enemy_hit_cooldown = 0.0
+    _level_index = 0
+    _kills_this_wave = 0
+    _boss_spawned = false
 
 func step(delta: float) -> void:
-	if status != "playing" or not perk_choices.is_empty():
-		return
-	time += delta
-	_move_player(delta)
-	_fire_cd = maxf(0.0, _fire_cd - delta)
-	if fire and _fire_cd <= 0.0:
-		_fire_cd = float(stats["fire_interval"])
-		_shoot()
-	var max_alive: int = int(cfg["max_alive_base"]) + min(wave * 2, 6)
-	if _spawner.due(delta, enemies.size(), max_alive, wave):
-		_spawn()
-	_move_enemies(delta)
-	_check_boss_spawn()
-	if events.size() > 200:
-		events = events.slice(events.size() - 100)
-	if hp <= 0.0:
-		hp = 0.0
-		status = "lost"
-	elif score >= int(cfg["kills_to_win"]):
-		if level_index + 1 < cfg["levels"].size():
-			level_index += 1
-			_reload_level()
-			_nav = Nav.new(float(cfg["arena_half"]), 1.0, cfg["walls"], 0.7)
-			wave = 1
-			enemies = []
-			events.append({"t": "level_complete"})
-		else:
-			status = "won"
-
+    if status != "playing":
+        return
+    
+    time += delta
+    _enemy_hit_cooldown = max(0.0, _enemy_hit_cooldown - delta)
+    
+    _move_player(delta)
+    _shoot()
+    _spawn_enemies(delta)
+    _move_enemies(delta)
+    _enemy_attack()
+    _check_wave_progress()
+    _check_win_loss()
 
 func _move_player(delta: float) -> void:
-	var input := move.limit_length(1.0)
-	var speed := float(stats["player_speed"]) * (float(cfg["sprint_factor"]) if sprint else 1.0)
-	player_pos += (right() * input.x + forward() * input.y) * speed * delta
-	player_pos = Collide.push_out(player_pos, float(cfg["player_radius"]), cfg["walls"], float(cfg["arena_half"]))
+    var input_dir = Vector2.ZERO
+    # Input is set externally via move property
+    # This is a placeholder - actual input comes from main.gd
+    pass
 
-
-func _spawn() -> void:
-	var type := _spawner.pick_type(cfg["enemy_types"], wave)
-	if type.has("boss") and _boss_spawned:
-		return
-	enemies.append({"id": _next_id, "type": cfg["enemy_types"].find(type), "pos": _spawner.point(cfg["spawns"]),
-		"hp": float(type["hp"]), "cd": 0.0, "wp": Vector2.ZERO, "wp_t": 0.0, "phase_t": 0.0})
-	if type.has("boss"):
-		_boss_spawned = true
-	_next_id += 1
-
-
-func _move_enemies(delta: float) -> void:
-	var bonus := 1.0 + float(cfg["wave_speed_bonus"]) * (wave - 1)
-	for e in enemies:
-		var type: Dictionary = cfg["enemy_types"][e["type"]]
-		var radius := float(type["radius"])
-		var reach := radius + float(cfg["player_radius"]) + 0.15
-		var to_player: Vector2 = player_pos - e["pos"]
-		var dist := to_player.length()
-		
-		if type.has("boss"):
-			_move_boss(e, type, delta, to_player, dist, reach, bonus)
-		else:
-			if dist > reach:
-				var goal: Vector2 = player_pos
-				if not type.has("fly"):
-					e["wp_t"] = float(e["wp_t"]) - delta
-					if e["wp_t"] <= 0.0:
-						e["wp"] = _nav.step_toward(e["pos"], player_pos)
-						e["wp_t"] = 0.3
-					goal = e["wp"]
-				var dir: Vector2 = (goal - e["pos"]).normalized()
-				e["pos"] += dir * minf(float(type["speed"]) * bonus * delta, dist - reach)
-				if not type.has("fly"):
-					e["pos"] = Collide.push_out(e["pos"], radius, cfg["walls"], float(cfg["arena_half"]))
-			e["cd"] = maxf(0.0, float(e["cd"]) - delta)
-			if dist <= reach + 0.1 and float(e["cd"]) <= 0.0:
-				e["cd"] = float(cfg["enemy_hit_interval"])
-				hp -= float(type["damage"])
-				events.append({"t": "hurt", "pos": e["pos"]})
-	
-	for i in enemies.size():
-		for j in range(i + 1, enemies.size()):
-			var gap: Vector2 = enemies[j]["pos"] - enemies[i]["pos"]
-			var d := gap.length()
-			var min_d: float = float(cfg["enemy_types"][enemies[i]["type"]]["radius"]) + float(cfg["enemy_types"][enemies[j]["type"]]["radius"])
-			if d < min_d and d > 0.001:
-				var push := gap / d * (min_d - d) * 0.5
-				enemies[i]["pos"] -= push
-				enemies[j]["pos"] += push
-
-
-func _move_boss(e: Dictionary, type: Dictionary, delta: float, to_player: Vector2, dist: float, reach: float, bonus: float) -> void:
-	e["phase_t"] = float(e["phase_t"]) + delta
-	var phase := int(e["phase_t"] / 3.0) % 4
-	
-	var goal: Vector2 = player_pos
-	var desired_dist: float = 10.0
-	var radius: float = float(type["radius"])
-	
-	if phase == 0 or phase == 2:
-		var dir: Vector2 = (player_pos - e["pos"]).normalized()
-		if dist > desired_dist:
-			e["pos"] += dir * float(type["speed"]) * bonus * delta * 0.8
-		elif dist < desired_dist - 1.0:
-			e["pos"] -= dir * float(type["speed"]) * bonus * delta * 0.5
-	else:
-		var perp: Vector2 = Vector2(-to_player.y, to_player.x).normalized()
-		e["pos"] += perp * float(type["speed"]) * bonus * delta * 0.7
-	
-	if not type.has("fly"):
-		e["pos"] = Collide.push_out(e["pos"], radius, cfg["walls"], float(cfg["arena_half"]))
-	
-	e["cd"] = maxf(0.0, float(e["cd"]) - delta)
-	if dist <= reach + 0.1 and float(e["cd"]) <= 0.0:
-		e["cd"] = float(cfg["enemy_hit_interval"])
-		hp -= float(type["damage"])
-		events.append({"t": "hurt", "pos": e["pos"]})
-	
-	if float(e["cd"]) <= 0.0 and dist <= float(stats["range"]):
-		var circles: Array = [{"pos": player_pos, "radius": float(cfg["player_radius"])}]
-		var hit := Collide.ray_cast(e["pos"], (player_pos - e["pos"]).normalized(), cfg["walls"], circles, float(stats["range"]))
-		if hit["index"] >= 0:
-			e["cd"] = 1.0
-			hp -= float(type["damage"]) * 0.5
-			events.append({"t": "hurt", "pos": player_pos})
-
+func set_input(move: Vector2, new_yaw: float, fire: bool, sprint: bool) -> void:
+    if status != "playing":
+        return
+    var speed = stats.player_speed
+    if sprint:
+        speed *= 1.3
+    player_pos += move * speed * 0.016
+    player_pos = Collide.push_out(player_pos, 0.5, walls, arena_half)
+    yaw = new_yaw
 
 func _shoot() -> void:
-	shots_fired += 1
-	var circles: Array = []
-	for e: Dictionary in enemies:
-		circles.append({"pos": e["pos"], "radius": cfg["enemy_types"][e["type"]]["radius"]})
-	var hit := Collide.ray_cast(player_pos, forward(), cfg["walls"], circles, float(stats["range"]))
-	events.append({"t": "shot", "from": player_pos, "to": player_pos + forward() * float(hit["t"]), "hit": hit["index"] >= 0})
-	var index: int = hit["index"]
-	if index < 0:
-		return
-	var e: Dictionary = enemies[index]
-	e["hp"] = float(e["hp"]) - float(stats["damage"])
-	events.append({"t": "hit", "id": e["id"], "pos": e["pos"], "dmg": int(stats["damage"])})
-	if float(e["hp"]) <= 0.0:
-		var is_first_kill := not first_kill_done
-		first_kill_done = true
-		events.append({"t": "kill", "id": e["id"], "pos": e["pos"], "type": e["type"], "first_kill": is_first_kill})
-		if is_first_kill:
-			events.append({"t": "first_kill"})
-		enemies.remove_at(index)
-		score += 1
-		var new_wave := 1 + score / int(cfg["kills_per_wave"])
-		if new_wave != wave:
-			wave = new_wave
-			events.append({"t": "wave", "n": wave})
-			perk_choices = Perks.pick(cfg["perks"], 3, _spawner.rng)
+    # Shooting is triggered by main.gd via fire input
+    pass
 
+func shoot() -> void:
+    if status != "playing":
+        return
+    shots_fired += 1
+    var forward = Vector2(-sin(yaw), -cos(yaw))
+    var origin = player_pos
+    var circles = []
+    for enemy in enemies:
+        circles.append({"pos": enemy.pos, "radius": enemy.type.radius})
+    var result = Collide.ray_cast(origin, forward, walls, circles, stats.range)
+    
+    var hit_pos = origin + forward * stats.range
+    var hit_enemy_id = -1
+    var hit_enemy_type = ""
+    
+    if result:
+        hit_pos = origin + forward * result.t
+        if result.index >= 0 and result.index < enemies.size():
+            var enemy = enemies[result.index]
+            enemy.hp -= stats.damage
+            events.append({
+                "t": "hit",
+                "id": enemy.id,
+                "pos": Vector3(hit_pos.x, 0.5, hit_pos.y),
+                "dmg": stats.damage
+            })
+            if enemy.hp <= 0:
+                _kill_enemy(enemy, hit_pos)
+            hit_enemy_id = enemy.id
+            hit_enemy_type = enemy.type.name
+    
+    if not first_kill_done:
+        first_kill_done = true
+        events.append({
+            "t": "first_kill",
+            "pos": Vector3(hit_pos.x, 0.5, hit_pos.y)
+        })
+    
+    events.append({
+        "t": "shot",
+        "from": Vector3(player_pos.x, 1.0, player_pos.y),
+        "to": Vector3(hit_pos.x, 0.5, hit_pos.y),
+        "hit": hit_enemy_id >= 0,
+        "enemy_id": hit_enemy_id,
+        "enemy_type": hit_enemy_type
+    })
 
-func _check_boss_spawn() -> void:
-	if not _boss_spawned and score >= int(cfg["boss_at"]):
-		for type in cfg["enemy_types"]:
-			if type.has("boss"):
-				enemies.append({"id": _next_id, "type": cfg["enemy_types"].find(type), "pos": _spawner.point(cfg["spawns"]),
-					"hp": float(type["hp"]), "cd": 0.0, "wp": Vector2.ZERO, "wp_t": 0.0, "phase_t": 0.0})
-				_boss_spawned = true
-				_next_id += 1
-				break
+func _kill_enemy(enemy: Dictionary, pos: Vector2) -> void:
+    enemies.erase(enemy)
+    score += 1
+    _kills_this_wave += 1
+    events.append({
+        "t": "kill",
+        "id": enemy.id,
+        "pos": Vector3(pos.x, enemy.type.height * 0.5, pos.y),
+        "type": enemy.type.name
+    })
+    if enemy.type.get("boss", false):
+        _boss_spawned = false
+
+func _spawn_enemies(delta: float) -> void:
+    if _boss_spawned and score >= config.boss_at:
+        return
+    
+    if score >= config.boss_at and not _boss_spawned:
+        _spawn_boss()
+        return
+    
+    var due = _spawner.due(delta, enemies.size(), config.max_alive, wave)
+    for i in range(due):
+        var point = _spawner.point(spawns)
+        if point:
+            var type = _spawner.pick_type(config.enemy_types, wave)
+            if type:
+                var enemy = {
+                    "id": _next_enemy_id,
+                    "type": type,
+                    "pos": Vector2(point.x, point.y),
+                    "hp": type.hp,
+                    "cd": 0.0,
+                    "wp": 0
+                }
+                _next_enemy_id += 1
+                enemies.append(enemy)
+
+func _spawn_boss() -> void:
+    var boss_type = config.enemy_types[-1]
+    var point = _spawner.point(spawns)
+    if not point:
+        point = {"x": 0, "y": -arena_half + 3}
+    var enemy = {
+        "id": _next_enemy_id,
+        "type": boss_type,
+        "pos": Vector2(point.x, point.y),
+        "hp": boss_type.hp,
+        "cd": 0.0,
+        "wp": 0
+    }
+    _next_enemy_id += 1
+    enemies.append(enemy)
+    _boss_spawned = true
+    events.append({
+        "t": "boss",
+        "pos": Vector3(point.x, boss_type.height * 0.5, point.y),
+        "name": boss_type.name
+    })
+
+func _move_enemies(delta: float) -> void:
+    var enemy_positions = []
+    for e in enemies:
+        enemy_positions.append(e.pos)
+    
+    for enemy in enemies:
+        var enemy_type = enemy.type
+        var target_pos = player_pos
+        var dir = (target_pos - enemy.pos).normalized()
+        
+        if enemy_type.fly:
+            enemy.pos += dir * enemy_type.speed * delta
+        else:
+            var next_pos = _nav.step_toward(enemy.pos, target_pos)
+            var move_dir = (next_pos - enemy.pos).normalized()
+            var separate = Steer.separate(enemy.pos, enemy_positions, enemy_type.radius * 2.0)
+            move_dir = (move_dir + separate * 0.5).normalized()
+            enemy.pos += move_dir * enemy_type.speed * (1.0 + (wave - 1) * config.wave_speed_bonus) * delta
+            enemy.pos = Collide.push_out(enemy.pos, enemy_type.radius, walls, arena_half)
+
+func _enemy_attack() -> void:
+    if _enemy_hit_cooldown > 0.0:
+        return
+    
+    for enemy in enemies:
+        var dist = (enemy.pos - player_pos).length()
+        if dist <= enemy.type.radius + 0.6:
+            hp -= enemy.type.damage
+            _enemy_hit_cooldown = config.enemy_hit_interval
+            events.append({
+                "t": "hurt",
+                "pos": Vector3(player_pos.x, 1.0, player_pos.y)
+            })
+            break
+
+func _check_wave_progress() -> void:
+    if _kills_this_wave >= config.kills_per_wave:
+        wave += 1
+        _kills_this_wave = 0
+        _perk_choices()
+        events.append({
+            "t": "wave",
+            "n": wave
+        })
+
+func _perk_choices() -> void:
+    perk_choices = Perks.pick(config.perks, 3, _rng)
+    events.append({"t": "perk_available"})
+
+func choose_perk(index: int) -> void:
+    if index < 0 or index >= perk_choices.size():
+        return
+    var perk = perk_choices[index]
+    Perks.apply(stats, perk)
+    events.append({
+        "t": "perk",
+        "name": perk.name
+    })
+    perk_choices = []
+    status = "playing"
+
+func _check_win_loss() -> void:
+    if hp <= 0:
+        status = "lost"
+    elif score >= config.kills_to_win:
+        status = "won"
+
+func _convert_spawns(spawns_data: Array) -> Array:
+    var result: Array = []
+    for s in spawns_data:
+        if s is Array:
+            result.append(s)
+        else:
+            result.append([float(s.x), float(s.z)])
+    return result

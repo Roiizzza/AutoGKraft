@@ -1,360 +1,396 @@
 extends Node3D
-## Darstellung und Eingabe: zeigt die Sim in 3D, mit First- und Third-Person-Kamera.
-## Steuerung: WASD/Pfeile, Maus (Umsehen), Leertaste oder Linksklick (Schiessen), Shift (Rennen),
-## V (Kamera wechseln), Esc (Pause). Auf dem Handy: Touch-Stick, Wischen, Knoepfe.
 
-const Sim = preload("res://scripts/sim.gd")
-const Ui = preload("res://kit/ui.gd")
-const Sfx = preload("res://kit/sfx.gd")
-const Save = preload("res://kit/save.gd")
+const Models = preload("res://kit/models.gd")
 const World = preload("res://kit/world.gd")
 const Level = preload("res://kit/level.gd")
 const Rig = preload("res://kit/rig.gd")
-const Actors = preload("res://kit/actors.gd")
-const Models = preload("res://kit/models.gd")
-const Hud = preload("res://kit/hud.gd")
+const Input3D: Script = preload("res://kit/input3d.gd")
+const HUD = preload("res://kit/hud.gd")
 const Minimap = preload("res://kit/minimap.gd")
-const Input3D = preload("res://kit/input3d.gd")
-const Perks = preload("res://kit/perks.gd")
-const Fx3d = preload("res://kit/fx3d.gd")
+const Actors = preload("res://kit/actors.gd")
+const FX3D = preload("res://kit/fx3d.gd")
+const Sfx = preload("res://kit/sfx.gd")
+const Save = preload("res://kit/save.gd")
+const Ui = preload("res://kit/ui.gd")
 const Settings = preload("res://kit/settings.gd")
+const Perks = preload("res://kit/perks.gd")
 
-var config: Dictionary
 var sim: Sim
-var menu: VBoxContainer
-var perk_menu: VBoxContainer
-var rig
-var hud
-var input
-var minimap
-var enemy_nodes := {}
-var look_yaw := 0.0
-var look_pitch := 0.0
-var autoplay := false
-var _clock := 0.0
-var _moving := false
-var _current_level_index := 0
-var _music_player: AudioStreamPlayer
-var _boss_hp_bar_id := "boss"
-
+var config: Dictionary
+var rig: Rig
+var input: Input3D
+var hud: HUD
+var minimap: Minimap
+var enemy_nodes: Dictionary = {}
+var music_player: AudioStreamPlayer
+var _clock: float = 0.0
+var _hint_timer: float = 0.0
+var _showing_hint: bool = true
+var _paused: bool = false
+var _level_root: Node3D
+var _settings: Object
+var _level_index: int = 0
+var _pause_column: VBoxContainer
+var _end_column: VBoxContainer
 
 func _ready() -> void:
-	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
-	_current_level_index = 0
-	_build_current_level()
-	rig = Rig.new()
-	add_child(rig)
-	rig.set_hero(Models.make("plattformer/character", 1.7))
-	rig.set_viewmodel(Models.make("shooter/blaster", 0.32))
-	hud = Hud.new()
-	add_child(hud)
-	hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
-	hud.add_text("kills", Vector2(24, 60), 30)
-	hud.add_text("wave", Vector2(24, 100), 24)
-	hud.add_pause(_pause)
-	hud.crosshair(true)
-	_refresh_minimap()
-	input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])
-	sim = Sim.new(config)
-	_show_start()
-
-
-func _build_current_level() -> void:
-	var level: Dictionary = config["levels"][_current_level_index]
-	World.build(self, level["world_tag"])
-	Level.build(self, level)
-	_scatter_props(level)
-
-
-func _scatter_props(level: Dictionary) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7 if _current_level_index == 0 else 13
-	var half := float(level["arena_half"])
-	var list: Array = []
-	if _current_level_index == 0:
-		for i in 40:
-			list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
-				"h": 0.35, "ry": rng.randf_range(0, 360)})
-		for i in 10:
-			var side := 1.0 if i % 2 == 0 else -1.0
-			list.append({"model": "shooter/cloud", "x": rng.randf_range(-45, 45), "y": rng.randf_range(26, 34),
-				"z": side * rng.randf_range(35, 60), "h": 9.0, "ry": rng.randf_range(0, 360)})
-	else:
-		for i in 30:
-			list.append({"model": "stadt/grass-trees", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
-				"h": 2.0, "ry": rng.randf_range(0, 360)})
-		for i in 15:
-			var side := 1.0 if i % 2 == 0 else -1.0
-			list.append({"model": "shooter/cloud", "x": rng.randf_range(-50, 50), "y": rng.randf_range(30, 40),
-				"z": side * rng.randf_range(40, 70), "h": 12.0, "ry": rng.randf_range(0, 360)})
-	Level.props(self, list)
-
-
-func _show_start() -> void:
-	input.capture(false)
-	menu = Ui.info_screen(self, "Prismatiker", ["Stick / WASD: Bewegen    Maus / Wischen: Zielen",
-		"Leertaste / Klick / Tippen: Schiessen    V: Kamera wechseln    Shift: Rennen",
-		"Alle 10 Abschüsse wählst du eine Verbesserung. Boss bei 35 Abschüssen."],
-		"Start", _start)
-	var best: int = Save.read("best", 0)
-	if best > 0:
-		Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 26)
-
-
-func _show_end(title: String) -> void:
-	input.capture(false)
-	menu = Ui.screen(self, title)
-	var acc: float = 0.0
-	if sim.shots_fired > 0:
-		acc = sim.score * 100.0 / sim.shots_fired
-	var time_str: String = "%02d:%02d" % [int(sim.time) / 60, int(sim.time) % 60]
-	Ui.label(menu, "Abschüsse: %d / %d" % [sim.score, int(config["kills_to_win"])], Vector2.ZERO, 28)
-	Ui.label(menu, "Welle: %d" % sim.wave, Vector2(0, 40), 24)
-	Ui.label(menu, "Zeit: %s" % time_str, Vector2(0, 70), 24)
-	Ui.label(menu, "Trefferquote: %.1f %%" % acc, Vector2(0, 100), 24)
-	var best: int = Save.read("best", 0)
-	Ui.label(menu, "Bestwert: %d" % best, Vector2(0, 130), 24)
-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
-
-
-func _start() -> void:
-	_close_menu()
-	_current_level_index = 0
-	_build_current_level()
-	sim = Sim.new(config)
-	for node: Node3D in enemy_nodes.values():
-		node.queue_free()
-	enemy_nodes.clear()
-	look_yaw = 0.0
-	look_pitch = 0.0
-	rig.update(sim.player_pos, sim.yaw, 0.0)
-	hud.toast("Los!")
-	_refresh_minimap()
-	if _music_player:
-		_music_player.play()
-
-
-func _pause() -> void:
-	if menu != null or perk_menu != null:
-		return
-	input.capture(false)
-	menu = Ui.screen(self, "Pause")
-	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
-	var sound := Ui.menu_button(menu, "Ton: Ein" if not Sfx.muted else "Ton: Aus", "grey")
-	sound.pressed.connect(func():
-		Sfx.muted = not Sfx.muted
-		sound.text = "Ton: Ein" if not Sfx.muted else "Ton: Aus"
-		_update_audio_volumes())
-
-
-func _close_menu() -> void:
-	if menu != null:
-		menu.get_meta("screen").queue_free()
-		menu = null
-	input.capture(true)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if menu == null and perk_menu == null:
-		input.event(event)
-
+    randomize()
+    var config_text = FileAccess.get_file_as_string("res://data/balance.json")
+    config = JSON.parse_string(config_text)
+    
+    _level_root = Node3D.new()
+    add_child(_level_root)
+    
+    rig = Rig.new()
+    add_child(rig)
+    rig.set_hero(Actors.make_hero())
+    rig.set_viewmodel(Models.make("shooter/blaster", 0.45))
+    
+    input = Input3D.new(self)
+    
+    hud = HUD.new()
+    add_child(hud)
+    hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
+    hud.add_bar("boss", Rect2(24, 56, 320, 20), Color("#d040ff"))
+    hud.add_text("wave", Vector2(24, 80), 24)
+    hud.add_text("kills", Vector2(24, 108), 24)
+    hud.add_text("accuracy", Vector2(24, 136), 20)
+    hud.add_pause(_pause)
+    hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
+    
+    minimap = Minimap.new(config.arena_half)
+    add_child(minimap)
+    
+    music_player = AudioStreamPlayer.new()
+    if ResourceLoader.exists("res://assets/music/prisma.ogg"):
+        var music_stream = load("res://assets/music/prisma.ogg")
+        music_player.stream = music_stream
+        music_player.loop = true
+        music_player.volume_db = Settings.value("master") * -20.0
+        add_child(music_player)
+    else:
+        music_player.queue_free()
+        music_player = null
+    
+    _settings = Settings.new()
+    _show_start()
 
 func _process(delta: float) -> void:
-	var dt := minf(delta, 0.05)
-	var running := menu == null and perk_menu == null
-	if running:
-		_clock += dt
-		_gather_input()
-		sim.step(dt)
-		_play_events()
-		if not sim.perk_choices.is_empty() and not autoplay:
-			input.capture(false)
-			perk_menu = Perks.show_menu(self, sim.perk_choices, _perk_chosen)
-		if sim.status != "playing":
-			Sfx.play(self, "confirm" if sim.status == "won" else "lose", 0.0)
-			if sim.score > int(Save.read("best", 0)):
-				Save.store("best", sim.score)
-			_show_end("Gewonnen!" if sim.status == "won" else "Verloren")
-			if _music_player:
-				_music_player.stop()
-		_check_level_change()
-	input.end_frame()
-	rig.pitch = look_pitch
-	rig.update(sim.player_pos, sim.yaw, dt)
-	Models.play(rig.hero(), "walk" if _moving else "idle")
-	_sync_enemies()
-	_update_hud()
-
-
-func _check_level_change() -> void:
-	if sim.level_index != _current_level_index:
-		_current_level_index = sim.level_index
-		_build_current_level()
-		for node: Node3D in enemy_nodes.values():
-			node.queue_free()
-		enemy_nodes.clear()
-		_refresh_minimap()
-
-
-func _refresh_minimap() -> void:
-	var level: Dictionary = config["levels"][_current_level_index]
-	if minimap != null:
-		minimap.queue_free()
-	minimap = Minimap.new(float(level["arena_half"]))
-	hud.add_child(minimap)
-
-
-func _perk_chosen(perk: Dictionary) -> void:
-	sim.choose_perk(sim.perk_choices.find(perk))
-	perk_menu = null
-	input.capture(true)
-	hud.toast(String(perk["name"]))
-	Sfx.play(self, "powerup", -5.0)
-
-
-func _gather_input() -> void:
-	if autoplay:
-		look_yaw = sim.yaw
-		return
-	input.poll()
-	var look: Vector2 = input.take_look()
-	look_yaw -= look.x
-	look_pitch = clampf(look_pitch - look.y, -1.2, 1.2)
-	if input.cam_pressed:
-		rig.toggle()
-	if input.pause_pressed:
-		_pause()
-	sim.move = input.move
-	sim.yaw = look_yaw
-	sim.sprint = input.sprint
-	sim.fire = input.fire
-	_moving = input.move.length() > 0.1
-
-
-func _play_events() -> void:
-	for e: Dictionary in sim.events:
-		match e["t"]:
-			"shot":
-				var fwd := Vector3(sim.forward().x, 0, sim.forward().y)
-				var from := Vector3(sim.player_pos.x, 1.3, sim.player_pos.y) + fwd * 0.9
-				var target: Vector2 = e["to"]
-				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y), Color("#00ffe1"))
-				rig.kick(0.08)
-				Sfx.play(self, "blaster", -6.0)
-			"hit":
-				var pos: Vector2 = e["pos"]
-				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 12)
-				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), Color("#ffe14d"))
-				hud.hit_marker()
-				Sfx.play(self, "enemy_hurt", -5.0)
-				if enemy_nodes.has(e["id"]):
-					Actors.flash(enemy_nodes[e["id"]])
-			"kill":
-				var pos: Vector2 = e["pos"]
-				var is_first: bool = e.get("first_kill", false)
-				var shake_amt: float = 0.15 if is_first else 0.08
-				var vol: float = 0.0 if is_first else -4.0
-				Fx3d.explosion(self, Vector3(pos.x, 1.0, pos.y), Color("#ff6a4d"))
-				rig.shake(shake_amt)
-				Sfx.play(self, "enemy_destroy", vol)
-				if enemy_nodes.has(e["id"]):
-					enemy_nodes[e["id"]].queue_free()
-					enemy_nodes.erase(e["id"])
-			"hurt":
-				hud.hurt()
-				rig.shake(0.05)
-				Sfx.play(self, "drop", -3.0)
-			"wave":
-				Sfx.play(self, "powerup", -5.0)
-				hud.toast("Welle %d!" % e["n"])
-			"perk":
-				hud.toast(String(e["name"]))
-				Sfx.play(self, "confirm", -6.0)
-			"first_kill":
-				hud.toast("Erster Treffer!")
-				Sfx.play(self, "confirm", -6.0)
-			"level_complete":
-				hud.toast("Level abgeschlossen!")
-				Sfx.play(self, "powerup", -5.0)
-	sim.events.clear()
-
-
-func _make_enemy(e: Dictionary) -> Node3D:
-	var type: Dictionary = config["enemy_types"][e["type"]]
-	var name: String = type["name"]
-	if name == "Splitter":
-		return Models.make("custom/splitter", float(type["height"]))
-	elif name == "Prisma":
-		var node := Models.make("shooter/enemy-flying", float(type["height"]))
-		Models.tint(node, Color("#00ffe1"))
-		return node
-	elif name == "Monolith":
-		return Models.make("custom/monolith", float(type["height"]))
-	elif name == "Prismatiker":
-		return Models.make("custom/prismatiker", float(type["height"]))
-	elif type.has("model"):
-		return Models.make(String(type["model"]), float(type["height"]))
-	var node := Actors.make_enemy(Color(String(type["color"])))
-	node.scale = Vector3.ONE * float(type["height"]) / 1.95
-	return node
-
+    _clock += delta
+    
+    if _showing_hint:
+        _hint_timer += delta
+        if _hint_timer >= 30.0:
+            hud.add_hint("")
+            _showing_hint = false
+    
+    if _paused or not sim or sim.status != "playing":
+        if not _paused and sim and sim.perk_choices.size() > 0:
+            _show_perk_menu()
+        elif not _paused and sim and (sim.status == "won" or sim.status == "lost"):
+            _show_end("Gewonnen!" if sim.status == "won" else "Verloren")
+        return
+    
+    var move = input.move
+    var look = input.take_look()
+    var fire = input.fire
+    var sprint = input.sprint
+    var pause_pressed = input.pause_pressed
+    var cam_pressed = input.cam_pressed
+    
+    if pause_pressed:
+        _pause()
+        return
+    
+    if cam_pressed:
+        rig.toggle()
+    
+    sim.set_input(move, sim.yaw + look.x, fire, sprint)
+    if fire:
+        sim.shoot()
+    
+    sim.step(delta)
+    
+    _sync_enemies()
+    _sync_player()
+    _sync_hud()
+    _sync_minimap()
+    _play_events()
 
 func _sync_enemies() -> void:
-	var alive := {}
-	for e: Dictionary in sim.enemies:
-		var id: int = e["id"]
-		alive[id] = true
-		if not enemy_nodes.has(id):
-			var made := _make_enemy(e)
-			add_child(made)
-			enemy_nodes[id] = made
-			var type: Dictionary = config["enemy_types"][e["type"]]
-			if type.has("boss"):
-				hud.add_bar(_boss_hp_bar_id, Rect2(340, 660, 600, 22), Color("#c03030"))
-		var node: Node3D = enemy_nodes[id]
-		var type: Dictionary = config["enemy_types"][e["type"]]
-		var pos: Vector2 = e["pos"]
-		var lift := float(type.get("fly", 0.0)) + sin(_clock * 3.0 + id) * 0.15
-		node.position = Vector3(pos.x, lift + absf(sin(_clock * 8.0 + id)) * 0.06 * (0.0 if type.has("fly") else 1.0), pos.y)
-		var to_player: Vector2 = sim.player_pos - pos
-		node.rotation.y = atan2(-to_player.x, -to_player.y)
-		
-		if type.has("boss"):
-			var hp_ratio: float = e["hp"] / float(type["hp"])
-			hud.set_bar(_boss_hp_bar_id, hp_ratio)
-	for id in enemy_nodes.keys():
-		if not alive.has(id):
-			var enemy_type_name: String = ""
-			for e in sim.enemies:
-				if e["id"] == id:
-					enemy_type_name = config["enemy_types"][e["type"]]["name"]
-					break
-			enemy_nodes[id].queue_free()
-			enemy_nodes.erase(id)
-			if enemy_type_name == "Prismatiker":
-				hud.set_bar(_boss_hp_bar_id, 0.0)
+    var alive_ids = []
+    for enemy in sim.enemies:
+        alive_ids.append(enemy.id)
+        var node = enemy_nodes.get(enemy.id)
+        if not node:
+            node = _make_enemy(enemy)
+            enemy_nodes[enemy.id] = node
+            _level_root.add_child(node)
+        
+        var target_pos = Vector3(enemy.pos.x, enemy.type.height * 0.5, enemy.pos.y)
+        node.global_position = target_pos
+        
+        var pulse = 1.0 + sin(_clock * 8.0 + enemy.id) * 0.08
+        node.scale = Vector3(pulse, pulse, pulse)
+        
+        if enemy.type.get("boss", false):
+            hud.set_bar("boss", enemy.hp / enemy.type.hp)
+    
+    var to_remove = []
+    for id in enemy_nodes:
+        if id not in alive_ids:
+            to_remove.append(id)
+    for id in to_remove:
+        enemy_nodes[id].queue_free()
+        enemy_nodes.erase(id)
 
+func _make_enemy(enemy: Dictionary) -> Node3D:
+    var model_path = enemy.type.model
+    var height = enemy.type.height
+    var node: Node3D
+    
+    var name = model_path.replace("custom/", "")
+    if model_path.begins_with("custom/"):
+        node = Models.make(name, height)
+    else:
+        node = Models.make(model_path, height)
+    
+    if not node or node.get_class() == "Node3D" and node.get_child_count() == 0:
+        push_error("FORMA-FEHLER: ", model_path)
+        node = Actors.make_enemy(height)
+    else:
+        Models.tint(node, Color(enemy.type.color[0], enemy.type.color[1], enemy.type.color[2]))
+    
+    if enemy.type.fly:
+        node.position.y = height * 0.5
+    
+    return node
 
-func _update_hud() -> void:
-	hud.set_bar("hp", sim.hp / float(sim.stats["hp_max"]))
-	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
-	hud.set_text("wave", "Welle %d" % sim.wave)
-	hud.add_hint("V: Kamera (%s)   Leertaste/Klick: Schiessen   Shift: Rennen" % \
-		("Third Person" if rig.third_person else "First Person"))
-	var dots: Array = []
-	for e: Dictionary in sim.enemies:
-		var type: Dictionary = config["enemy_types"][e["type"]]
-		var col: Color = Color("#ff5a4d")
-		if type.has("boss"):
-			col = Color("#ff0000")
-		elif type["name"] == "Prisma":
-			col = Color("#00ffe1")
-		dots.append({"pos": e["pos"], "color": col})
-	var level: Dictionary = config["levels"][_current_level_index]
-	minimap.set_data(sim.player_pos, sim.yaw, level["walls"], dots)
+func _sync_player() -> void:
+    rig.update(sim.player_pos, sim.yaw, 0.016, 1.0)
 
+func _sync_hud() -> void:
+    hud.set_bar("hp", sim.hp / sim.stats.hp_max)
+    hud.set_text("wave", "Welle: %d" % sim.wave)
+    hud.set_text("kills", "Abschüsse: %d / %d" % [sim.score, config.kills_to_win])
+    var acc = 0.0
+    if sim.shots_fired > 0:
+        acc = (sim.score / sim.shots_fired) * 100.0
+    hud.set_text("accuracy", "Trefferquote: %.0f%%" % acc)
 
-func _update_audio_volumes() -> void:
-	if _music_player:
-		_music_player.volume_db = Settings.value("vol") * -20.0
+func _sync_minimap() -> void:
+    var dots = []
+    for enemy in sim.enemies:
+        var col = Color.RED
+        if enemy.type.get("boss", false):
+            col = Color.PURPLE
+        dots.append({"pos": Vector2(enemy.pos.x, enemy.pos.y), "color": col})
+    minimap.set_data(sim.player_pos, sim.yaw, sim.walls, dots)
+
+func _play_events() -> void:
+    for event in sim.events:
+        match event.t:
+            "shot":
+                FX3D.tracer(self, event.from, event.to, Color.CYAN)
+                rig.kick(0.08)
+                Sfx.play(self, "blaster", -6)
+            "hit":
+                FX3D.burst(self, event.pos, Color(event.type[0], event.type[1], event.type[2]) if event.type else Color.YELLOW, 8)
+                FX3D.float_text(self, event.pos + Vector3(0, 1, 0), "%d" % event.dmg, Color.YELLOW)
+                Sfx.play(self, "enemy_hurt", -5)
+            "kill":
+                var scale = 1.0
+                var volume = -4
+                if event.type == "Prismatiker":
+                    scale = 2.0
+                    volume = 0
+                elif not sim.first_kill_done:
+                    scale = 2.0
+                    volume = 0
+                FX3D.explosion(self, event.pos, Color("#ff8a3d"))
+                rig.shake(0.15 if scale > 1.0 else 0.08)
+                Sfx.play(self, "enemy_destroy", volume)
+            "hurt":
+                hud.hurt()
+                rig.shake(0.05)
+                Sfx.play(self, "drop", -3)
+            "wave":
+                hud.toast("Welle %d!" % event.n)
+                FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.GOLD, 5.0)
+                Sfx.play(self, "powerup", -5)
+            "perk":
+                hud.toast(event.name)
+                FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.CYAN, 3.0)
+                Sfx.play(self, "confirm", -6)
+            "first_kill":
+                rig.shake(0.15)
+                FX3D.explosion(self, event.pos, Color("#ff8a3d"))
+                Sfx.play(self, "enemy_destroy", 0)
+            "boss":
+                hud.toast("BOSS: %s" % event.name)
+                FX3D.ring(self, event.pos, Color.PURPLE, 10.0)
+                Sfx.play(self, "powerup", -2)
+            "level_complete":
+                hud.toast("Level abgeschlossen!")
+                Sfx.play(self, "confirm", -6)
+    
+    sim.events.clear()
+
+func _start_game(level_index: int = 0) -> void:
+    _level_root.queue_free()
+    _level_root = Node3D.new()
+    add_child(_level_root)
+    
+    _level_index = level_index
+    sim = Sim.new(config)
+    sim.setup_level(config.levels[level_index])
+    
+    World.build(self, config.levels[level_index].world_tag, {"sun_energy": 1.3, "ambient": 0.5} if config.levels[level_index].world_tag == "tag" else {"sun_energy": 1.0, "ambient": 0.4})
+    Level.build(self, config.levels[level_index])
+    _scatter_props(level_index)
+    
+    rig.set_hero(Actors.make_hero())
+    rig.set_viewmodel(Models.make("shooter/blaster", 0.45))
+    
+    enemy_nodes.clear()
+    hud.set_bar("hp", sim.hp / sim.stats.hp_max)
+    hud.set_bar("boss", 0.0)
+    hud.set_text("wave", "Welle: 1")
+    hud.set_text("kills", "Abschüsse: 0 / 40")
+    hud.set_text("accuracy", "Trefferquote: 0%")
+    
+    _clock = 0.0
+    _hint_timer = 0.0
+    _showing_hint = true
+    hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
+    
+    if music_player:
+        music_player.play()
+
+func _scatter_props(level_index: int) -> void:
+    var rng = RandomNumberGenerator.new()
+    rng.seed = 7 if level_index == 0 else 13
+    
+    var level_cfg = config.levels[level_index]
+    var arena_half = level_cfg.arena_half
+    var props = []
+    if level_index == 0:
+        for i in range(30):
+            var x = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
+            var z = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
+            var model = "shooter/grass" if rng.randi() % 2 == 0 else "plattformer/grass-small"
+            props.append({"model": model, "x": x, "z": z, "ry": rng.randi_range(0, 360), "s": rng.randf_range(0.8, 1.2)})
+    else:
+        for i in range(20):
+            var x = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
+            var z = rng.randi_range(-int(arena_half) + 2, int(arena_half) - 2)
+            var model = "stadt/grass-trees" if rng.randi() % 2 == 0 else "shooter/cloud"
+            var y = 0.0 if model == "stadt/grass-trees" else rng.randf_range(3.0, 6.0)
+            props.append({"model": model, "x": x, "y": y, "z": z, "ry": rng.randi_range(0, 360), "s": rng.randf_range(0.8, 1.5)})
+    
+    Level.props(self, props)
+
+func _show_start() -> void:
+    _paused = true
+    var best = Save.read("best", 0)
+    var lines = [
+        "Arena-Shooter: Überlebe Wellen von Gegnern",
+        "Erreiche 40 Abschüsse für den Sieg",
+        "Bestwert: %d Abschüsse" % best
+    ]
+    Ui.info_screen(self, "PRISMA ARENA", lines, "Start", _on_start_pressed)
+
+func _on_start_pressed() -> void:
+    _paused = false
+    _start_game(0)
+
+func _pause() -> void:
+    _paused = true
+    _pause_column = Ui.screen(self, "Pause")
+    Ui.menu_button(_pause_column, "Weiter", "green").pressed.connect(_on_resume)
+    Ui.menu_button(_pause_column, "Neu starten", "yellow").pressed.connect(_on_restart)
+    Ui.menu_button(_pause_column, "Ton: %s" % ("Ein" if not Sfx.muted else "Aus"), "grey").pressed.connect(_on_toggle_mute)
+    Ui.menu_button(_pause_column, "Empfindlichkeit: %.1f" % Settings.value("sens"), "grey").pressed.connect(_on_change_sens)
+    Ui.menu_button(_pause_column, "Lautstärke: %d%%" % (Settings.value("master") * 100), "grey").pressed.connect(_on_change_vol)
+
+func _on_resume() -> void:
+    if _pause_column:
+        _pause_column.get_meta("screen").queue_free()
+        _pause_column = null
+    _paused = false
+
+func _on_restart() -> void:
+    if _pause_column:
+        _pause_column.get_meta("screen").queue_free()
+        _pause_column = null
+    if _end_column:
+        _end_column.get_meta("screen").queue_free()
+        _end_column = null
+    _paused = false
+    _start_game(1 if _level_index == 0 else 0)
+
+func _on_toggle_mute() -> void:
+    Sfx.muted = not Sfx.muted
+    if music_player:
+        music_player.volume_db = Settings.value("master") * -20.0 if not Sfx.muted else -80.0
+    _pause()
+
+func _on_change_sens() -> void:
+    var sens = Settings.value("sens")
+    sens = (sens * 10 + 5) % 20 / 10.0
+    if sens < 0.5:
+        sens = 0.5
+    _settings.set("sens", sens)
+    input.look_sensitivity = sens
+    _pause()
+
+func _on_change_vol() -> void:
+    var vol = Settings.value("master")
+    vol = (vol * 10 + 1) % 11 / 10.0
+    _settings.set("master", vol)
+    if music_player:
+        music_player.volume_db = vol * -20.0
+    _pause()
+
+func _show_perk_menu() -> void:
+    _paused = true
+    var column = Ui.screen(self, "Verbesserung wählen")
+    for i in range(sim.perk_choices.size()):
+        var perk = sim.perk_choices[i]
+        Ui.menu_button(column, "%s\n%s" % [perk.name, perk.text], "blue").pressed.connect(Callable(self, "_on_perk_chosen").bind(i))
+    Ui.menu_button(column, "Abbrechen", "grey").pressed.connect(_on_resume)
+
+func _on_perk_chosen(index: int) -> void:
+    sim.choose_perk(index)
+    _paused = false
+
+func _show_end(title: String) -> void:
+    _paused = true
+    if music_player:
+        music_player.stop()
+    
+    var best = Save.read("best", 0)
+    if sim.status == "won" and sim.score > best:
+        Save.store("best", sim.score)
+        best = sim.score
+    
+    var minutes = int(sim.time) / 60
+    var seconds = int(sim.time) % 60
+    var acc = 0.0
+    if sim.shots_fired > 0:
+        acc = (sim.score / sim.shots_fired) * 100.0
+    
+    var lines = [
+        "Abschüsse: %d / %d" % [sim.score, config.kills_to_win],
+        "Welle: %d" % sim.wave,
+        "Zeit: %02d:%02d" % [minutes, seconds],
+        "Trefferquote: %.0f%%" % acc,
+        "Bestwert: %d" % best
+    ]
+    
+    _end_column = Ui.screen(self, title)
+    for line in lines:
+        Ui.label(_end_column, line, Vector2.ZERO, 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    var btn = Ui.menu_button(_end_column, "Neu starten", "green")
+    btn.name = "RestartButton"
+    btn.pressed.connect(_on_restart)

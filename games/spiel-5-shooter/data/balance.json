@@ -3,119 +3,177 @@
     {
       "name": "Hof",
       "world_tag": "tag",
-      "arena_half": 22.0,
-      "wall_height": 2.4,
+      "arena_half": 18.0,
+      "wall_height": 3.0,
       "wall_model": "shooter/wall-high",
       "walls": [
-        {"x": 0.0, "z": -6.0, "w": 7.0, "d": 1.0},
-        {"x": -9.0, "z": 5.0, "w": 1.0, "d": 8.0},
-        {"x": 9.0, "z": 5.0, "w": 1.0, "d": 8.0},
-        {"x": -13.0, "z": -12.0, "w": 4.0, "d": 1.0},
-        {"x": -15.0, "z": -10.0, "w": 1.0, "d": 4.0},
-        {"x": 13.0, "z": -12.0, "w": 4.0, "d": 1.0},
-        {"x": 15.0, "z": -10.0, "w": 1.0, "d": 4.0},
-        {"x": 0.0, "z": 14.0, "w": 6.0, "d": 1.0}
+        {"x": -18, "z": -18, "w": 36, "d": 1},
+        {"x": -18, "z": 17, "w": 36, "d": 1},
+        {"x": -18, "z": -18, "w": 1, "d": 35},
+        {"x": 17, "z": -18, "w": 1, "d": 35},
+        {"x": -6, "z": -6, "w": 4, "d": 12},
+        {"x": 2, "z": -6, "w": 4, "d": 12},
+        {"x": -6, "z": 6, "w": 12, "d": 4},
+        {"x": -6, "z": -14, "w": 12, "d": 4}
       ],
-      "spawns": [[-19, -19], [19, -19], [-19, 19], [19, 19], [0, -20], [0, 20], [-20, 0], [20, 0]]
+      "spawns": [
+        {"x": -12, "z": -12},
+        {"x": 12, "z": -12},
+        {"x": -12, "z": 12},
+        {"x": 12, "z": 12},
+        {"x": 0, "z": -16},
+        {"x": 0, "z": 16},
+        {"x": -16, "z": 0},
+        {"x": 16, "z": 0}
+      ],
+      "player_start": {"x": 0, "z": 0}
     },
     {
       "name": "Kathedrale",
       "world_tag": "abend",
-      "arena_half": 26.0,
-      "wall_height": 3.0,
+      "arena_half": 20.0,
+      "wall_height": 4.0,
       "wall_model": "shooter/wall-high",
       "walls": [
-        {"x": 0.0, "z": -8.0, "w": 10.0, "d": 1.0},
-        {"x": -12.0, "z": 8.0, "w": 1.0, "d": 10.0},
-        {"x": 12.0, "z": 8.0, "w": 1.0, "d": 10.0},
-        {"x": -16.0, "z": -14.0, "w": 6.0, "d": 1.0},
-        {"x": -18.0, "z": -12.0, "w": 1.0, "d": 6.0},
-        {"x": 16.0, "z": -14.0, "w": 6.0, "d": 1.0},
-        {"x": 18.0, "z": -12.0, "w": 1.0, "d": 6.0},
-        {"x": 0.0, "z": 16.0, "w": 8.0, "d": 1.0},
-        {"x": -8.0, "z": 0.0, "w": 1.0, "d": 4.0},
-        {"x": 8.0, "z": 0.0, "w": 1.0, "d": 4.0}
+        {"x": -20, "z": -20, "w": 40, "d": 1},
+        {"x": -20, "z": 19, "w": 40, "d": 1},
+        {"x": -20, "z": -20, "w": 1, "d": 39},
+        {"x": 19, "z": -20, "w": 1, "d": 39},
+        {"x": -8, "z": -8, "w": 6, "d": 16},
+        {"x": 2, "z": -8, "w": 6, "d": 16},
+        {"x": -8, "z": 8, "w": 16, "d": 6},
+        {"x": -8, "z": -16, "w": 16, "d": 6},
+        {"x": 8, "z": -4, "w": 4, "d": 8},
+        {"x": -12, "z": 4, "w": 4, "d": 8}
       ],
-      "spawns": [[-21, -21], [21, -21], [-21, 21], [21, 21], [0, -22], [0, 22], [-22, 0], [22, 0]]
+      "spawns": [
+        {"x": -15, "z": -15},
+        {"x": 15, "z": -15},
+        {"x": -15, "z": 15},
+        {"x": 15, "z": 15},
+        {"x": 0, "z": -18},
+        {"x": 0, "z": 18},
+        {"x": -18, "z": 0},
+        {"x": 18, "z": 0}
+      ],
+      "player_start": {"x": 0, "z": 0}
     }
   ],
   "enemy_types": [
     {
       "name": "Splitter",
-      "hp": 85,
-      "speed": 3.8,
-      "radius": 0.45,
-      "damage": 7,
-      "weight": 4,
+      "hp": 40,
+      "speed": 4.5,
+      "radius": 0.4,
+      "damage": 12,
+      "weight": 1.0,
       "from_wave": 1,
-      "color": "#ff6a35",
-      "height": 1.4
+      "color": [1.0, 0.42, 0.21],
+      "height": 1.4,
+      "fly": false,
+      "model": "custom/splitter"
     },
     {
       "name": "Prisma",
-      "hp": 70,
-      "speed": 5.0,
-      "radius": 0.35,
-      "damage": 6,
-      "weight": 3,
+      "hp": 60,
+      "speed": 3.5,
+      "radius": 0.5,
+      "damage": 18,
+      "weight": 1.2,
       "from_wave": 2,
-      "model": "shooter/enemy-flying",
-      "height": 0.9,
-      "fly": 1.5
+      "color": [0.0, 1.0, 0.88],
+      "height": 1.6,
+      "fly": true,
+      "model": "shooter/enemy-flying"
     },
     {
       "name": "Monolith",
-      "hp": 330,
-      "speed": 1.8,
-      "radius": 0.85,
-      "damage": 20,
-      "weight": 1,
+      "hp": 120,
+      "speed": 2.0,
+      "radius": 0.7,
+      "damage": 25,
+      "weight": 2.5,
       "from_wave": 3,
-      "color": "#7a2fc0",
-      "height": 2.8
+      "color": [0.72, 0.23, 1.0],
+      "height": 2.8,
+      "fly": false,
+      "model": "custom/monolith"
     },
     {
       "name": "Prismatiker",
-      "hp": 220,
-      "speed": 1.7,
-      "radius": 1.2,
-      "damage": 11,
-      "weight": 1,
-      "from_wave": 6,
-      "boss": true,
-      "color": "#ffffff",
-      "height": 4.5
+      "hp": 400,
+      "speed": 2.5,
+      "radius": 1.5,
+      "damage": 35,
+      "weight": 5.0,
+      "from_wave": 4,
+      "color": [1.0, 1.0, 1.0],
+      "height": 4.5,
+      "fly": false,
+      "model": "custom/prismatiker",
+      "boss": true
     }
   ],
   "weapons": [
     {
       "name": "Blaster",
-      "damage": 20,
-      "fire_interval": 0.28,
-      "range": 48.0,
+      "damage": 50,
+      "fire_interval": 0.16,
+      "range": 25.0,
       "model": "shooter/blaster"
     }
   ],
   "perks": [
-    {"id": "dmg", "name": "Fokussierter Strahl", "text": "+25 % Schaden", "stat": "damage", "mul": 1.25},
-    {"id": "rate", "name": "Puls-Frequenz", "text": "20 % schneller feuern", "stat": "fire_interval", "mul": 0.8},
-    {"id": "speed", "name": "Phasen-Verschiebung", "text": "+15 % Tempo", "stat": "player_speed", "mul": 1.15},
-    {"id": "hp", "name": "Kristall-Panzer", "text": "+30 Leben", "stat": "hp_max", "add": 30},
-    {"id": "range", "name": "Langwellen-Optik", "text": "+25 % Reichweite", "stat": "range", "mul": 1.25}
+    {
+      "id": "dmg",
+      "name": "Schaden +25%",
+      "text": "Erhöht Waffenschaden um 25%",
+      "stat": "damage",
+      "mul": 1.25
+    },
+    {
+      "id": "fir",
+      "name": "Feuerrate +20%",
+      "text": "Verringert Schussintervall um 20%",
+      "stat": "fire_interval",
+      "mul": 0.8
+    },
+    {
+      "id": "spd",
+      "name": "Tempo +15%",
+      "text": "Erhöht Bewegungsgeschwindigkeit um 15%",
+      "stat": "player_speed",
+      "mul": 1.15
+    },
+    {
+      "id": "hp",
+      "name": "Leben +30",
+      "text": "Erhöht maximale Lebenspunkte um 30",
+      "stat": "hp_max",
+      "add": 30
+    },
+    {
+      "id": "rng",
+      "name": "Reichweite +20%",
+      "text": "Erhöht Schussreichweite um 20%",
+      "stat": "range",
+      "mul": 1.2
+    }
   ],
-  "player_hp": 180,
-  "player_speed": 4.3,
-  "sprint_factor": 1.5,
-  "player_radius": 0.4,
-  "fire_interval": 0.28,
-  "damage": 20,
-  "range": 48.0,
-  "enemy_hit_interval": 1.0,
-  "spawn_interval": 2.1,
-  "spawn_interval_min": 0.8,
-  "max_alive_base": 4,
-  "kills_per_wave": 10,
-  "wave_speed_bonus": 0.07,
+  "arena_half": 18.0,
+  "wall_height": 3.0,
+  "wall_model": "shooter/wall-high",
   "kills_to_win": 40,
-  "boss_at": 35
+  "boss_at": 35,
+  "fire_interval": 0.16,
+  "damage": 38,
+  "player_speed": 6.5,
+  "spawn_interval": 1.8,
+  "spawn_interval_min": 0.55,
+  "max_alive": 10,
+  "enemy_hit_interval": 0.85,
+  "wave_speed_bonus": 0.07,
+  "kills_per_wave": 10,
+  "player_hp_max": 180,
+  "player_range": 25.0
 }

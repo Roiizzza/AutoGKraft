@@ -16,7 +16,7 @@
 
 - [x] **Main: Level-Wechsel (Level.build neu, alte Nodes queue_free)** – In `scripts/main.gd` `_process()`: bei `event["t"] == "level_complete"` → `Level.build(self, config["levels"][sim.level_index])`, alte Wände/Props `queue_free()`, `enemy_nodes` leeren, `sim = Sim.new(new_config)`. **Erledigt, wenn:** `testen` läuft, Level-Wechsel Hof → Kathedrale funktioniert, Sieg bei 40 Kills.
 
-- [ ] **Main: Musik (AudioStreamPlayer prisma.ogg)** – In `scripts/main.gd` `_ready()`: `AudioStreamPlayer` für `res://assets/music/prisma.ogg` (Loop). In `_start()`: `play()`, in `_show_end()`: `stop()`. Lautstärke per `Settings.value("vol")`. **Erledigt, wenn:** `testen` läuft, Musik spielt in Partie, stoppt im Menü.
+- [x] **Main: Musik (AudioStreamPlayer prisma.ogg)** – In `scripts/main.gd` `_ready()`: `AudioStreamPlayer` für `res://assets/music/prisma.ogg` (Loop). In `_start()`: `play()`, in `_show_end()`: `stop()`. Lautstärke per `Settings.value("master")`. **Erledigt, wenn:** `testen` läuft, Musik spielt in Partie, stoppt im Menü.
 
 - [x] **Main: World.build pro Level (tag/abend)** – In `scripts/main.gd` `_ready()` und Level-Wechsel: `World.build(self, config["levels"][sim.level_index]["world_tag"])`. **Erledigt, wenn:** `testen` läuft, 2 Arenen haben verschiedene Stimmung (Himmel, Licht).
 
@@ -40,7 +40,7 @@
 
 - [ ] **Perk-Menü: Touch-freundliche Karten** – In `scripts/main.gd` Perk-Wahl: Karten Höhe 120 px, Touch/Maus/Klick funktioniert. **Erledigt, wenn:** Perk-Wahl per Touch funktioniert, keine Fehlbedienung.
 
-- [ ] **Hinweise erste 30 Sekunden** – In `scripts/main.gd` `_process()`: Timer `_hint_timer` zählt hoch. Solange `< 30`: `hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")`. Nach 30 s: `hud.add_hint("")`. **Erledigt, wenn:** Hinweis 30 s sichtbar, dann verschwindet, nicht stört.
+- [x] **Hinweise erste 30 Sekunden** – In `scripts/main.gd` `_process()`: Timer `_hint_timer` zählt hoch. Solange `< 30`: `hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")`. Nach 30 s: `hud.add_hint("")`. **Erledigt, wenn:** Hinweis 30 s sichtbar, dann verschwindet, nicht stört.
 
 - [x] **Wave-Toast & Perk-Toast** – In `scripts/main.gd` `_play_events()`: `hud.toast("Welle %d!" % n)` bei `wave`, `hud.toast(perk["name"])` bei `perk`, `ring`-Effekt. **Erledigt, wenn:** Toasts erscheinen passend, nicht überlappend.
 
