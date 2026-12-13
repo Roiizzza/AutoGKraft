@@ -38,7 +38,7 @@
 
 - [x] **Handy: Touch-Stick Parameter (deadzone 15, max_radius 80)** – In `scripts/main.gd` `_ready()`: `Input3D` Parameter `deadzone=15`, `max_radius=80`. HUD-Buttons (Pause, V, Perk-Karten) mind. 56×56 px. **Erledigt, wenn:** Auf 1280×720 alle Bedienelemente daumenerreichbar, nichts überlappt.
 
-- [ ] **Perk-Menü: Touch-freundliche Karten** – In `scripts/main.gd` Perk-Wahl: Karten Höhe 120 px, Touch/Maus/Klick funktioniert. **Erledigt, wenn:** Perk-Wahl per Touch funktioniert, keine Fehlbedienung.
+- [x] **Perk-Menü: Touch-freundliche Karten** – In `scripts/main.gd` Perk-Wahl: Karten Höhe 120 px, Touch/Maus/Klick funktioniert. **Erledigt, wenn:** Perk-Wahl per Touch funktioniert, keine Fehlbedienung.
 
 - [x] **Hinweise erste 30 Sekunden** – In `scripts/main.gd` `_process()`: Timer `_hint_timer` zählt hoch. Solange `< 30`: `hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")`. Nach 30 s: `hud.add_hint("")`. **Erledigt, wenn:** Hinweis 30 s sichtbar, dann verschwindet, nicht stört.
 

@@ -357,8 +357,41 @@ func _show_perk_menu() -> void:
     var column = Ui.screen(self, "Verbesserung wählen")
     for i in range(sim.perk_choices.size()):
         var perk = sim.perk_choices[i]
-        Ui.menu_button(column, "%s\n%s" % [perk.name, perk.text], "blue").pressed.connect(Callable(self, "_on_perk_chosen").bind(i))
-    Ui.menu_button(column, "Abbrechen", "grey").pressed.connect(_on_resume)
+        _make_perk_card(column, perk, i)
+    _make_perk_card(column, {"name": "Abbrechen", "text": "Keine Verbesserung wählen", "id": "cancel"}, -1, "grey")
+
+func _make_perk_card(column: VBoxContainer, perk: Dictionary, index: int, color := "blue") -> void:
+    var card = Ui.button(column, "", Rect2(0, 0, 500, 120), color)
+    card.mouse_filter = Control.MOUSE_FILTER_PASS
+    var label_name = Label.new()
+    label_name.text = perk.name
+    label_name.add_theme_font_size_override("font_size", 28)
+    label_name.add_theme_color_override("font_color", Color("#10202c"))
+    label_name.add_theme_color_override("font_outline_color", Color.BLACK)
+    label_name.add_theme_constant_override("outline_size", 4)
+    label_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+    label_name.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+    label_name.custom_minimum_size = Vector2(460, 40)
+    card.add_child(label_name)
+    label_name.position = Vector2(20, 12)
+    
+    var label_desc = Label.new()
+    label_desc.text = perk.text
+    label_desc.add_theme_font_size_override("font_size", 20)
+    label_desc.add_theme_color_override("font_color", Color("#304050"))
+    label_desc.add_theme_color_override("font_outline_color", Color.BLACK)
+    label_desc.add_theme_constant_override("outline_size", 2)
+    label_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+    label_desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+    label_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    label_desc.custom_minimum_size = Vector2(460, 60)
+    card.add_child(label_desc)
+    label_desc.position = Vector2(20, 56)
+    
+    if index >= 0:
+        card.pressed.connect(Callable(self, "_on_perk_chosen").bind(index))
+    else:
+        card.pressed.connect(_on_resume)
 
 func _on_perk_chosen(index: int) -> void:
     sim.choose_perk(index)
