@@ -1314,7 +1314,12 @@ func _update_research_float(dt: float) -> void:
 		for x in sim.size():
 			for z in sim.size():
 				var c := Vector2i(x, z)
-				if sim.type_at(c) == "lab" and sim._is_connected(c):
+				var t: String = sim.type_at(c)
+				if t == "" or not sim._is_connected(c):
+					continue
+				var def: Dictionary = config["types"][t]
+				var rate: float = float(def.get("research", 0))
+				if rate > 0.0:
 					var p := _world(c) + Vector3(0, 3.0, 0)
-					var rate: float = config["types"]["lab"]["research"]
-					Fx3d.float_text(self, p, "+%.1f Forschung/s" % rate, Color("#ff88ff"))
+					var color: Color = Color(def.get("color", "#ffffff"))
+					Fx3d.float_text(self, p, "+%.1f Forschung/s" % rate, color)
