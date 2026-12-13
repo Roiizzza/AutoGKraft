@@ -6,32 +6,33 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtilen Sternen oder Planetendetails gestalten, passend zum Weltraumthema.
-- Schwierigkeits-Buttons optisch an den großen Start-Button anpassen (konsistenteres, flacheres Design).
+- Hintergrund mit subtilen Sternen oder Nebel aufwerten, um das Weltraum-Thema zu unterstreichen.
+- Schwierigkeits-Buttons optisch angleichen (gleiche Breite, konsistente Schatten) für ein aufgeräumteres Layout.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Unlesbarer Text: Die kleinen Beschriftungen unter den oberen Fortschrittsbalken (z. B. "Erneut", "Forschung") sind kaum lesbar (Ort: oberer linker Bereich).
-- Abgekürzter Text: Der Button "Gewächsh. 150" enthält eine unvollständige Bezeichnung (Ort: oberer Bereich, Mitte).
+- Abgeschnittener Text bei den Ressourcenanzeigen oben links ("O2", "Ener...", "Forschung").
+- Unvollständiger oder technischer Text auf dem Button "Gewächshs 150" (oben Mitte).
+- Einfarbiger, leerer Hintergrund/Himmel (oberer Bildbereich).
 
 IDEEN:
-- Einen semi-transparenten Hintergrund hinter den unteren Hinweistext ("Module müssen ans Netz angebunden werden!") hinzufügen.
-- Die Schriftgröße der oberen Ressourcen-Buttons vergrößern.
+- Schatten unter den Gebäuden hinzufügen, um Bodenhaftung und Tiefe zu erzeugen.
+- Den einfarbigen Hintergrund mit einem einfachen Farbverlauf oder Sternenhimmel gestalten.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund leicht aufhellen oder Spiel im Hintergrund unscharf einblenden.
-- Buttons "Optionen" und "Einstellungen" optisch differenzieren (z.B. durch Icons oder unterschiedliche Farben).
+- Hintergrund leicht aufhellen oder Spiel im Hintergrund verschwommen einblenden, um Kontext zu behalten.
+- Buttons "Optionen" und "Einstellungen" optisch unterscheiden (z. B. andere Farbe oder Icon), da sie sich stark ähneln.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Bei "Grund:" fehlt der zugehörige Wert/die Angabe (Zeile enthält nur den Label ohne Inhalt).
-
+- (fehlender Wert neben "Grund:" im zentralen Infokasten)
 IDEEN:
-- Den Titel "Posten verloren" in einer Signalfarbe (z. B. Rot) hervorheben, um den Endzustand deutlicher zu kommunizieren.
-- Den einfarbigen dunklen Hintergrund mit einem subtilen Verlauf oder Muster auflockern, um mehr visuelle Tiefe zu erzeugen.
+- (den leeren Wert bei "Grund:" ersetzen oder die Zeile entfernen)
+- (den einfarbigen dunklen Hintergrund mit einem subtilen Weltraum-Muster oder Planeten-Silhouette auflockern)
