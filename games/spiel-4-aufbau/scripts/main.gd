@@ -722,10 +722,75 @@ func _pause() -> void:
 		return
 	hud.visible = false
 	_toolbar_layer.visible = false
-	menu = Ui.screen(self, "Pause")
-	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
-	Ui.menu_button(menu, "Optionen", "grey").pressed.connect(_open_settings)
+	
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	
+	var view := get_viewport().get_visible_rect().size
+	var shade := ColorRect.new()
+	shade.color = Color(0.03, 0.06, 0.09, 0.88)
+	shade.size = view
+	layer.add_child(shade)
+	
+	var scroll := ScrollContainer.new()
+	var wide := view.x > view.y
+	var menu_width: float = 500.0
+	var menu_height: float = 560.0 if wide else 700.0
+	scroll.position = Vector2((view.x - menu_width) / 2.0, 24.0 if wide else view.y * 0.12)
+	scroll.size = Vector2(menu_width, menu_height)
+	scroll.custom_minimum_size = Vector2(menu_width, menu_height)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layer.add_child(scroll)
+	
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14 if wide else 24)
+	scroll.add_child(column)
+	
+	var heading := Label.new()
+	heading.text = "Pause"
+	heading.add_theme_font_size_override("font_size", 52 if wide else 64)
+	heading.add_theme_color_override("font_color", Color.WHITE)
+	heading.add_theme_color_override("font_outline_color", Color.BLACK)
+	heading.add_theme_constant_override("outline_size", 4)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	
+	Ui.menu_button(column, "Weiter", "green").pressed.connect(_close_menu)
+	Ui.menu_button(column, "Neu starten", "yellow").pressed.connect(_start_game)
+	Ui.menu_button(column, "Optionen", "grey").pressed.connect(_open_settings)
+	
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 24)
+	column.add_child(spacer)
+	
+	var stats_column := VBoxContainer.new()
+	stats_column.add_theme_constant_override("separation", 8)
+	column.add_child(stats_column)
+	
+	var stats: Array[String] = [
+		"Zeit: %d s" % int(sim.time),
+		"Module: %d" % _count_modules(),
+		"O₂: %.0f / %.0f" % [sim.o2, float(config["o2_max"]) + sim.o2_buffer],
+		"Energie: %.0f / %.0f" % [sim.energy, float(config["energy_max"]) + sim.energy_buffer],
+		"Forschung: %.0f / %d" % [sim.research, int(config["research_goal"])],
+		"Crew: %d" % sim.crew,
+		"Schwierigkeit: %s" % _difficulty.capitalize()
+	]
+	for stat in stats:
+		var l := Label.new()
+		l.text = stat
+		l.add_theme_font_size_override("font_size", 22)
+		l.add_theme_color_override("font_color", Color.WHITE)
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
+		l.add_theme_constant_override("outline_size", 3)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = 460
+		stats_column.add_child(l)
+	
+	column.set_meta("screen", layer)
+	column.tree_exiting.connect(layer.queue_free)
+	menu = layer
 
 func _close_menu() -> void:
 	if menu != null:
@@ -875,13 +940,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			_act_on(_cell_under(event.position))
+			if event.is_double_click():
+				var c := _cell_under(event.position)
+				if c == Vector2i(-1, -1):
+					cam.orbit_target = _world(Vector2i(0, 0))
+					cam.place_orbit()
+			else:
+				_act_on(_cell_under(event.position))
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			_rotating = event.pressed
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			cam.zoom_by(0.92)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			cam.zoom_by(1.08)
+	elif event is InputEventScreenTouch and event.pressed:
+		if event.is_double_click():
+			var c := _cell_under(event.position)
+			if c == Vector2i(-1, -1):
+				cam.orbit_target = _world(Vector2i(0, 0))
+				cam.place_orbit()
+		else:
+			_act_on(_cell_under(event.position))
 	elif event is InputEventMouseMotion:
 		_cursor_cell = _cell_under(event.position)
 		if _rotating:
