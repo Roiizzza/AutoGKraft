@@ -4,7 +4,7 @@ const Models = preload("res://kit/models.gd")
 const World = preload("res://kit/world.gd")
 const Level = preload("res://kit/level.gd")
 const Rig = preload("res://kit/rig.gd")
-const Input3D: Script = preload("res://kit/input3d.gd")
+const Input3D: Script = preload("res://scripts/input3d.gd")
 const HUD = preload("res://kit/hud.gd")
 const Minimap = preload("res://kit/minimap.gd")
 const Actors = preload("res://kit/actors.gd")
@@ -46,7 +46,7 @@ func _ready() -> void:
     rig.set_hero(Actors.make_hero())
     rig.set_viewmodel(Models.make("shooter/blaster", 0.45))
     
-    input = Input3D.new(self)
+    input = Input3D.new(self, ["fire", "jump", "cam"], [KEY_SPACE], [], 15.0, 80.0)
     
     hud = HUD.new()
     add_child(hud)

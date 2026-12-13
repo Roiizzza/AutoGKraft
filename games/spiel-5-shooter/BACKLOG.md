@@ -36,7 +36,7 @@
 
 - [x] **Verlust-Bildschirm: Vollständige Statistik** – In `scripts/main.gd` `_show_end("Verloren")`: gleicher Aufbau wie Sieg. **Erledigt, wenn:** Bildschirm zeigt alle Werte korrekt, Knopf startet neue Partie.
 
-- [ ] **Handy: Touch-Stick Parameter (deadzone 15, max_radius 80)** – In `scripts/main.gd` `_ready()`: `Input3D` Parameter `deadzone=15`, `max_radius=80`. HUD-Buttons (Pause, V, Perk-Karten) mind. 56×56 px. **Erledigt, wenn:** Auf 1280×720 alle Bedienelemente daumenerreichbar, nichts überlappt.
+- [x] **Handy: Touch-Stick Parameter (deadzone 15, max_radius 80)** – In `scripts/main.gd` `_ready()`: `Input3D` Parameter `deadzone=15`, `max_radius=80`. HUD-Buttons (Pause, V, Perk-Karten) mind. 56×56 px. **Erledigt, wenn:** Auf 1280×720 alle Bedienelemente daumenerreichbar, nichts überlappt.
 
 - [ ] **Perk-Menü: Touch-freundliche Karten** – In `scripts/main.gd` Perk-Wahl: Karten Höhe 120 px, Touch/Maus/Klick funktioniert. **Erledigt, wenn:** Perk-Wahl per Touch funktioniert, keine Fehlbedienung.
 
