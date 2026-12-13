@@ -1,3 +1,67 @@
 # Backlog (von oben nach unten)
 
-- [ ] Planen: Lies DESIGN.md, KIT.md und REZEPTE.md. Dieses Spiel startet mit einer lauffaehigen Vorlage (siehe Genre-Teil in KIT.md). Passt die Idee zum Genre der Vorlage, baue auf ihr auf; sonst ersetze ihre Regeln durch den Kern der Idee und behalte Kamera, Eingabe und Darstellung aus dem Baukasten. Ersetze diese Liste durch 15 bis 30 kleine Aufgaben (Etappen: Kern, Inhalte, Menues und Sound, Feinschliff).
+## Etappe 1: Spielbarer Kern (EINE Aufgabe) + Spielgefühl + Bot
+
+- [ ] **Kern: balance.json + sim.gd komplett** – In `data/balance.json`: `levels` (2 Einträge), `enemy_types` (4: Splitter, Prisma, Monolith, Boss), `weapons` (1), `perks` (5), Globale Werte (`kills_to_win: 40`, `boss_at: 35`, `fire_interval: 0.16`, `damage: 38`, `player_speed: 6.5`, `spawn_interval: 1.4`, `spawn_interval_min: 0.45`, `max_alive: 12`, `enemy_hit_interval: 0.75`, `wave_speed_bonus: 0.07`, `kills_per_wave: 10`). In `scripts/sim.gd`: `stats` (damage, fire_interval, player_speed, hp_max, range), `first_kill_done`, `shots_fired`, `step(delta)` mit Bewegung, `_shoot()` (1 Strahl, `shots_fired++`, `first_kill` Event), `_spawner.due`, `_move_enemies` (Nav + Steer.separate), Welle/Perk/Boss/Level-Logik, `choose_perk(index)`. **Erledigt, wenn:** `testen` läuft, Bot gewinnt, 2 Arenen spielbar, 40 Kills = Sieg, Boss bei 35 Kills, Perks alle 10 Kills, Events: shot/hit/kill/hurt/wave/perk/first_kill/level_complete.
+
+- [ ] **Spielgefühl: Balance & Feedback abstimmen** – In `data/balance.json`: Werte für `fire_interval`, `damage`, `player_speed`, `spawn_interval`, `max_alive`, `enemy_hit_interval` feintunen (Ziel: Bot 85 ± 10 s, erster Kill ~12 s, 4 Kills in 30 s). In `scripts/main.gd` `_play_events()`: `rig.kick(0.08)` bei Schuss, `rig.shake(0.15)` + `explosion` Scale 2.0 + Sound 0 dB bei `first_kill`, `rig.shake(0.08)` + `explosion` Scale 1.0 bei weiteren Kills, `Sfx.play` Lautstärken exakt laut PLAN.md. Touch-Stick in `Input3D` (deadzone 15, max_radius 80) prüfen. **Erledigt, wenn:** `testen` läuft, Bot gewinnt in 85 ± 10 s, Spiel fühlt sich "knackig" an (kein schwammiges Schiessen, Treffer-Feedback sofort, erster Kill "wumms").
+
+- [ ] **Bot: act(sim) für 3 Gegner + Boss** – In `scripts/bot.gd`: `act(sim)` wählt Perk 0, zielt auf nächsten Gegner (`sim.yaw`), feuert, hält Abstand (Seek + Strafe), weicht Wänden aus (`Nav.step_toward`). Bei Boss (`type["boss"]`): Priorität höchster Target, hält 10 m Abstand, seitlich strafen. **Erledigt, wenn:** `testen` läuft, Bot gewinnt in 85 ± 10 s deterministisch.
+
+## Etappe 2: Main-Darstellung & 3 FORMA-Modelle
+
+- [ ] **Main: FORMA-Modelle laden (Splitter, Monolith, Prismatiker)** – In `scripts/main.gd` `_make_enemy()`: `Models.make("custom/<name>", hoehe)` für 3 Typen, Fallback `Actors.make_enemy` bei Fehler. Prisma nutzt `shooter/enemy-flying` (tint `#00ffe1`). **Erledigt, wenn:** `testen` ohne `FORMA-FEHLER`, Modelle laden (kein Pink).
+
+- [ ] **Main: Boss-HP-Balken anzeigen** – In `scripts/main.gd` `_sync_enemies()`: Boss-Node bekommt `hud.add_bar("boss", ...)` bei Erscheinen (400 HP), Update HP, Remove bei Tod. **Erledigt, wenn:** `testen` läuft, Boss-HP-Balken zeigt, verschwindet bei Tod.
+
+- [ ] **Main: Level-Wechsel (Level.build neu, alte Nodes queue_free)** – In `scripts/main.gd` `_process()`: bei `event["t"] == "level_complete"` → `Level.build(self, config["levels"][sim.level_index])`, alte Wände/Props `queue_free()`, `enemy_nodes` leeren, `sim = Sim.new(new_config)`. **Erledigt, wenn:** `testen` läuft, Level-Wechsel Hof → Kathedrale funktioniert, Sieg bei 40 Kills.
+
+- [ ] **Main: Musik (AudioStreamPlayer prisma.ogg)** – In `scripts/main.gd` `_ready()`: `AudioStreamPlayer` für `res://assets/music/prisma.ogg` (Loop). In `_start()`: `play()`, in `_show_end()`: `stop()`. Lautstärke per `Settings.value("vol")`. **Erledigt, wenn:** `testen` läuft, Musik spielt in Partie, stoppt im Menü.
+
+- [ ] **Main: World.build pro Level (tag/abend)** – In `scripts/main.gd` `_ready()` und Level-Wechsel: `World.build(self, config["levels"][sim.level_index]["world_tag"])`. **Erledigt, wenn:** `testen` läuft, 2 Arenen haben verschiedene Stimmung (Himmel, Licht).
+
+- [ ] **Main: Deko-Props pro Level (_scatter_props, vereinfacht)** – In `scripts/main.gd`: `_scatter_props(level_index)` mit Seed 7/13, Props: Etappe 1 `shooter/grass` + `plattformer/grass-small`, Etappe 2 `stadt/grass-trees` + `shooter/cloud` hoch. **Erledigt, wenn:** `testen` läuft, 2 Arenen sehen verschieden aus, keine Überbelichtung.
+
+- [ ] **Main: Tracer, Burst, Kill-Effekte (explosion, float_text, shake)** – In `scripts/main.gd` `_play_events()`: `tracer` cyan, `burst` Partikel in Gegnerfarbe, `float_text` Schadenszahl, `explosion` farbig (Scale 2.0 bei `first_kill`, sonst 1.0), `rig.shake` (0.15 first_kill, 0.08 normal), `rig.kick(0.08)` bei Schuss. **Erledigt, wenn:** `testen` läuft, Schüsse/Treffer/Kills visuell klar, erster Kill "wumms".
+
+- [ ] **Main: Gegner-Puls & Flash + Hurt-Effekte** – In `scripts/main.gd` `_sync_enemies()`: Puls `scale = 1.0 + sin(_clock * 8 + id) * 0.08`, `Actors.flash` bei Treffer. In `_play_events()`: `hud.hurt()`, `rig.shake(0.05)`, `Sfx.play("drop")` bei Spieler-Treffer. **Erledigt, wenn:** `testen` läuft, Gegner pulsieren im Beat, flashen bei Treffer, Spielertreffer spürbar.
+
+## Etappe 3: Menüs, Sound, Handy, Hinweise
+
+- [ ] **Startmenü: Titel, Bestwert, Start** – In `scripts/main.gd` `_show_start()`: `Ui.info_screen` mit 3 Hinweiszeilen, Knopf "Start". `Save.read("best", 0)` anzeigen. **Kein Einstellungen-Knopf.** **Erledigt, wenn:** Startmenü zeigt Bestwert, Start geht direkt ins Spiel.
+
+- [ ] **Pause-Menü: Weiter, Neu starten, Ton** – In `scripts/main.gd` `_pause()`: Knöpfe "Weiter" (grün), "Neu starten" (gelb), "Ton: Ein/Aus" (grau). `Settings.value("sens")` ändert Look-Geschwindigkeit, `Settings.value("vol")` ändert `AudioStreamPlayer.volume_db` und `Sfx.muted`. **Erledigt, wenn:** Empfindlichkeit & Lautstärke im Spiel sofort hör-/spürbar ändern.
+
+- [ ] **Sieg-Bildschirm: Vollständige Statistik** – In `scripts/main.gd` `_show_end("Gewonnen!")`: `Ui.screen` mit "Abschüsse: X / 40", "Welle: Y", "Zeit: MM:SS" (aus `sim.time`), "Trefferquote: Z %" (berechnet aus `sim.shots_fired` / `sim.score`), "Bestwert: B". Knopf "Neu starten". **Erledigt, wenn:** Bildschirm zeigt alle Werte korrekt, Knopf startet neue Partie.
+
+- [ ] **Verlust-Bildschirm: Vollständige Statistik** – In `scripts/main.gd` `_show_end("Verloren")`: gleicher Aufbau wie Sieg. **Erledigt, wenn:** Bildschirm zeigt alle Werte korrekt, Knopf startet neue Partie.
+
+- [ ] **Handy: Touch-Stick Parameter (deadzone 15, max_radius 80)** – In `scripts/main.gd` `_ready()`: `Input3D` Parameter `deadzone=15`, `max_radius=80`. HUD-Buttons (Pause, V, Perk-Karten) mind. 56×56 px. **Erledigt, wenn:** Auf 1280×720 alle Bedienelemente daumenerreichbar, nichts überlappt.
+
+- [ ] **Perk-Menü: Touch-freundliche Karten** – In `scripts/main.gd` Perk-Wahl: Karten Höhe 120 px, Touch/Maus/Klick funktioniert. **Erledigt, wenn:** Perk-Wahl per Touch funktioniert, keine Fehlbedienung.
+
+- [ ] **Hinweise erste 30 Sekunden** – In `scripts/main.gd` `_process()`: Timer `_hint_timer` zählt hoch. Solange `< 30`: `hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")`. Nach 30 s: `hud.add_hint("")`. **Erledigt, wenn:** Hinweis 30 s sichtbar, dann verschwindet, nicht stört.
+
+- [ ] **Wave-Toast & Perk-Toast** – In `scripts/main.gd` `_play_events()`: `hud.toast("Welle %d!" % n)` bei `wave`, `hud.toast(perk["name"])` bei `perk`, `ring`-Effekt. **Erledigt, wenn:** Toasts erscheinen passend, nicht überlappend.
+
+- [ ] **Sfx-Lautstärken exakt laut PLAN.md** – In `scripts/main.gd` `_play_events()`: `Sfx.play` Lautstärken: blaster -6, enemy_hurt -5, enemy_destroy -4 (first_kill: 0), drop -3, powerup -5, confirm -6, break -2, lose 0, click -10. **Erledigt, wenn:** `testen` läuft, Sounds passen zur Tabelle.
+
+- [ ] **Musik-Lautstärke & Mute** – In `scripts/main.gd`: `AudioStreamPlayer.volume_db = Settings.value("vol") * -20`, `Sfx.muted` beachtet. **Erledigt, wenn:** Einstellungen-Lautstärke wirkt auf Musik & SFX, Mute schaltet beides aus.
+
+## Etappe 4: Feinschliff, Leistung, Optik
+
+- [ ] **Leistung: MultiMesh für Props + queue_free** – In `scripts/main.gd` `_scatter_props()`: Gras/Wolken per `MultiMeshInstance3D`. In `_sync_enemies()`: tote Gegner `queue_free()` sofort. `Fx3d.burst`/`explosion` Partikel `amount` begrenzt (max 30 simultan). **Erledigt, wenn:** Draw Calls < 1000, Nodes < 2000, Tris < 700k in voller Action.
+
+- [ ] **Optik: World.build Parameter pro Level** – In `scripts/main.gd` Level-Wechsel: `sun_energy=1.3, ambient=0.5` (Tag), `sun_energy=1.0, ambient=0.4` (Abend). Bodenfarbe `#1a1a2e`. **Erledigt, wenn:** Pipeline-Messung: 0 % überbelichtet, keine Farbe > 50 %.
+
+- [ ] **Lesbarkeit: HUD & Minimap** – HP-Balken 320×26 px, Text 24–30 px, Kontrast. Minimap 180×180 px, Punkte 4 px, Wände grau. **Erledigt, wenn:** Auf 1280×720 alles lesbar, WCAG AA Kontrast.
+
+- [ ] **Lesbarkeit: Kreuzhaar & Toasts** – Kreuzhaar 24 px, Weiss mit schwarzem Rand. Toasts 28 px, 2 s Anzeige, nicht überlappend. **Erledigt, wenn:** Kreuzhaar immer sichtbar, Toasts nicht stören.
+
+- [ ] **Feinschliff: Kein Pink, deterministisch, Speichern** – Suche nach `pink` / `FORMA-FEHLER` in Testergebnis → 0. `sim.events.clear()` in `_play_events`. `sim` deterministisch: 2× `play(config, true)` identisch. `Save.store("best", sim.score)` bei Sieg. **Erledigt, wenn:** `testen` → OK, keine Fehler, Pipeline-Messung grün.
+
+- [ ] **FORMA: Splitter-Modell (data/models/splitter.forma)** – 3 Prismen `cyl(0.12, 1.2) | move(0,0,0.6) | rot(90,0,0)` radial 3-fach, Material `mat("splitter", color=(1,0.42,0.21), emissive=(1,0.42,0.21), emissive_strength=0.8, roughness=0.2)`, `bevel(0.03)`. **Erledigt, wenn:** `testen` ohne `FORMA-FEHLER`, `Models.make("custom/splitter", 1.4)` zeigt 3 leuchtende Stäbe.
+
+- [ ] **FORMA: Monolith-Modell (data/models/monolith.forma)** – Sechseck-Prisma `prism(6, 0.7, 2.6) | cut(box(1.5, 3, 0.2), at=(0,0,1.3))` für Rille, Material `mat("mono", color=(0.72,0.23,1), emissive=(0.72,0.23,1), emissive_strength=0.6, roughness=0.3)`, `bevel(0.04)`. **Erledigt, wenn:** `testen` ohne Fehler, Modell 2.8 m hoch, violett leuchtend.
+
+- [ ] **FORMA: Prismatiker-Boss-Modell (data/models/prismatiker.forma)** – Kern `sphere(0.6) | mat("core", emissive=(1,1,1), emissive_strength=1.2)` + 6 Segmente `radial(6, r=1.5) | box(0.4, 3.0, 0.4) | move(0,0,1.5) | mat("seg", emissive=(1,1,1), emissive_strength=0.8)`. **Erledigt, wenn:** `testen` ohne Fehler, 4.5 m, weiss pulsierend, 6 Segmente schweben.
