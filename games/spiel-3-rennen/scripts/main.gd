@@ -1294,12 +1294,16 @@ func _play_events() -> void:
 					hud.toast("+%d Drift  (Boost +%.1fs)" % [pts, boost_gain], 1.0)
 				Sfx.play(self, "pluck", -6)
 			"slip":
+				if not _headless and cam != null:
+					cam.shake(0.12)
 				if not autoplay and _car != null:
 					_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#8b6b4a"), 20)
 				Sfx.play(self, "drop", -3)
 				if not _headless and hud != null:
 					hud.toast("Öl!", 0.6)
 			"bump":
+				if not _headless and cam != null:
+					cam.shake(0.08)
 				if not autoplay and _car != null:
 					_fx_burst(_car.position + Vector3(0, 0.3, 0), Color("#ff8844"), 8)
 				Sfx.play(self, "drop", -6)

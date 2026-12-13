@@ -151,9 +151,9 @@
   **Erledigt:** In `_play_events` Event `boost`: `Fx3d.ring` (Gold, Radius 4 m) und `Fx3d.burst` 40 Stk. Gold an Tor-Position, Tor leuchtet kurz auf. In sim.gd Boost-Event um `gate`-Index erweitert. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`, `scripts/sim.gd`
 
-- [ ] **Aufgabe 41: Bildschirm-Rütteln bei Öl-Flecken & Kollisionen**  
-  In `_play_events`: `slip` → `cam.shake(0.12, 0.3)`; `bump` → `cam.shake(0.08, 0.15)`. Gibt haptisches Feedback ohne Force-Feedback-Hardware.
-  **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 41: Bildschirm-Rütteln bei Öl-Flecken & Kollisionen**  
+   In `_play_events`: `slip` → `cam.shake(0.12)`; `bump` → `cam.shake(0.08)`. Gibt haptisches Feedback ohne Force-Feedback-Hardware.
+   **Dateien**: `scripts/main.gd`
 
 - [ ] **Aufgabe 42: Ghost-Auto Name/Zeit als Tooltip im HUD**  
   In `_update_view` Minikarte: wenn Ghost in Sichtnähe (< 30 m), `hud.toast("Ghost: %.1fs" % best_time, 0.5)` einmal pro Annäherung. Hilft Spieler, Ghost als Ziel zu erkennen.
