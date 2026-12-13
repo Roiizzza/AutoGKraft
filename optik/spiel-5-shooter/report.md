@@ -3,31 +3,32 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: Grüne und lila Balken sind am linken Bildrand abgeschnitten.
-- Unten links: Steuerungstexte sind sehr klein und schlecht lesbar.
-- Oben rechts: Graues Quadrat wirkt wie unplatziertes UI-Element.
+- Text unten links ("Stick: Bewegen...") ist aufgrund geringem Kontrast kaum lesbar (unten links)
+- Oben links zwei farbige Balken ohne Beschriftung oder erkennbare Funktion (oben links)
+- Rechtsseitig dunkles Rechteck mit unklarem blauem Element, wirkt wie Platzhalter (rechts Mitte)
 
 IDEEN:
-- Hintergrund leicht aufhellen oder mit einem subtilen Muster versehen.
-- Buttons mit Schatten oder Glanz versehen, um Interaktivität zu signalisieren.
+- Kontrast des Textes unten links erhöhen (z. B. weiße Schrift)
+- Die Balken oben links entfernen oder mit Werten beschriften
 
 ## Laufendes Spiel
 
 FEHLER:
-- (Leerer, einfarbiger Hintergrund ohne sichtbare Arena-Geometrie; gesamtes Bild)
-- (Waffe schwebt ohne sichtbaren Bodenkontakt; Bildmitte rechts)
+- keine
+
 IDEEN:
-- (Bodentextur oder einfache Wände für die Arena hinzufügen)
-- (Waffe mit mehr Oberflächen-Details versehen)
+- Hintergrund mit einfachem Farbverlauf oder subtiler Textur statt einfarbigem Blau
+- UI-Elemente (Pause-Button, Minimap) farblich gestalten statt grauer Platzhalter-Boxen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger, leerer Hintergrund/Himmel ohne Details oder Texturen (obere Bildhälfte)
+- Blaues Objekt steckt in der Plattformkante oder schwebt unnatürlich (Mitte links)
+- Einfarbiger, leerer Hintergrund (oberer Bereich)
 
 IDEEN:
-- Hintergrund mit geometrischen Mustern oder Farbverläufen versehen
-- Schatten unter dem blauen Objekt hinzufügen für bessere Bodenhaftung
+- Material oder Textur für das blaue Spielobjekt hinzufügen
+- Hintergrund mit einfachem Muster oder Farbverlauf gestalten
 
 ## Pausenmenue
 
@@ -35,16 +36,16 @@ FEHLER:
 - keine
 
 IDEEN:
-- Kontrast der kleinen Info-Texte (oben links, unten links) erhoehen
-- Hintergrund leicht abdunkeln, damit die Menue-Buttons besser hervorstechen
+- Kontrast der Schrift auf den hellgrauen Buttons erhoehen (z.B. dunklere Schriftfarbe).
+- Hintergrund des Spiels im Pausenmenue leicht abdunkeln, damit das Menue besser hervorsticht.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text links oben ("Welle: 1", "Abschüsse: 6 / 40", "Trefferquote: 0%") ist auf sehr dunklem Hintergrund kaum lesbar (zu geringer Kontrast).
-- Text unten ("Stick: Bewegen | Wischen: Zielen | Tippen: Schießen | V: Kamera") ist auf sehr dunklem Hintergrund kaum lesbar (zu geringer Kontrast).
-- Dunkles Objekt rechts/rechts unten ist abgeschnitten und kaum erkennbar.
+- Text links oben und unten links ist zu dunkel auf dunklem Grund kaum lesbar (Ort: linke Bildseite).
+- Button "Neu starten" überlappt das dunkle 3D-Objekt (Ort: Bildmitte/rechts).
+- Das 3D-Objekt rechts ist sehr dunkel und kaum erkennbar (Ort: rechte Bildseite).
 
 IDEEN:
-- Kontrast der UI-Texte links oben und unten erhöhen (hellere Schrift oder semi-transparenter Hintergrund).
-- Dunkles Objekt rechts entfernen oder besser ausleuchten.
+- Kontrast der Statistik-Texte links durch semi-transparente Hintergrundbox verbessern.
+- 3D-Objekt rechts besser ausleuchten oder versetzen, um Überlappung mit Button zu vermeiden.
