@@ -3,35 +3,36 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Titel "Mini-Stadt" entspricht nicht dem angegebenen Spielnamen "Sternenposten" (zentral oben).
+- Text "Linksklicks bauen..." am unteren Rand ist unlesbar.
+- Buttons "< > + -" links oben haben schlechten Kontrast zum dunklen Hintergrund.
 
 IDEEN:
-- Der Text links oben (Geld, Einwohner, Zeit) hat geringen Kontrast zum dunklen Hintergrund und ist schwer lesbar.
-- Die Buttons „Start“ und „Einstellungen“ wirken flach; ein leichter Schatten oder Farbverlauf würde sie besser hervorheben.
+- Kontrast der Steuerungsbuttons links oben erhöhen.
+- Schriftgröße der Bedienungshinweise unten vergrößern.
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
 IDEEN:
-- Der Hinweistext unten ("Linksklick: bauen...") hat geringen Kontrast zum hellgruenen Hintergrund und ist schwer lesbar
-- Der einfarbige grüne Boden wirkt leer; eine leichte Bodentextur oder Schattierung wuerde mehr Tiefe erzeugen
+- Gebäude stehen auf der Fahrbahn, sollten neben der Straße platziert werden
+- Einfarbiger grüner Boden wirkt flach, leichte Texturierung empfohlen
 
 ## Pausenmenue
 
 FEHLER:
 - keine
-
 IDEEN:
-- Das Hintergrund-UI (Ressourcenanzeige oben links, Bauleiste unten) während der Pause ausblenden oder stark abdunkeln, um den Fokus auf das Menü zu lenken.
-- Die drei Menü-Buttons ein einheitliches Design geben (aktuell weicht „Einstellungen“ in Farbe und Stil stark von „Weiter“ und „Neu starten“ ab).
+- Hintergrund hinter dem Menü abdunkeln, um Fokus auf die Buttons zu legen und Hintergrund-UI weniger ablenkend zu machen
+- Button-Stile optisch vereinheitlichen oder Kontrast zum dunklen Hintergrund erhöhen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Hintergrund der Spielszene ist stark unterbelichtet, Gebäude und Gelände kaum erkennbar (Bildmitte)
-- Steuerungshinweis am unteren Rand ist sehr klein und kontrastarm, schlecht lesbar (unterer Bildrand)
+- Sehr geringer Kontrast bei den Ressourcenwerten oben links (grauer Text auf fast schwarzem Grund).
+- Bedienungstexte am unteren Rand sehr klein und schwer lesbar (grau auf dunkel).
 
 IDEEN:
-- Halbtransparentes dunkles Overlay über dem Hintergrund legen, um Text und Button besser lesbar zu machen
-- Kontrast und Schriftgröße der Hinweistexte am unteren Rand erhöhen
+- Einen dunklen, halbtransparenten Overlay über den Hintergrund legen, um die Lesbarkeit der UI zu verbessern.
+- Die Bedienungshinweise unten größer und in hellerer Farbe (z. B. Weiß) darstellen.

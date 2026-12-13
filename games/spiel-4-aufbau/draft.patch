@@ -1,3 +1,16 @@
+diff --git a/games/spiel-4-aufbau/BACKLOG.md b/games/spiel-4-aufbau/BACKLOG.md
+index e939833..05b1fb9 100644
+--- a/games/spiel-4-aufbau/BACKLOG.md
++++ b/games/spiel-4-aufbau/BACKLOG.md
+@@ -2,7 +2,7 @@
+ 
+ ## Etappe 1: Spielbarer Kern (EINE Aufgabe)
+ 
+-- [ ] **Kern: sim.gd + bot.gd + main.gd + balance.json für Sternenposten** – Kompletter Austausch gegen neue Mechaniken. `sim.gd`: grid[10][10], money, o2, energy, crew, research, time, status, version, events[], hazard_timer, hazard_seed, difficulty, unlocked_modules, connections, connected_cells. `place(c,type)`/`remove(c)` mit Kosten/Leitungen/Verbindungsprüfung (nur an bestehendes Netz). `_recompute()`: BFS von (0,0) über connections → connected_cells, Erträge **nur** von verbundenen Modulen (Storage global), Crew-Verbrauch (0.5 O₂/s, 0.2 E/s pro Crew, nach Schwierigkeit), Hazards (Intervall 70–100s, 3 Typen gewichtet 5/3/2, 5s Vorwarnung), Meilensteine [50,150,300,600,1000], Sieg research≥1000, Verlust O₂≤0 oder E≤0 oder Crew≤0 oder Zeit≥600s, loss_reason. `bot.gd`: Bauplan `[Vector2i, type]` für verbundene Erweiterung ab (0,0): habitat/solar/wind/greenhouse/storage → lab/relay (150 FP) → turret/hydroponics (300 FP) → geothermal (600 FP), `act` baut erstes freies/bezahlbares/**verbundenes**. `main.gd`: Wüste (`World.build("wueste", {"fog_density": 0.002})`), Boden `stadt/pavement` rötlich, ChaseCam Orbit Distanz 25/Pitch 0.9, HUD Balken O₂/E/Forschung (Max 200) + Texte Geld+Einkommen/Crew/Zeit/Hazard-Countdown/Verbindungsstatus, Toolbar Module + Abriss + Scroll `<` `>`, Cursor grün/gelb/rot (Verbindung), `_rebuild_city` Module (Kenney `stadt/*` getönt + FORMA `custom/*`, grau wenn getrennt) + Leitungen (`custom/pipe`, Farben `#66aaff`/`#44ff88`), Events→Fx3d+Sfx+Toast. `balance.json`: grid 10, cell 2.5, money 300, time_limit 600, o2_start 100, energy_start 100, crew_start 4, research_goal 1000, refund 0.5, hazard_seed 42 (Bot), hazard_interval [70,100], hazard_types [dust,flare,fauna] weights [5,3,2], difficulty normal, o2_per_crew 0.5, energy_per_crew 0.2, o2_max 200, energy_max 200, 11 Modul-Typen mit Kosten/Erträgen/Freischaltung. *Erledigt, wenn `testen` läuft: Bot gewinnt deterministisch in **180–240 s** (Normal, Seed 42), Mensch kann Bauen/Hazards/Forschung spielen, alle 3 Schwierigkeitsgrade wählbar.*
++- [x] **Kern: sim.gd + bot.gd + main.gd + balance.json für Sternenposten** – Kompletter Austausch gegen neue Mechaniken. `sim.gd`: grid[10][10], money, o2, energy, crew, research, time, status, version, events[], hazard_timer, hazard_seed, difficulty, unlocked_modules, connections, connected_cells. `place(c,type)`/`remove(c)` mit Kosten/Leitungen/Verbindungsprüfung (nur an bestehendes Netz). `_recompute()`: BFS von (0,0) über connections → connected_cells, Erträge **nur** von verbundenen Modulen (Storage global), Crew-Verbrauch (0.5 O₂/s, 0.2 E/s pro Crew, nach Schwierigkeit), Hazards (Intervall 70–100s, 3 Typen gewichtet 5/3/2, 5s Vorwarnung), Meilensteine [50,150,300,600,1000], Sieg research≥1000, Verlust O₂≤0 oder E≤0 oder Crew≤0 oder Zeit≥600s, loss_reason. `bot.gd`: Bauplan `[Vector2i, type]` für verbundene Erweiterung ab (0,0): habitat/solar/wind/greenhouse/storage → lab/relay (150 FP) → turret/hydroponics (300 FP) → geothermal (600 FP), `act` baut erstes freies/bezahlbares/**verbundenes**. `main.gd`: Wüste (`World.build("wueste", {"fog_density": 0.002})`), Boden `stadt/pavement` rötlich, ChaseCam Orbit Distanz 25/Pitch 0.9, HUD Balken O₂/E/Forschung (Max 200) + Texte Geld+Einkommen/Crew/Zeit/Hazard-Countdown/Verbindungsstatus, Toolbar Module + Abriss + Scroll `<` `>`, Cursor grün/gelb/rot (Verbindung), `_rebuild_city` Module (Kenney `stadt/*` getönt + FORMA `custom/*`, grau wenn getrennt) + Leitungen (`custom/pipe`, Farben `#66aaff`/`#44ff88`), Events→Fx3d+Sfx+Toast. `balance.json`: grid 10, cell 2.5, money 300, time_limit 600, o2_start 100, energy_start 100, crew_start 4, research_goal 1000, refund 0.5, hazard_seed 42 (Bot), hazard_interval [70,100], hazard_types [dust,flare,fauna] weights [5,3,2], difficulty normal, o2_per_crew 0.5, energy_per_crew 0.2, o2_max 200, energy_max 200, 11 Modul-Typen mit Kosten/Erträgen/Freischaltung. *Erledigt, wenn `testen` läuft: Bot gewinnt deterministisch in **180–240 s** (Normal, Seed 42), Mensch kann Bauen/Hazards/Forschung spielen, alle 3 Schwierigkeitsgrade wählbar.*
+ 
+ - [ ] **Spielgefühl: Tempo, Steuerung, Effekte, Sounds abstimmen** – In `main.gd` `_process`: `dt = min(delta, 0.05)`. Kamera-Orbit-Empfindlichkeit `0.008` (Maus) / `0.005` (Touch). Zoom-Faktor `0.92`/`1.08`. Bau-Sound `city_placement-a` -3 dB. Hazard-Warnung `powerup` +2 dB. `Fx3d.burst` Partikel: Bau 8, Hazard 15, Fauna 20. Cursor: grün `#33ff33` (ok+verbunden), gelb `#ffff33` (ok, keine Verbindung), rot `#ff3333` (blockiert/teuer). *Erledigt, wenn `testen` läuft und sich Bauen/Hazards "knackig" anfühlen (keine harten Fehler).*
+ 
 diff --git a/games/spiel-4-aufbau/data/balance.json b/games/spiel-4-aufbau/data/balance.json
 index 544665e..1ead95f 100644
 --- a/games/spiel-4-aufbau/data/balance.json
@@ -123,10 +136,10 @@ index 7fd6acd..d25600d 100644
 +			return
 \ No newline at end of file
 diff --git a/games/spiel-4-aufbau/scripts/main.gd b/games/spiel-4-aufbau/scripts/main.gd
-index fff6b4c..b0e085f 100644
+index fff6b4c..4970fb0 100644
 --- a/games/spiel-4-aufbau/scripts/main.gd
 +++ b/games/spiel-4-aufbau/scripts/main.gd
-@@ -1,85 +1,105 @@
+@@ -1,85 +1,169 @@
  extends Node3D
 -## Darstellung und Eingabe des Stadtbau-Spiels.
 -## Linksklick baut oder reisst ab, rechte Maustaste ziehen dreht die Ansicht, Mausrad zoomt,
@@ -181,20 +194,33 @@ index fff6b4c..b0e085f 100644
 +var _piping_multimesh: MultiMeshInstance3D
 +var _connection_lines: Array[Dictionary] = []
 +var _relay_ring_shown: bool = false
++var _world_env: WorldEnvironment
++var _sun: DirectionalLight3D
 +var _toolbar_layer: CanvasLayer
++var _toolbar_container: MarginContainer
++var _toolbar_hbox: HBoxContainer
++var _toolbar_modules_box: HBoxContainer
++var _toolbar_scroll_left: Button
++var _toolbar_scroll_right: Button
++var _toolbar_abriss_btn: Button
++var _game_ended: bool = false
  
  func _ready() -> void:
  	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
 +	_difficulty = str(config["difficulty"])
-+	
  	sim = Sim.new(config)
 -	World.build(self, "tag", {"fog_density": 0.0015})
-+	
++	_setup_scene()
++	_show_start()
++
++func _setup_scene() -> void:
 +	World.build(self, "wueste", {"fog_density": 0.002})
  	_build_ground()
 +	
  	_city = Node3D.new()
  	add_child(_city)
++	
++	_find_world_nodes()
 +	
 +	_piping_multimesh = MultiMeshInstance3D.new()
 +	var pipe_node = Models.make_sized("custom/pipe", Vector3(0.15, 0.15, 1.0))
@@ -232,15 +258,18 @@ index fff6b4c..b0e085f 100644
 -	hud.add_text("time", Vector2(24, 128), 22)
 -	hud.add_pause(_pause)
 -	hud.add_hint("Linksklick: bauen   Rechte Maustaste ziehen: drehen   Mausrad: zoomen   WASD: verschieben", 614.0)
--	_build_toolbar()
--	_build_view_buttons()
 +	_build_hud()
-+	_toolbar_layer = hud
 +	
-+	call_deferred("_build_toolbar_deferred")
- 	_show_start()
- 
++	_toolbar_layer = CanvasLayer.new()
++	_toolbar_layer.layer = 5
++	_toolbar_layer.follow_viewport_enabled = true
++	add_child(_toolbar_layer)
++	
+ 	_build_toolbar()
+-	_build_view_buttons()
+-	_show_start()
 -
+ 
  func _world(c: Vector2i) -> Vector3:
 -	var cell := float(config["cell"])
 -	var half := sim.size() * cell / 2.0
@@ -272,11 +301,58 @@ index fff6b4c..b0e085f 100644
 -	base.material_override = mat
 -	base.position = Vector3(0, -0.12, 0)
 -	add_child(base)
--
+ 
++func _find_world_nodes() -> void:
++	for child in get_children():
++		if child is WorldEnvironment:
++			_world_env = child
++		elif child is DirectionalLight3D:
++			_sun = child
++
++func _cleanup_world() -> void:
++	if _world_env and _world_env.is_inside_tree():
++		remove_child(_world_env)
++		_world_env.queue_free()
++		_world_env = null
++	if _sun and _sun.is_inside_tree():
++		remove_child(_sun)
++		_sun.queue_free()
++		_sun = null
++
++func _cleanup_all() -> void:
++	_cleanup_world()
++	
++	if _piping_multimesh and _piping_multimesh.is_inside_tree():
++		if _piping_multimesh.multimesh:
++			_piping_multimesh.multimesh = null
++		remove_child(_piping_multimesh)
++		_piping_multimesh.queue_free()
++		_piping_multimesh = null
++	
++	if _city and _city.is_inside_tree():
++		for child in _city.get_children():
++			if not child.is_queued_for_deletion():
++				child.queue_free()
++		remove_child(_city)
++		_city.queue_free()
++		_city = null
++	
++	if _cursor and _cursor.is_inside_tree():
++		if _cursor.mesh:
++			_cursor.mesh = null
++		if _cursor.material_override:
++			_cursor.material_override = null
++		remove_child(_cursor)
++		_cursor.queue_free()
++		_cursor = null
++	
++	for child in get_children():
++		if not child.is_queued_for_deletion():
++			child.queue_free()
  
  func _build_cursor() -> void:
  	_cursor = MeshInstance3D.new()
-@@ -89,241 +109,706 @@ func _build_cursor() -> void:
+@@ -89,241 +173,761 @@ func _build_cursor() -> void:
  	var mat := StandardMaterial3D.new()
  	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
  	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -317,9 +393,6 @@ index fff6b4c..b0e085f 100644
 +	btn.position = Vector2(viewport_width - btn_w - padding, padding)
 +	btn.size = Vector2(btn_w, btn_h)
 +	btn.custom_minimum_size = Vector2(btn_w, btn_h)
-+
-+func _build_toolbar_deferred() -> void:
-+	_build_toolbar()
  
  func _build_toolbar() -> void:
 -	var names: Array = config["order"] + ["abriss"]
@@ -331,46 +404,71 @@ index fff6b4c..b0e085f 100644
 -		b.pressed.connect(func():
 -			selected = key
 -			_refresh_tools())
-+	_toolbar_names = []
-+	for item in config["order"]:
-+		_toolbar_names.append(str(item))
++	for child in _toolbar_layer.get_children():
++		child.queue_free()
++	var container := MarginContainer.new()
++	container.add_theme_constant_override("margin_left", 8)
++	container.add_theme_constant_override("margin_right", 8)
++	container.add_theme_constant_override("margin_top", 0)
++	container.add_theme_constant_override("margin_bottom", 8)
++	_toolbar_layer.add_child(container)
++	
++	var hbox := HBoxContainer.new()
++	hbox.add_theme_constant_override("separation", 4)
++	container.add_child(hbox)
++	
++	var scroll_left := Button.new()
++	scroll_left.text = "<"
++	scroll_left.custom_minimum_size = Vector2(56, 56)
++	scroll_left.add_theme_font_size_override("font_size", 20)
++	scroll_left.pressed.connect(_scroll_toolbar_left)
++	scroll_left.set_meta("toolbar", true)
++	hbox.add_child(scroll_left)
++	
++	var modules_box := HBoxContainer.new()
++	modules_box.add_theme_constant_override("separation", 4)
++	hbox.add_child(modules_box)
++	
++	var scroll_right := Button.new()
++	scroll_right.text = ">"
++	scroll_right.custom_minimum_size = Vector2(56, 56)
++	scroll_right.add_theme_font_size_override("font_size", 20)
++	scroll_right.pressed.connect(_scroll_toolbar_right)
++	scroll_right.set_meta("toolbar", true)
++	hbox.add_child(scroll_right)
++	
++	var abriss_btn := Button.new()
++	abriss_btn.text = "Abriss"
++	abriss_btn.custom_minimum_size = Vector2(70, 56)
++	abriss_btn.add_theme_font_size_override("font_size", 14)
++	abriss_btn.pressed.connect(func(): _select_tool("abriss"))
++	abriss_btn.set_meta("toolbar", true)
++	hbox.add_child(abriss_btn)
++	
++	_toolbar_container = container
++	_toolbar_hbox = hbox
++	_toolbar_modules_box = modules_box
++	_toolbar_scroll_left = scroll_left
++	_toolbar_scroll_right = scroll_right
++	_toolbar_abriss_btn = abriss_btn
++	
 +	_refresh_toolbar()
 +
 +func _scroll_toolbar_left() -> void:
 +	Sfx.play(self, "click")
-+	var viewport_width: float = get_viewport().get_visible_rect().size.x
-+	if viewport_width <= 0.0:
-+		viewport_width = 720.0
-+	if viewport_width < 400.0:
-+		viewport_width = 720.0
-+	var layout_width: float = min(viewport_width, 720.0)
-+	var btn_width: float = 70.0
-+	var gap: float = 2.0
-+	var scroll_btn_size: float = 56.0
-+	var padding: float = 8.0
-+	var available_width: float = layout_width - 2.0 * padding
-+	var visible_count: int = max(1, int((available_width - scroll_btn_size * 2.0 - gap * 2.0) / (btn_width + gap)))
-+	visible_count = min(visible_count, 2)
-+	_toolbar_offset = max(0, _toolbar_offset - visible_count)
++	_toolbar_offset = max(0, _toolbar_offset - 2)
 +	_refresh_toolbar()
 +
 +func _scroll_toolbar_right() -> void:
 +	Sfx.play(self, "click")
-+	var viewport_width: float = get_viewport().get_visible_rect().size.x
-+	if viewport_width <= 0.0:
-+		viewport_width = 720.0
-+	if viewport_width < 400.0:
-+		viewport_width = 720.0
-+	var layout_width: float = min(viewport_width, 720.0)
-+	var btn_width: float = 70.0
-+	var gap: float = 2.0
-+	var scroll_btn_size: float = 56.0
-+	var padding: float = 8.0
-+	var available_width: float = layout_width - 2.0 * padding
-+	var visible_count: int = max(1, int((available_width - scroll_btn_size * 2.0 - gap * 2.0) / (btn_width + gap)))
-+	visible_count = min(visible_count, 2)
-+	var max_offset: int = max(0, _toolbar_names.size() - visible_count)
-+	_toolbar_offset = min(max_offset, _toolbar_offset + visible_count)
++	var all_keys: Array[String] = []
++	for key in config["order"]:
++		if key == "abriss":
++			continue
++		all_keys.append(str(key))
++	var visible_count: int = 6
++	var max_offset: int = max(0, all_keys.size() - visible_count)
++	_toolbar_offset = min(max_offset, _toolbar_offset + 2)
 +	_refresh_toolbar()
 +
 +func _select_tool(key: String) -> void:
@@ -383,40 +481,36 @@ index fff6b4c..b0e085f 100644
 +	Sfx.play(self, "click")
 +
 +func _refresh_toolbar() -> void:
-+	for child in _toolbar_layer.get_children():
-+		if child is Button and child.get_meta("toolbar", false):
++	for child in _toolbar_modules_box.get_children():
++		if child is Button:
 +			child.queue_free()
 +	_tool_buttons.clear()
 +	
-+	var viewport_width: float = get_viewport().get_visible_rect().size.x
-+	var viewport_height: float = get_viewport().get_visible_rect().size.y
-+	if viewport_width <= 0.0:
-+		viewport_width = 720.0
-+	if viewport_height <= 0.0:
-+		viewport_height = 1280.0
-+	if viewport_width < 400.0:
-+		viewport_width = 720.0
-+	if viewport_height < 400.0:
-+		viewport_height = 1280.0
-+	var btn_width: float = 70.0
-+	var btn_height: float = 56.0
-+	var padding: float = 8.0
-+	var y: float = viewport_height - btn_height - padding
-+	
-+	var keys_to_show: Array[String] = ["habitat", "solar"]
-+	for i, key in enumerate(keys_to_show):
-+		if not sim.is_unlocked(key) and key != "habitat":
++	var all_keys: Array[String] = []
++	for key in config["order"]:
++		if key == "abriss":
 +			continue
-+		var x: float = padding + i * (btn_width + 4.0)
++		all_keys.append(str(key))
++	
++	var visible_count: int = 6
++	var start_idx: int = _toolbar_offset
++	var end_idx: int = min(start_idx + visible_count, all_keys.size())
++	
++	_toolbar_scroll_left.disabled = _toolbar_offset <= 0
++	_toolbar_scroll_right.disabled = _toolbar_offset + visible_count >= all_keys.size()
++	
++	for i in range(start_idx, end_idx):
++		var key: String = all_keys[i]
++		if not sim.is_unlocked(key) and key not in ["habitat", "solar", "wind", "greenhouse", "storage"]:
++			continue
 +		var cost: int = int(config["types"][key]["cost"])
 +		var label: String = "%s %d" % [config["types"][key]["name"], cost]
 +		var btn_color: String = "blue"
 +		if not sim.is_unlocked(key):
 +			btn_color = "grey"
-+		var b := Ui.button(_toolbar_layer, label, Rect2(x, y, btn_width, btn_height), btn_color)
-+		b.position = Vector2(x, y)
-+		b.size = Vector2(btn_width, btn_height)
-+		b.custom_minimum_size = Vector2(btn_width, btn_height)
++		var b := Ui.button(_toolbar_modules_box, label, Rect2(0, 0, 70, 56), btn_color)
++		b.custom_minimum_size = Vector2(70, 56)
++		b.size = Vector2(70, 56)
 +		b.add_theme_font_size_override("font_size", 14)
 +		b.pressed.connect(func(k=key): _select_tool(k))
 +		b.set_meta("toolbar", true)
@@ -426,17 +520,6 @@ index fff6b4c..b0e085f 100644
 -
 -
 -func _refresh_tools() -> void:
-+	
-+	if "abriss" in _toolbar_names:
-+		var x: float = padding + keys_to_show.size() * (btn_width + 4.0)
-+		var b := Ui.button(_toolbar_layer, "Abriss", Rect2(x, y, btn_width, btn_height), "red")
-+		b.position = Vector2(x, y)
-+		b.size = Vector2(btn_width, btn_height)
-+		b.custom_minimum_size = Vector2(btn_width, btn_height)
-+		b.add_theme_font_size_override("font_size", 14)
-+		b.pressed.connect(func(): _select_tool("abriss"))
-+		b.set_meta("toolbar", true)
-+		_tool_buttons["abriss"] = b
 +	
  	for key: String in _tool_buttons:
 -		_tool_buttons[key].modulate = Color(1.25, 1.25, 0.9) if key == selected else Color(0.8, 0.8, 0.8)
@@ -462,6 +545,8 @@ index fff6b4c..b0e085f 100644
 +			btn.disabled = true
 +		else:
 +			btn.disabled = false
++	
++	_toolbar_abriss_btn.modulate = Color(1.3, 1.3, 1.0) if selected == "abriss" else Color(0.8, 0.8, 0.8)
  
  func _show_start() -> void:
 -	menu = Ui.info_screen(self, "Mini-Stadt", ["Baue Straßen, Häuser, Läden und Türme.",
@@ -637,6 +722,8 @@ index fff6b4c..b0e085f 100644
 -func _start() -> void:
 +func _start_game() -> void:
  	_close_menu()
++	_cleanup_all()
++	_setup_scene()
 +	config["difficulty"] = _difficulty
  	sim = Sim.new(config)
  	_built_version = -1
@@ -646,6 +733,7 @@ index fff6b4c..b0e085f 100644
 +	_hint_timer = 0.0
 +	_hint_index = 0
 +	_relay_ring_shown = false
++	_game_ended = false
 +	hud.toast("Baue dein erstes Habitat bei (0,0)!", 3.0)
 +	Sfx.play(self, "confirm")
  
@@ -666,8 +754,26 @@ index fff6b4c..b0e085f 100644
  		menu = null
  
 +func _show_end(won: bool) -> void:
++	_game_ended = true
++	_close_menu()
++	_cleanup_all()
 +	var title: String = "Posten etabliert!" if won else "Posten verloren"
-+	menu = Ui.screen(self, title)
++	var layer := CanvasLayer.new()
++	layer.layer = 10
++	add_child(layer)
++	var view := get_viewport().get_visible_rect().size
++	var shade := ColorRect.new()
++	shade.color = Color(0.03, 0.06, 0.09, 0.88)
++	shade.size = view
++	layer.add_child(shade)
++	var column := VBoxContainer.new()
++	column.position = Vector2((view.x - 500.0) / 2.0, 24.0 if view.x > view.y else view.y * 0.12)
++	column.size = Vector2(500, 560)
++	column.add_theme_constant_override("separation", 14 if view.x > view.y else 24)
++	layer.add_child(column)
++	var heading := Ui.label(column, title, Vector2.ZERO, 52 if view.x > view.y else 64)
++	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
++	menu = layer
 +	
 +	var stats_y: float = -100.0
 +	var labels: Array[String] = [
@@ -682,17 +788,35 @@ index fff6b4c..b0e085f 100644
 +		labels.insert(0, "Grund: %s" % sim.loss_reason)
 +	
 +	for label in labels:
-+		Ui.label(menu, label, Vector2(0, stats_y), 24)
++		Ui.label(column, label, Vector2(0, stats_y), 24)
 +		stats_y += 40.0
 +	
 +	if won:
 +		var best: float = Save.read("best_time", 0.0)
 +		if best == 0.0 or sim.time < best:
 +			Save.store("best_time", snappedf(sim.time, 1.0))
-+			Ui.label(menu, "NEUE BESTZEIT!", Vector2(0, stats_y), 28)
++			Ui.label(column, "NEUE BESTZEIT!", Vector2(0, stats_y), 28)
 +			stats_y += 40.0
 +	
-+	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_game)
++	var btn := Button.new()
++	btn.text = "Neu starten"
++	btn.name = "Neu starten"
++	btn.custom_minimum_size = Vector2(500, 72 if view.x > view.y else 96)
++	btn.size = Vector2(500, 72 if view.x > view.y else 96)
++	btn.focus_mode = Control.FOCUS_NONE
++	btn.add_theme_font_size_override("font_size", 28)
++	btn.add_theme_color_override("font_color", Color("#10202c"))
++	var green_tex: Texture2D = load("res://assets/ui/button_green.png")
++	for state in ["normal", "hover", "pressed", "disabled"]:
++		var box := StyleBoxTexture.new()
++		box.texture = green_tex
++		box.set_texture_margin_all(16.0)
++		box.modulate_color = Color(0.8, 0.8, 0.8) if state == "pressed" else Color.WHITE
++		btn.add_theme_stylebox_override(state, box)
++	btn.pressed.connect(func():
++		layer.queue_free()
++		_start_game())
++	column.add_child(btn)
 +
 +func _count_modules() -> int:
 +	var count: int = 0
@@ -771,6 +895,8 @@ index fff6b4c..b0e085f 100644
  
  func _process(delta: float) -> void:
 -	var dt := minf(delta, 0.05)
++	if _game_ended:
++		return
 +	var dt: float = minf(delta, 0.05)
  	_clock += dt
 +	
@@ -787,6 +913,7 @@ index fff6b4c..b0e085f 100644
 -				Save.store("best_time", snappedf(sim.time, 1.0))
 -			_show_end("Stadt geschafft!" if sim.status == "won" else "Zeit abgelaufen")
 +			_show_end(sim.status == "won")
++			return
 +	
  	if _built_version != sim.version:
  		_rebuild_city()
@@ -872,11 +999,13 @@ index fff6b4c..b0e085f 100644
 +				match e["type"]:
 +					"dust":
 +						Fx3d.burst(self, _world(Vector2i(sim.size()/2, sim.size()/2)) + Vector3(0, 1, 0), Color("#cc8844"), 30)
-+						World.build(self, "wueste", {"fog_density": 0.012})
++						if _world_env and _world_env.environment:
++							_world_env.environment.fog_density = 0.012
 +						Sfx.play(self, "blaster", -6.0)
 +						hud.toast("Staubsturm! Solar -50%", 3.0)
 +					"flare":
-+						World.build(self, "wueste", {"sun_energy": 2.0})
++						if _sun:
++							_sun.light_energy = 2.0
 +						Sfx.play(self, "blaster", 0.0)
 +						hud.toast("Sonnenausbruch! Energie -30%", 3.0)
 +					"fauna":
@@ -891,10 +1020,12 @@ index fff6b4c..b0e085f 100644
 +			"hazard_end":
 +				match e["type"]:
 +					"dust":
-+						World.build(self, "wueste", {"fog_density": 0.002})
++						if _world_env and _world_env.environment:
++							_world_env.environment.fog_density = 0.002
 +						hud.toast("Staubsturm vorbei", 1.5)
 +					"flare":
-+						World.build(self, "wueste", {"sun_energy": 1.0})
++						if _sun:
++							_sun.light_energy = 1.0
 +						hud.toast("Sonnenaktivität vorbei", 1.5)
 +			
 +			"damage":
@@ -927,7 +1058,7 @@ index fff6b4c..b0e085f 100644
 -	var scale := float(config["cell"])
 -	for x in sim.size():
 -		for z in sim.size():
-+		if child != _piping_multimesh:
++		if child != _piping_multimesh and not child.is_queued_for_deletion():
 +			child.queue_free()
 +	
 +	if _piping_multimesh.multimesh:
@@ -943,13 +1074,6 @@ index fff6b4c..b0e085f 100644
 -			if type == "":
 +			var t: String = sim.type_at(c)
 +			if t == "":
-+				continue
-+			var def: Dictionary = config["types"][t]
-+			var model_path: String = str(def["model"])
-+			var connected: bool = sim._is_connected(c)
-+			var is_storage: bool = t == "storage"
-+			
-+			if not connected and not is_storage:
  				continue
 -			var node: Node3D
 -			if type == "road":
@@ -961,6 +1085,13 @@ index fff6b4c..b0e085f 100644
 -					if not active:
 -						Models.tint(node, Color(0.55, 0.55, 0.55))
 -			node.position = _world(c)
++			var def: Dictionary = config["types"][t]
++			var model_path: String = str(def["model"])
++			var connected: bool = sim._is_connected(c)
++			var is_storage: bool = t == "storage"
++			
++			if not connected and not is_storage:
++				continue
 +			
 +			var node := Models.make(model_path, 0.0, cell)
 +			Models.tint(node, Color(def["color"]))
