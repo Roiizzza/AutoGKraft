@@ -3,37 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten links abgeschnittener Text ("Module müssen ans Netz ange...")
-- Links oben kaum lesbare, technische Overlay-Texte ("Geld 300", "Crew 4", "Zeit...") im Menü sichtbar
-- (keine weiteren)
-
+- (unlesbarer Text auf sehr dunklem Grund, oben links)
+- (abgeschnittener Text, unten links)
 IDEEN:
-- Hintergrundkontrast erhöhen für bessere Textlesbarkeit
-- Überflüssige HUD-Elemente links oben entfernen oder ausblenden
+- (Kontrast der Statusanzeigen oben links durch hellere Schrift oder Hintergrund verbessern)
+- (abgeschnittenen Text unten links entfernen oder vollständig anzeigen)
 
 ## Laufendes Spiel
 
 FEHLER:
-- Gebäude wirken schwebend ohne sichtbare Verankerung oder Schatten am Boden (Mitte oben)
-- Bodenoberfläche ist komplett einfarbig und ohne Details (große Fläche unten)
-
+- Fehlende Beschriftung der Fortschrittsbalken (Ort: oben links unter den Modul-Buttons)
+- Einfarbiger, leerer Hintergrund statt Himmel (Ort: rund um die Spielkarte)
 IDEEN:
-- Weiche Schatten unter den Modulen hinzufügen, um Standfestigkeit zu zeigen
-- Boden mit kleinen Kratern, Steinen oder Staubtextur auflockern
+- Icons (z. B. Sauerstoff, Energie) zu den Fortschrittsbalken hinzufügen
+- Hintergrund mit einfachem Sternenmuster oder Farbverlauf gestalten
 
 ## Pausenmenue
 
 FEHLER:
 - keine
 IDEEN:
-- Buttons "Optionen" und "Einstellungen" farblich unterscheiden oder mit Icons versehen, um sie besser unterscheidbar zu machen.
-- Hintergrund mit einem subtilen Verlauf oder Muster aufwerten, um die eintönige Dunkelfläche zu beleben.
+- Buttons "Optionen" und "Einstellungen" sehen fast identisch aus (beide hellgrau); farbliche Unterscheidung oder Icons wuerden helfen.
+- Hintergrund ist generisch dunkel; ein subtiler Bezug zum Spielthema (z.B. Planetsoberfläche) wuerde das Menü einbinden.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Fehlender Wert neben "Grund:" in der Statistikbox (mittig im Bild).
+- Bei „Grund:“ fehlt der zugehörige Wert/die Anzeige.
+- „Seed: 42“ ist ein technischer Text auf dem Endbildschirm.
 
 IDEEN:
-- Hintergrund der Statistikbox leicht aufhellen, um den Kontrast zum dunklen Hintergrund zu verbessern.
-- Titel "Posten verloren" in einer Signalfarbe (z. B. Rot) gestalten, um den Spielverlust deutlicher zu signalisieren.
+- Einen weiteren Button (z. B. „Hauptmenü“) neben „Neu starten“ hinzufügen.
+- Den dunklen Hintergrund mit einem dezenten Muster oder Farbverlauf auflockern.
