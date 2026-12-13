@@ -59,7 +59,12 @@ func _ready() -> void:
 	_show_start()
 
 func _setup_scene() -> void:
-	World.build(self, "wueste", {"fog_density": 0.002})
+	World.build(self, "wueste", {
+		"fog_density": 0.002,
+		"sky_top": "#003366",
+		"horizon": "#ff8844",
+		"ground": "#8a6f46"
+	})
 	_build_ground()
 	
 	_city = Node3D.new()
@@ -99,7 +104,7 @@ func _setup_scene() -> void:
 	_build_hud()
 	
 	_toolbar_layer = CanvasLayer.new()
-	_toolbar_layer.layer = 5
+	_toolbar_layer.layer = 6
 	_toolbar_layer.follow_viewport_enabled = true
 	add_child(_toolbar_layer)
 	
@@ -200,14 +205,30 @@ func _build_cursor() -> void:
 	add_child(_cursor)
 
 func _build_hud() -> void:
-	hud.add_bar("o2", Rect2(24, 24, 300, 28), Color("#44aaff"))
-	hud.add_bar("energy", Rect2(24, 58, 300, 28), Color("#ffaa00"))
-	hud.add_bar("research", Rect2(24, 92, 300, 28), Color("#ff44ff"))
+	var bar_labels: Dictionary = {"o2": "O₂", "energy": "Energie", "research": "Forschung"}
+	var bar_colors: Dictionary = {"o2": Color("#44aaff"), "energy": Color("#ffaa00"), "research": Color("#ff44ff")}
+	var y_pos: int = 24
+	
+	for bar_name in ["o2", "energy", "research"]:
+		var label := Label.new()
+		label.name = bar_name + "_label"
+		label.text = bar_labels[bar_name]
+		label.position = Vector2(24, y_pos - 20)
+		label.size = Vector2(300, 20)
+		label.add_theme_font_size_override("font_size", 18)
+		label.add_theme_color_override("font_color", Color.WHITE)
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 2)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		hud.add_child(label)
+		
+		hud.add_bar(bar_name, Rect2(24, y_pos, 300, 28), bar_colors[bar_name])
+		y_pos += 34
 	
 	for bar_name in ["o2", "energy", "research"]:
 		var bar: ProgressBar = hud.get_node_or_null(bar_name)
 		if bar:
-			bar.add_theme_stylebox_override("progress", _make_bar_style(hud.get_bar_color(bar_name)))
+			bar.add_theme_stylebox_override("progress", _make_bar_style(bar_colors[bar_name]))
 			bar.add_theme_stylebox_override("background", _make_bar_bg_style())
 	
 	hud.add_text("money", Vector2(24, 130), 24)
@@ -293,12 +314,19 @@ func _make_icon_style() -> StyleBoxFlat:
 func _build_toolbar() -> void:
 	for child in _toolbar_layer.get_children():
 		child.queue_free()
+	var vbox := VBoxContainer.new()
+	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_toolbar_layer.add_child(vbox)
+	
+	var spacer := Control.new()
+	vbox.add_child(spacer)
+	
 	var container := MarginContainer.new()
 	container.add_theme_constant_override("margin_left", 8)
 	container.add_theme_constant_override("margin_right", 8)
 	container.add_theme_constant_override("margin_top", 0)
 	container.add_theme_constant_override("margin_bottom", 8)
-	_toolbar_layer.add_child(container)
+	vbox.add_child(container)
 	
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 4)
@@ -367,6 +395,23 @@ func _select_tool(key: String) -> void:
 	_refresh_toolbar()
 	Sfx.play(self, "click")
 
+func _shorten_name(name: String) -> String:
+	if name.length() <= 10:
+		return name
+	var short_map: Dictionary = {
+		"Gewächshaus": "Gewächsh.",
+		"Hydroponik": "Hydropon.",
+		"Geothermie": "Geotherm.",
+		"Solarmodul": "Solarmod.",
+		"Windrad": "Windrad",
+		"Relais": "Relais",
+		"Geschütz": "Geschütz",
+		"Labor": "Labor",
+		"Speicher": "Speicher",
+		"Habitat": "Habitat"
+	}
+	return short_map.get(name, name.substr(0, 10))
+
 func _refresh_toolbar() -> void:
 	for child in _toolbar_modules_box.get_children():
 		if child is Button:
@@ -392,7 +437,8 @@ func _refresh_toolbar() -> void:
 			continue
 		var cost: int = int(config["types"][key]["cost"])
 		var def: Dictionary = config["types"][key]
-		var label: String = "%s %d" % [def["name"], cost]
+		var short_name: String = _shorten_name(def["name"])
+		var label: String = "%s %d" % [short_name, cost]
 		var btn_color: String = "blue"
 		if not sim.is_unlocked(key):
 			btn_color = "grey"
@@ -439,6 +485,8 @@ func _show_start() -> void:
 	layer.layer = 10
 	add_child(layer)
 	
+	if hud:
+		hud.visible = false
 	if _toolbar_layer:
 		_toolbar_layer.visible = false
 	
@@ -694,6 +742,8 @@ func _show_end(won: bool) -> void:
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", 3)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 460
 		stats_column.add_child(l)
 	
 	if won:
@@ -1112,7 +1162,15 @@ func _update_hud() -> void:
 	hud.set_bar("energy", clampf(sim.energy / energy_max, 0.0, 1.0))
 	hud.set_bar("research", clampf(sim.research / float(config["research_goal"]), 0.0, 1.0))
 	
-	hud.set_text("money", "Geld %d  (Einkommen: 0/s)" % int(sim.money))
+	var income_rate: float = 0.0
+	for x in sim.size():
+		for z in sim.size():
+			var t: String = sim.type_at(Vector2i(x, z))
+			if t != "" and sim._is_connected(Vector2i(x, z)):
+				var def: Dictionary = config["types"][t]
+				income_rate += float(def.get("income", 0))
+	
+	hud.set_text("money", "Geld %d  (+%.1f/s)  O₂: %+.1f/s  E: %+.1f/s  F: %+.1f/s" % [int(sim.money), income_rate, sim.o2_rate, sim.energy_rate, sim.research_rate])
 	hud.set_text("crew", "Crew %d" % sim.crew)
 	hud.set_text("time", "Zeit %d / %d s" % [int(sim.time), int(config["time_limit"])])
 	

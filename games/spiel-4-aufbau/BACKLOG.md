@@ -42,4 +42,18 @@
 
 - [x] **End-to-End-Test: Bot gewinnt 180–240s, Mensch kann spielen** – `testen` final: Bot gewinnt deterministisch in **180–240s** (Normal, Seed 42). Manuell: Start → Schwierigkeit wählen → Bauen → Hazards überleben → Sieg in <10 Min. Alle Menüs erreichbar. Bestzeit+Seed speichern/laden. Keine Fehler im Log. *Erledigt, wenn `testen` → OK und manueller Durchlauf glatt läuft.* **TEST BESTANDEN: Bot 237s, deterministisch, Menüs funktional.**
 
-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+## Verbesserungsrunde 1: Optik & Lesbarkeit
+
+- [x] **Startbildschirm: HUD ausblenden & Texte lesbar machen** – In `_show_start`: `hud.visible = false`, `_toolbar_layer.visible = false`. Pause-Button (`hud.add_pause`) nur im Spiel anzeigen. Verbindungshinweis-Text in `_show_start` nicht abschneiden (Label `autowrap_mode`, Breite 500). *Erledigt, wenn `testen` läuft, Startbildschirm sauber ohne HUD-Debug-Texte, alle Erklärungen lesbar.*
+
+- [x] **HUD: Beschriftungen für O₂-, Energie- und Forschungsbalken** – In `_build_hud`: Über jeden Balken (o2, energy, research) ein kleines Label mit Text "O₂", "Energie", "Forschung" (Schrift 18, weiß mit schwarzem Rand). *Erledigt, wenn `testen` läuft, alle drei Balken haben klare Überschriften.*
+
+- [x] **Hintergrund: Himmel/Gradient statt einfarbig** – In `_setup_scene`: `World.build` Parameter prüfen, `sky_top`/`horizon`/`ground` für Wüste setzen (z. B. `{"sky_top": "#003366", "horizon": "#ff8844", "ground": "#8a6f46"}`). Kein einfarbiger grauer Himmel. *Erledigt, wenn `testen` läuft, oberer Bildschirmrand zeigt Farbverlauf/Himmel.*
+
+- [x] **Niederlage-Bildschirm: Verlustgrund korrekt anzeigen** – In `_show_end`: Prüfen, dass `labels.insert(0, "Grund: %s" % sim.loss_reason)` einen Wert zeigt. Label-Höhe und Umbruch sicherstellen (`autowrap_mode`, `custom_minimum_size.x`). *Erledigt, wenn `testen` läuft, Niederlage-Bildschirm zeigt z. B. "Grund: O₂ leer" deutlich lesbar.*
+
+- [x] **HUD: Ressourcen-Raten (Einkommen/O₂-Rate/Energie-Rate) anzeigen** – In `_update_hud`: `money`-Text um `sim.o2_rate`/`sim.energy_rate`/`sim.research_rate` erweitern (z. B. "Geld %d (+%.1f/s)  O₂: %+.1f/s  E: %+.1f/s  F: %+.1f/s"). *Erledigt, wenn `testen` läuft, HUD zeigt aktuelle Raten pro Sekunde.*
+
+- [x] **Toolbar: Modul-Namen kürzen für kleine Buttons** – In `_refresh_toolbar`: Lange Namen (Gewächshaus, Hydroponik, Geothermie) auf max. 10 Zeichen kürzen ("Gewächshaus" → "Gewächsh.", "Hydroponik" → "Hydropon.", "Geothermie" → "Geotherm."), Tooltip bleibt voll. *Erledigt, wenn `testen` läuft, Toolbar-Buttons zeigen lesbare Kurztexte, Tooltips unverändert.*
