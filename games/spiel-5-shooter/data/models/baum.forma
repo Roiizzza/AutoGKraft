@@ -1,0 +1,4 @@
+# Beispiel: Baum. Z ist oben. Ein Teil pro Name, --scene exportiert alle Teile.
+stamm = cyl(0.25, 1.4) | mat("rinde", color=(0.42,0.28,0.16), roughness=0.9) | move(0,0,0.7)
+krone = sphere(1.0) | mat("laub", color=(0.2,0.55,0.25), roughness=0.8) | move(0,0,1.9)
+krone2 = sphere(0.7) | mat("laub2", color=(0.25,0.62,0.3), roughness=0.8) | move(0.5,0.2,2.5)
