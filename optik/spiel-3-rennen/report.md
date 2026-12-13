@@ -6,16 +6,17 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtiler Textur oder Verlauf auflockern (aktuell sehr einfarbig dunkel).
-- Statistiken unten (Canyon-Run etc.) zentrieren oder optisch stärker vom Menü absetzen.
+- Die drei Etappen-Zeilen unten links (Canyon-Run, Dünen-Sprint, Oase-Finale) sind sehr klein und kontrastarm; eine hellere Schrift oder ein dezenter Hintergrund würde die Lesbarkeit verbessern.
+- Die Buttons wirken sehr flach; ein leichter Schatten oder Farbverlauf würde sie als interaktive Elemente besser kennzeichnen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- leerer oder einfarbiger Himmel (oberer Bildbereich)
+- keine
+
 IDEEN:
-- Himmel mit Farbverlauf oder vereinfachten Wolken gestalten
-- deutlichere Schatten unter Bäumen und Fahrzeug für besseren Bodenkontakt hinzufügen
+- Den einfarbigen Himmel mit einem sanften Farbverlauf oder einfachen Wolken aufwerten.
+- Die Bäume nahtloser in den Boden integrieren, anstatt auf isolierten Plattformen zu stehen.
 
 ## Pausenmenue
 
@@ -23,14 +24,13 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht aufhellen, damit die Canyon-Kulisse besser erkennbar ist.
-- Buttons mit einem dezenten Schatten versehen, um mehr Tiefe zu erzeugen.
+- Einen dezenten Textschatten oder eine Kontur um den Titel "Pause" hinzufügen, um den Kontrast zum dunklen Hintergrund zu stärken.
+- Den Hintergrund leicht aufhellen oder einen subtilen Farbverlauf einbauen, damit die Wüsten-Canyon-Atmosphäre im Hintergrund besser erkennbar bleibt.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
-
 IDEEN:
-- Abstand zwischen den Textinformationen und den Buttons vergrößern für mehr Luft im Layout.
-- Buttons mit einem dezenten Schatten oder Verlauf versehen, um sie optisch hervorzuheben.
+- Hintergrund mit Wüsten-Canyon-Motiv statt einfarbigem Dunkelblau
+- Statistik-Zeile optisch auflockern (z.B. durch Zeilenumbruch oder größere Abstände)
