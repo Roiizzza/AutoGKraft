@@ -3,20 +3,20 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten links bei „Canyon-Run“, „Dünen-Sprint“ und „Oase-Finale“ werden nur Bindestriche angezeigt statt Werte oder Fortschritt (fehlende Anzeige / Platzhalter-Text).
+- keine
 
 IDEEN:
-- Hintergrund mit subtiler Wüsten-Canyon-Grafik oder Verlauf statt einfarbigem Dunkelgrau auflockern.
-- Kontrast der kleinen Info-Texte (Steuerung, Tipps) erhöhen für bessere Lesbarkeit.
+- Hintergrund mit dezentem Canyon-Motiv oder Farbverlauf statt einfarbigem Dunkelblau.
+- Icons zu den Buttons hinzufügen (z. B. Lenkrad bei "Fahrzeug").
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich).
+- Einfarbiger Himmel ohne Wolken oder Details (oberer Bildbereich)
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf aufwerten, um mehr Atmosphäre zu erzeugen.
-- Eigenes Fahrzeugteil (z. B. Motorhaube) im unteren Bildrand einblenden für bessere Rennperspektive.
+- Schatten unter dem Fahrzeug verstärken für besseren Bodenkontakt
+- Steuerungstext unten links etwas größer oder vom Bildrand abgesetzt für bessere Lesbarkeit
 
 ## Pausenmenue
 
@@ -24,14 +24,13 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einen leichten Schatten oder Kontur um die Buttons hinzufügen, um die Abhebung vom dunklen Hintergrund zu verbessern.
-- Den Hintergrund leicht abdunkeln oder mit einem Unschärfe-Effekt versehen, um den Fokus stärker auf das Menü zu lenken.
+- Leichtes dunkles Overlay über dem Hintergrund, damit die Menü-Buttons stärker hervortreten.
+- Dezenter Schatten oder Kontur für den Titel "Pause" zur besseren Lesbarkeit auf dem dunklen Grund.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund mit einem subtilen Verlauf oder unscharfen Canyon-Motiv statt einfarbigem Dunkelblau gestalten.
-- Zwischen den Statistik-Zeilen mehr vertikalen Abstand einplanen für bessere Lesbarkeit auf kleinen Bildschirmen.
+- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbigem Dunkelblau auflockern.
+- Buttons mit leichtem Verlauf oder Schatten versehen, um sie hervorzuheben.
