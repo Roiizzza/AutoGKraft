@@ -3,50 +3,44 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben rechts: Pause-Symbol (zwei senkrechte Striche) auf dem Startbildschirm (falscher Kontext / technisches Element).
-- Rechte obere Ecke: Dunkles Rechteck mit blauem Punkt (leerer Platzhalter / Rendering-Fehler).
-- Oben links: Zwei farbige Balken ohne Beschriftung oder Funktion (unvollständiges UI).
-- Untere linke Ecke: Steuerungstext ("Stick: Bewegen...") sehr klein und kaum lesbar (unlesbar).
+- Oben rechts: Graues Quadrat mit Pause-Symbol im Startmenü platziert (unpassendes UI-Element).
+- Unten links: Steuerungstext sehr klein und schlecht kontrastiert (unlesbar).
+- Oben links: Zwei farbige Balken ohne Beschriftung oder Funktion (unklare Anzeige).
+- Rechts: Dunkles Rechteck mit blauem Punkt, wirkt wie unplatzierter Platzhalter (fehlende Anzeige).
 
 IDEEN:
-- Hintergrund mit einem subtilen geometrischen Muster oder Farbverlauf aufwerten.
-- Buttons mit einem leichten Schatten oder Glanz als interaktive Elemente hervorheben.
+- Kontrast der Steuerungstexte unten links erhöhen.
+- Oben links die farbigen Balken entfernen oder beschriften.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Leerer oder einfarbiger Hintergrund (ganze Bildflaeche, keine Arena, Wände oder Boden sichtbar)
+- leerer oder einfarbiger Hintergrund (ganze Bildfläche)
 IDEEN:
-- Hintergrund mit Arena-Geometrie (Wände, Boden, Beleuchtung) gestalten
-- Schatten oder Materialdetails am blauen Objekt hinzufügen für mehr Tiefe
+- Hintergrund mit subtilen geometrischen Mustern oder Arena-Umriss versehen
+- UI-Elemente (Balken, Buttons) mit abgerundeten Ecken oder Schatten versehen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- leerer oder einfarbiger Himmel (grosser Bereich rechts und oben)
+- Blaues Objekt schwebt oder steckt in der Plattformkante (Bildmitte links).
 IDEEN:
-- Hintergrund mit subtiler Textur oder Farbverlauf versehen
-- Schatten unter dem blauen Objekt hinzufügen für bessere Bodenhaftung
+- Hintergrund mit Texturen oder Details versehen, statt einfarbig.
+- UI-Balken oben links optisch an das Spielthema anpassen.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben rechts ist ein Pause-Symbol (zwei senkrechte Balken) sichtbar, obwohl das Spiel bereits pausiert ist und das Menü angezeigt wird.
-- Oben links sind die Spielstatistiken ("Welle: 1", "Abschüsse: 5 / 40") auf dem dunklen Hintergrund kaum lesbar.
-- Unten links sind die Steuerungshinweise sehr klein und kontrastarm.
-
+- keine
 IDEEN:
-- Ein halbtransparentes dunkles Overlay hinter dem Menü einfügen, um die Lesbarkeit zu verbessern.
-- Die Schriftfarbe der Steuerungstexte unten in Weiß ändern für besseren Kontrast.
+- Kontrast der Steuerungstexte unten links erhoehen
+- Schriftgroesse der Welle-/Abschuss-Anzeige links oben vergrössern
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text links oben ("Welle: 1...") auf dunklem Grund kaum lesbar (Ort: oben links).
-- Steuerungstext unten links ("Sticks: Bewegen...") auf dunklem Grund kaum lesbar (Ort: unten links).
-- 3D-Modell rechts im Schatten, Details nicht erkennbar (Ort: Mitte rechts).
-- UI-Element rechts oben (Minimap) zu dunkel, kaum erkennbar (Ort: oben rechts).
+- Unlesbarer Text auf dunklem Grund (links oben und unten links)
 
 IDEEN:
-- Kontrast der UI-Texte links und unten erhöhen.
-- Hintergrund leicht aufhellen oder Text-Hintergrund hinzufügen.
+- Kontrast der Seitentexte erhöhen (hellere Schrift oder Hintergrund)
+- Minimap rechts oben sichtbarer machen
