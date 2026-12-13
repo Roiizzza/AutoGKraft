@@ -6,18 +6,19 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtilem Sternenfeld oder Planetentextur statt einfarbig dunkelgrau gestalten.
-- Schwierigkeits-Buttons (Easy/Normal/Hard) optisch an den großen Start-Button anpassen (z. B. abgerundete Ecken, konsistente Höhe).
+- Hintergrund mit subtilen Sternen oder Planetentextur statt einfarbigem Dunkelgrau
+- Etwas mehr Zeilenabstand im Beschreibungstext für bessere Lesbarkeit
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben links: Button-Text ist abgeschnitten ("Schw...").
-- Links unter dem oberen Bereich: Text ist abgeschnitten ("Energ...").
+- Oben links: Button-Text "Schw..." ist abgeschnitten.
+- Oben Mitte: Button "Gewächshs 150" zeigt unvollständigen Text.
+- Links unter den Buttons: Text "Energie" ist teilweise abgeschnitten ("Ener...").
 
 IDEEN:
-- UI-Bereich oben links verbreitern, damit keine Texte abgeschnitten werden.
-- Hinweistext unten links in ein leichtes Hintergrundfeld setzen, um die Lesbarkeit zu sichern.
+- Vollständige Bezeichnungen für Module anzeigen (z. B. "Gewächshaus").
+- UI-Texte so positionieren, dass sie nicht am Bildrand abgeschnitten werden.
 
 ## Pausenmenue
 
@@ -25,13 +26,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Den einfarbigen dunklen Hintergrund mit einem subtilen Verlauf oder einer dezenten Textur auflockern.
-- Die beiden grauen Buttons („Optionen“, „Einstellungen“) optisch differenzieren (z. B. leicht anderer Farbton oder kleines Symbol), damit sie sich von den farbigen Hauptaktionen abheben.
+- Hintergrund leicht aufhellen oder das Spiel im Hintergrund unscharf sichtbar lassen, um den Kontext zu bewahren.
+- Die Buttons "Optionen" und "Einstellungen" optisch unterscheiden (z. B. durch Icons oder leichte Farbabstufung).
 
 ## Spielende (verloren)
 
 FEHLER:
-keine
+- Leeres Feld bei "Grund:" (in der Statistik-Box, oberste Zeile).
+
 IDEEN:
-- Zeile "Grund:" mit einem Platzhalter (z. B. "-") versehen, damit sie nicht leer wirkt.
-- Rahmen der Statistik-Box sichtbarer machen (z. B. heller Farbton), damit sie sich besser vom dunklen Hintergrund abhebt.
+- Button "Neu starten" in Rot statt Grün gestalten, um die Niederlage optisch zu unterstreichen.
+- Bei "Grund:" den tatsächlichen Verlustgrund anzeigen (z. B. "Sauerstoff alle").
