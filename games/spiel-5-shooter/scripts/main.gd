@@ -243,7 +243,7 @@ func _play_events() -> void:
 				Sfx.play(self, "blaster", -6.0)
 			"hit":
 				var pos: Vector2 = e["pos"]
-				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 8)
+				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 12)
 				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), Color("#ffe14d"))
 				hud.hit_marker()
 				Sfx.play(self, "enemy_hurt", -5.0)
@@ -269,7 +269,7 @@ func _play_events() -> void:
 				hud.toast("Welle %d!" % e["n"])
 			"perk":
 				hud.toast(String(e["name"]))
-				Sfx.play(self, "powerup", -5.0)
+				Sfx.play(self, "confirm", -6.0)
 			"first_kill":
 				hud.toast("Erster Treffer!")
 				Sfx.play(self, "confirm", -6.0)

@@ -46,7 +46,7 @@ func _init(config: Dictionary) -> void:
 	stats = {"damage": float(cfg["damage"]), "fire_interval": float(cfg["fire_interval"]),
 		"player_speed": float(cfg["player_speed"]), "hp_max": float(cfg["player_hp"]), "range": float(cfg["range"])}
 	hp = float(stats["hp_max"])
-	_spawner = Spawner.new(1, float(cfg["spawn_interval"]), float(cfg["spawn_interval_min"]))
+	_spawner = Spawner.new(1, float(cfg["spawn_interval"]), float(cfg["spawn_interval_min"]), 0.84)
 	_nav = Nav.new(float(cfg["arena_half"]), 1.0, cfg["walls"], 0.7)
 	score = 0
 	time = 0.0
@@ -98,7 +98,8 @@ func step(delta: float) -> void:
 	if fire and _fire_cd <= 0.0:
 		_fire_cd = float(stats["fire_interval"])
 		_shoot()
-	if _spawner.due(delta, enemies.size(), int(cfg["max_alive"]), wave):
+	var max_alive: int = int(cfg["max_alive_base"]) + min(wave * 2, 6)
+	if _spawner.due(delta, enemies.size(), max_alive, wave):
 		_spawn()
 	_move_enemies(delta)
 	_check_boss_spawn()

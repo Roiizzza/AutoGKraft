@@ -35,10 +35,20 @@ static func act(sim) -> void:
 	var side := Vector2(-away.y, away.x)
 	var wish := side * 0.4
 	
-	if best < 7.0:
-		wish = away + side * 0.6
-	elif has_boss and best < 12.0:
-		wish = away * 0.5 + side * 0.8
+	var type: Dictionary = sim.cfg["enemy_types"][target["type"]]
+	if type.has("boss"):
+		var desired_dist: float = 18.0
+		if best < desired_dist:
+			wish = away * 0.7 + side * 1.0
+		elif best > desired_dist + 4.0:
+			wish = -away * 0.5 + side * 0.8
+		else:
+			wish = side * 1.2
+		if best < 10.0:
+			wish = away * 1.0 + side * 0.5
+	else:
+		if best < 7.0:
+			wish = away + side * 0.6
 	
 	var home: Vector2 = -sim.player_pos
 	if home.length() > 14.0:
