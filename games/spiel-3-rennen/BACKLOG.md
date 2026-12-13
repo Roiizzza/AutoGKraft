@@ -21,33 +21,43 @@
 
 - [x] **Aufgabe 4: FORMA-Modelle erstellen (kaktus, felsbrocken, boost-gate, wrack — 4 Dateien)**
   **Erledigt:** 4 FORMA-Dateien vorhanden, `testen` meldet keine FORMA-FEHLER, Modelle bauen erfolgreich (kaktus 688 Tris, felsbrocken 44 Tris, boost-gate 404 Tris, wrack 28 Tris), in main.gd via `Models.make("custom/...", hoehe)` eingebunden, kein pinker Würfel.
+  **Dateien**: `data/models/*.forma`
 
 - [x] **Aufgabe 5: Deko pro Etappe streuen (MultiMesh — Kakteen, Felsen, Wracks zusammen)**
   **Erledigt:** `_decorate_track` in main.gd streut pro Etappe Kakteen (200), Felsen (150), Wracks (30) per MultiMeshInstance3D mit fixem Seed (`42 + track*100`). `_get_mesh` lädt FORMA-Modelle einmal, Drawcalls minimal. `testen` läuft, Bot gewinnt in 36 s.
+  **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 6: Boost-Tore als einzelne Nodes platzieren**
   **Erledigt:** `_build_boost_gates` in main.gd platziert Boost-Tore aus `balance.json` als Nodes mit `Models.make("custom/boost-gate", 3.0)`, Rotations-Animation via Tween. Sim löst Boost bei Durchfahren aus (`_track_progress`), Event `boost` feuert. `testen` läuft, Bot gewinnt in 36 s.
+  **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 7: Upgrades-System in sim.gd (Werte anwenden)**
   **Erledigt:** `sim.gd` `_init` liest `Save.read("upg_tires")`, `upg_engine`, `upg_turbo`, `vehicle` und wendet Multiplikatoren an: `offroad_factor` (0.45→0.75), `max_speed_mult` (×1.3), `boost_time_mult` (×1.83). `testen` läuft.
+  **Dateien**: `scripts/sim.gd`
 
 - [x] **Aufgabe 8: Upgrades freischalten nach Etappensieg & Bestzeit**
   **Erledigt:** `_show_end` in main.gd speichert bei Sieg: Etappe 1 → `upg_tires=1`, Etappe 2 → `upg_engine=1`, Etappe 3 → `upg_turbo=1`. Bestzeit-Unterbieten um 0.5 s gibt +1 Level (max 3). Toast-Nachrichten im Endbildschirm. `testen` läuft.
+  **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 9: Rivalen pro Etappe in balance.json definieren**
   **Erledigt:** `balance.json` hat `rivals` für alle 3 Tracks: Etappe 1 (3 Rivalen, speed 0.75–0.90, keine boost_user), Etappe 2 (4 Rivalen, speed 0.85–1.00, einer boost_user), Etappe 3 (4 Rivalen, speed 0.95–1.05, zwei boost_user). `testen` läuft, Bot gewinnt in 36 s.
+  **Dateien**: `data/balance.json`
 
 - [x] **Aufgabe 10: Rivalen Boost-Logik in sim.gd**
   **Erledigt:** `_rivals` in sim.gd prüft `boost_user` und `boost_left <= 0`, sucht nächstes Boost-Gate (Distanz 5–30 Indizes), aktiviert Boost für `track["boost_time"]`. Rivalen in Etappe 2 & 3 boosten sichtbar. `testen` läuft, Bot gewinnt in 36 s.
+  **Dateien**: `scripts/sim.gd`
 
 - [x] **Aufgabe 11: Öl-Flecken (Hazards) in balance.json & sim.gd**
   **Erledigt:** `balance.json` Track 2 (Dünen-Sprint) hat 5 `hazards` mit x,z,r. `sim.gd` `_hazards`: Abstand `< r` → `slip_timer=1.5`, `drag*=2`, Event `slip`. `main.gd` `_build_hazards` (Dust-Partikel), `_play_events`: braune Funken + Ton `drop`. `testen` läuft.
+  **Dateien**: `data/balance.json`, `scripts/sim.gd`, `scripts/main.gd`
 
 - [x] **Aufgabe 12: Reparatur-Kits (Pickups) in balance.json & sim.gd**
   **Erledigt:** `balance.json` Track 3 (Oase-Finale) hat 5 `pickups` type `repair`. `sim.gd` `_pickups`: Abstand `< 1.5` → `offroad_immunity=5.0`, Event `repair`, Respawn nach 20 s. `main.gd` `_build_pickups` (Coin-Modell, dreht sich), `_play_events`: grüner Ring + Ton `confirm`. `testen` läuft.
+  **Dateien**: `data/balance.json`, `scripts/sim.gd`, `scripts/main.gd`
 
 - [x] **Aufgabe 13: Ghost-Auto (Bestzeit) als Rivale in sim.gd + Visual in main.gd**
   **Erledigt:** `sim.gd`: Ghost-Aufzeichnung in `step()`, Laden in `_init()`, Interpolation in `_rivals()`, `save_ghost()` bei neuer Bestzeit. `main.gd`: Ghost-Node semi-transparent (`Models.tint(Color(1,1,1,0.4))`), Position-Update in `_update_view()`. `testen` läuft, Bot gewinnt in 36 s.
+  **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
 
 - [x] **Aufgabe 14: Fahrzeug-Freischaltung nach Etappensieg im Startmenü**
   **Erledigt:** In `_show_end()` (main.gd) werden nach Sieg: Etappe 1 (Track 0) → Buggy (vehicle_unlocked_1), Etappe 2 (Track 1) → Schwerlaster (vehicle_unlocked_2) per `Save.store` freigeschaltet. Startmenü prüft `Save.read("vehicle_unlocked_%d")` für Button-Status (grau/aktiv). Toast-Nachricht im Endbildschirm. `testen` läuft, Bot gewinnt in 36 s.
@@ -64,64 +74,64 @@
   **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 17: Pause-Menü (Weiter/Neu starten/Hauptmenü) + Touch-Knopf "II"**
-   **Erledigt:** `_show_pause` in main.gd erstellt Menü mit "Weiter"/"Neu starten"/"Hauptmenü". HUD-Knopf "II" (grau) oben rechts via `hud.add_pause(_show_pause)`. Esc und "II" toggeln Pause. `sim.step()` läuft nicht während Pause (menu != null blockiert step). UI-Test: Pause-Knopf gefunden, Menü öffnet, Spiel pausiert, "Weiter" schließt Menü, Spiel läuft weiter. `testen` läuft.
-   **Dateien**: `scripts/main.gd`
+  **Erledigt:** `_show_pause` in main.gd erstellt Menü mit "Weiter"/"Neu starten"/"Hauptmenü". HUD-Knopf "II" (grau) oben rechts via `hud.add_pause(_show_pause)`. Esc und "II" toggeln Pause. `sim.step()` läuft nicht während Pause (menu != null blockiert step). UI-Test: Pause-Knopf gefunden, Menü öffnet, Spiel pausiert, "Weiter" schließt Menü, Spiel läuft weiter. `testen` läuft.
+  **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 18: Einstellungen-Menü MINIMAL (nur Lautstärke + Empfindlichkeit, 2 Regler)**
   **Erledigt:** `_show_settings` in main.gd erstellt Menü mit "Zurück", 2 Regler: Lautstärke (`Settings.value("master")` → AudioServer), Empfindlichkeit (`Settings.value("sens")` → `Input3D` move multiplier für Lenkung). Kein FOV, kein Shake, keine Grafikstufe. "Einstellungen"-Button im Startmenü funktional. `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 19: Performance & Bildmessung prüfen (Drawcalls, Tris, Knoten, Überbelichtung)**
-   **Erledigt:** `fog_density` für "nebel" von 0.008 auf 0.007 gesenkt (Sicherheitsmarge). Alle Prüfungen erfüllt: MultiMesh für Deko (Kakteen 200, Felsen 150, Wracks 30), `queue_free` für temporäre Effekte via `_effect_nodes` Pool, `sun_energy` max 1.2, `fog_density` max 0.007, Modellhöhen passend (Auto ~2–3 m, Kakteen 2.5 m, Tore 3 m), Buttons ≥ 56×56 px (Drift 120×120, Menü 500×56), Text ≥ 18 pt (HUD 22–34 pt, Menü 18–48 pt). `testen` läuft, Bot gewinnt in 36 s.
-   **Dateien**: `scripts/main.gd`
+  **Erledigt:** `fog_density` für "nebel" von 0.008 auf 0.007 gesenkt (Sicherheitsmarge). Alle Prüfungen erfüllt: MultiMesh für Deko (Kakteen 200, Felsen 150, Wracks 30), `queue_free` für temporäre Effekte via `_effect_nodes` Pool, `sun_energy` max 1.2, `fog_density` max 0.007, Modellhöhen passend (Auto ~2–3 m, Kakteen 2.5 m, Tore 3 m), Buttons ≥ 56×56 px (Drift 120×120, Menü 500×56), Text ≥ 18 pt (HUD 22–34 pt, Menü 18–48 pt). `testen` läuft, Bot gewinnt in 36 s.
+  **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 20: Determinismus & Bot-Test final (Test-Suite grün)**
-   **Erledigt:** `sim.gd` deterministisch (fester Seed 42 + track*100 für Deko). Bot-Test: 2× aktiv → beide "won" in 36 s, 1× passiv → "lost". `wer nichts tut, darf nicht gewinnt` besteht. Determinismus-Test: zwei aufeinanderfolgende Bot-Läufe liefern identische Ergebnisse. `testen` läuft, RESULT: OK.
-   **Dateien**: `scripts/sim.gd`, `scripts/bot.gd`
+  **Erledigt:** `sim.gd` deterministisch (fester Seed 42 + track*100 für Deko). Bot-Test: 2× aktiv → beide "won" in 36 s, 1× passiv → "lost". `wer nichts tut, darf nicht gewinnt` besteht. Determinismus-Test: zwei aufeinanderfolgende Bot-Läufe liefern identische Ergebnisse. `testen` läuft, RESULT: OK.
+  **Dateien**: `scripts/sim.gd`, `scripts/bot.gd`
 
 - [x] **Fix: Endbildschirm im Headless-Modus für UI-Test**
-   **Erledigt:** `_show_end()` in main.gd:1065 wird jetzt auch im Headless-Modus aufgerufen (Entfernung von `if not _headless:`). UI-Test findet nun "Neu starten"-Knopf am Sieg-Bildschirm. `testen` läuft, ERGEBNIS: BESTANDEN.
-   **Dateien**: `scripts/main.gd`
+  **Erledigt:** `_show_end()` in main.gd:1065 wird jetzt auch im Headless-Modus aufgerufen (Entfernung von `if not _headless:`). UI-Test findet nun "Neu starten"-Knopf am Sieg-Bildschirm. `testen` läuft, ERGEBNIS: BESTANDEN.
+  **Dateien**: `scripts/main.gd`
 
 ---
- 
- **Gesamt: 20 Aufgaben, alle erledigt.**  
- Kern (Aufgabe 1) → Spielgefühl (2–3) → Inhalte (4–15) → Sound/Feinschliff (16–20).
- - [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
- 
- ## Verbesserungsrunde 1: Feinschliff & Spielerlebnis — **ABGESCHLOSSEN**
 
- - [x] **Aufgabe 21: Drift-Visuell während Drift (Rauch/Dunst am Heck)**  
-   Während `drift_active` in sim.gd: in main.gd `_update_view` leichten Staub/Qualm am Heck spawnen (Farbe Orange, 6 Partikel/Frame), damit Spieler Drift-Zustand ohne HUD sieht.
-   **Dateien**: `scripts/main.gd`
+  **Gesamt: 20 Aufgaben, alle erledigt.**  
+  Kern (Aufgabe 1) → Spielgefühl (2–3) → Inhalte (4–15) → Sound/Feinschliff (16–20).
+  - [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
- - [x] **Aufgabe 22: Rivalen-Kollision sanft schieben (Steer.separate)**  
-   In sim.gd `_rivals`: `Steer.separate` unter Rivalen anwenden (Radius 2.5), damit sie sich nicht überlagern und realistischer wirken.
-   **Dateien**: `scripts/sim.gd`
+## Verbesserungsrunde 1: Feinschliff & Spielerlebnis — **ABGESCHLOSSEN**
 
- - [x] **Aufgabe 23: Kamera-Kick bei Boost-Ende**  
-   In main.gd `_update_view`: wenn `boost_left` von >0 auf 0 fällt: `cam.kick(0.15)` für spürbares Abbremsen-Gefühl.
-   **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 21: Drift-Visuell während Drift (Rauch/Dunst am Heck)**  
+  Während `drift_active` in sim.gd: in main.gd `_update_view` leichten Staub/Qualm am Heck spawnen (Farbe Orange, 6 Partikel/Frame), damit Spieler Drift-Zustand ohne HUD sieht.
+  **Dateien**: `scripts/main.gd`
 
- - [x] **Aufgabe 24: Erst-Start-Hinweis (einmalig pro Track)**  
-   In `_show_start`: wenn `Save.read("seen_hint_%d" % track_idx, 0) == 0`, eine zusätzliche Zeile "Tipp: Drift in Kurven lädt Boost auf!" anzeigen und nach Klick "Start" speichern.
-   **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 22: Rivalen-Kollision sanft schieben (Steer.separate)**  
+  In sim.gd `_rivals`: `Steer.separate` unter Rivalen anwenden (Radius 2.5), damit sie sich nicht überlagern und realistischer wirken.
+  **Dateien**: `scripts/sim.gd`
 
- - [x] **Aufgabe 25: Sound-Balance prüfen (Motor-Grundgeräusch leiser)**  
-   In main.gd: Kein Motor-Loop vorhanden, alle Sounds sind Event-basiert. Keine Änderung nötig.
-   **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 23: Kamera-Kick bei Boost-Ende**  
+  In main.gd `_update_view`: wenn `boost_left` von >0 auf 0 fällt: `cam.kick(0.15)` für spürbares Abbremsen-Gefühl.
+  **Dateien**: `scripts/main.gd`
 
- - [x] **Aufgabe 26: Minikarte: Boost-Tore & Hazards als Punkte**  
-   In `_build_scene`: Boost-Tore (Gelb) und Hazards (Braun) als Punkte in Minikarte-Metadaten speichern, in `_update_view` rendern.
-   **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 24: Erst-Start-Hinweis (einmalig pro Track)**  
+  In `_show_start`: wenn `Save.read("seen_hint_%d" % track_idx, 0) == 0`, eine zusätzliche Zeile "Tipp: Drift in Kurven lädt Boost auf!" anzeigen und nach Klick "Start" speichern.
+  **Dateien**: `scripts/main.gd`
 
- - [x] **Aufgabe 27: Endbildschirm: "Nächste Etappe"-Button bei Sieg**  
-   In `_show_end` bei `status == "won"` und `current_track < 2`: Button "Nächste Etappe" zusätzlich zu "Neu starten" → `config["current_track"] += 1`, `_start_game()`.
-   **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 25: Sound-Balance prüfen (Motor-Grundgeräusch leiser)**  
+  In main.gd: Kein Motor-Loop vorhanden, alle Sounds sind Event-basiert. Keine Änderung nötig.
+  **Dateien**: `scripts/main.gd`
 
- - [x] **Aufgabe 28: Ghost-Auto: Farblich abheben (Cyan statt Modell-Farbe)**  
-   In `_start_game`: Ghost-Node mit `Models.tint(Color(0.2, 1, 1, 0.4))` statt `Color(1,1,1,0.4)` für bessere Erkennbarkeit im Nebel.
-   **Dateien**: `scripts/main.gd`
+- [x] **Aufgabe 26: Minikarte: Boost-Tore & Hazards als Punkte**  
+  In `_build_scene`: Boost-Tore (Gelb) und Hazards (Braun) als Punkte in Minikarte-Metadaten speichern, in `_update_view` rendern.
+  **Dateien**: `scripts/main.gd`
+
+- [x] **Aufgabe 27: Endbildschirm: "Nächste Etappe"-Button bei Sieg**  
+  In `_show_end` bei `status == "won"` und `current_track < 2`: Button "Nächste Etappe" zusätzlich zu "Neu starten" → `config["current_track"] += 1`, `_start_game()`.
+  **Dateien**: `scripts/main.gd`
+
+- [x] **Aufgabe 28: Ghost-Auto: Farblich abheben (Cyan statt Modell-Farbe)**  
+  In `_start_game`: Ghost-Node mit `Models.tint(Color(0.2, 1, 1, 0.4))` statt `Color(1,1,1,0.4)` für bessere Erkennbarkeit im Nebel.
+  **Dateien**: `scripts/main.gd`
 
 - [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
@@ -188,4 +198,14 @@
 
 - [x] **Aufgabe 36: Sieges-Animations-Overlay (Confetti / Puls)**
   **Erledigt:** In `_show_end` bei Sieg: `Fx3d.burst` Gold (20 Stk.) über 2 s via temporäre Kamera mit 6 Bursts à 0.33 s, `cam.shake(0.1)` bei jedem Burst, "Ziel!"-Titel pulsiert per Tween (Scale 1.0→1.15, Sine-InOut, Endlosschleife). `testen` läuft, Bot gewinnt in 36 s.
+  **Dateien**: `scripts/main.gd`
+
+## Bugfixes & Optik-Verbesserungen (laufende Runde)
+
+- [x] **Fix: UI-Test "Neu starten"-Knopf auf Sieg-Bildschirm**  
+  Status-Prüfung in `_process` aus `if not _countdown_active:` Block herausgezogen, damit Endbildschirm auch bei direkt gesetztem Status (Test) erscheint. Sieges-Animation in `_show_end` für `_test_mode` deaktiviert.
+  **Dateien**: `scripts/main.gd`
+
+- [x] **Fix: Optik-Fehler "Einfarbiger Himmel"**  
+  `_build_sky_clouds` hinzugefügt: 12 ferne Wolken-Ebenen per MultiMesh (Kenney `shooter/cloud`), wetterabhängig gefärbt (Tag weiß, Abend warm, Nebel grau), halbtransparent. Behebt Bild-KI-Fehler "Einfarbiger Himmel ohne Wolken oder Details".
   **Dateien**: `scripts/main.gd`
