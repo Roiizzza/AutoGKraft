@@ -8,7 +8,7 @@
 
 ## Etappe 2: Eigene Modelle (FORMA)
 
-- [ ] **FORMA: 6 Modelle erstellen** – `data/models/wind_turbine.forma` (Mast + 3 Rotorblätter, weiß/hellgrau, ~6m), `lab_module.forma` (Zylinder + Kuppel + Antenne, blau/weiß, Kuppel emissive), `relay_tower.forma` (Mast + Schüssel + Streben, grau/orange, ~8m), `turret.forma` (Sockel + Drehturm + 2 Rohre, dunkelgrün, ~3m), `geothermal.forma` (Bohrkopf + Rohre + Dampfventil, rot/orange, Ventil emissive), `hydroponics.forma` (Regale + Rohre + LED-Leisten, grün/weiß, LED emissive cyan). Alle `< 5000` Dreiecke. *Erledigt, wenn `testen` fehlerfrei, alle 6 Modelle zur richtigen Freischaltung erscheinen.* **FEHLEND: .forma-Dateien nicht vorhanden, Fallback auf Kenney-Modelle.**
+- [x] **FORMA: 6 Modelle erstellen** – `data/models/wind_turbine.forma` (Mast + 3 Rotorblätter, weiß/hellgrau, ~6m, 1040 Tris), `lab_module.forma` (Zylinder + Kuppel + Antenne, blau/weiß, Kuppel emissive, 2084 Tris), `relay_tower.forma` (Mast + Schüssel + Streben, grau/orange, ~8m, 452 Tris), `turret.forma` (Sockel + Drehturm + 2 Rohre, dunkelgrün, ~3m, 1236 Tris), `geothermal.forma` (Bohrkopf + Rohre + Dampfventil, rot/orange, Ventil emissive, 2436 Tris), `hydroponics.forma` (Regale + Rohre + LED-Leisten, grün/weiß, LED emissive cyan, 1312 Tris). Alle `< 5000` Dreiecke. *Erledigt, wenn `testen` fehlerfrei, alle 6 Modelle zur richtigen Freischaltung erscheinen.*
 
 ## Etappe 3: Hazard-Details & Forschung
 

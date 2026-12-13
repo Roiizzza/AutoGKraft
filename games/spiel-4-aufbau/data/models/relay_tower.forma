@@ -1,0 +1,12 @@
+# Kommunikationsrelais: Mast + Schüssel + Streben, grau/orange, ~8m Höhe
+mast = cyl(0.25, 7.0, segs=12) | mat("mast", color=(0.4,0.4,0.45), roughness=0.5, metallic=0.3) | move(0,0,3.5)
+schuessel = cone(1.5, 0.05, 0.4) | mat("schuessel", color=(0.8,0.4,0.1), metallic=0.6, roughness=0.3) | rot(180,0,0) | move(0,0,7.2)
+schuessel_inner = cone(1.0, 0.02, 0.2) | mat("schuessel_in", color=(0.9,0.5,0.15), emissive=(0.5,0.25,0.05), emissive_strength=0.5, roughness=0.2, metallic=0.5) | rot(180,0,0) | move(0,0,7.3)
+arm1 = cyl(0.06, 1.5, segs=6) | mat("arm", color=(0.35,0.35,0.4), roughness=0.5, metallic=0.3) | move(0.75,0,6.2) | rot(0,0,-45)
+arm2 = cyl(0.06, 1.5, segs=6) | mat("arm2", color=(0.35,0.35,0.4), roughness=0.5, metallic=0.3) | move(-0.75,0,6.2) | rot(0,0,45)
+arm3 = cyl(0.06, 1.5, segs=6) | mat("arm3", color=(0.35,0.35,0.4), roughness=0.5, metallic=0.3) | move(0,0.75,6.2) | rot(45,0,0)
+arm4 = cyl(0.06, 1.5, segs=6) | mat("arm4", color=(0.35,0.35,0.4), roughness=0.5, metallic=0.3) | move(0,-0.75,6.2) | rot(-45,0,0)
+strebe1 = cyl(0.05, 3.5, segs=6) | mat("strebe", color=(0.3,0.3,0.35), roughness=0.6, metallic=0.2) | move(1.75,0,3.5) | rot(0,0,-60)
+strebe2 = cyl(0.05, 3.5, segs=6) | mat("strebe2", color=(0.3,0.3,0.35), roughness=0.6, metallic=0.2) | move(-1.75,0,3.5) | rot(0,0,60)
+strebe3 = cyl(0.05, 3.5, segs=6) | mat("strebe3", color=(0.3,0.3,0.35), roughness=0.6, metallic=0.2) | move(0,1.75,3.5) | rot(60,0,0)
+strebe4 = cyl(0.05, 3.5, segs=6) | mat("strebe4", color=(0.3,0.3,0.35), roughness=0.6, metallic=0.2) | move(0,-1.75,3.5) | rot(-60,0,0)

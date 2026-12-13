@@ -1,0 +1,9 @@
+# Abwehrgeschütz: Sockel + Drehturm + 2 Rohre, dunkelgrün, ~3m Höhe
+sockel = cyl(0.9, 0.6, segs=16) | mat("sockel", color=(0.1,0.25,0.1), roughness=0.7, metallic=0.2) | move(0,0,0.3)
+turret_base = cyl(0.7, 0.8, segs=16) | mat("turret_base", color=(0.12,0.3,0.12), roughness=0.6, metallic=0.3) | move(0,0,1.0)
+turret_top = sphere(0.55) | mat("turret_top", color=(0.1,0.28,0.1), roughness=0.5, metallic=0.4) | scale(1.0,1.0,0.5) | move(0,0,1.6)
+rohr1 = cyl(0.12, 1.8, segs=10) | mat("rohr", color=(0.08,0.2,0.08), roughness=0.4, metallic=0.5) | move(0.35,0,1.4)
+rohr2 = cyl(0.12, 1.8, segs=10) | mat("rohr2", color=(0.08,0.2,0.08), roughness=0.4, metallic=0.5) | move(-0.35,0,1.4)
+muzzle1 = cyl(0.15, 0.1, segs=10) | mat("muzzle", color=(0.15,0.15,0.15), roughness=0.3, metallic=0.8) | move(0.35,0,2.3)
+muzzle2 = cyl(0.15, 0.1, segs=10) | mat("muzzle2", color=(0.15,0.15,0.15), roughness=0.3, metallic=0.8) | move(-0.35,0,2.3)
+sensor = box(0.3,0.3,0.15) | mat("sensor", color=(0.05,0.15,0.05), emissive=(0.1,0.5,0.1), emissive_strength=0.6, roughness=0.2) | move(0,0.5,1.6)

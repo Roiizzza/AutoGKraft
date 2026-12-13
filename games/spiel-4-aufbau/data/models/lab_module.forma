@@ -1,0 +1,6 @@
+# Forschungslabor: Zylinder + Kuppel + Antenne, blau/weiß, Kuppel emissive
+basis = cyl(1.8, 2.0, segs=16) | mat("basis", color=(0.15,0.25,0.5), roughness=0.5, metallic=0.2) | move(0,0,1.0)
+kuppel = sphere(1.6) | mat("kuppel", color=(0.3,0.4,0.8), emissive=(0.2,0.3,0.9), emissive_strength=0.8, roughness=0.2, alpha=0.7) | scale(1.0,1.0,0.6) | move(0,0,2.6)
+antenne_mast = cyl(0.08, 2.5, segs=8) | mat("antenne", color=(0.5,0.5,0.6), metallic=0.8, roughness=0.2) | move(0.8,0,2.0)
+antenne_top = box(0.6,0.6,0.1) | mat("antenne_top", color=(0.6,0.6,0.7), metallic=0.7, roughness=0.3) | move(0.8,0,4.5)
+detail_ring = torus(1.9, 0.08) | mat("ring", color=(0.2,0.35,0.6), metallic=0.4, roughness=0.4) | rot(90,0,0) | move(0,0,2.0)

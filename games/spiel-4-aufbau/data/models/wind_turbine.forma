@@ -1,0 +1,6 @@
+# Windrad: Mast + 3 Rotorblätter, weiß/hellgrau, ~6m Höhe
+mast = cyl(0.3, 5.0, segs=12) | mat("mast", color=(0.85,0.85,0.9), roughness=0.4) | move(0,0,2.5)
+blade1 = box(0.15, 2.5, 0.05) | mat("rotor", color=(0.95,0.95,1.0), roughness=0.3) | move(0, 1.25, 5.0)
+blade2 = box(0.15, 2.5, 0.05) | mat("rotor2", color=(0.95,0.95,1.0), roughness=0.3) | move(0, 1.25, 5.0) | rot(0,0,120)
+blade3 = box(0.15, 2.5, 0.05) | mat("rotor3", color=(0.95,0.95,1.0), roughness=0.3) | move(0, 1.25, 5.0) | rot(0,0,240)
+nabe = sphere(0.35) | mat("nabe", color=(0.7,0.7,0.8), metallic=0.5, roughness=0.3) | move(0,0,5.0)
