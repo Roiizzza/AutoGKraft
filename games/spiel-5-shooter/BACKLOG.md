@@ -6,35 +6,35 @@
 
 - [x] **Spielgefühl: Balance & Feedback abstimmen** – In `data/balance.json`: Werte für `fire_interval`, `damage`, `player_speed`, `spawn_interval`, `max_alive`, `enemy_hit_interval` feintunen (Ziel: Bot 85 ± 10 s, erster Kill ~12 s, 4 Kills in 30 s). In `scripts/main.gd` `_play_events()`: `rig.kick(0.08)` bei Schuss, `rig.shake(0.15)` + `explosion` Scale 2.0 + Sound 0 dB bei `first_kill`, `rig.shake(0.08)` + `explosion` Scale 1.0 bei weiteren Kills, `Sfx.play` Lautstärken exakt laut PLAN.md. Touch-Stick in `Input3D` (deadzone 15, max_radius 80) prüfen. **Erledigt, wenn:** `testen` läuft, Bot gewinnt in 85 ± 10 s, Spiel fühlt sich "knackig" an (kein schwammiges Schiessen, Treffer-Feedback sofort, erster Kill "wumms").
 
-- [ ] **Bot: act(sim) für 3 Gegner + Boss** – In `scripts/bot.gd`: `act(sim)` wählt Perk 0, zielt auf nächsten Gegner (`sim.yaw`), feuert, hält Abstand (Seek + Strafe), weicht Wänden aus (`Nav.step_toward`). Bei Boss (`type["boss"]`): Priorität höchster Target, hält 10 m Abstand, seitlich strafen. **Erledigt, wenn:** `testen` läuft, Bot gewinnt in 85 ± 10 s deterministisch.
+- [x] **Bot: act(sim) für 3 Gegner + Boss** – In `scripts/bot.gd`: `act(sim)` wählt Perk 0, zielt auf nächsten Gegner (`sim.yaw`), feuert, hält Abstand (Seek + Strafe), weicht Wänden aus (`Nav.step_toward`). Bei Boss (`type["boss"]`): Priorität höchster Target, hält 10 m Abstand, seitlich strafen. **Erledigt, wenn:** `testen` läuft, Bot gewinnt in 85 ± 10 s deterministisch.
 
 ## Etappe 2: Main-Darstellung & 3 FORMA-Modelle
 
-- [ ] **Main: FORMA-Modelle laden (Splitter, Monolith, Prismatiker)** – In `scripts/main.gd` `_make_enemy()`: `Models.make("custom/<name>", hoehe)` für 3 Typen, Fallback `Actors.make_enemy` bei Fehler. Prisma nutzt `shooter/enemy-flying` (tint `#00ffe1`). **Erledigt, wenn:** `testen` ohne `FORMA-FEHLER`, Modelle laden (kein Pink).
+- [x] **Main: FORMA-Modelle laden (Splitter, Monolith, Prismatiker)** – In `scripts/main.gd` `_make_enemy()`: `Models.make("custom/<name>", hoehe)` für 3 Typen, Fallback `Actors.make_enemy` bei Fehler. Prisma nutzt `shooter/enemy-flying` (tint `#00ffe1`). **Erledigt, wenn:** `testen` ohne `FORMA-FEHLER`, Modelle laden (kein Pink).
 
-- [ ] **Main: Boss-HP-Balken anzeigen** – In `scripts/main.gd` `_sync_enemies()`: Boss-Node bekommt `hud.add_bar("boss", ...)` bei Erscheinen (400 HP), Update HP, Remove bei Tod. **Erledigt, wenn:** `testen` läuft, Boss-HP-Balken zeigt, verschwindet bei Tod.
+- [x] **Main: Boss-HP-Balken anzeigen** – In `scripts/main.gd` `_sync_enemies()`: Boss-Node bekommt `hud.add_bar("boss", ...)` bei Erscheinen (400 HP), Update HP, Remove bei Tod. **Erledigt, wenn:** `testen` läuft, Boss-HP-Balken zeigt, verschwindet bei Tod.
 
-- [ ] **Main: Level-Wechsel (Level.build neu, alte Nodes queue_free)** – In `scripts/main.gd` `_process()`: bei `event["t"] == "level_complete"` → `Level.build(self, config["levels"][sim.level_index])`, alte Wände/Props `queue_free()`, `enemy_nodes` leeren, `sim = Sim.new(new_config)`. **Erledigt, wenn:** `testen` läuft, Level-Wechsel Hof → Kathedrale funktioniert, Sieg bei 40 Kills.
+- [x] **Main: Level-Wechsel (Level.build neu, alte Nodes queue_free)** – In `scripts/main.gd` `_process()`: bei `event["t"] == "level_complete"` → `Level.build(self, config["levels"][sim.level_index])`, alte Wände/Props `queue_free()`, `enemy_nodes` leeren, `sim = Sim.new(new_config)`. **Erledigt, wenn:** `testen` läuft, Level-Wechsel Hof → Kathedrale funktioniert, Sieg bei 40 Kills.
 
 - [ ] **Main: Musik (AudioStreamPlayer prisma.ogg)** – In `scripts/main.gd` `_ready()`: `AudioStreamPlayer` für `res://assets/music/prisma.ogg` (Loop). In `_start()`: `play()`, in `_show_end()`: `stop()`. Lautstärke per `Settings.value("vol")`. **Erledigt, wenn:** `testen` läuft, Musik spielt in Partie, stoppt im Menü.
 
-- [ ] **Main: World.build pro Level (tag/abend)** – In `scripts/main.gd` `_ready()` und Level-Wechsel: `World.build(self, config["levels"][sim.level_index]["world_tag"])`. **Erledigt, wenn:** `testen` läuft, 2 Arenen haben verschiedene Stimmung (Himmel, Licht).
+- [x] **Main: World.build pro Level (tag/abend)** – In `scripts/main.gd` `_ready()` und Level-Wechsel: `World.build(self, config["levels"][sim.level_index]["world_tag"])`. **Erledigt, wenn:** `testen` läuft, 2 Arenen haben verschiedene Stimmung (Himmel, Licht).
 
-- [ ] **Main: Deko-Props pro Level (_scatter_props, vereinfacht)** – In `scripts/main.gd`: `_scatter_props(level_index)` mit Seed 7/13, Props: Etappe 1 `shooter/grass` + `plattformer/grass-small`, Etappe 2 `stadt/grass-trees` + `shooter/cloud` hoch. **Erledigt, wenn:** `testen` läuft, 2 Arenen sehen verschieden aus, keine Überbelichtung.
+- [x] **Main: Deko-Props pro Level (_scatter_props, vereinfacht)** – In `scripts/main.gd`: `_scatter_props(level_index)` mit Seed 7/13, Props: Etappe 1 `shooter/grass` + `plattformer/grass-small`, Etappe 2 `stadt/grass-trees` + `shooter/cloud` hoch. **Erledigt, wenn:** `testen` läuft, 2 Arenen sehen verschieden aus, keine Überbelichtung.
 
-- [ ] **Main: Tracer, Burst, Kill-Effekte (explosion, float_text, shake)** – In `scripts/main.gd` `_play_events()`: `tracer` cyan, `burst` Partikel in Gegnerfarbe, `float_text` Schadenszahl, `explosion` farbig (Scale 2.0 bei `first_kill`, sonst 1.0), `rig.shake` (0.15 first_kill, 0.08 normal), `rig.kick(0.08)` bei Schuss. **Erledigt, wenn:** `testen` läuft, Schüsse/Treffer/Kills visuell klar, erster Kill "wumms".
+- [x] **Main: Tracer, Burst, Kill-Effekte (explosion, float_text, shake)** – In `scripts/main.gd` `_play_events()`: `tracer` cyan, `burst` Partikel in Gegnerfarbe, `float_text` Schadenszahl, `explosion` farbig (Scale 2.0 bei `first_kill`, sonst 1.0), `rig.shake` (0.15 first_kill, 0.08 normal), `rig.kick(0.08)` bei Schuss. **Erledigt, wenn:** `testen` läuft, Schüsse/Treffer/Kills visuell klar, erster Kill "wumms".
 
-- [ ] **Main: Gegner-Puls & Flash + Hurt-Effekte** – In `scripts/main.gd` `_sync_enemies()`: Puls `scale = 1.0 + sin(_clock * 8 + id) * 0.08`, `Actors.flash` bei Treffer. In `_play_events()`: `hud.hurt()`, `rig.shake(0.05)`, `Sfx.play("drop")` bei Spieler-Treffer. **Erledigt, wenn:** `testen` läuft, Gegner pulsieren im Beat, flashen bei Treffer, Spielertreffer spürbar.
+- [x] **Main: Gegner-Puls & Flash + Hurt-Effekte** – In `scripts/main.gd` `_sync_enemies()`: Puls `scale = 1.0 + sin(_clock * 8 + id) * 0.08`, `Actors.flash` bei Treffer. In `_play_events()`: `hud.hurt()`, `rig.shake(0.05)`, `Sfx.play("drop")` bei Spieler-Treffer. **Erledigt, wenn:** `testen` läuft, Gegner pulsieren im Beat, flashen bei Treffer, Spielertreffer spürbar.
 
 ## Etappe 3: Menüs, Sound, Handy, Hinweise
 
-- [ ] **Startmenü: Titel, Bestwert, Start** – In `scripts/main.gd` `_show_start()`: `Ui.info_screen` mit 3 Hinweiszeilen, Knopf "Start". `Save.read("best", 0)` anzeigen. **Kein Einstellungen-Knopf.** **Erledigt, wenn:** Startmenü zeigt Bestwert, Start geht direkt ins Spiel.
+- [x] **Startmenü: Titel, Bestwert, Start** – In `scripts/main.gd` `_show_start()`: `Ui.info_screen` mit 3 Hinweiszeilen, Knopf "Start". `Save.read("best", 0)` anzeigen. **Kein Einstellungen-Knopf.** **Erledigt, wenn:** Startmenü zeigt Bestwert, Start geht direkt ins Spiel.
 
-- [ ] **Pause-Menü: Weiter, Neu starten, Ton** – In `scripts/main.gd` `_pause()`: Knöpfe "Weiter" (grün), "Neu starten" (gelb), "Ton: Ein/Aus" (grau). `Settings.value("sens")` ändert Look-Geschwindigkeit, `Settings.value("vol")` ändert `AudioStreamPlayer.volume_db` und `Sfx.muted`. **Erledigt, wenn:** Empfindlichkeit & Lautstärke im Spiel sofort hör-/spürbar ändern.
+- [x] **Pause-Menü: Weiter, Neu starten, Ton** – In `scripts/main.gd` `_pause()`: Knöpfe "Weiter" (grün), "Neu starten" (gelb), "Ton: Ein/Aus" (grau). `Settings.value("sens")` ändert Look-Geschwindigkeit, `Settings.value("vol")` ändert `AudioStreamPlayer.volume_db` und `Sfx.muted`. **Erledigt, wenn:** Empfindlichkeit & Lautstärke im Spiel sofort hör-/spürbar ändern.
 
-- [ ] **Sieg-Bildschirm: Vollständige Statistik** – In `scripts/main.gd` `_show_end("Gewonnen!")`: `Ui.screen` mit "Abschüsse: X / 40", "Welle: Y", "Zeit: MM:SS" (aus `sim.time`), "Trefferquote: Z %" (berechnet aus `sim.shots_fired` / `sim.score`), "Bestwert: B". Knopf "Neu starten". **Erledigt, wenn:** Bildschirm zeigt alle Werte korrekt, Knopf startet neue Partie.
+- [x] **Sieg-Bildschirm: Vollständige Statistik** – In `scripts/main.gd` `_show_end("Gewonnen!")`: `Ui.screen` mit "Abschüsse: X / 40", "Welle: Y", "Zeit: MM:SS" (aus `sim.time`), "Trefferquote: Z %" (berechnet aus `sim.shots_fired` / `sim.score`), "Bestwert: B". Knopf "Neu starten". **Erledigt, wenn:** Bildschirm zeigt alle Werte korrekt, Knopf startet neue Partie.
 
-- [ ] **Verlust-Bildschirm: Vollständige Statistik** – In `scripts/main.gd` `_show_end("Verloren")`: gleicher Aufbau wie Sieg. **Erledigt, wenn:** Bildschirm zeigt alle Werte korrekt, Knopf startet neue Partie.
+- [x] **Verlust-Bildschirm: Vollständige Statistik** – In `scripts/main.gd` `_show_end("Verloren")`: gleicher Aufbau wie Sieg. **Erledigt, wenn:** Bildschirm zeigt alle Werte korrekt, Knopf startet neue Partie.
 
 - [ ] **Handy: Touch-Stick Parameter (deadzone 15, max_radius 80)** – In `scripts/main.gd` `_ready()`: `Input3D` Parameter `deadzone=15`, `max_radius=80`. HUD-Buttons (Pause, V, Perk-Karten) mind. 56×56 px. **Erledigt, wenn:** Auf 1280×720 alle Bedienelemente daumenerreichbar, nichts überlappt.
 
@@ -42,9 +42,9 @@
 
 - [ ] **Hinweise erste 30 Sekunden** – In `scripts/main.gd` `_process()`: Timer `_hint_timer` zählt hoch. Solange `< 30`: `hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")`. Nach 30 s: `hud.add_hint("")`. **Erledigt, wenn:** Hinweis 30 s sichtbar, dann verschwindet, nicht stört.
 
-- [ ] **Wave-Toast & Perk-Toast** – In `scripts/main.gd` `_play_events()`: `hud.toast("Welle %d!" % n)` bei `wave`, `hud.toast(perk["name"])` bei `perk`, `ring`-Effekt. **Erledigt, wenn:** Toasts erscheinen passend, nicht überlappend.
+- [x] **Wave-Toast & Perk-Toast** – In `scripts/main.gd` `_play_events()`: `hud.toast("Welle %d!" % n)` bei `wave`, `hud.toast(perk["name"])` bei `perk`, `ring`-Effekt. **Erledigt, wenn:** Toasts erscheinen passend, nicht überlappend.
 
-- [ ] **Sfx-Lautstärken exakt laut PLAN.md** – In `scripts/main.gd` `_play_events()`: `Sfx.play` Lautstärken: blaster -6, enemy_hurt -5, enemy_destroy -4 (first_kill: 0), drop -3, powerup -5, confirm -6, break -2, lose 0, click -10. **Erledigt, wenn:** `testen` läuft, Sounds passen zur Tabelle.
+- [x] **Sfx-Lautstärken exakt laut PLAN.md** – In `scripts/main.gd` `_play_events()`: `Sfx.play` Lautstärken: blaster -6, enemy_hurt -5, enemy_destroy -4 (first_kill: 0), drop -3, powerup -5, confirm -6, break -2, lose 0, click -10. **Erledigt, wenn:** `testen` läuft, Sounds passen zur Tabelle.
 
 - [ ] **Musik-Lautstärke & Mute** – In `scripts/main.gd`: `AudioStreamPlayer.volume_db = Settings.value("vol") * -20`, `Sfx.muted` beachtet. **Erledigt, wenn:** Einstellungen-Lautstärke wirkt auf Musik & SFX, Mute schaltet beides aus.
 
