@@ -1,4 +1,9 @@
 {
-  "title": "Spiel 4",
-  "description": "Neues Spiel, wird gerade entwickelt."
+  "title": "Sternenposten",
+  "description": "Baue einen Forschungs-Außenposten auf einem feindlichen Planeten: manage Sauerstoff, Energie und Crew, trotze Staubstürmen und einheimischer Fauna, und schalte per Forschung neue Module frei – bis der Posten etabliert ist.",
+  "genre": "Aufbau / Kolonie-Simulation",
+  "resolution": "1280x720",
+  "orientation": "landscape",
+  "inputs": ["mouse", "keyboard", "touch"],
+  "version": "1.0.0"
 }
