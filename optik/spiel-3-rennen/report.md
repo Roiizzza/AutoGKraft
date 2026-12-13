@@ -6,19 +6,18 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einen dezenten Wüsten-Canyon-Hintergrund oder eine Vignette hinzufügen, damit der Startbildschirm atmosphärischer wirkt.
-- Die drei Streckenanzeigen unten links optisch als Gruppe fassen (z. B. mit leichter Abtrennung oder Icons).
+- Buttons mit dezentem Schatten oder Hover-Effekt versehen, um Interaktivität deutlicher zu machen.
+- Die drei Level-Zeilen unten links (Canyon-Run, Dünen-Sprint, Oase-Finale) optisch gruppieren oder absetzen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Fehlendes Fahrzeugmodell auf der Fahrbahn (Bildmitte)
-- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich)
-- Steuerungstext unten links sehr klein und gering kontrastiert (untere linke Ecke)
+- Einfarbiger, leerer Himmel (oberer Bildbereich)
+- Kein Fahrzeugmodell sichtbar (Kamera zeigt nur die Straße, kein Auto im Bild)
 
 IDEEN:
-- Himmel mit einfachem Farbverlauf oder Wolken gestalten, um die Etappen-Atmosphäre zu unterstützen
-- Fahrzeugmodell in die Kameraperspektive einfügen, sodass das gesteuerte Auto sichtbar ist
+- Himmel mit Farbverlauf oder einfachen Wolken gestalten
+- Fahrzeugmodell in die Kameraperspektive einbauen (Third-Person-Ansicht)
 
 ## Pausenmenue
 
@@ -26,13 +25,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Buttons mit einem leichten Drop-Shadow oder Außenkontur versehen, um sie besser vom dunklen Hintergrund abzuheben.
-- Einen thematischeren, racing-typischen Font für Titel und Buttons verwenden.
+- Buttons mit einem leichten Drop-Shadow versehen für mehr Tiefe
+- Hintergrund leicht abdunkeln, um den Fokus auf das Menü zu lenken
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund mit dezentem Canyon-Muster statt einfarbig dunkel gestalten
-- Buttons mit passenden Symbolen (z. B. Pfeil, Haus) ergänzen
+- Subtiler Farbverlauf im Hintergrund statt einfarbigem Dunkelton
+- Kleine Icons neben den Button-Beschriftungen (z. B. Pfeil, Haus)
