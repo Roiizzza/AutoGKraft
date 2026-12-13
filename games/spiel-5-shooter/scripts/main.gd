@@ -94,11 +94,11 @@ func _show_start() -> void:
 	input.capture(false)
 	menu = Ui.info_screen(self, "Prismatiker", ["Stick / WASD: Bewegen    Maus / Wischen: Zielen",
 		"Leertaste / Klick / Tippen: Schiessen    V: Kamera wechseln    Shift: Rennen",
-		"Alle 10 Abschuesse waehlst du eine Verbesserung. Boss bei 35 Abschuessen."],
+		"Alle 10 Abschüsse wählst du eine Verbesserung. Boss bei 35 Abschüssen."],
 		"Start", _start)
 	var best: int = Save.read("best", 0)
 	if best > 0:
-		Ui.label(menu, "Bestwert: %d Abschuesse" % best, Vector2.ZERO, 26)
+		Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 26)
 
 
 func _show_end(title: String) -> void:
@@ -108,7 +108,7 @@ func _show_end(title: String) -> void:
 	if sim.shots_fired > 0:
 		acc = sim.score * 100.0 / sim.shots_fired
 	var time_str: String = "%02d:%02d" % [int(sim.time) / 60, int(sim.time) % 60]
-	Ui.label(menu, "Abschuesse: %d / %d" % [sim.score, int(config["kills_to_win"])], Vector2.ZERO, 28)
+	Ui.label(menu, "Abschüsse: %d / %d" % [sim.score, int(config["kills_to_win"])], Vector2.ZERO, 28)
 	Ui.label(menu, "Welle: %d" % sim.wave, Vector2(0, 40), 24)
 	Ui.label(menu, "Zeit: %s" % time_str, Vector2(0, 70), 24)
 	Ui.label(menu, "Trefferquote: %.1f %%" % acc, Vector2(0, 100), 24)
@@ -127,6 +127,7 @@ func _start() -> void:
 	enemy_nodes.clear()
 	look_yaw = 0.0
 	look_pitch = 0.0
+	rig.update(sim.player_pos, sim.yaw, 0.0)
 	hud.toast("Los!")
 	_refresh_minimap()
 	if _music_player:
@@ -337,7 +338,7 @@ func _sync_enemies() -> void:
 
 func _update_hud() -> void:
 	hud.set_bar("hp", sim.hp / float(sim.stats["hp_max"]))
-	hud.set_text("kills", "Abschuesse %d / %d" % [sim.score, int(config["kills_to_win"])])
+	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
 	hud.set_text("wave", "Welle %d" % sim.wave)
 	hud.add_hint("V: Kamera (%s)   Leertaste/Klick: Schiessen   Shift: Rennen" % \
 		("Third Person" if rig.third_person else "First Person"))
