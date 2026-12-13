@@ -150,6 +150,6 @@
   **Erledigt:** `sim.gd` `_rivals` wendet `Steer.separate(player_pos, rival_positions, 2.5)` an, schiebt Spieler leicht weg, feuert Event `bump`. `main.gd` `_play_events`: `bump` → `Fx3d.burst` Orange (8 Stk.) + Ton `drop` (-6 dB). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
 
-- [ ] **Aufgabe 36: Sieges-Animations-Overlay (Confetti / Puls)**
-  In `_show_end` bei Sieg: `Fx3d.burst` Gold (20 Stk.) ueber 2 s, `cam.shake(0.1)` 3x, HUD-Text "Ziel!" pulsiert (Scale 1.0→1.15).
+- [x] **Aufgabe 36: Sieges-Animations-Overlay (Confetti / Puls)**
+  **Erledigt:** In `_show_end` bei Sieg: `Fx3d.burst` Gold (20 Stk.) über 2 s via temporäre Kamera mit 6 Bursts à 0.33 s, `cam.shake(0.1)` bei jedem Burst, "Ziel!"-Titel pulsiert per Tween (Scale 1.0→1.15, Sine-InOut, Endlosschleife). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`

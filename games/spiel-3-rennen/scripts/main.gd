@@ -488,6 +488,43 @@ func _show_end(title: String) -> void:
 	layer.add_child(overlay)
 	layer.move_child(overlay, 1)
 	
+	# Sieges-Animation bei Sieg
+	if sim.status == "won":
+		# Goldener Confetti-Burst (20 Stk. über 2 s)
+		if not _headless:
+			var temp_cam := ChaseCam.new()
+			add_child(temp_cam)
+			temp_cam.mode = "chase"
+			temp_cam.distance = 10.0
+			temp_cam.height = 5.0
+			var track_dict: Dictionary = config["tracks"][config["current_track"]]
+			var center_pos := Vector3(sim.centerline[0].x, 0.0, sim.centerline[0].y)
+			
+			# Mehrere Bursts über 2 Sekunden
+			for i in range(6):
+				var delay := i * 0.33
+				var tween := temp_cam.create_tween()
+				tween.tween_interval(delay)
+				tween.tween_callback(func():
+					Fx3d.burst(temp_cam, center_pos + Vector3(randf_range(-5.0, 5.0), 3.0, randf_range(-5.0, 5.0)), Color("#ffd700"), 20)
+					temp_cam.shake(0.1)
+				)
+			
+			# Kamera nach Animation aufräumen
+			var cleanup_tween := temp_cam.create_tween()
+			cleanup_tween.tween_interval(2.2)
+			cleanup_tween.tween_callback(func(): temp_cam.queue_free())
+		
+		# "Ziel!" Text pulsieren lassen (Scale 1.0→1.15)
+		if menu.get_child_count() > 0:
+			var heading: Label = menu.get_child(0)
+			if heading is Label:
+				var tween := heading.create_tween()
+				tween.set_loops()
+				tween.set_parallel(true)
+				tween.tween_property(heading, "scale", Vector2(1.15, 1.15), 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				tween.tween_property(heading, "scale", Vector2(1.0, 1.0), 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	
 	var track: Dictionary = config["tracks"][config["current_track"]]
 	var best: float = Save.read("best_%d" % config["current_track"], 0.0)
 	var drift_best: int = Save.read("drift_best_%d" % config["current_track"], 0)
