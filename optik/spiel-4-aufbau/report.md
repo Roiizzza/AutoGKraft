@@ -6,34 +6,32 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtilen Sternen oder Planetentextur auflockern, statt nur dunklem Rechteck
-- Zwischen den Textabsätzen mehr vertikalen Abstand für bessere Lesbarkeit einplanen
+- Hintergrund mit subtilem Sternenfeld oder Planetentextur statt einfarbig dunkelgrau gestalten.
+- Schwierigkeits-Buttons (Easy/Normal/Hard) optisch an den großen Start-Button anpassen (z. B. abgerundete Ecken, konsistente Höhe).
 
 ## Laufendes Spiel
 
 FEHLER:
-- Text oben links ("Schw...", "Ener...") ist am Bildrand abgeschnitten.
-- Button-Text "Gewächshs 150" ist unvollständig/abgeschnitten.
-- Zwei Gebäude oben auf der Fläche überlappen sich optisch.
-- Fortschrittsbalken unter "Forschung" ist am linken Rand abgeschnitten.
+- Oben links: Button-Text ist abgeschnitten ("Schw...").
+- Links unter dem oberen Bereich: Text ist abgeschnitten ("Energ...").
 
 IDEEN:
-- Kontrast des Textes links erhöhen für bessere Lesbarkeit.
-- Gebäude voneinander absetzen, um Überlappungen zu vermeiden.
+- UI-Bereich oben links verbreitern, damit keine Texte abgeschnitten werden.
+- Hinweistext unten links in ein leichtes Hintergrundfeld setzen, um die Lesbarkeit zu sichern.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Buttons "Optionen" und "Einstellungen" haben identisches Design (gleiche Farbe), was die Unterscheidung erschwert.
-- Hintergrund ist sehr schlicht und dunkel; ein unscharfes Spielszenario dahinter würde das Menü optisch aufwerten.
+- Den einfarbigen dunklen Hintergrund mit einem subtilen Verlauf oder einer dezenten Textur auflockern.
+- Die beiden grauen Buttons („Optionen“, „Einstellungen“) optisch differenzieren (z. B. leicht anderer Farbton oder kleines Symbol), damit sie sich von den farbigen Hauptaktionen abheben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- "Grund:" ohne Wert daneben (fehlende Anzeige / leeres Kästchen) im zentralen Info-Fenster.
-
+keine
 IDEEN:
-- Button "Neu starten" mit Schatten oder Verlauf versehen, um Klickbarkeit zu signalisieren.
-- "Grund:" mit konkretem Text füllen oder die Zeile ausblenden, falls kein Grund vorliegt.
+- Zeile "Grund:" mit einem Platzhalter (z. B. "-") versehen, damit sie nicht leer wirkt.
+- Rahmen der Statistik-Box sichtbarer machen (z. B. heller Farbton), damit sie sich besser vom dunklen Hintergrund abhebt.
