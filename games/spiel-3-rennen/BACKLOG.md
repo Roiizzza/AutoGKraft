@@ -83,43 +83,75 @@
  
  **Gesamt: 20 Aufgaben, alle erledigt.**  
  Kern (Aufgabe 1) → Spielgefühl (2–3) → Inhalte (4–15) → Sound/Feinschliff (16–20).
-  - [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
-  
-  ## Verbesserungsrunde 1: Feinschliff & Spielerlebnis — **ABGESCHLOSSEN**
+ - [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
  
-  - [x] **Aufgabe 21: Drift-Visuell während Drift (Rauch/Dunst am Heck)**  
-    Während `drift_active` in sim.gd: in main.gd `_update_view` leichten Staub/Qualm am Heck spawnen (Farbe Orange, 6 Partikel/Frame), damit Spieler Drift-Zustand ohne HUD sieht.
-    **Dateien**: `scripts/main.gd`
-  
-  - [x] **Aufgabe 22: Rivalen-Kollision sanft schieben (Steer.separate)**  
-    In sim.gd `_rivals`: `Steer.separate` unter Rivalen anwenden (Radius 2.5), damit sie sich nicht überlagern und realistischer wirken.
-    **Dateien**: `scripts/sim.gd`
-  
-  - [x] **Aufgabe 23: Kamera-Kick bei Boost-Ende**  
-    In main.gd `_update_view`: wenn `boost_left` von >0 auf 0 fällt: `cam.kick(0.15)` für spürbares Abbremsen-Gefühl.
-    **Dateien**: `scripts/main.gd`
-  
-  - [x] **Aufgabe 24: Erst-Start-Hinweis (einmalig pro Track)**  
-    In `_show_start`: wenn `Save.read("seen_hint_%d" % track_idx, 0) == 0`, eine zusätzliche Zeile "Tipp: Drift in Kurven lädt Boost auf!" anzeigen und nach Klick "Start" speichern.
-    **Dateien**: `scripts/main.gd`
-  
-  - [x] **Aufgabe 25: Sound-Balance prüfen (Motor-Grundgeräusch leiser)**  
-    In main.gd: Kein Motor-Loop vorhanden, alle Sounds sind Event-basiert. Keine Änderung nötig.
-    **Dateien**: `scripts/main.gd`
-  
-  - [x] **Aufgabe 26: Minikarte: Boost-Tore & Hazards als Punkte**  
-    In `_build_scene`: Boost-Tore (Gelb) und Hazards (Braun) als Punkte in Minikarte-Metadaten speichern, in `_update_view` rendern.
-    **Dateien**: `scripts/main.gd`
-  
-  - [x] **Aufgabe 27: Endbildschirm: "Nächste Etappe"-Button bei Sieg**  
-    In `_show_end` bei `status == "won"` und `current_track < 2`: Button "Nächste Etappe" zusätzlich zu "Neu starten" → `config["current_track"] += 1`, `_start_game()`.
-    **Dateien**: `scripts/main.gd`
-  
-  - [x] **Aufgabe 28: Ghost-Auto: Farblich abheben (Cyan statt Modell-Farbe)**  
-    In `_start_game`: Ghost-Node mit `Models.tint(Color(0.2, 1, 1, 0.4))` statt `Color(1,1,1,0.4)` für bessere Erkennbarkeit im Nebel.
-    **Dateien**: `scripts/main.gd`
+ ## Verbesserungsrunde 1: Feinschliff & Spielerlebnis — **ABGESCHLOSSEN**
 
-- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+ - [x] **Aufgabe 21: Drift-Visuell während Drift (Rauch/Dunst am Heck)**  
+   Während `drift_active` in sim.gd: in main.gd `_update_view` leichten Staub/Qualm am Heck spawnen (Farbe Orange, 6 Partikel/Frame), damit Spieler Drift-Zustand ohne HUD sieht.
+   **Dateien**: `scripts/main.gd`
+
+ - [x] **Aufgabe 22: Rivalen-Kollision sanft schieben (Steer.separate)**  
+   In sim.gd `_rivals`: `Steer.separate` unter Rivalen anwenden (Radius 2.5), damit sie sich nicht überlagern und realistischer wirken.
+   **Dateien**: `scripts/sim.gd`
+
+ - [x] **Aufgabe 23: Kamera-Kick bei Boost-Ende**  
+   In main.gd `_update_view`: wenn `boost_left` von >0 auf 0 fällt: `cam.kick(0.15)` für spürbares Abbremsen-Gefühl.
+   **Dateien**: `scripts/main.gd`
+
+ - [x] **Aufgabe 24: Erst-Start-Hinweis (einmalig pro Track)**  
+   In `_show_start`: wenn `Save.read("seen_hint_%d" % track_idx, 0) == 0`, eine zusätzliche Zeile "Tipp: Drift in Kurven lädt Boost auf!" anzeigen und nach Klick "Start" speichern.
+   **Dateien**: `scripts/main.gd`
+
+ - [x] **Aufgabe 25: Sound-Balance prüfen (Motor-Grundgeräusch leiser)**  
+   In main.gd: Kein Motor-Loop vorhanden, alle Sounds sind Event-basiert. Keine Änderung nötig.
+   **Dateien**: `scripts/main.gd`
+
+ - [x] **Aufgabe 26: Minikarte: Boost-Tore & Hazards als Punkte**  
+   In `_build_scene`: Boost-Tore (Gelb) und Hazards (Braun) als Punkte in Minikarte-Metadaten speichern, in `_update_view` rendern.
+   **Dateien**: `scripts/main.gd`
+
+ - [x] **Aufgabe 27: Endbildschirm: "Nächste Etappe"-Button bei Sieg**  
+   In `_show_end` bei `status == "won"` und `current_track < 2`: Button "Nächste Etappe" zusätzlich zu "Neu starten" → `config["current_track"] += 1`, `_start_game()`.
+   **Dateien**: `scripts/main.gd`
+
+ - [x] **Aufgabe 28: Ghost-Auto: Farblich abheben (Cyan statt Modell-Farbe)**  
+   In `_start_game`: Ghost-Node mit `Models.tint(Color(0.2, 1, 1, 0.4))` statt `Color(1,1,1,0.4)` für bessere Erkennbarkeit im Nebel.
+   **Dateien**: `scripts/main.gd`
+
+- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [ ] **Aufgabe 37: Start-Countdown (3-2-1-Go) mit Ton & Text**  
+  In `_start_game` nach Szenenbau: 3 s Countdown-Overlay (`Ui.label` groß, zentriert) mit "3", "2", "1", "Los!" — pro Sekunde `pluck` (-3 dB), letzte "Los!" mit `confirm` (0 dB). `sim.step()` erst nach "Los!" starten. Gibt klare Renn-Atmosphäre.
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 38: Motor-Sound Pitch an Speed koppeln**  
+  Loop `city_placement-a` (leise, -18 dB) als Motor-Grundgeräusch in `_start_game` starten (`AudioStreamPlayer3D` am Auto). In `_update_view`: `pitch_scale = 0.8 + clampf(sim.speed / 40.0, 0.0, 1.0) * 0.6`, Lautstärke leicht mit Speed. Bei Boost +0.2 Pitch. Stoppt bei Ende.
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 39: Bremslichter an Rivalen (und Spieler)**  
+  In `_build_scene`: jedem Rivalen-Node (und Spieler) ein `OmniLight3D` hinten unten hinzufügen (rot, Radius 3 m, `enabled = false`). In `_update_view`: wenn `move.y < -0.2` oder `speed` sinkt stark (> 5 m/s²): Licht an. Bei Spieler: `brake_light.enabled = input.move.y < -0.3`.
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 40: Boost-Gate Partikel beim Durchfahren**  
+  In `_play_events` Event `boost`: zusätzlich `Fx3d.ring` (Gold, Radius 4 m) an Tor-Position + `Fx3d.burst` 40 Stk. Gold aufwärts. Macht Boost-Tore sichtbarer als Belohnung.
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 41: Bildschirm-Rütteln bei Öl-Flecken & Kollisionen**  
+  In `_play_events`: `slip` → `cam.shake(0.12, 0.3)`; `bump` → `cam.shake(0.08, 0.15)`. Gibt haptisches Feedback ohne Force-Feedback-Hardware.
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 42: Ghost-Auto Name/Zeit als Tooltip im HUD**  
+  In `_update_view` Minikarte: wenn Ghost in Sichtnähe (< 30 m), `hud.toast("Ghost: %.1fs" % best_time, 0.5)` einmal pro Annäherung. Hilft Spieler, Ghost als Ziel zu erkennen.
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 43: Strecken-Auswahl im Startmenü (3 Buttons)**  
+  In `_show_start`: nach "Fahrzeug"-Button 3 kleine Buttons "Canyon", "Dünen", "Oase" (nur freigeschaltete aktiv). Klick → `config["current_track"] = idx`, `_show_start()` neu. Tooltip zeigt Bestzeit. Ersetzt "Nächste Etappe"-Logik partiell.
+  **Dateien**: `scripts/main.gd`
+
+- [ ] **Aufgabe 44: Partikel-Farben an Boden anpassen (Sand vs. Fels)**  
+  In `_fx_burst` und Drift/Offroad-Staub: `track["weather"]` prüfen → "tag"/"abend" = Sandfarbe `#c9a876`/`#d4b88a`, "nebel" = heller `#b8a080`. Macht Staub in jeder Etappe passend zum Boden.
+  **Dateien**: `scripts/main.gd`
 
 - [x] **Aufgabe 29: Offroad-Visuell staerker (Reifenqualm Farbwechsel)**
   **Erledigt:** In `_update_view` Offroad-Staub von `#a58a5c` auf `#8b6b4a` geändert, damit Offroad-Zustand ohne HUD besser erkennbar ist. `testen` läuft, Bot gewinnt in 36 s.
