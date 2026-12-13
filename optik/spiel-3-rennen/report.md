@@ -4,32 +4,34 @@
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund aufwerten (z.B. dezenter Canyon-Silhouette-Hintergrund statt einfarbig dunkel)
-- Statistik-Liste unten links zentriert unter den Buttons anordnen
+- Hintergrund mit einem subtilen Wüsten-Canyon-Motiv oder Farbverlauf auflockern (aktuell einfarbig dunkel).
+- Die Fortschrittsanzeigen unten links (z. B. "Canyon-Run: —") optisch hervorheben oder abgrenzen, da sie derzeit kaum sichtbar sind.
 
 ## Laufendes Spiel
 
 FEHLER:
-- "0 km/h" angezeigt, obwohl das Fahrzeug sich bewegt (oben links).
-- Einfarbiger, leerer Himmel ohne Details (Hintergrund).
+- keine
 
 IDEEN:
-- Schatten unter dem Fahrzeug hinzufügen für bessere Bodenhaftung.
-- Animierte Straßenmarkierungen für mehr Geschwindigkeitsgefühl.
+- Text links oben (Geschwindigkeit, Runde, Platz) mit Schatten oder Hintergrund hinterlegen für bessere Lesbarkeit vor dem hellen Bogen.
+- Den großen Bogen im Vordergrund etwas verkleinern oder transparenter machen, um die Sicht auf die Strecke zu verbessern.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Buttons mit leichtem Drop-Shadow versehen für mehr Tiefe
-- Hintergrund mit semi-transparentem Overlay abdunkeln für besseren Fokus
+- Halbtransparentes dunkles Overlay über den Hintergrund legen, um den Fokus auf die Menü-Buttons zu lenken.
+- Unter den Buttons eine kurze Bedienungshilfe (z. B. „ESC zum Fortsetzen“) hinzufügen.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
+
 IDEEN:
-- Einfarbigen Hintergrund durch einen subtilen Verlauf oder ein dezentes Muster ersetzen, um visuelle Tiefe zu erzeugen.
-- Ein kleines Symbol (z. B. Stoppuhr) neben der Überschrift hinzufügen, um die Meldung optisch aufzulockern.
+- Hintergrund mit dezentem Wüsten-Canyon-Motiv oder Farbverlauf statt einfarbigem Dunkelblau gestalten.
+- Zu den Buttons passende Icons hinzufügen (z. B. Pfeil für "Neu starten", Haus-Symbol für "Hauptmenü").
