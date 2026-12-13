@@ -3,36 +3,38 @@
 ## Startbildschirm
 
 FEHLER:
-- Titel "Mini-Stadt" entspricht nicht dem angegebenen Spielnamen "Sternenposten" (zentral oben).
-- Text "Linksklicks bauen..." am unteren Rand ist unlesbar.
-- Buttons "< > + -" links oben haben schlechten Kontrast zum dunklen Hintergrund.
+- Falscher Spieltitel "Mini-Stadt" im Kontext des beschriebenen Spiels "Sternenposten" (zentral oben).
+- Text am unteren Rand ("Linksklicks bauen...") ist klein und gering kontrastiert (schlecht lesbar).
 
 IDEEN:
-- Kontrast der Steuerungsbuttons links oben erhöhen.
-- Schriftgröße der Bedienungshinweise unten vergrößern.
+- Schriftgröße und Kontrast der Tastenhinweise am unteren Rand erhöhen.
+- Farbgebung und Schriftart an ein Sci-Fi/Forschungs-Thema anpassen.
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
 IDEEN:
-- Gebäude stehen auf der Fahrbahn, sollten neben der Straße platziert werden
-- Einfarbiger grüner Boden wirkt flach, leichte Texturierung empfohlen
+- Den einfarbigen gruenen Boden mit mehr Texturvariation versehen
+- Gebaeude und Strasse mit staerkeren Schatten versehen, um sie besser vom Grund abzuheben
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Hintergrund-UI (Ressourcenanzeige oben links, Baustein-Leiste unten) ist im offenen Pausenmenü noch sichtbar (Ort: oben links, unten).
+- Ein zweiter Pause-Button ist oben rechts im Menü sichtbar (Ort: oben rechts).
+
 IDEEN:
-- Hintergrund hinter dem Menü abdunkeln, um Fokus auf die Buttons zu legen und Hintergrund-UI weniger ablenkend zu machen
-- Button-Stile optisch vereinheitlichen oder Kontrast zum dunklen Hintergrund erhöhen
+- Einen halbtransparenten dunklen Overlay über den Spielhintergrund legen.
+- Hintergrund-UI-Elemente automatisch ausblenden, wenn das Menü geöffnet ist.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Sehr geringer Kontrast bei den Ressourcenwerten oben links (grauer Text auf fast schwarzem Grund).
-- Bedienungstexte am unteren Rand sehr klein und schwer lesbar (grau auf dunkel).
+- Text oben links (Geld, Einwohner, Zeit) ist zu dunkel und kaum lesbar.
+- Steuerungshinweise unten links sind zu klein und kontrastarm.
+- Hintergrund ist stark unterbelichtet, Szenerie kaum erkennbar.
 
 IDEEN:
-- Einen dunklen, halbtransparenten Overlay über den Hintergrund legen, um die Lesbarkeit der UI zu verbessern.
-- Die Bedienungshinweise unten größer und in hellerer Farbe (z. B. Weiß) darstellen.
+- Kontrast der UI-Texte erhöhen (z. B. weiße Schrift oder semi-transparenter Hintergrund).
+- Hintergrund abdunkeln oder ausblenden, um Fokus auf den zentralen Button zu lenken.
