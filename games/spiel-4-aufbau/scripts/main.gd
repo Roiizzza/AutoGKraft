@@ -225,6 +225,18 @@ func _build_hud() -> void:
 		hud.add_bar(bar_name, Rect2(24, y_pos, 300, 28), bar_colors[bar_name])
 		y_pos += 38
 	
+	var diff_label := Label.new()
+	diff_label.name = "difficulty_label"
+	diff_label.text = "Schwierigkeit: %s" % _difficulty.capitalize()
+	diff_label.position = Vector2(24, 16)
+	diff_label.size = Vector2(300, 28)
+	diff_label.add_theme_font_size_override("font_size", 18)
+	diff_label.add_theme_color_override("font_color", Color.WHITE)
+	diff_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	diff_label.add_theme_constant_override("outline_size", 3)
+	diff_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hud.add_child(diff_label)
+	
 	for bar_name in ["o2", "energy", "research"]:
 		var bar: ProgressBar = hud.get_node_or_null(bar_name)
 		if bar:
@@ -637,6 +649,10 @@ func _set_difficulty(diff: String) -> void:
 			config["hazard_interval_max"] = 80
 			config["o2_per_crew"] = 0.8
 			config["energy_per_crew"] = 0.4
+	
+	var diff_label: Label = hud.get_node_or_null("difficulty_label")
+	if diff_label:
+		diff_label.text = "Schwierigkeit: %s" % _difficulty.capitalize()
 	
 	_refresh_toolbar()
 	Sfx.play(self, "click")
