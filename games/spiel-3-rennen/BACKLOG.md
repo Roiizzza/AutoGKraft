@@ -133,7 +133,8 @@
   **Erledigt:** In `_update_view` wird das nächste Boost-Tor < 15 m vorne erkannt. Leiser `pluck`-Sound (-12 dB) alle 0.5 s (einmal pro Annäherung pro Tor), Tor-Emissive verdoppelt. Zurückgesetzt beim Passieren (> 15 m Distanz). `testen` läuft, Bot gewinnt in 36 s.
   **Dateien**: `scripts/main.gd`
 
-- [ ] **Aufgabe 32: Letzte 10 Sekunden Countdown (visuell + Ton)**
+- [x] **Aufgabe 32: Letzte 10 Sekunden Countdown (visuell + Ton)**
+  **Erledigt:** In `_update_view` in main.gd: Wenn `time_limit - sim.time < 10` und `> 0`: Zeit-Text rot, `pluck` pro Sekunde, letztes 3 s: `pluck` schneller (0 dB statt -6 dB), Bildschirm-Puls (FOV ±2 via `sin(_clock * 15.0)`). `testen` läuft, Bot gewinnt in 36 s.
   In `_update_view`: Wenn `time_limit - sim.time < 10` und `> 0`: Zeit-Text rot, `pluck` pro Sekunde, letztes 3 s: `pluck` schneller, Bildschirm-Puls (FOV ±2).
   **Dateien**: `scripts/main.gd`
 

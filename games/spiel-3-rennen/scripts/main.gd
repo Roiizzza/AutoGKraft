@@ -40,6 +40,8 @@ var _headless := false
 var _prev_boost_left := 0.0
 var _boost_gate_warned: Array[bool] = []
 var _boost_gate_warn_timer := 0.0
+var _countdown_timer := 0.0
+var _countdown_last_second := -1
 
 
 func _make_button(parent: Node, text: String, rect: Rect2, color: String) -> Button:
@@ -1065,7 +1067,31 @@ func _update_view(dt: float) -> void:
 	hud.set_text("speed", "%d km/h" % int(absf(sim.speed) * 3.6))
 	hud.set_text("lap", "Runde %d / %d" % [mini(sim.score + 1, int(track["laps"])), int(track["laps"])])
 	hud.set_text("place", "Platz %d / %d" % [sim.place, sim.rivals.size() + 1])
-	hud.set_text("time", "%d s" % int(maxf(0.0, float(track["time_limit"]) - sim.time)))
+	
+	# Countdown: Letzte 10 Sekunden
+	var remaining: float = maxf(0.0, float(track["time_limit"]) - sim.time)
+	var sec_remain: int = int(ceil(remaining))
+	hud.set_text("time", "%d s" % sec_remain)
+	
+	# Zeit-Text rot färben bei Countdown
+	var time_label: Label = hud._texts["time"] if hud._texts.has("time") else null
+	if time_label != null:
+		if remaining < 10.0 and remaining > 0.0:
+			time_label.add_theme_color_override("font_color", Color("#ff4d4d"))
+		else:
+			time_label.add_theme_color_override("font_color", Color.WHITE)
+	
+	# Ton pro Sekunde
+	if remaining < 10.0 and remaining > 0.0 and sec_remain != _countdown_last_second:
+		_countdown_last_second = sec_remain
+		_countdown_timer = 0.0
+		Sfx.play(self, "pluck", -6 if sec_remain > 3 else 0)
+		# Bildschirm-Puls (FOV ±2) in letzten 3 Sekunden
+		if cam != null and sec_remain <= 3:
+			cam.fov = 70.0 + (12.0 if sim.boost_left > 0.0 else 0.0) + (2.0 * sin(_clock * 15.0))
+	elif remaining >= 10.0:
+		_countdown_last_second = -1
+
 	hud.set_text("drift", "Drift: %d" % sim.total_drift)
 	
 	# Minikarte
