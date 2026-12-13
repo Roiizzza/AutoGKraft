@@ -35,6 +35,10 @@ var drift_score := 0
 var total_drift := 0
 var last_drift_points := 0
 
+# Lap time tracking
+var lap_start_time := 0.0
+var last_lap_time := 0.0
+
 # Ghost (Bestzeit-Aufzeichnung)
 var ghost_recording: Array[Dictionary] = []
 var ghost_data: Array[Dictionary] = []
@@ -134,6 +138,8 @@ func _init(config: Dictionary) -> void:
 	
 	player_pos = centerline[0] + _normal(0) * 1.5
 	yaw = _yaw_of(tangents[0])
+	lap_start_time = 0.0
+	last_lap_time = 0.0
 	
 	for i in track["boost_gates"].size():
 		boosts_taken.append(false)
@@ -310,7 +316,10 @@ func _track_progress() -> void:
 	if before > n - 12 and progress < 12 and checkpoint_ok:
 		score += 1
 		checkpoint_ok = false
-		events.append({"t": "lap", "n": score})
+		var lap_time: float = time - lap_start_time
+		last_lap_time = lap_time
+		lap_start_time = time
+		events.append({"t": "lap", "n": score, "lap_time": lap_time})
 		if score >= int(track["laps"]):
 			events.append({"t": "finish"})
 			status = "won"

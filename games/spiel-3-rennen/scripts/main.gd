@@ -226,7 +226,7 @@ func _show_start() -> void:
 			_show_vehicle_select())
 	
 	# Einstellungen-Button
-	var settings_btn := _make_button(column, "Einstellungen", Rect2(0, 0, 500, 56), "grey")
+	var settings_btn := _make_button(column, "Optionen", Rect2(0, 0, 500, 56), "grey")
 	settings_btn.add_theme_font_size_override("font_size", 24)
 	settings_btn.pressed.connect(func():
 		Sfx.play(self, "click", -6)
@@ -670,6 +670,7 @@ func _build_scene() -> void:
 	hud.add_text("place", Vector2(24, 128), 26)
 	hud.add_text("time", Vector2(1010, 24), 26)
 	hud.add_text("drift", Vector2(24, 162), 22)
+	hud.add_text("lap_time", Vector2(24, 620), 22)
 	hud.add_pause(_show_pause)
 	hud.add_hint("W/S: Gas/Bremse  A/D: Lenken  Leertaste: Drift  Esc: Pause")
 	
@@ -903,10 +904,13 @@ func _play_events() -> void:
 	for e: Dictionary in sim.events:
 		match e["t"]:
 			"lap":
-				# Kein Toast in der Bildmitte, persistenter Text links oben reicht
+				var lap_num: int = int(e["n"])
+				var lap_time: float = float(e["lap_time"])
 				if not _headless and minimap != null:
 					minimap.flash(3, 0.5)
 				Sfx.play(self, "confirm")
+				if not _headless and hud != null:
+					hud.toast("Runde %d: %.1f s" % [lap_num, lap_time], 2.0)
 			"boost":
 				if not _headless and cam != null:
 					cam.shake(0.25)
@@ -1067,6 +1071,10 @@ func _update_view(dt: float) -> void:
 	hud.set_text("speed", "%d km/h" % int(absf(sim.speed) * 3.6))
 	hud.set_text("lap", "Runde %d / %d" % [mini(sim.score + 1, int(track["laps"])), int(track["laps"])])
 	hud.set_text("place", "Platz %d / %d" % [sim.place, sim.rivals.size() + 1])
+	
+	# Current lap time
+	var current_lap_time: float = sim.time - sim.lap_start_time
+	hud.set_text("lap_time", "Rundenzeit: %.1f s" % current_lap_time)
 	
 	# Countdown: Letzte 10 Sekunden
 	var remaining: float = maxf(0.0, float(track["time_limit"]) - sim.time)
