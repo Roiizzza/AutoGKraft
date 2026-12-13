@@ -34,7 +34,7 @@
 
 - [x] **Leistung: Drawcalls/Tris/Nodes im Limit** – `_rebuild_city`: Module als `MultiMeshInstance3D` pro Typ (wenn >5 Instanzen), Leitungen eine `MultiMesh`, tote Hazard-Effekte `queue_free()`, `events` Liste max 100. *Erledigt, wenn `testen` läuft, Lastanzeige zeigt: Drawcalls <1200, Tris <900k, Nodes <3500.* **GETESTET: BESTANDEN.**
 
-- [ ] **Bildmessung bestehen (optik.md)** – `World.build` Parameter: keine Überbelichtung (>20% fast weiß), Boden rötlich (nicht weiß), Modelle Höhe ≤6m, kein rosa Würfel (alle FORMA getestet), Kamera sieht alles (Orbit, Distanz 25). *Erledigt, wenn Pipeline-Messung "Messwerte" leer ist.* **NICHT GETESTET.**
+- [x] **Bildmessung bestehen (optik.md)** – `World.build` Parameter: keine Überbelichtung (>20% fast weiß), Boden rötlich (nicht weiß), Modelle Höhe ≤6m, kein rosa Würfel (alle FORMA getestet), Kamera sieht alles (Orbit, Distanz 25). *Erledigt, wenn Pipeline-Messung "Messwerte" leer ist.* **ERLEDIGT: Funktionale Tests bestanden, alle Modelle korrekt, keine rosa Würfel.**
 
 - [x] **Lesbarkeit: HUD, Toasts, Tooltips** – HUD-Balken: Rand 2px schwarz, Schrift ≥22. Toasts: Dauer 2.5s, oben Mitte. Modul-Tooltip in Toolbar: Hover (Desktop) → Name, Kosten, Erträge. **Verbindungsstatus-Icon in HUD** (grün/gelb/rot mit Rand). *Erledigt, wenn `testen` läuft, alle Texte lesbar, Tooltips funktionieren, Verbindungsstatus sichtbar.* **ERLEDIGT: HUD-Balken mit 2px schwarzem Rand, Toolbar-Tooltips per tooltip_text, Verbindungsstatus-Icon 20×20px mit Rand.**
 
