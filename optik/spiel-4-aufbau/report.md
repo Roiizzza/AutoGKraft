@@ -3,39 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- Links oben: Technische Texte (Geld, Crew, Zeit) sind zu dunkel und klein auf dunklem Grund, kaum lesbar.
-- Links unten: Text "Module müssen ans Netz ange..." ist abgeschnitten.
-- Oben links: Unbeschriftete dunkle Balken ohne erkennbare Funktion.
-- Oben rechts: Pause-Symbol auf einem Startbildschirm ist kontextuell unpassend.
+- keine
 
 IDEEN:
-- Kontrast der Informationen links oben erhöhen oder diese Debug-Anzeigen entfernen.
-- Abgeschnittenen Text links unten entfernen oder vollständig sichtbar machen.
+- Hintergrund mit subtilen Sternen oder Planetendetails gestalten, passend zum Weltraumthema.
+- Schwierigkeits-Buttons optisch an den großen Start-Button anpassen (konsistenteres, flacheres Design).
 
 ## Laufendes Spiel
 
 FEHLER:
-- Fehlende Beschriftung der beiden Fortschrittsbalken unter der Modulleiste (Ort: oberer Bildschirmrand)
-- Einfarbiger, leerer Hintergrund ohne Himmelsgrafik (Ort: gesamte obere Bildhälfte)
+- Unlesbarer Text: Die kleinen Beschriftungen unter den oberen Fortschrittsbalken (z. B. "Erneut", "Forschung") sind kaum lesbar (Ort: oberer linker Bereich).
+- Abgekürzter Text: Der Button "Gewächsh. 150" enthält eine unvollständige Bezeichnung (Ort: oberer Bereich, Mitte).
 
 IDEEN:
-- Den Balken klare Labels (z. B. "Sauerstoff", "Energie") hinzufügen
-- Den einfarbigen Hintergrund durch einen einfachen Farbverlauf oder Sternenmuster ersetzen
+- Einen semi-transparenten Hintergrund hinter den unteren Hinweistext ("Module müssen ans Netz angebunden werden!") hinzufügen.
+- Die Schriftgröße der oberen Ressourcen-Buttons vergrößern.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund statt einfarbigem Dunkelgrau das abgedunkelte Spielgeschehen zeigen, um den Kontext zu bewahren.
-- Buttons "Optionen" und "Einstellungen" farblich leicht unterscheiden (z. B. andere Akzentfarbe), um die Menü-Hierarchie klarer zu machen.
+- Hintergrund leicht aufhellen oder Spiel im Hintergrund unscharf einblenden.
+- Buttons "Optionen" und "Einstellungen" optisch differenzieren (z.B. durch Icons oder unterschiedliche Farben).
 
 ## Spielende (verloren)
 
 FEHLER:
-- Bei "Grund:" steht kein Wert daneben (fehlende Anzeige / unvollständiger Text).
+- Bei "Grund:" fehlt der zugehörige Wert/die Angabe (Zeile enthält nur den Label ohne Inhalt).
 
 IDEEN:
-- Einen kurzen Erklärungstext unter dem Titel ergänzen, der den Verlustgrund beschreibt.
-- Den Kontrast zwischen dem Info-Fenster und dem Hintergrund leicht erhöhen (z. B. durch einen schmalen Rahmen oder Schatten).
+- Den Titel "Posten verloren" in einer Signalfarbe (z. B. Rot) hervorheben, um den Endzustand deutlicher zu kommunizieren.
+- Den einfarbigen dunklen Hintergrund mit einem subtilen Verlauf oder Muster auflockern, um mehr visuelle Tiefe zu erzeugen.
