@@ -4,10 +4,9 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund mit subtilen geometrischen Formen oder Farbverlauf auflockern
-- Buttons mit leichterem Schatten oder Hover-Effekt versehen für bessere Interaktivität
+- Hintergrund mit einem subtilen geometrischen Muster oder Farbverlauf aufwerten, um Tiefe zu erzeugen.
+- Die undeutliche Silhouette im Hintergrund entfernen oder als klares Spielelement gestalten.
 
 ## Laufendes Spiel
 
@@ -15,28 +14,30 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit einem dezenten Raster oder geometrischen Muster versehen, um Tiefe und Arena-Fehl zu erzeugen.
-- UI-Elemente (Balken, Texte) im Prisma-Stil mit Farbverläufen und geometrischen Formen gestalten, statt einfacher Rechtecke.
+- Hintergrund ist einfarbig hellblau; Muster oder Farbverlauf hinzufügen
+- Minikarte zeigt nur graue Blocke; Grafik der Minikarte verbessern
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Das blaue Objekt in der Bildmitte schwebt über dem Boden (kein Schatten oder Kontaktpunkt sichtbar).
-- Das UI-Element mit dem grossen "T" rechts oben überlappt den dunklen Randbereich.
-- Der schwarze Streifen am blauen Objekt wirkt wie ein hartkantiger Modellierungsfehler.
+- leere Kaestchen: Grauer Balken oben links ist unbefüllt.
+- schwebende Dinge: Blaues Objekt in der Bildmitte hat keinen sichtbaren Bodenkontakt.
+- ueberlappend: UI-Element mit "T" rechts ueberlappt den dunklen oberen Rand.
+- leerer oder einfarbiger Himmel: Hintergrund ist einfarbig hellblau.
 
 IDEEN:
-- Schatten unter dem Spielerobjekt hinzufügen für bessere räumliche Verankerung.
-- Den einfarbigen Hintergrund mit subtilen Texturen oder Farbverläufen auflockern.
+- Schatten unter dem blauen Objekt hinzufügen.
+-
 
 ## Pausenmenue
 
 FEHLER:
-- Der grüne Fortschrittsbalken oben links ist am oberen und linken Bildrand abgeschnitten.
+- Oben rechts ist ein unklares, graues UI-Element mit Symbol sichtbar, das über dem Menü-Hintergrund schwebt.
+- Oben links sind Spieltexte ("Welle: 1", "Abschüsse") im Hintergrund kaum lesbar aufgrund geringem Kontrast.
 
 IDEEN:
-- Einen dunklen, halbtransparenten Overlay über den Hintergrund legen, damit das Pausenmenü besser hervorsticht.
-- Die Steuerungshinweise unten links heller gestalten oder mit einem Kontrast-Hintergrund versehen, um die Lesbarkeit zu verbessern.
+- Hintergrund des Menüs stärker abdunkeln, um den Fokus auf die Buttons zu lenken.
+- Buttons mit einem leichten Schatten oder Hover-Effekt versehen für eine bessere visuelle Rückmeldung.
 
 ## Spielende (verloren)
 
@@ -44,5 +45,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Titel "Verloren" mit einem leichten Schatten oder Glanz versehen, um den Kontrast zum dunklen Hintergrund zu erhöhen.
-- Hintergrund mit einem dezenten Farbverlauf oder einer Vignette statt einfarbigem Dunkelgrau gestalten.
+- Hintergrund mit subtilen geometrischen Mustern oder einem Farbverlauf auflockern (aktuell einfarbig dunkel)
+- Button-Farbe von Grün auf eine Farbe passend zum "Verloren"-Status (z. B. Rot) ändern
