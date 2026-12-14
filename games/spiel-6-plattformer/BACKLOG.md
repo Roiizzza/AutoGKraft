@@ -1,7 +1,7 @@
 # Backlog: Wolken-Springer
 
 ## 1. Spielbarer Kern (EINE Aufgabe: alle 3 Stages spielbar, Sieg/Verlust, Bot gewinnt)
-- [ ] **Kern**: `sim.gd` (3 Stages mit Plattformen static/slide/lift/falling/rotating, 1 Gegner in Stage 1 bei Plattform 8, 1 Pickup in Stage 1 bei Plattform 12, Münzen, Leben, Respawn, Ziel, Blitze Stage 3, Boss 3 Phasen), `bot.gd` (Pfadfolge aller Stages, Sprung an Kanten, Gegner ausweichen, Blitz meiden, Boss besiegen), `main.gd` (Level-Aufbau aller 3 Stages, Input, HUD, Menüs Start/Pause/Sieg/Verlust, Effekte, Sounds, Stage-Wechsel), `balance.json` (Stages 1-3: Plattformen 20/24/28, Münzen 12/18/25 needed, Gegner, Pickups, Boss). Bot gewinnt alle 3 Stages, passiv verliert.
+- [!] **Kern**: `sim.gd` (3 Stages mit Plattformen static/slide/lift/falling/rotating, 1 Gegner in Stage 1 bei Plattform 8, 1 Pickup in Stage 1 bei Plattform 12, Münzen, Leben, Respawn, Ziel, Blitze Stage 3, Boss 3 Phasen), `bot.gd` (Pfadfolge aller Stages, Sprung an Kanten, Gegner ausweichen, Blitz meiden, Boss besiegen), `main.gd` (Level-Aufbau aller 3 Stages, Input, HUD, Menüs Start/Pause/Sieg/Verlust, Effekte, Sounds, Stage-Wechsel), `balance.json` (Stages 1-3: Plattformen 20/24/28, Münzen 12/18/25 needed, Gegner, Pickups, Boss). Bot gewinnt alle 3 Stages, passiv verliert.
   - **Dateien**: `scripts/sim.gd`, `scripts/bot.gd`, `scripts/main.gd`, `data/balance.json`
   - **Erledigt**: `testen` läuft durch (RESULT: OK), Start → Stage 1 → 2 → 3 → Sieg → Bestwert gespeichert → Neustart → Stage 2 wählbar.
 - [ ] **Spielgefuehl**: Tempo, Steuerung, Effekte, Sounds abstimmen (DIREKT nach Kern)
