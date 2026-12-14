@@ -465,9 +465,8 @@ func _pause() -> void:
     _pause_column = Ui.screen(self, "Pause")
     Ui.menu_button(_pause_column, "Weiter", "green").pressed.connect(_on_resume)
     Ui.menu_button(_pause_column, "Neu starten", "yellow").pressed.connect(_on_restart)
+    Ui.menu_button(_pause_column, "Hauptmenü", "grey").pressed.connect(_on_main_menu)
     Ui.menu_button(_pause_column, "Ton: %s" % ("Ein" if not Sfx.muted else "Aus"), "grey").pressed.connect(_on_toggle_mute)
-    Ui.menu_button(_pause_column, "Empfindlichkeit: %.1f" % Settings.value("sens"), "grey").pressed.connect(_on_change_sens)
-    Ui.menu_button(_pause_column, "Lautstärke: %d%%" % (Settings.value("master") * 100), "grey").pressed.connect(_on_change_vol)
 
 func _on_resume() -> void:
     if _pause_column:
@@ -487,28 +486,25 @@ func _on_restart() -> void:
     minimap.visible = true
     _start_game(1 if _level_index == 0 else 0)
 
+func _on_main_menu() -> void:
+    if _pause_column:
+        _pause_column.get_meta("screen").queue_free()
+        _pause_column = null
+    if _end_column:
+        _end_column.get_meta("screen").queue_free()
+        _end_column = null
+    sim = null
+    if music_player:
+        music_player.stop()
+    _show_start()
+
 func _on_toggle_mute() -> void:
     Sfx.muted = not Sfx.muted
     if music_player:
         music_player.volume_db = Settings.value("master") * -20.0 if not Sfx.muted else -80.0
     _pause()
 
-func _on_change_sens() -> void:
-    var sens = Settings.value("sens")
-    sens = (sens * 10 + 5) % 20 / 10.0
-    if sens < 0.5:
-        sens = 0.5
-    _settings.set("sens", sens)
-    input.look_sensitivity = sens
-    _pause()
 
-func _on_change_vol() -> void:
-    var vol = Settings.value("master")
-    vol = (vol * 10 + 1) % 11 / 10.0
-    _settings.set("master", vol)
-    if music_player:
-        music_player.volume_db = vol * -20.0
-    _pause()
 
 func _show_perk_menu() -> void:
     _paused = true
