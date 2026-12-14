@@ -65,4 +65,16 @@
 - [x] **FORMA: Monolith-Modell (data/models/monolith.forma)** – Sechseck-Prisma `prism(6, 0.7, 2.6) | cut(box(1.5, 3, 0.2), at=(0,0,1.3))` für Rille, Material `mat("mono", color=(0.72,0.23,1), emissive=(0.72,0.23,1), emissive_strength=0.6, roughness=0.3)`, `bevel(0.04)`. **Erledigt, wenn:** `testen` ohne Fehler, Modell 2.8 m hoch, violett leuchtend.
 
 - [x] **FORMA: Prismatiker-Boss-Modell (data/models/prismatiker.forma)** – Kern `sphere(0.6) | mat("core", emissive=(1,1,1), emissive_strength=1.2)` + 6 Segmente `radial(6, r=1.5) | box(0.4, 3.0, 0.4) | move(0,0,1.5) | mat("seg", emissive=(1,1,1), emissive_strength=0.8)`. **Erledigt, wenn:** `testen` ohne Fehler, 4.5 m, weiss pulsierend, 6 Segmente schweben.
-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [ ] **Viewmodel-Animation beim Schiessen** – In `scripts/main.gd` `_play_events()` bei `shot`: Viewmodel (Blaster) kurz zurückschnellen lassen per Tween `position.z: -0.05 → 0` über 0.05 s, zusätzlich zu `rig.kick(0.08)`. **Erledigt, wenn:** Waffe "atmet" beim Feuern, Schuss fühlt sich wuchtiger an.
+
+- [ ] **Gegner-Tod: Ausblenden statt sofort weg** – In `scripts/main.gd` `_sync_enemies()` beim Entfernen toter Nodes: `Tween` auf `modulate.a = 0` über 0.25 s, dann `queue_free()`. **Erledigt, wenn:** Getötete Gegner verblassen sauber, kein "Popping".
+
+- [ ] **Schadenszahlen schweben hoch & verblassen** – In `scripts/main.gd` `_play_events()` bei `hit`: `FX3D.float_text` prüfen (Position +Y über Zeit, Alpha 1→0 über 1 s). Falls Kit das nicht tut: eigenes `Label3D` mit Tween. **Erledigt, wenn:** Zahlen steigen sichtbar auf, verblassen, nicht starr stehen.
+
+- [ ] **Bildschirmrand-Rot (Vignette) bei Spielertreffer** – In `scripts/main.gd` `_play_events()` bei `hurt`: `hud.hurt()` erweitert um roten Rand (z. B. `ColorRect` vollbild, `modulate.a` Tween 0.4→0 über 0.3 s). **Erledigt, wenn:** Treffer sofort spürbar, auch ohne HP-Balken-Blick.
+
+- [ ] **Boss-Intro dramatischer** – In `scripts/main.gd` `_play_events()` bei `boss`: `rig.shake(0.3, 0.5)`, `FX3D.explosion` weiss Scale 3.0, Zeitlupe `Engine.time_scale = 0.3` für 0.5 s (dann 1.0), `hud.toast("BOSS: " + name, 3.0)`. **Erledigt, wenn:** Boss-Erscheinen "Event" wirkt, nicht nur Toast.
+
+- [ ] **Touch-Stick Visualisierung (on-screen)** – In `scripts/main.gd` `_ready()`: `Input3D` prüfen auf `draw_stick`/`show_stick`, sonst `TextureRect` für Stick-Basis (120 px) + Knopf (60 px) unten links per Code erzeugen, `Input3D.move` daraus lesen. **Erledigt, wenn:** Auf Handy sichtbarer Stick, Daumenführung klar, keine Fehlbedienung.
