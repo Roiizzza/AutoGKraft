@@ -4,44 +4,46 @@
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund mit einem subtilen Prisma- oder Lichtbrechungseffekt gestalten, um zum Spieltitel zu passen.
-- Buttons mit einer leichten Schattierung oder einem Farbverlauf versehen, um sie klickbarer wirken zu lassen.
+- Hintergrund mit subtilen geometrischen Mustern passend zum Prisma-Thema statt einfarbig dunkel gestalten.
+- Die kaum erkennbare Silhouette im unteren Hintergrund entfernen oder aufhellen, um Ablenkung zu vermeiden.
 
 ## Laufendes Spiel
-
-FEHLER:
-- leerer oder einfarbiger Himmel (Hintergrund ist komplett einfarbig hellblau, keine Arena-Struktur sichtbar)
-
-IDEEN:
-- Hintergrund mit einfachen geometrischen Strukturen oder Arena-Wänden versehen, um Räumlichkeit zu erzeugen.
-- UI-Texte und -Balken optisch einheitlicher gestalten.
-
-## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
 - keine
 
 IDEEN:
-- Den einfarbigen Hintergrund/Himmel mit einer dezenten Textur oder einem Farbverlauf aufwerten.
-- Die Textanzeigen links (Welle, Abschüsse, Trefferquote) mit einem halbtransparenten Hintergrund hinterlegen, um den Kontrast zu verbessern.
+- Hintergrund mit subtilen Mustern oder Farbverlauf gestalten (statt einfarbig)
+- UI-Elemente farblich und geometrisch im Prisma-Stil gestalten
+
+## Laufendes Spiel (zweite Kameraansicht)
+
+FEHLER:
+- (abgeschnitten, oben links: grüner und grauer Statusbalken am Bildrand)
+- (in der Kante steckend, Mitte: blaues Spielobjekt überlappt die Plattformkante)
+
+IDEEN:
+- (UI-Box rechts farblich gestalten statt rein grau)
+- (Bedienungstext unten links kontrastreicher hinterlegen)
 
 ## Pausenmenue
 
 FEHLER:
-- Text unten links ("Stick: Bewegen...") ist aufgrund geringem Kontrast kaum lesbar (unlesbar).
-- Text oben links ("Welle: 1...") ist im unscharfen Hintergrund schwer lesbar.
+- Grüne Leiste oben links ist am Bildrand abgeschnitten.
+- Text unten links (Steuerungshinweise) ist aufgrund geringen Kontrasts schwer lesbar.
+- Text links oben (Welle, Abschüsse, Trefferquote) hat geringen Kontrast zum Hintergrund.
 
 IDEEN:
-- Halbtransparentes dunkles Overlay über den Hintergrund legen, um den Kontrast zu verbessern.
-- Steuerungstexte unten links heller gestalten oder mit einem Hintergrund hinterlegen.
+- Kontrast der statischen Textinformationen erhöhen.
+- Halbtransparenten Hintergrund hinter den Menü-Buttons hinzufügen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Hintergrund ist fast einfarbig dunkel (rechte Bildseite).
-- Dunkle Silhouette rechts unten ist kaum sichtbar (zu dunkel).
+- keine
 
 IDEEN:
-- Hintergrund mit subtilen geometrischen Mustern oder Farbverlauf auflockern.
-- Kontrast der dunklen Silhouette rechts erhöhen oder entfernen.
+- Hintergrund mit subtiler Textur oder Farbverlauf auflockern (statt einfarbig dunkelgrau)
+- Statistikwerte durch Icons oder farbliche Akzente visuell strukturieren
