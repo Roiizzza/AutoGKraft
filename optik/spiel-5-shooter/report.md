@@ -3,44 +3,45 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben rechts: Graues Quadrat mit Pause-Symbol im Startmenü platziert (unpassendes UI-Element).
-- Unten links: Steuerungstext sehr klein und schlecht kontrastiert (unlesbar).
-- Oben links: Zwei farbige Balken ohne Beschriftung oder Funktion (unklare Anzeige).
-- Rechts: Dunkles Rechteck mit blauem Punkt, wirkt wie unplatzierter Platzhalter (fehlende Anzeige).
+- keine
 
 IDEEN:
-- Kontrast der Steuerungstexte unten links erhöhen.
-- Oben links die farbigen Balken entfernen oder beschriften.
+- Hintergrund mit subtiler Textur oder Farbverlauf aufwerten
+- Buttons mit leichtem Schatten oder Glow-Effekt hervorheben
 
 ## Laufendes Spiel
 
 FEHLER:
-- leerer oder einfarbiger Hintergrund (ganze Bildfläche)
+- leerer oder einfarbiger Himmel (Hintergrund)
+
 IDEEN:
-- Hintergrund mit subtilen geometrischen Mustern oder Arena-Umriss versehen
-- UI-Elemente (Balken, Buttons) mit abgerundeten Ecken oder Schatten versehen
+- Hintergrund mit Textur oder Wolken gestalten
+- Waffe mit Schattierung und Reflexionen aufwerten
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Blaues Objekt schwebt oder steckt in der Plattformkante (Bildmitte links).
+- Einfarbiger Hintergrund/Himmel ohne visuelle Details (leerer oder einfarbiger Himmel).
+
 IDEEN:
-- Hintergrund mit Texturen oder Details versehen, statt einfarbig.
-- UI-Balken oben links optisch an das Spielthema anpassen.
+- Hintergrund mit Farbverlauf oder einfachem geometrischen Muster auflockern.
+- UI-Elemente (Balken, Text) mit leichtem Hintergrund oder Schatten für bessere Abgrenzung versehen.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Kontrast der Steuerungstexte unten links erhoehen
-- Schriftgroesse der Welle-/Abschuss-Anzeige links oben vergrössern
+- Die Statusanzeigen links oben (Welle, Abschüsse) haben geringen Kontrast zum dunklen Hintergrund.
+- Die grauen Einstellungs-Buttons wirken optisch sehr schlicht und könnten durch leichte Schatten oder Rahmen hervorgehoben werden.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Unlesbarer Text auf dunklem Grund (links oben und unten links)
+- Dunkles, unklares Objekt rechts neben dem Button "Neu starten" (wirkt wie schwebendes 3D-Modell oder Artefakt).
+- Sehr dunkler, fast einfarbiger Hintergrund.
 
 IDEEN:
-- Kontrast der Seitentexte erhöhen (hellere Schrift oder Hintergrund)
-- Minimap rechts oben sichtbarer machen
+- Hintergrund mit subtilen geometrischen Mustern oder Farbverlauf aufwerten.
+- Dunkles Objekt rechts entfernen oder als klares Designelement integrieren.
