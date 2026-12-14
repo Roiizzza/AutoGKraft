@@ -36,7 +36,10 @@ var _active_particles: int = 0
 var _vignette: ColorRect
 var _low_health_warning: bool = false
 var _low_health_timer: float = 0.0
+var _hit_marker: TextureRect
+var _hit_marker_timer: float = 0.0
 const MAX_PARTICLES := 30
+const HIT_MARKER_DURATION := 0.5
 
 func _ready() -> void:
     randomize()
@@ -71,6 +74,14 @@ func _ready() -> void:
     _vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(_vignette)
     
+    _hit_marker = TextureRect.new()
+    _hit_marker.texture = _make_arrow_texture()
+    _hit_marker.custom_minimum_size = Vector2(48, 48)
+    _hit_marker.set_anchors_preset(Control.PRESET_CENTER)
+    _hit_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _hit_marker.modulate = Color(1.0, 0.2, 0.2, 0.0)
+    add_child(_hit_marker)
+    
     minimap = Minimap.new(config.arena_half)
     add_child(minimap)
     minimap.custom_minimum_size = Vector2(180, 180)
@@ -99,6 +110,13 @@ func _process(delta: float) -> void:
         if _hint_timer >= 30.0:
             hud.add_hint("")
             _showing_hint = false
+    
+    if _hit_marker_timer > 0.0:
+        _hit_marker_timer -= delta
+        var alpha = clamp(_hit_marker_timer / HIT_MARKER_DURATION, 0.0, 1.0)
+        _hit_marker.modulate = Color(1.0, 0.2, 0.2, alpha)
+        if _hit_marker_timer <= 0.0:
+            _hit_marker.modulate = Color(1.0, 0.2, 0.2, 0.0)
     
     if _paused or not sim or sim.status != "playing":
         if not _paused and sim and sim.perk_choices.size() > 0:
@@ -262,6 +280,8 @@ func _play_events() -> void:
                 _animate_vignette()
                 rig.shake(0.05)
                 Sfx.play(self, "drop", -3)
+                if event.enemy_pos:
+                    _show_hit_marker(event.enemy_pos)
             "wave":
                 hud.toast("Welle %d!" % event.n, 2.0)
                 FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.GOLD, 5.0)
@@ -435,6 +455,33 @@ func _animate_vignette() -> void:
     var tween = _vignette.create_tween()
     tween.tween_property(_vignette, "modulate:a", 0.4, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
     tween.tween_property(_vignette, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func _show_hit_marker(enemy_pos: Vector3) -> void:
+    var dir_2d = Vector2(enemy_pos.x - sim.player_pos.x, enemy_pos.z - sim.player_pos.y).normalized()
+    var angle = atan2(dir_2d.x, -dir_2d.y)
+    _hit_marker.rotation = angle
+    var margin = 180.0
+    var center = get_viewport().get_visible_rect().size * 0.5
+    var offset = Vector2(-sin(angle), -cos(angle)) * (center - Vector2(margin, margin))
+    _hit_marker.position = center + offset
+    _hit_marker_timer = HIT_MARKER_DURATION
+    _hit_marker.modulate = Color(1.0, 0.2, 0.2, 1.0)
+
+func _make_arrow_texture() -> Texture2D:
+    var img = Image.create(64, 64, false, Image.FORMAT_RGBA8)
+    var center = Vector2(32, 32)
+    var color = Color(1.0, 0.2, 0.2, 1.0)
+    for x in range(64):
+        for y in range(64):
+            var v = Vector2(x, y) - center
+            var dist = v.length()
+            var a = atan2(v.x, -v.y)
+            var arrow_width = 12.0
+            var arrow_length = 28.0
+            if dist < arrow_length and abs(v.rotated(-a).x) < arrow_width * (1.0 - dist / arrow_length):
+                img.set_pixel(x, y, color)
+    var tex = ImageTexture.create_from_image(img)
+    return tex
 
 func _start_low_health_pulse() -> void:
     _vignette.modulate = Color(1.0, 0.0, 0.0, 0.0)

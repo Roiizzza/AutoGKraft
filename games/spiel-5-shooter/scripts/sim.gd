@@ -272,7 +272,8 @@ func _enemy_attack() -> void:
             _enemy_hit_cooldown = config.enemy_hit_interval
             events.append({
                 "t": "hurt",
-                "pos": Vector3(player_pos.x, 1.0, player_pos.y)
+                "pos": Vector3(player_pos.x, 1.0, player_pos.y),
+                "enemy_pos": Vector3(enemy.pos.x, enemy.type.height * 0.5, enemy.pos.y)
             })
             break
 
