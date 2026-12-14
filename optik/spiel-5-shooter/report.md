@@ -6,42 +6,41 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtiler Textur oder Farbverlauf aufwerten
-- Buttons mit leichtem Schatten oder Glow-Effekt hervorheben
+- Hintergrund mit subtiler Beleuchtung oder Farbverlauf aufwerten, um Tiefe zu erzeugen
+- Buttons mit Schatten oder Hover-Effekt versehen, um Interaktivität zu signalisieren
 
 ## Laufendes Spiel
 
 FEHLER:
-- leerer oder einfarbiger Himmel (Hintergrund)
-
+- Einfarbiger, leerer Hintergrund ohne Umgebung oder Skybox (ganzer Bildbereich).
 IDEEN:
-- Hintergrund mit Textur oder Wolken gestalten
-- Waffe mit Schattierung und Reflexionen aufwerten
+- Hintergrund mit einer Arena-Textur oder Skybox versehen.
+- UI-Elemente farblich an das Spielthema anpassen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger Hintergrund/Himmel ohne visuelle Details (leerer oder einfarbiger Himmel).
+- leerer oder einfarbiger Himmel (Hintergrund ist eine einfarbige hellblaue Fläche)
 
 IDEEN:
-- Hintergrund mit Farbverlauf oder einfachem geometrischen Muster auflockern.
-- UI-Elemente (Balken, Text) mit leichtem Hintergrund oder Schatten für bessere Abgrenzung versehen.
+- Weichen Schatten unter dem blauen Objekt hinzufügen für bessere Bodenhaftung
+- Hintergrund mit dezenten Farbverläufen oder geometrischen Mustern auflockern
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Text unten links ("Stick: Bewegen...") ist zu dunkel und kaum lesbar.
+- Text oben links ("Welle: 1...") hat aufgrund des dunklen Hintergrunds geringen Kontrast.
 
 IDEEN:
-- Die Statusanzeigen links oben (Welle, Abschüsse) haben geringen Kontrast zum dunklen Hintergrund.
-- Die grauen Einstellungs-Buttons wirken optisch sehr schlicht und könnten durch leichte Schatten oder Rahmen hervorgehoben werden.
+- Ein dunkles, halbtransparentes Overlay über den gesamten Hintergrund legen, um die Lesbarkeit der Menütexte zu verbessern.
+- Die Button-Farben an ein einheitliches Farbschema anpassen (aktuell bunt gemischt: Grün, Gelb, Grau).
 
 ## Spielende (verloren)
 
 FEHLER:
-- Dunkles, unklares Objekt rechts neben dem Button "Neu starten" (wirkt wie schwebendes 3D-Modell oder Artefakt).
-- Sehr dunkler, fast einfarbiger Hintergrund.
+- Rechtes unteres Viertel: Ein dunkles, unscharfes 3D-Objekt ist teilweise aus dem Bildrahmen geschnitten und wirkt wie ein fehlerhaft platziertes Asset (schwebend oder ohne Bodenkontakt).
 
 IDEEN:
-- Hintergrund mit subtilen geometrischen Mustern oder Farbverlauf aufwerten.
-- Dunkles Objekt rechts entfernen oder als klares Designelement integrieren.
+- Das störende dunkle Objekt rechts entfernen oder als dezentes Hintergrundelement korrekt integrieren und ausleuchten.
+- Einen leichten Textschatten oder Glow hinter die weiße Schrift setzen, um die Lesbarkeit auf dem dunklen Hintergrund zu verbessern.
