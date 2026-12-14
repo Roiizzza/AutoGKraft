@@ -21,6 +21,8 @@ var status: String
 var time: float
 var first_kill_done: bool
 var shots_fired: int
+var combo_count: int
+var combo_timer: float
 var _spawner: Object
 var _nav: Object
 var _rng: RandomNumberGenerator
@@ -77,6 +79,8 @@ func _reset():
     time = 0.0
     first_kill_done = false
     shots_fired = 0
+    combo_count = 0
+    combo_timer = 0.0
     _next_enemy_id = 1
     _enemy_hit_cooldown = 0.0
     _level_index = 0
@@ -89,6 +93,11 @@ func step(delta: float) -> void:
     
     time += delta
     _enemy_hit_cooldown = max(0.0, _enemy_hit_cooldown - delta)
+    
+    if combo_timer > 0.0:
+        combo_timer -= delta
+        if combo_timer <= 0.0:
+            combo_count = 0
     
     _move_player(delta)
     _shoot()
@@ -169,6 +178,13 @@ func _kill_enemy(enemy: Dictionary, pos: Vector2) -> void:
     enemies.erase(enemy)
     score += 1
     _kills_this_wave += 1
+    combo_count += 1
+    combo_timer = 2.0
+    if combo_count >= 2:
+        events.append({
+            "t": "combo",
+            "count": combo_count
+        })
     events.append({
         "t": "kill",
         "id": enemy.id,

@@ -270,6 +270,11 @@ func _play_events() -> void:
                 hud.toast(event.name, 2.0)
                 FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.CYAN, 3.0)
                 Sfx.play(self, "confirm", -6)
+            "combo":
+                if event.count >= 3:
+                    hud.toast("Combo x%d!" % event.count, 1.5)
+                    FX3D.ring(self, Vector3(sim.player_pos.x, 0.1, sim.player_pos.y), Color.CYAN, 4.0)
+                    Sfx.play(self, "powerup", -8)
             "first_kill":
                 rig.shake(0.15)
                 _explosion_limited(event.pos, Color("#ff8a3d"), 30)
