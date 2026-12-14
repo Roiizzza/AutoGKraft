@@ -1,0 +1,1 @@
+{"task": "- [ ] **Treffer-Marker Richtung (Screen-Edge Indikator)** – In `scripts/main.gd` `_play_events()` bei `hurt`: `hud.hit_marker()` Richtung zum Angreifer (Pfeil am Bildschirmrand, 0.5 s). Kit `HUD.hit_marker` prüfen, falls nicht: eigener `TextureRect` an Rand. **Erledigt, wenn:** Spieler sieht sofort, woher der Schaden kam.", "count": 1}

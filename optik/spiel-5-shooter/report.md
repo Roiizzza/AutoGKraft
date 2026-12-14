@@ -4,38 +4,38 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbigem Dunkel
-- Schatten-Silhouette im unteren Bereich entweder entfernen oder als klares Designelement gestalten
+- Hintergrund mit subtilem Prisma-Muster oder Farbverlauf auflockern
+- Buttons mit leichtem Schatten oder Verlauf für bessere Tiefe versehen
 
 ## Laufendes Spiel
 
 FEHLER:
-- einfarbiger Hintergrund (Bildmitte)
+- einfarbiger, leerer Hintergrund ohne sichtbare Arena oder Gegner
+- Textzeile unten links auf hellem Grund mit geringem Kontrast
 
 IDEEN:
-- Hintergrund mit einfachem Muster oder Arena-Grenzen versehen
-- Fortschrittsbalken oben links beschriften
+- Hintergrund mit dezentem Gitter oder Muster versehen
+- Text unten links mit Schatten oder dunklem Untergrund hinterlegen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Unlesbarer Text auf hellem Grund (oben links: "Welle: 1", "Abschüsse: 5 / 40", "Trefferquote: 0%")
-- Leerer/einfarbiger Hintergrund (Himmel/Bereich ohne Details)
+- Einfarbiger, leerer Hintergrund ohne Umgebungselemente. Ort: Bildmitte/Hintergrund.
+- Harte, schwarze Kante an der Unterseite des blauen 3D-Objekts (möglicher Modellfehler). Ort: Bildmitte.
 
 IDEEN:
-- Dunklen Hintergrund oder Schatten hinter die Statustexte setzen
-- Hintergrund mit dezenten Mustern oder Farbverläufen auflockern
+- Hintergrund mit Farbverlauf oder geometrischen Mustern gestalten.
+- Graue Minimap rechts durch ein passendes UI-Design ersetzen.
 
 ## Pausenmenue
 
 FEHLER:
-- Unlesbarer Text auf dunklem Grund (oben links: Welle, Abschuesse, Trefferquote)
-- Unlesbarer Text auf dunklem Grund (unten links: Steuerungshinweise)
+- Text "Welle: 1 / Abschüsse: 5 / 40 / Trefferquote: 0%" ist zu dunkel und schlecht lesbar (oben links).
+- Steuerungstext "Stick: Bewegen | Zwischen: Zielen..." ist zu klein und dunkel/unlesbar (unten links).
 IDEEN:
-- Halbtransparentes dunkles Overlay ueber dem Hintergrund einfuegen
-- Texte oben links und unten links in Weiss oder mit Hintergrundleiste hervorheben
+- Kontrast der Spiel-Infos oben links erhöhen (z. B. weißer Text oder semi-transparenter Hintergrund).
+- Steuerungshinweise unten links größer und heller gestalten.
 
 ## Spielende (verloren)
 
@@ -43,5 +43,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einfarbiger Dunkelblau-Hintergrund durch subtilen Verlauf oder geometrisches Muster auflockern.
-- Grüne Button-Farbe ("Neu starten") an "Verloren"-Status anpassen (z. B. Rot oder Neutral).
+- Überschrift "Verloren" in Rot färben, um die Niederlage deutlicher zu signalisieren.
+- Button "Neu starten" mit einem Symbol (z. B. Pfeil oder Restart-Icon) ergänzen.
