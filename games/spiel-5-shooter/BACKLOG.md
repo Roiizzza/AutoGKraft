@@ -75,6 +75,6 @@
 
 - [x] **Bildschirmrand-Rot (Vignette) bei Spielertreffer** – In `scripts/main.gd` `_play_events()` bei `hurt`: `hud.hurt()` erweitert um roten Rand (z. B. `ColorRect` vollbild, `modulate:a` Tween 0.4→0 über 0.3 s). **Erledigt, wenn:** Treffer sofort spürbar, auch ohne HP-Balken-Blick.
 
-- [ ] **Boss-Intro dramatischer** – In `scripts/main.gd` `_play_events()` bei `boss`: `rig.shake(0.3, 0.5)`, `FX3D.explosion` weiss Scale 3.0, Zeitlupe `Engine.time_scale = 0.3` für 0.5 s (dann 1.0), `hud.toast("BOSS: " + name, 3.0)`. **Erledigt, wenn:** Boss-Erscheinen "Event" wirkt, nicht nur Toast.
+- [x] **Boss-Intro dramatischer** – In `scripts/main.gd` `_play_events()` bei `boss`: `rig.shake(0.3)`, `FX3D.explosion` weiss Scale 3.0, Zeitlupe `Engine.time_scale = 0.3` für 0.5 s (dann 1.0), `hud.toast("BOSS: " + name, 3.0)`. **Erledigt, wenn:** Boss-Erscheinen "Event" wirkt, nicht nur Toast.
 
-- [ ] **Touch-Stick Visualisierung (on-screen)** – In `scripts/main.gd` `_ready()`: `Input3D` prüfen auf `draw_stick`/`show_stick`, sonst `TextureRect` für Stick-Basis (120 px) + Knopf (60 px) unten links per Code erzeugen, `Input3D.move` daraus lesen. **Erledigt, wenn:** Auf Handy sichtbarer Stick, Daumenführung klar, keine Fehlbedienung.
+- [x] **Touch-Stick Visualisierung (on-screen)** – In `scripts/touch.gd` `_draw()`: Stick-Basis (Kreis, 120 px Radius) + Knopf (36 px) unten links per CanvasItem-Zeichenbefehle, `Input3D.move` daraus lesen. **Erledigt, wenn:** Auf Handy sichtbarer Stick, Daumenführung klar, keine Fehlbedienung.

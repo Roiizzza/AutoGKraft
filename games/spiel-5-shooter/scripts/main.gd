@@ -247,9 +247,12 @@ func _play_events() -> void:
                 _explosion_limited(event.pos, Color("#ff8a3d"), 30)
                 Sfx.play(self, "enemy_destroy", 0)
             "boss":
-                hud.toast("BOSS: %s" % event.name, 2.0)
-                FX3D.ring(self, event.pos, Color.PURPLE, 10.0)
-                Sfx.play(self, "powerup", -2)
+                rig.shake(0.3)
+                _explosion_limited(event.pos, Color.WHITE, 30)
+                Engine.time_scale = 0.3
+                get_tree().create_timer(0.5).timeout.connect(_on_boss_intro_end)
+                hud.toast("BOSS: %s" % event.name, 3.0)
+                Sfx.play(self, "break", -2)
             "level_complete":
                 hud.toast("Level abgeschlossen!", 2.0)
                 Sfx.play(self, "confirm", -6)
@@ -384,6 +387,9 @@ func _on_enemy_faded(id: int) -> void:
     if node:
         node.queue_free()
     enemy_nodes.erase(id)
+
+func _on_boss_intro_end() -> void:
+    Engine.time_scale = 1.0
 
 func _animate_vignette() -> void:
     var tween = _vignette.create_tween()
