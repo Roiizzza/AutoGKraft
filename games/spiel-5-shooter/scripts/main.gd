@@ -34,6 +34,8 @@ var _pause_column: VBoxContainer
 var _end_column: VBoxContainer
 var _active_particles: int = 0
 var _vignette: ColorRect
+var _low_health_warning: bool = false
+var _low_health_timer: float = 0.0
 const MAX_PARTICLES := 30
 
 func _ready() -> void:
@@ -192,6 +194,20 @@ func _sync_hud() -> void:
     if sim.shots_fired > 0:
         acc = (sim.score / sim.shots_fired) * 100.0
     hud.set_text("accuracy", "Trefferquote: %.0f%%" % acc)
+    
+    var hp_ratio = sim.hp / sim.stats.hp_max
+    if hp_ratio < 0.3 and sim.status == "playing":
+        if not _low_health_warning:
+            _low_health_warning = true
+            _start_low_health_pulse()
+        _low_health_timer += 0.016
+        if _low_health_timer >= 1.0:
+            _low_health_timer = 0.0
+            Sfx.play(self, "drop", -10)
+    else:
+        if _low_health_warning:
+            _low_health_warning = false
+            _stop_low_health_pulse()
 
 func _sync_minimap() -> void:
     var dots = []
@@ -301,6 +317,9 @@ func _start_game(level_index: int = 0) -> void:
     _hint_timer = 0.0
     _showing_hint = true
     _active_particles = 0
+    _low_health_warning = false
+    _low_health_timer = 0.0
+    _stop_low_health_pulse()
     hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
     
     if music_player:
@@ -402,6 +421,17 @@ func _on_boss_death_end() -> void:
 func _animate_vignette() -> void:
     var tween = _vignette.create_tween()
     tween.tween_property(_vignette, "modulate:a", 0.4, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    tween.tween_property(_vignette, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func _start_low_health_pulse() -> void:
+    _vignette.modulate = Color(1.0, 0.0, 0.0, 0.0)
+    var tween = _vignette.create_tween()
+    tween.set_loops()
+    tween.tween_property(_vignette, "modulate:a", 0.3, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    tween.tween_property(_vignette, "modulate:a", 0.1, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _stop_low_health_pulse() -> void:
+    var tween = _vignette.create_tween()
     tween.tween_property(_vignette, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _show_start() -> void:
