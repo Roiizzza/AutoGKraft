@@ -6,38 +6,36 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit einem subtilen geometrischen oder prismatischen Muster auflockern, passend zum Spieltitel.
-- Den Buttons einen leichten Schatten oder 3D-Effekt hinzufügen, um sie besser vom dunklen Hintergrund abzuheben.
+- Hintergrund mit einem subtilen geometrischen Muster oder Farbverlauf gestalten, passend zum Spieltitel "Prisma".
+- Die kaum erkennbare dunkle Silhouette rechts unten entfernen oder dezent in den Hintergrund integrieren.
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund ist komplett einfarbig; dezentes Raster oder Arena-Umriss hinzufuegen
-- Textblock oben links ohne Hintergrund; semi-transparenter Hintergrund fuer bessere Lesbarkeit
+- Hintergrund mit einfachem Farbverlauf oder Muster statt einfarbigem Blau
+- UI-Elemente (Balken und Text) mit dezentem Schatten oder Rahmen für besseren Kontrast
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Schwebender blauer Zylinder in der Bildmitte (kein sichtbarer Bodenkontakt).
-- Einfarbiger, leerer Hintergrund/Himmel im oberen Bildbereich.
+- einfarbiger, leerer Hintergrund ohne Details
+- blaues Objekt steht an der Kante der Geometrie (moegliches Stecken in der Wand)
 
 IDEEN:
-- Schatten unter dem blauen Objekt hinzufügen, um Bodenkontakt zu simulieren.
-- Hintergrund mit einem einfachen Farbverlauf oder Muster versehen.
+- Hintergrund mit Textur oder Farbverlauf versehen
+- UI-Elemente optisch vom Spielgrund absetzen (z.B. durch Schatten oder Rahmen)
 
 ## Pausenmenue
 
 FEHLER:
-- Text links oben ("Welle: 1", "Abschüsse: 5 / 40", "Trefferquote: 0%") ist auf dunklem Hintergrund schlecht lesbar (Ort: oben links).
-- Steuerungstext unten links ("Stick: Bewegen...") ist zu klein und schlecht lesbar (Ort: unten links).
-- Button mit Pause-Symbol oben rechts ist teilweise abgeschnitten (Ort: oben rechts).
+- Text unten links ("Stick: Bewegen...") ist sehr klein und schlecht lesbar.
+- Text links oben ("Welle: 1...") hat geringen Kontrast zum dunklen Hintergrund.
 
 IDEEN:
-- Halbtransparentes dunkles Overlay hinter dem Menü hinzufügen, um Lesbarkeit zu verbessern.
-- Schriftgröße und Kontrast der Steuerungshinweise unten links erhöhen.
+- Halbtransparente dunkle Überlagerung hinter dem Menü hinzufügen für bessere Lesbarkeit.
+- Schriftgröße und Kontrast der Steuerungshinweise unten erhöhen.
 
 ## Spielende (verloren)
 
@@ -45,5 +43,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtiler Farbverlauf oder Vignette auflockern.
-- Button "Neu starten" mit Icon oder stärkerem Schatten versehen.
+- Hintergrund mit subtilem geometrischen Muster statt einfarbigem Dunkelgrau
+- Button "Neu starten" mit leuchtendem Effekt oder stärkerem Schatten hervorheben
