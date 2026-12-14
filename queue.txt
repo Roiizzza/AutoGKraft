@@ -1,1 +1,7 @@
 meteor-sturm
+nemotrons-spiel-shooter
+neues-spiel-shooter
+spiel-3-rennen
+spiel-4-aufbau
+spiel-5-shooter
+spiel-6-plattformer
