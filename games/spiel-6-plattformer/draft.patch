@@ -1,5 +1,5 @@
 diff --git a/games/spiel-6-plattformer/data/balance.json b/games/spiel-6-plattformer/data/balance.json
-index 9edb4c2..a5343c4 100644
+index 9edb4c2..2518773 100644
 --- a/games/spiel-6-plattformer/data/balance.json
 +++ b/games/spiel-6-plattformer/data/balance.json
 @@ -1,355 +1,287 @@
@@ -382,7 +382,7 @@ index 9edb4c2..a5343c4 100644
 +        { "x": 0, "z": -6, "w": 3, "d": 3, "y": 0, "model": "plattformer/platform-medium", "kind": "static" },
 +        { "x": 3.5, "z": -10.5, "w": 2, "d": 2, "y": 0.5, "model": "plattformer/platform", "kind": "static" },
 +        { "x": 3.5, "z": -15, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
-+        { "x": 3.5, "z": -20, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0 },
++        { "x": 3.5, "z": -20, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.6, "speed": 1.0 },
 +        { "x": 0, "z": -25, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
 +        { "x": -3.5, "z": -29, "w": 2, "d": 2, "y": 2.0, "model": "plattformer/platform-falling", "kind": "falling" },
 +        { "x": -3.5, "z": -34, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 0.9 },
@@ -390,7 +390,7 @@ index 9edb4c2..a5343c4 100644
 +        { "x": -3.5, "z": -45.5, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform", "kind": "static" },
 +        { "x": 0, "z": -49.5, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform", "kind": "static" },
 +        { "x": 4, "z": -53.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
-+        { "x": 4, "z": -59, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.1 },
++        { "x": 4, "z": -59, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.5, "speed": 1.1 },
 +        { "x": 7, "z": -63.5, "w": 2, "d": 2, "y": 4.0, "model": "plattformer/platform-falling", "kind": "falling" },
 +        { "x": 10.5, "z": -67.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "static" },
 +        { "x": 10.5, "z": -73.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.4, "speed": 1.0 },
@@ -458,7 +458,7 @@ index 9edb4c2..a5343c4 100644
 +        { "x": 3, "z": -6, "w": 3, "d": 3, "y": 0.5, "model": "plattformer/platform-medium", "kind": "static" },
 +        { "x": 6, "z": -10.5, "w": 2, "d": 2, "y": 1.0, "model": "plattformer/platform", "kind": "static" },
 +        { "x": 8, "z": -15, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
-+        { "x": 10, "z": -19.5, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.2, "speed": 1.0 },
++        { "x": 10, "z": -19.5, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.5, "speed": 1.0 },
 +        { "x": 12, "z": -24, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
 +        { "x": 9, "z": -28.5, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform-falling", "kind": "falling" },
 +        { "x": 6, "z": -33, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.8, "speed": 1.0 },
@@ -466,7 +466,7 @@ index 9edb4c2..a5343c4 100644
 +        { "x": 0, "z": -43, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform", "kind": "static" },
 +        { "x": -3, "z": -47.5, "w": 2, "d": 2, "y": 3.5, "model": "plattformer/platform", "kind": "static" },
 +        { "x": -6, "z": -52, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
-+        { "x": -6, "z": -57.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.2, "speed": 1.1 },
++        { "x": -6, "z": -57.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.5, "speed": 1.1 },
 +        { "x": -9, "z": -62, "w": 2, "d": 2, "y": 4.0, "model": "plattformer/platform-falling", "kind": "falling" },
 +        { "x": -12, "z": -66.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "static" },
 +        { "x": -12, "z": -72, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 1.0 },
@@ -552,7 +552,7 @@ index 9edb4c2..a5343c4 100644
 +        { "x": -3, "z": -6, "w": 3, "d": 3, "y": 0.5, "model": "plattformer/platform-medium", "kind": "static" },
 +        { "x": -6, "z": -10.5, "w": 2, "d": 2, "y": 1.0, "model": "plattformer/platform", "kind": "static" },
 +        { "x": -8, "z": -15, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
-+        { "x": -10, "z": -19.5, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.5, "speed": 1.1 },
++        { "x": -10, "z": -19.5, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.5, "speed": 1.1 },
 +        { "x": -12, "z": -24, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
 +        { "x": -9, "z": -28.5, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform-falling", "kind": "falling" },
 +        { "x": -6, "z": -33, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 2.0, "speed": 1.1 },
@@ -560,7 +560,7 @@ index 9edb4c2..a5343c4 100644
 +        { "x": 0, "z": -43, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform", "kind": "static" },
 +        { "x": 3, "z": -47.5, "w": 2, "d": 2, "y": 3.5, "model": "plattformer/platform", "kind": "static" },
 +        { "x": 6, "z": -52, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true },
-+        { "x": 6, "z": -57.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.5, "speed": 1.2 },
++        { "x": 6, "z": -57.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.5, "speed": 1.2 },
 +        { "x": 9, "z": -62, "w": 2, "d": 2, "y": 4.0, "model": "plattformer/platform-falling", "kind": "falling" },
 +        { "x": 12, "z": -66.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "static" },
 +        { "x": 12, "z": -72, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.8, "speed": 1.1 },
@@ -645,10 +645,10 @@ index 9edb4c2..a5343c4 100644
  }
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 124786c..94cbad9 100644
+index 124786c..9817eba 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,38 +1,226 @@
+@@ -1,38 +1,233 @@
  extends RefCounted
 -## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
 -## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
@@ -796,15 +796,19 @@ index 124786c..94cbad9 100644
 -	var goal_mode := current >= plats.size() - 1
 -	var target: Vector3 = sim.platform_pos(target_index)
 -	var aim := Vector2(target.x, target.z)
++	print("BOT ACT CALLED: time=", sim.time, " status=", sim.status, " autoplay_check")
 +	if sim.status == "won" and sim.stage < 3:
 +		return
++	
++	if sim.time < 1.0:
++		print("BOT DEBUG: time=", sim.time, " pos=", sim.player_pos, " standing=", sim.standing, " on_ground=", sim.on_ground)
 +	
 +	var plats: Array = sim.stage_cfg["platforms"]
 +	var current: int = sim.standing if sim.standing >= 0 else sim.last_standing
 +	var target_index: int = min(current + 1, plats.size() - 1)
 +	var goal_mode: bool = current >= plats.size() - 1
 +	var gap_between: float = _gap_between(sim, current, target_index) if target_index < plats.size() else 0.0
-+	sim.sprint = gap_between > 2.0
++	sim.sprint = gap_between >= 2.0
 +	var jump_dist: float = _jump_distance(sim)
 +	var jump_threshold: float = maxf(0.5, jump_dist - gap_between)
 +	
@@ -863,6 +867,9 @@ index 124786c..94cbad9 100644
 +	
 +	var will_jump: bool = false
 +	
++	if sim.time < 1.0:
++		print("BOT DEBUG: edge_dist=", edge_dist, " jump_threshold=", jump_threshold, " gap_between=", gap_between, " dy=", dy, " is_falling=", is_falling, " next_plat_alive=", next_plat_alive)
++	
 +	if enemy_ahead:
 +		var to_enemy: Vector2 = enemy_ahead["pos"] - sim.player_pos
 +		var perp_world: Vector2 = Vector2(-to_enemy.y, to_enemy.x).normalized()
@@ -883,7 +890,7 @@ index 124786c..94cbad9 100644
 +		if falling_active or edge_dist <= 0.5:
 +			will_jump = true
 +	elif edge_dist <= jump_threshold:
-+		if gap_between <= 3.0 and dy <= 0.5:
++		if gap_between <= 3.0 and dy <= 1.5:
 +			will_jump = true
  		else:
 -			sim.move = Vector2.ZERO # warten, bis die Plattform passt
@@ -900,10 +907,10 @@ index 124786c..94cbad9 100644
 +		sim.jump_request = true
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
-index 0d270f7..ae7aa89 100644
+index 0d270f7..9f3200c 100644
 --- a/games/spiel-6-plattformer/scripts/main.gd
 +++ b/games/spiel-6-plattformer/scripts/main.gd
-@@ -1,7 +1,5 @@
+@@ -1,9 +1,8 @@
  extends Node3D
 -## Darstellung und Eingabe des 3D-Huepfspiels (Third Person; V wechselt in First Person).
 -## Steuerung: WASD/Pfeile, Maus (Umsehen), Leertaste (Springen), Shift (Rennen), Esc (Pause).
@@ -911,8 +918,11 @@ index 0d270f7..ae7aa89 100644
 +## Darstellung und Eingabe: Wolken-Springer 3D-Plattformer mit 3 Stages.
  
  const Sim = preload("res://scripts/sim.gd")
++const Bot = preload("res://scripts/bot.gd")
  const Ui = preload("res://kit/ui.gd")
-@@ -14,6 +12,7 @@ const Models = preload("res://kit/models.gd")
+ const Sfx = preload("res://kit/sfx.gd")
+ const Save = preload("res://kit/save.gd")
+@@ -14,6 +13,7 @@ const Models = preload("res://kit/models.gd")
  const Hud = preload("res://kit/hud.gd")
  const Input3D = preload("res://kit/input3d.gd")
  const Fx3d = preload("res://kit/fx3d.gd")
@@ -920,7 +930,7 @@ index 0d270f7..ae7aa89 100644
  
  var config: Dictionary
  var sim: Sim
-@@ -27,81 +26,288 @@ var autoplay := false
+@@ -27,81 +27,288 @@ var autoplay := false
  var _clock := 0.0
  var _plat_nodes: Array[Node3D] = []
  var _coin_nodes: Array[Node3D] = []
@@ -1234,7 +1244,7 @@ index 0d270f7..ae7aa89 100644
  	hud.toast("Los!")
  
  
-@@ -111,7 +317,8 @@ func _pause() -> void:
+@@ -111,7 +318,8 @@ func _pause() -> void:
  	input.capture(false)
  	menu = Ui.screen(self, "Pause")
  	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
@@ -1244,13 +1254,15 @@ index 0d270f7..ae7aa89 100644
  
  
  func _close_menu() -> void:
-@@ -129,22 +336,39 @@ func _unhandled_input(event: InputEvent) -> void:
+@@ -129,22 +337,41 @@ func _unhandled_input(event: InputEvent) -> void:
  func _process(delta: float) -> void:
  	var dt := minf(delta, 0.05)
  	_clock += dt
 +	
  	if menu == null:
  		_gather_input()
++		if autoplay:
++			Bot.act(sim)
  		sim.step(dt)
  		_play_events()
 +		
@@ -1287,7 +1299,7 @@ index 0d270f7..ae7aa89 100644
  func _gather_input() -> void:
  	if autoplay:
  		look_yaw = sim.yaw
-@@ -170,33 +394,143 @@ func _play_events() -> void:
+@@ -170,33 +397,143 @@ func _play_events() -> void:
  		var feet := Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y)
  		match e["t"]:
  			"jump":
@@ -1441,7 +1453,7 @@ index 0d270f7..ae7aa89 100644
  	for i in _plat_nodes.size():
  		var p: Vector3 = sim.platform_pos(i)
  		var node := _plat_nodes[i]
-@@ -204,10 +538,29 @@ func _update_view() -> void:
+@@ -204,10 +541,29 @@ func _update_view() -> void:
  		node.position = Vector3(p.x, p.y - 0.55, p.z)
  		if sim.platform_state(i) == 1:
  			node.position.x += sin(_clock * 60.0) * 0.05
@@ -1480,7 +1492,7 @@ index 0d270f7..ae7aa89 100644
 +			_tutorial_hint_shown = true
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
-index d9da2d5..f443c24 100644
+index d9da2d5..0b9290d 100644
 --- a/games/spiel-6-plattformer/scripts/sim.gd
 +++ b/games/spiel-6-plattformer/scripts/sim.gd
 @@ -1,10 +1,10 @@
@@ -1674,7 +1686,7 @@ index d9da2d5..f443c24 100644
  
  
  func platform_alive(i: int) -> bool:
-@@ -68,21 +192,42 @@ func platform_state(i: int) -> int:
+@@ -68,36 +192,62 @@ func platform_state(i: int) -> int:
  func step(delta: float) -> void:
  	if status != "playing":
  		return
@@ -1722,14 +1734,17 @@ index d9da2d5..f443c24 100644
  	if player_y < float(cfg["kill_y"]):
  		lives -= 1
  		events.append({"t": "fall"})
-@@ -90,14 +235,16 @@ func step(delta: float) -> void:
++		print("FALL: lives=", lives, "player_y=", player_y, "time=", time)
+ 		if lives <= 0:
  			status = "lost"
++			print("LOST: time=", time, "score=", score)
  		else:
  			_respawn()
 -	if time >= float(cfg["time_limit"]) and status == "playing":
 +	
 +	if time >= float(stage_cfg["time_limit"]) and status == "playing":
  		status = "lost"
++		print("TIMEOUT: time=", time)
 +	
  	if events.size() > 200:
  		events = events.slice(events.size() - 100)
@@ -1741,7 +1756,7 @@ index d9da2d5..f443c24 100644
  	for i in plats.size():
  		var p: Dictionary = plats[i]
  		match String(p["kind"]):
-@@ -120,33 +267,51 @@ func _update_platforms(delta: float) -> void:
+@@ -120,33 +270,53 @@ func _update_platforms(delta: float) -> void:
  				if _fall_state[i] == 3 and _fall_timer[i] > float(cfg["fall_reset"]):
  					_fall_state[i] = 0
  					_offsets[i] = Vector3.ZERO
@@ -1781,6 +1796,8 @@ index d9da2d5..f443c24 100644
  	vy -= float(cfg["gravity"]) * delta
  	player_y += vy * delta
 +	
++	print("DEBUG: pos=(", player_pos.x, ",", player_pos.y, ") y=", player_y, " vy=", vy, " on_ground=", on_ground, " standing=", standing)
++	
 +	# Wind-Gust Timer runterzählen
 +	if wind_gust_timer > 0.0:
 +		wind_gust_timer -= delta
@@ -1801,7 +1818,7 @@ index d9da2d5..f443c24 100644
  				best = top
  				standing = i
  		if standing >= 0:
-@@ -156,36 +321,34 @@ func _move_player(delta: float) -> void:
+@@ -156,36 +326,34 @@ func _move_player(delta: float) -> void:
  			last_standing = standing
  			if not was_grounded:
  				events.append({"t": "land"})
@@ -1846,7 +1863,7 @@ index d9da2d5..f443c24 100644
  		var d := Vector3(player_pos.x - float(c["x"]), player_y + 0.5 - float(c["y"]), player_pos.y - float(c["z"]))
  		if d.length() < 1.1:
  			coins_taken[i] = true
-@@ -193,6 +356,205 @@ func _collect() -> void:
+@@ -193,6 +361,205 @@ func _collect() -> void:
  			events.append({"t": "coin", "i": i})
  
  
@@ -2052,7 +2069,7 @@ index d9da2d5..f443c24 100644
  func _respawn() -> void:
  	var p := platform_pos(checkpoint)
  	_offsets[checkpoint] = Vector3.ZERO
-@@ -204,3 +566,15 @@ func _respawn() -> void:
+@@ -204,3 +571,15 @@ func _respawn() -> void:
  	standing = checkpoint
  	last_standing = checkpoint
  	events.append({"t": "respawn"})
