@@ -33,6 +33,7 @@ var _level_index: int = 0
 var _pause_column: VBoxContainer
 var _end_column: VBoxContainer
 var _active_particles: int = 0
+var _vignette: ColorRect
 const MAX_PARTICLES := 30
 
 func _ready() -> void:
@@ -60,6 +61,12 @@ func _ready() -> void:
     hud.add_pause(_pause)
     hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
     hud.crosshair(true)
+    
+    _vignette = ColorRect.new()
+    _vignette.color = Color(1.0, 0.0, 0.0, 0.0)
+    _vignette.anchors_preset = Control.PRESET_FULL_RECT
+    _vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(_vignette)
     
     minimap = Minimap.new(config.arena_half)
     add_child(minimap)
@@ -224,6 +231,7 @@ func _play_events() -> void:
                 Sfx.play(self, "enemy_destroy", volume)
             "hurt":
                 hud.hurt()
+                _animate_vignette()
                 rig.shake(0.05)
                 Sfx.play(self, "drop", -3)
             "wave":
@@ -376,6 +384,11 @@ func _on_enemy_faded(id: int) -> void:
     if node:
         node.queue_free()
     enemy_nodes.erase(id)
+
+func _animate_vignette() -> void:
+    var tween = _vignette.create_tween()
+    tween.tween_property(_vignette, "modulate:a", 0.4, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    tween.tween_property(_vignette, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _show_start() -> void:
     _paused = true

@@ -73,7 +73,7 @@
 
 - [x] **Schadenszahlen schweben hoch & verblassen** – In `scripts/main.gd` `_play_events()` bei `hit`: `FX3D.float_text` prüfen (Position +Y über Zeit, Alpha 1→0 über 1 s). Falls Kit das nicht tut: eigenes `Label3D` mit Tween. **Erledigt, wenn:** Zahlen steigen sichtbar auf, verblassen, nicht starr stehen.
 
-- [ ] **Bildschirmrand-Rot (Vignette) bei Spielertreffer** – In `scripts/main.gd` `_play_events()` bei `hurt`: `hud.hurt()` erweitert um roten Rand (z. B. `ColorRect` vollbild, `modulate.a` Tween 0.4→0 über 0.3 s). **Erledigt, wenn:** Treffer sofort spürbar, auch ohne HP-Balken-Blick.
+- [x] **Bildschirmrand-Rot (Vignette) bei Spielertreffer** – In `scripts/main.gd` `_play_events()` bei `hurt`: `hud.hurt()` erweitert um roten Rand (z. B. `ColorRect` vollbild, `modulate:a` Tween 0.4→0 über 0.3 s). **Erledigt, wenn:** Treffer sofort spürbar, auch ohne HP-Balken-Blick.
 
 - [ ] **Boss-Intro dramatischer** – In `scripts/main.gd` `_play_events()` bei `boss`: `rig.shake(0.3, 0.5)`, `FX3D.explosion` weiss Scale 3.0, Zeitlupe `Engine.time_scale = 0.3` für 0.5 s (dann 1.0), `hud.toast("BOSS: " + name, 3.0)`. **Erledigt, wenn:** Boss-Erscheinen "Event" wirkt, nicht nur Toast.
 
