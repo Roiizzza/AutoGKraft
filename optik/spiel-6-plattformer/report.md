@@ -3,54 +3,52 @@
 ## Startbildschirm
 
 FEHLER:
-- Falsche/technische Texte (WASD, Maus, Leertaste, Shift) statt Touch-Hinweise; Ort: Bildmitte und unten links.
-- Spielanzeigen (Münzen, Leben) auf dem Startbildschirm sichtbar; Ort: oben links.
-- Pause-Button auf dem Startbildschirm; Ort: oben rechts.
-- Unlesbarer Text aufgrund geringen Kontrasts; Ort: unten links.
+- Technische Texte (WASD, Maus, Leertaste, Shift) obwohl Touch-Steuerung vorgesehen ist (Mitte und unten links).
+- Spiel-HUD (Münzen, Leben, Pause-Button) ist im Startmenü sichtbar (oben links und rechts).
+- Text oben links ("Münzen 0 / 22", "Leben 3") ist am Bildrand abgeschnitten.
 
 IDEEN:
-- Steuerungstexte auf Touch-Gesten umstellen.
-- Kontrast der unteren Texte erhöhen oder HUD-Elemente ausblenden.
+- Hintergrund stärker abdunkeln oder unscharf stellen für bessere Lesbarkeit.
+- Tastatur-Hinweise durch Touch-Symbole ersetzen.
 
 ## Laufendes Spiel
 
 FEHLER:
 - leerer oder einfarbiger Himmel (Hintergrund)
-- technische Texte: Tastaturbelegung angezeigt statt Touch-Hinweise (unten links)
+- technische Texte: "Leertaste: springen V: Kamera Shift: rennen" (unten links)
+- falscher Text: "Münzen 24 / 22" (oben links)
 
 IDEEN:
-- Wolken oder Himmeltexturen hinzufügen
-- Touch-Button-Icons statt Tastaturtext verwenden
+- Hintergrund mit einfachen Wolken-Grafiken auflockern.
+- Tastatur-Hinweise durch Touch-Steuerung-Icons ersetzen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Oben links: "Münzen 25 / 22" (falscher Text, Zähler über dem Maximum)
-- Unten links: "Leertaste: springen V: Kamera Shift: rennen" (technischer Text, unpassend für Touch-Steuerung)
-- Unten links im Spiel: Weißer, texturloser Würfel schwebt isoliert (fehlendes Modell)
-- Hintergrund: Einfarbiger, leerer Himmel ohne Wolken
+- Oben links: Text "Münzen 25 / 22" (inkonsistente Zählung, mehr gesammelt als angegebenes Maximum).
+- Unten links: Text "Leertaste: springen V: Kamera Shift: rennen" (PC-Tastenbelegung statt angekündigter Touch-Steuerung).
+- Hintergrund: Einfarbiger, leerer Himmel ohne Wolken (trotz Spielnamen "Wolken-Springer").
+- Bildmitte/Unten: Schwebende Münzen und weiße Kiste ohne sichtbare Verankerung.
 
 IDEEN:
-- Himmel mit Wolken gestalten, um zum Spielthema zu passen
-- Isolierten weißen Würfel entfernen oder mit Textur versehen
+- Himmel mit Wolken oder Farbverlauf gestalten, um mehr Stimmung zu erzeugen.
+- Steuerungshinweise unten links auf Touch-Gesten (z. B. "Tippen zum Springen") umstellen.
 
 ## Pausenmenue
 
 FEHLER:
-- Münzen 25 / 22 (logisch falscher Zähler, oben links)
-- Tastenbelegung "Leertaste..." (falscher/technischer Text für Touch-Steuerung, unten links)
-
+- (falsche oder technische Texte: "Leertaste: springen V: Kamera Shift: rennen" unten links)
+- (falsche oder technische Texte: Münzanzeige "25 / 22" oben links inkonsistent)
 IDEEN:
-- Icons zu den Menü-Buttons hinzufügen (z. B. Pfeil, Kreis)
-- Hintergrund stärker abdunkeln für bessere Menü-Lesbarkeit
+- (Buttons mit Schatten oder 3D-Effekt versehen für bessere Haptik-Wirkung)
+- (Hintergrund leicht abdunkeln, um Fokus auf Menü zu lenken)
 
 ## Spielende (verloren)
 
 FEHLER:
-- (Oben links) Die Münzanzeige zeigt "25 / 22", was logisch widersprüchlich ist (mehr gesammelt als das angegebene Maximum).
-- (Unten links) Technische Tastenhinweise ("Leertaste", "Shift") sind als Text sichtbar, passen nicht zur angegebenen Touch-Steuerung.
-- (Hintergrund) Das Spielgeschehen im Hintergrund ist sehr dunkel und kontrastarm.
+- (Oben links) Technische Debug-Texte ("Münzen 25 / 22", "Leben 3") sind im Endscreen sichtbar.
+- (Unten links) PC-Tastenhinweise ("Leertaste: springen...", "Shift: rennen") sind statt Touch-Steuerung sichtbar.
 
 IDEEN:
-- Münzanzeige auf konsistente Werte korrigieren.
-- Hintergrund leicht aufhellen oder ein dunkles Overlay für bessere Text-Lesbarkeit hinzufügen.
+- Technische Texte und Tastenbelegungen im Endscreen ausblenden.
+- Den "Neu starten"-Button optisch hervorheben (z. B. mit Schatten oder Rahmen).
