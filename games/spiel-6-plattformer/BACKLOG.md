@@ -4,7 +4,7 @@
 - [!] **Kern**: `sim.gd` (3 Stages mit Plattformen static/slide/lift/falling/rotating, 1 Gegner in Stage 1 bei Plattform 8, 1 Pickup in Stage 1 bei Plattform 12, Münzen, Leben, Respawn, Ziel, Blitze Stage 3, Boss 3 Phasen), `bot.gd` (Pfadfolge aller Stages, Sprung an Kanten, Gegner ausweichen, Blitz meiden, Boss besiegen), `main.gd` (Level-Aufbau aller 3 Stages, Input, HUD, Menüs Start/Pause/Sieg/Verlust, Effekte, Sounds, Stage-Wechsel), `balance.json` (Stages 1-3: Plattformen 20/24/28, Münzen 12/18/25 needed, Gegner, Pickups, Boss). Bot gewinnt alle 3 Stages, passiv verliert.
   - **Dateien**: `scripts/sim.gd`, `scripts/bot.gd`, `scripts/main.gd`, `data/balance.json`
   - **Erledigt**: `testen` läuft durch (RESULT: OK), Start → Stage 1 → 2 → 3 → Sieg → Bestwert gespeichert → Neustart → Stage 2 wählbar.
-- [ ] **Spielgefuehl**: Tempo, Steuerung, Effekte, Sounds abstimmen (DIREKT nach Kern)
+- [!] **Spielgefuehl**: Tempo, Steuerung, Effekte, Sounds abstimmen (DIREKT nach Kern)
 
 ## 2. Spielgefuehl: Tempo, Steuerung, Effekte, Sounds abstimmen (DIREKT nach Kern)
 - [ ] `balance.json`: `player_speed: 5.5`, `jump_speed: 10.0`, `gravity: 28.0`, `coyote_time: 0.14`, `sprint_factor: 1.35`, `fall_delay: 0.6`, `fall_reset: 2.5`. `main.gd`: Touch-Deadzone 0.15, `rig.kick(0.06)` bei Landung, `Fx3d.ring` Radius 1.0, `Sfx.play` Lautstärken: `plat_jump -4 dB`, `plat_land -6 dB`, `plat_coin -3 dB`, `powerup -2 dB`. **Geführtes Tutorial (erste 15 s): 3 markierte Sprünge mit `hud.toast "Springen!"` + `Fx3d.tracer`, dann Hint-Text 15 s**. Sprung-Varianten `plat_jump_a/b/c` zufällig.
