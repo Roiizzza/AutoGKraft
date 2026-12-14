@@ -1,5 +1,5 @@
 diff --git a/games/spiel-6-plattformer/data/balance.json b/games/spiel-6-plattformer/data/balance.json
-index 9edb4c2..209df9e 100644
+index 9edb4c2..a5343c4 100644
 --- a/games/spiel-6-plattformer/data/balance.json
 +++ b/games/spiel-6-plattformer/data/balance.json
 @@ -1,355 +1,287 @@
@@ -357,7 +357,7 @@ index 9edb4c2..209df9e 100644
 - ],
 - "fall_delay": 0.7,
 - "fall_reset": 3.0
-+  "gravity": 28.0,
++  "gravity": 27.5,
 +  "jump_speed": 10.0,
 +  "player_speed": 5.5,
 +  "sprint_factor": 1.35,
@@ -645,10 +645,10 @@ index 9edb4c2..209df9e 100644
  }
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 124786c..59f1df2 100644
+index 124786c..94cbad9 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,38 +1,202 @@
+@@ -1,38 +1,226 @@
  extends RefCounted
 -## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
 -## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
@@ -783,6 +783,11 @@ index 124786c..59f1df2 100644
 +	return Vector3(float(p["x"]), float(p["y"]), float(p["z"]))
 +
 +
++static func _jump_distance(sim) -> float:
++	var speed := float(sim.cfg["player_speed"]) * (float(sim.cfg["sprint_factor"]) if sim.sprint else 1.0)
++	var air_time := 2.0 * float(sim.cfg["jump_speed"]) / float(sim.cfg["gravity"])
++	return speed * air_time
++
  static func act(sim) -> void:
 -	sim.sprint = false
 -	var plats: Array = sim.cfg["platforms"]
@@ -791,8 +796,6 @@ index 124786c..59f1df2 100644
 -	var goal_mode := current >= plats.size() - 1
 -	var target: Vector3 = sim.platform_pos(target_index)
 -	var aim := Vector2(target.x, target.z)
-+	sim.sprint = true
-+	
 +	if sim.status == "won" and sim.stage < 3:
 +		return
 +	
@@ -800,6 +803,10 @@ index 124786c..59f1df2 100644
 +	var current: int = sim.standing if sim.standing >= 0 else sim.last_standing
 +	var target_index: int = min(current + 1, plats.size() - 1)
 +	var goal_mode: bool = current >= plats.size() - 1
++	var gap_between: float = _gap_between(sim, current, target_index) if target_index < plats.size() else 0.0
++	sim.sprint = gap_between > 2.0
++	var jump_dist: float = _jump_distance(sim)
++	var jump_threshold: float = maxf(0.5, jump_dist - gap_between)
 +	
 +	var target: Vector3
 +	var aim: Vector2
@@ -808,7 +815,7 @@ index 124786c..59f1df2 100644
 +		aim = Vector2(float(sim.stage_cfg["goal"]["x"]), float(sim.stage_cfg["goal"]["z"]))
 +		target = Vector3(aim.x, float(sim.stage_cfg["goal"]["y"]), aim.y)
 +	else:
-+		target = _predict_platform_pos(sim, target_index, 0.3)
++		target = _predict_platform_pos(sim, target_index, 0.5)
 +		aim = Vector2(target.x, target.z)
 +	
  	var to: Vector2 = aim - sim.player_pos
@@ -817,14 +824,22 @@ index 124786c..59f1df2 100644
  		return
 +	
  	sim.yaw = atan2(-to.x, -to.y)
- 	sim.move = Vector2(0, 1)
+-	sim.move = Vector2(0, 1)
+-	if not sim.on_ground or goal_mode:
 +	
- 	if not sim.on_ground or goal_mode:
++	if not sim.on_ground:
++		sim.move = Vector2(0, 1)
  		return
 -	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
 -	if not sim.supported_at(ahead):
 -		var dy: float = target.y - sim.player_y
 -		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
++	if goal_mode:
++		var goal_y: float = float(sim.stage_cfg["goal"]["y"])
++		if sim.player_y < goal_y - 0.5 and sim.on_ground:
++			sim.move = Vector2(0, 1)
+ 			sim.jump_request = true
++		return
 +	
 +	var ahead: Vector2 = sim.player_pos + to.normalized() * 1.0
 +	var enemy_ahead := _enemy_ahead(sim, ahead)
@@ -837,23 +852,23 @@ index 124786c..59f1df2 100644
 +			boss_danger = true
 +	
 +	var next_plat_alive: bool = sim.platform_alive(target_index)
-+	var gap_between: float = _gap_between(sim, current, target_index) if not goal_mode else 0.0
 +	var edge_dist: float = _edge_dist_to_target(sim, current, target_index) if not goal_mode else 0.0
 +	var dy: float = target.y - sim.player_y
 +	
 +	var current_plat: Dictionary = plats[current]
 +	var current_kind: String = String(current_plat["kind"])
-+	var is_falling: bool = current_kind == "falling" and sim.platform_state(current) >= 1
++	var fall_state: int = sim.platform_state(current)
++	var is_falling: bool = current_kind == "falling" and fall_state >= 1
++	var falling_active: bool = current_kind == "falling" and fall_state >= 2
++	
++	var will_jump: bool = false
 +	
 +	if enemy_ahead:
 +		var to_enemy: Vector2 = enemy_ahead["pos"] - sim.player_pos
 +		var perp_world: Vector2 = Vector2(-to_enemy.y, to_enemy.x).normalized()
 +		sim.move = _world_to_local_move(sim, perp_world) * 0.8
 +		if to_enemy.length() < 2.5 and dy <= 1.3 and next_plat_alive:
-+			sim.move.y = 0.7
- 			sim.jump_request = true
--		else:
--			sim.move = Vector2.ZERO # warten, bis die Plattform passt
++			will_jump = true
 +	elif lightning_danger:
 +		var to_warn: Vector2 = sim.lightning_warn_pos - sim.player_pos
 +		var perp_world: Vector2 = Vector2(-to_warn.y, to_warn.x).normalized()
@@ -864,14 +879,24 @@ index 124786c..59f1df2 100644
 +	elif not next_plat_alive:
 +		sim.move = Vector2.ZERO
 +	elif is_falling:
-+		sim.move.y = 0.7
-+		sim.jump_request = true
-+	elif edge_dist <= 1.0 and gap_between <= 3.0 and dy <= 1.5:
-+		sim.move.y = 0.7
++		sim.move = Vector2(0, 1)
++		if falling_active or edge_dist <= 0.5:
++			will_jump = true
++	elif edge_dist <= jump_threshold:
++		if gap_between <= 3.0 and dy <= 0.5:
++			will_jump = true
+ 		else:
+-			sim.move = Vector2.ZERO # warten, bis die Plattform passt
++			sim.move = Vector2.ZERO
++	else:
++		sim.move = Vector2(0, 1)
++	
++	if will_jump:
++		sim.move = Vector2(0, 1)
 +		sim.jump_request = true
 +	
 +	if sim.wind_gust_timer > 0.0 and next_plat_alive and dy <= 1.5:
-+		sim.move.y = 0.7
++		sim.move = Vector2(0, 1)
 +		sim.jump_request = true
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
