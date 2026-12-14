@@ -573,10 +573,10 @@ index 9edb4c2..3a0318e 100644
  }
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 124786c..2494044 100644
+index 124786c..5303c70 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,38 +1,111 @@
+@@ -1,38 +1,184 @@
  extends RefCounted
 -## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
 -## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
@@ -591,6 +591,15 @@ index 124786c..2494044 100644
  	var dz := maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
  	return Vector2(dx, dz).length()
  
++static func _platform_gap(sim, from_idx: int, to_idx: int) -> float:
++	var from_plat: Dictionary = sim.stage_cfg["platforms"][from_idx]
++	var to_plat: Dictionary = sim.stage_cfg["platforms"][to_idx]
++	var from_pos: Vector3 = sim.platform_pos(from_idx)
++	var to_pos: Vector3 = sim.platform_pos(to_idx)
++	var dx := maxf(absf(from_pos.x - to_pos.x) - float(from_plat["w"]) / 2.0 - float(to_plat["w"]) / 2.0, 0.0)
++	var dz := maxf(absf(from_pos.z - to_pos.z) - float(from_plat["d"]) / 2.0 - float(to_plat["d"]) / 2.0, 0.0)
++	return Vector2(dx, dz).length()
++
 +static func _enemy_ahead(sim, ahead: Vector2) -> Dictionary:
 +	for e in sim.enemies:
 +		if not e["alive"]:
@@ -620,15 +629,40 @@ index 124786c..2494044 100644
 +	var strafe_pos: Vector2 = sim.player_pos + away * 3.0
 +	sim.yaw = atan2(-away.x, -away.y)
 +	sim.move = Vector2(0, 1)
++
++static func _is_moving_platform(sim, idx: int) -> bool:
++	if idx < 0 or idx >= sim.stage_cfg["platforms"].size():
++		return false
++	var kind: String = String(sim.stage_cfg["platforms"][idx].get("kind", "static"))
++	return kind != "static"
++
++static func _is_falling_platform(sim, idx: int) -> bool:
++	if idx < 0 or idx >= sim.stage_cfg["platforms"].size():
++		return false
++	var kind: String = String(sim.stage_cfg["platforms"][idx].get("kind", "static"))
++	return kind == "falling"
++
++static func _find_best_target(sim, current: int) -> int:
++	var plats: Array = sim.stage_cfg["platforms"]
++	for i in range(current + 1, plats.size()):
++		if sim.platform_alive(i):
++			return i
++	return min(current + 1, plats.size() - 1)
  
  static func act(sim) -> void:
++	if sim.status == "won" and sim.stage < 3:
++		sim._load_stage(sim.stage + 1)
++		return
++
  	sim.sprint = false
 -	var plats: Array = sim.cfg["platforms"]
 +	var plats: Array = sim.stage_cfg["platforms"]
  	var current: int = sim.last_standing
 -	var target_index := mini(current + 1, plats.size() - 1)
 -	var goal_mode := current >= plats.size() - 1
-+	var target_index: int = min(current + 1, plats.size() - 1)
++	if current < 0:
++		current = 0
++	var target_index: int = _find_best_target(sim, current)
 +	var goal_mode: bool = current >= plats.size() - 1
  	var target: Vector3 = sim.platform_pos(target_index)
 -	var aim := Vector2(target.x, target.z)
@@ -645,6 +679,14 @@ index 124786c..2494044 100644
 -	if not sim.on_ground or goal_mode:
 +
 +	if not sim.on_ground:
++		var target_air: Vector3 = sim.platform_pos(target_index)
++		var aim_air: Vector2 = Vector2(target_air.x, target_air.z)
++		if goal_mode:
++			aim_air = Vector2(float(sim.stage_cfg["goal"]["x"]), float(sim.stage_cfg["goal"]["z"]))
++		var to_air: Vector2 = aim_air - sim.player_pos
++		if to_air.length() > 0.2:
++			sim.yaw = atan2(-to_air.x, -to_air.y)
++			sim.move = Vector2(0, 1)
 +		if sim.stage == 3 and sim.lightning_active:
 +			var warn_dist: float = sim.player_pos.distance_to(sim.lightning_warn_pos)
 +			if warn_dist < 4.0:
@@ -659,6 +701,7 @@ index 124786c..2494044 100644
 +				sim.jump_request = true
 +				return
  		return
+-	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
 +
 +	if sim.stage == 3 and sim.lightning_active:
 +		var warn_dist: float = sim.player_pos.distance_to(sim.lightning_warn_pos)
@@ -670,7 +713,7 @@ index 124786c..2494044 100644
 +				sim.move = Vector2(0, 1)
 +				return
 +
- 	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
++	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.5
 +	var enemy: Dictionary = _enemy_ahead(sim, ahead)
 +	if enemy:
 +		var enemy_top: float = sim._get_enemy_top(enemy)
@@ -685,11 +728,37 @@ index 124786c..2494044 100644
 +			sim.jump_request = true
 +			return
 +
++	if _is_falling_platform(sim, current) and sim.platform_state(current) >= 1:
++		var dy: float = target.y - sim.player_y
++		var gap: float = _platform_gap(sim, current, target_index)
++		var max_jump_dist: float = 5.2
++		if sim.wind_gust_timer > 0.0:
++			max_jump_dist = 7.0
++		if gap <= max_jump_dist and dy <= 2.0 and sim.platform_alive(target_index):
++			sim.sprint = gap > 4.0
++			sim.jump_request = true
++			return
++		else:
++			sim.move = Vector2.ZERO
++			return
++
  	if not sim.supported_at(ahead):
  		var dy: float = target.y - sim.player_y
 -		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
-+		if _gap(sim, target_index) <= 4.0 and dy <= 1.3 and sim.platform_alive(target_index):
++		var gap: float = _platform_gap(sim, current, target_index)
++		var max_jump_dist: float = 4.5
++		if sim.wind_gust_timer > 0.0:
++			max_jump_dist = 6.5
++		elif sim.sprint:
++			max_jump_dist = 5.5
++		var target_alive: bool = sim.platform_alive(target_index)
++		var target_moving: bool = _is_moving_platform(sim, target_index)
++		
++		if gap <= max_jump_dist and dy <= 1.5 and target_alive:
++			sim.sprint = gap > 3.8 or dy > 1.0
  			sim.jump_request = true
++		elif target_moving and target_alive and gap <= max_jump_dist + 2.0:
++			sim.move = Vector2.ZERO
  		else:
 -			sim.move = Vector2.ZERO # warten, bis die Plattform passt
 +			sim.move = Vector2.ZERO
@@ -700,6 +769,11 @@ index 124786c..2494044 100644
 +
 +	if sim.wind_gust_timer > 0.0 and sim.supported_at(ahead):
 +		sim.jump_request = true
++
++	if _is_moving_platform(sim, target_index) and sim.platform_alive(target_index):
++		var gap: float = _platform_gap(sim, current, target_index)
++		if gap > 3.0:
++			sim.sprint = true
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
 index 0d270f7..9afaaf0 100644
@@ -1027,7 +1101,7 @@ index 0d270f7..9afaaf0 100644
 +	hud.set_text("stage", "Etappe %d/3" % _current_stage)
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
-index d9da2d5..d1f8c8b 100644
+index d9da2d5..64d145e 100644
 --- a/games/spiel-6-plattformer/scripts/sim.gd
 +++ b/games/spiel-6-plattformer/scripts/sim.gd
 @@ -1,10 +1,9 @@
@@ -1046,7 +1120,7 @@ index d9da2d5..d1f8c8b 100644
  
  var cfg: Dictionary
  var status := "playing"
-@@ -19,51 +18,122 @@ var move := Vector2.ZERO
+@@ -19,51 +18,123 @@ var move := Vector2.ZERO
  var sprint := false
  var jump_request := false
  var on_ground := false
@@ -1082,6 +1156,7 @@ index d9da2d5..d1f8c8b 100644
 +var shield_active: bool = false
 +var tutorial_step: int = 0
 +var tutorial_jumps_done: int = 0
++var _prev_y: float = 0.0
  
  func _init(config: Dictionary) -> void:
  	cfg = config
@@ -1187,7 +1262,7 @@ index d9da2d5..d1f8c8b 100644
  
  func step(delta: float) -> void:
  	if status != "playing":
-@@ -71,16 +141,22 @@ func step(delta: float) -> void:
+@@ -71,16 +142,22 @@ func step(delta: float) -> void:
  	time += delta
  	var before: Array[Vector3] = _offsets.duplicate()
  	_update_platforms(delta)
@@ -1213,7 +1288,7 @@ index d9da2d5..d1f8c8b 100644
  			events.append({"t": "goal"})
  			status = "won"
  	if player_y < float(cfg["kill_y"]):
-@@ -90,14 +166,13 @@ func step(delta: float) -> void:
+@@ -90,14 +167,13 @@ func step(delta: float) -> void:
  			status = "lost"
  		else:
  			_respawn()
@@ -1230,7 +1305,7 @@ index d9da2d5..d1f8c8b 100644
  	for i in plats.size():
  		var p: Dictionary = plats[i]
  		match String(p["kind"]):
-@@ -105,6 +180,9 @@ func _update_platforms(delta: float) -> void:
+@@ -105,6 +181,9 @@ func _update_platforms(delta: float) -> void:
  				_offsets[i] = Vector3(0, 0, sin(time * float(p["speed"])) * float(p["range"]))
  			"lift":
  				_offsets[i] = Vector3(0, (sin(time * float(p["speed"])) + 1.0) * float(p["range"]), 0)
@@ -1240,7 +1315,7 @@ index d9da2d5..d1f8c8b 100644
  			"falling":
  				if _fall_state[i] == 0 and standing == i and on_ground:
  					_fall_state[i] = 1
-@@ -121,20 +199,28 @@ func _update_platforms(delta: float) -> void:
+@@ -121,21 +200,30 @@ func _update_platforms(delta: float) -> void:
  					_fall_state[i] = 0
  					_offsets[i] = Vector3.ZERO
  
@@ -1270,9 +1345,11 @@ index d9da2d5..d1f8c8b 100644
 +				tutorial_jumps_done += 1
 +				events.append({"t": "tutorial_done", "step": tutorial_jumps_done})
  	var old_y := player_y
++	_prev_y = old_y
  	vy -= float(cfg["gravity"]) * delta
  	player_y += vy * delta
-@@ -143,9 +229,8 @@ func _move_player(delta: float) -> void:
+ 	var was_grounded := on_ground
+@@ -143,9 +231,8 @@ func _move_player(delta: float) -> void:
  	standing = -1
  	if vy <= 0.0:
  		var best := -INF
@@ -1284,7 +1361,7 @@ index d9da2d5..d1f8c8b 100644
  			if top > -INF and old_y >= top - 0.25 and player_y <= top and top > best:
  				best = top
  				standing = i
-@@ -156,42 +241,207 @@ func _move_player(delta: float) -> void:
+@@ -156,42 +243,206 @@ func _move_player(delta: float) -> void:
  			last_standing = standing
  			if not was_grounded:
  				events.append({"t": "land"})
@@ -1352,9 +1429,8 @@ index d9da2d5..d1f8c8b 100644
 +			continue
 +		var dist: float = player_pos.distance_to(e["pos"])
 +		if dist < e["radius"] + float(cfg["player_radius"]):
-+			var player_top := player_y + 0.5
 +			var enemy_top: float = _get_enemy_top(e)
-+			if player_y > enemy_top and vy < 0.0:
++			if _prev_y > enemy_top + 0.2 and player_y <= enemy_top + 0.1:
 +				e["alive"] = false
 +				e["defeated_timer"] = 0.0
 +				score += 1
@@ -1503,7 +1579,7 @@ index d9da2d5..d1f8c8b 100644
  
  func _respawn() -> void:
  	var p := platform_pos(checkpoint)
-@@ -203,4 +453,6 @@ func _respawn() -> void:
+@@ -203,4 +454,6 @@ func _respawn() -> void:
  	on_ground = true
  	standing = checkpoint
  	last_standing = checkpoint

@@ -3,54 +3,54 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: Gameplay-Anzeigen ("Münzen 0 / 22", "Leben 3") sind im Startmenü sichtbar.
-- Oben rechts: Pause-Button ist im Startmenü sichtbar.
-- Unten links: Steuerungstexte sind am unteren Bildrand abgeschnitten.
+- HUD-Anzeigen "Münzen 0 / 22" und "Leben 3" sind im Menü-Hintergrund sichtbar
+- Text am unteren linken Bildrand ist abgeschnitten ("Leertaste: springen...")
+- Pause-Button oben rechts ist im Menü sichtbar
 
 IDEEN:
-- Gameplay-HUD und Pause-Button im Startmenü ausblenden.
-- Untere Steuerungstexte vom Bildrand weg rücken.
+- Menü-Hintergrund abdunkeln für bessere Text-Lesbarkeit
+- Steuerungstexte zentraler und übersichtlicher anordnen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Münzen-Anzeige zeigt "24 / 22" (logisch inkonsistent, mehr gesammelt als verfügbar); Ort: oben links
-- Himmel ist komplett einfarbig und leer (keine Wolken trotz Spielthema); Ort: Hintergrund
-- Unten links werden PC-Tasten (Leertaste, V, Shift) angezeigt, obwohl Touch-Steuerung vorgesehen ist; Ort: unten links
+- Text "Münzen 24 / 22" oben links ist logisch inkonsistent (falscher Text).
+- Text unten links ("Leertaste...") ist technische PC-Steuerung statt Touch-Hinweis (falscher/technischer Text).
+- Himmel ist einfarbig und leer (leerer oder einfarbiger Himmel).
 
 IDEEN:
-- Wolken oder atmosphärische Effekte in den leeren Himmel einfügen
-- PC-Tastenbelegung entfernen und durch Touch-Hinweise ersetzen oder weglassen
+- Hintergrund mit Wolken oder Etappen-Details gestalten.
+- Unten links Touch-Steuerungssymbole statt Tastaturtext anzeigen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- (Oben links) "Münzen 25 / 22" ist ein falscher Zählerstand (mehr gesammelt als Gesamtzahl).
-- (Unten links) Technische Texte ("Leertaste: springen...") sind im Spielbild sichtbar.
-- (Hintergrund) Einfarbiger, leerer Himmel ohne Wolken.
+- (oben links) "Münzen 25 / 22": Falscher Text/Zähler (mehr gesammelt als Gesamtanzahl).
+- (unten links) "Leertaste: springen V: Kamera Shift: rennen": Technischer Text (Tastenbelegung) im Spielbild sichtbar.
+- (Hintergrund) Leerer, einfarbiger Himmel ohne Wolken oder Details.
 
 IDEEN:
-- Hintergrund mit einfachen Wolken oder Farbverlauf gestalten.
-- Tastenbelegungen aus dem Spielbild entfernen und nur im Menü anzeigen.
+- Wolken oder Hintergrundgrafik zum leeren Himmel hinzufügen.
+- Technischen Text unten links entfernen oder ausblenden.
 
 ## Pausenmenue
 
 FEHLER:
-- Münzen 25 / 22 (logisch inkonsistenter Zähler; oben links)
-- PC-Tastenbelegung "Leertaste... Shift..." sichtbar, obwohl Touch-Steuerung vorgesehen (unten links)
-- Blauer Balken am oberen Bildrand abgeschnitten
+- Falsche oder technische Texte: Unten links "Leertaste: springen | V: Kamera | Shift: rennen" (PC-Tasten statt Touch-Steuerung).
+- Falsche oder technische Texte: Oben links "Münzen 25 / 22" (inkonsistenter Zähler).
+- Abgeschnitten: Blauer Fortschrittsbalken am oberen linken Bildrand.
 
 IDEEN:
-- Buttons mit passenden Symbolen/Icons ergänzen
-- Hintergrund hinter dem Menü stärker abdunkeln für besseren Kontrast
+- Halbtransparente dunkle Überlagerung hinter dem Menü für bessere Lesbarkeit.
+- Dezenter Schatten unter den Buttons für mehr Tiefe.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Münzen 25 / 22 (oben links): Logisch inkonsistente Anzeige, mehr gesammelt als Ziel.
-- Leertaste: springen | V: Kamera. Shift: rennen (unten links): PC-Tastatur-Hinweise passen nicht zur angegebenen Touch-Steuerung.
-- Gesamter Bildschirm/Hintergrund: Zu dunkel, geringe Kontraste.
+- Oben links: Text "Münzen" widerspricht Spielbeschreibung ("Windkristalle").
+- Unten links: Technische PC-Tastenbelegung ("Leertaste...", "Shift...") sichtbar, passt nicht zu Touch-Steuerung.
+- Hintergrund: Sehr dunkel, fast einfarbig (zu dunkel).
 
 IDEEN:
-- Hintergrund hinter dem Menü leicht abdunkeln, für bessere Lesbarkeit von Text und Button.
-- Münzanzeige oben links anpassen (z. B. nur gesammelte Münzen oder konsistentes Ziel).
+- "Münzen" durch "Windkristalle" ersetzen für konsistente Terminologie.
+- Hintergrund leicht aufhellen, um Spielwelt besser erkennbar zu machen.
