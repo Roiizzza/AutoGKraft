@@ -65,7 +65,8 @@ func _reset():
         "fire_interval": config.fire_interval,
         "player_speed": config.player_speed,
         "hp_max": config.player_hp_max,
-        "range": config.player_range
+        "range": config.player_range,
+        "active_perks": []
     }
     wave = 1
     enemies = []
@@ -278,6 +279,7 @@ func choose_perk(index: int) -> void:
         return
     var perk = perk_choices[index]
     Perks.apply(stats, perk)
+    stats.active_perks.append(perk.name)
     events.append({
         "t": "perk",
         "name": perk.name

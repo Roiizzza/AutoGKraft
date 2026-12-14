@@ -60,6 +60,7 @@ func _ready() -> void:
     hud.add_text("wave", Vector2(24, 80), 28)
     hud.add_text("kills", Vector2(24, 110), 28)
     hud.add_text("accuracy", Vector2(24, 140), 28)
+    hud.add_text("perks", Vector2(24, 170), 24)
     hud.add_pause(_pause)
     hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
     hud.crosshair(true)
@@ -195,6 +196,12 @@ func _sync_hud() -> void:
         acc = (sim.score / sim.shots_fired) * 100.0
     hud.set_text("accuracy", "Trefferquote: %.0f%%" % acc)
     
+    var perk_names = sim.stats.active_perks
+    if perk_names.size() > 0:
+        hud.set_text("perks", "Aktiv: " + ", ".join(perk_names))
+    else:
+        hud.set_text("perks", "")
+    
     var hp_ratio = sim.hp / sim.stats.hp_max
     if hp_ratio < 0.3 and sim.status == "playing":
         if not _low_health_warning:
@@ -312,6 +319,7 @@ func _start_game(level_index: int = 0) -> void:
     hud.set_text("wave", "Welle: 1")
     hud.set_text("kills", "Abschüsse: 0 / 40")
     hud.set_text("accuracy", "Trefferquote: 0%")
+    hud.set_text("perks", "")
     
     _clock = 0.0
     _hint_timer = 0.0
