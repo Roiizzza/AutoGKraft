@@ -5,41 +5,41 @@
 FEHLER:
 - keine
 IDEEN:
-- Hintergrund mit subtiler Textur oder Farbverlauf aufwerten
-- Dunkle Silhouette im Hintergrund entfernen oder kontrastreicher gestalten
+- Dunkle Silhouette unten rechts entfernen oder aufhellen
+- Hintergrund mit subtilem Muster oder Farbverlauf auflockern
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Hintergrund (Bildmitte)
-
+- keine
 IDEEN:
-- Dezentes Raster oder Arena-Umrandung im Hintergrund hinzufügen
-- UI-Elemente mit leichtem Schatten oder Umrandung versehen für bessere Abhebung
+- Einfarbigen Hintergrund mit einfachem Raster oder Muster auflockern
+- Textanzeigen links oben mit leichtem Schatten oder Hintergrund hinterlegen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Das blaue Spielobjekt scheint in die geometrische Kante (Boden/Wand) zu stecken oder schwebt unnatürlich (Mitte links).
-- Der Hintergrund ist einfarbig hellblau ohne Details (oberer Bereich).
+- Einfarbiger, leerer Hintergrund ohne Textur oder Details, Ort: oberer und linker Bildbereich (Umgebung/Himmel)
 
 IDEEN:
-- UI-Texte oben links mit dunklem Hintergrund hinterlegen für bessere Lesbarkeit.
-- Minimap rechts etwas verkleinern oder transparenter gestalten.
+- Einen semi-transparenten dunklen Hintergrund hinter den Status-Texten links hinzufügen für besseren Kontrast
+- Den einfarbigen Hintergrund mit einfachen geometrischen Mustern oder einem subtilen Farbverlauf auflockern
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- UI-Texte links oben ("Welle: 1", "Abschüsse: 5 / 40", "Trefferquote: 0%") sind aufgrund des dunklen Hintergrunds kaum lesbar.
+- Steuerungshinweise unten links sind sehr klein und kontrastarm.
 
 IDEEN:
-- Hintergrund des Pausenmenüs abdunkeln oder undurchsichtig machen, um Hintergrund-UI (z. B. "Welle: 1" oben links) auszublenden
-- Pause-Symbol oben rechts im Pausenmenü ausblenden, da das Spiel bereits pausiert ist
+- Halbtransparentes dunkles Overlay hinter dem Menü hinzufügen, um Kontrast und Lesbarkeit zu verbessern.
+- Schlagschatten oder Kontur für die Menü-Buttons einfügen, damit sie sich besser vom Hintergrund abheben.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
+
 IDEEN:
-- Subtiler Farbverlauf oder Textur im Hintergrund statt einfarbigem Dunkelgrau
-- Etwas mehr Zeilenabstand zwischen den Statistikwerten für bessere Lesbarkeit
+- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbig dunkelgrau gestalten.
+- Button "Neu starten" mit leichter Schattenwirkung oder Umrandung hervorheben.
