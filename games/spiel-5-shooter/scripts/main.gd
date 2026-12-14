@@ -13,6 +13,7 @@ const Sfx = preload("res://kit/sfx.gd")
 const Save = preload("res://kit/save.gd")
 const Ui = preload("res://kit/ui.gd")
 const Settings = preload("res://kit/settings.gd")
+const Menu = preload("res://kit/menu.gd")
 const Perks = preload("res://kit/perks.gd")
 
 var sim: Sim
@@ -60,10 +61,12 @@ func _ready() -> void:
     add_child(hud)
     hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
     hud.add_bar("boss", Rect2(24, 56, 320, 20), Color("#d040ff"))
+    hud.add_text("boss_name", Vector2(24, 52), 20)
     hud.add_text("wave", Vector2(24, 80), 28)
     hud.add_text("kills", Vector2(24, 110), 28)
     hud.add_text("accuracy", Vector2(24, 140), 28)
     hud.add_text("perks", Vector2(24, 170), 24)
+    hud.add_text("combo", Vector2(24, 200), 24)
     hud.add_pause(_pause)
     hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
     hud.crosshair(true)
@@ -169,6 +172,7 @@ func _sync_enemies() -> void:
         
         if enemy.type.get("boss", false):
             hud.set_bar("boss", enemy.hp / enemy.type.hp)
+            hud.set_text("boss_name", enemy.type.name)
     
     var to_remove = []
     for id in enemy_nodes:
@@ -220,6 +224,11 @@ func _sync_hud() -> void:
     else:
         hud.set_text("perks", "")
     
+    if sim.combo_count >= 2:
+        hud.set_text("combo", "Combo x%d" % sim.combo_count)
+    else:
+        hud.set_text("combo", "")
+    
     var hp_ratio = sim.hp / sim.stats.hp_max
     if hp_ratio < 0.3 and sim.status == "playing":
         if not _low_health_warning:
@@ -263,6 +272,7 @@ func _play_events() -> void:
                     _explosion_limited(event.pos, Color.WHITE, 60)
                     FX3D.ring(self, Vector3(event.pos.x, 0.05, event.pos.z), Color.WHITE, 8.0)
                     hud.toast("PRISMATIKER BESIEGT!", 3.0)
+                    hud.set_text("boss_name", "")
                     Sfx.play(self, "lose", 0)
                 else:
                     var scale = 1.0
@@ -347,10 +357,12 @@ func _start_game(level_index: int = 0) -> void:
     enemy_nodes.clear()
     hud.set_bar("hp", sim.hp / sim.stats.hp_max)
     hud.set_bar("boss", 0.0)
+    hud.set_text("boss_name", "")
     hud.set_text("wave", "Welle: 1")
     hud.set_text("kills", "Abschüsse: 0 / 40")
     hud.set_text("accuracy", "Trefferquote: 0%")
     hud.set_text("perks", "")
+    hud.set_text("combo", "")
     
     _clock = 0.0
     _hint_timer = 0.0
@@ -359,7 +371,7 @@ func _start_game(level_index: int = 0) -> void:
     _low_health_warning = false
     _low_health_timer = 0.0
     _stop_low_health_pulse()
-    hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera")
+    hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera (1./3. Person)")
     
     if music_player:
         music_player.play()
@@ -511,6 +523,7 @@ func _show_start() -> void:
         "Bestwert: %d Abschüsse" % best
     ]
     Ui.info_screen(self, "PRISMA ARENA", lines, "Start", _on_start_pressed)
+    hud.add_hint("Stick: Bewegen  |  Wischen: Zielen  |  Tippen: Schiessen  |  V: Kamera (1./3. Person)")
 
 func _on_start_pressed() -> void:
     _paused = false
@@ -525,6 +538,10 @@ func _pause() -> void:
     Ui.menu_button(_pause_column, "Neu starten", "yellow").pressed.connect(_on_restart)
     Ui.menu_button(_pause_column, "Hauptmenü", "grey").pressed.connect(_on_main_menu)
     Ui.menu_button(_pause_column, "Ton: %s" % ("Ein" if not Sfx.muted else "Aus"), "grey").pressed.connect(_on_toggle_mute)
+    Ui.menu_button(_pause_column, "Einstellungen", "grey").pressed.connect(_on_settings)
+    var hint = Ui.label(_pause_column, "Entwicklermenü: F1", Vector2.ZERO, 20)
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint.add_theme_color_override("font_color", Color("#888888"))
 
 func _on_resume() -> void:
     if _pause_column:
@@ -562,6 +579,11 @@ func _on_toggle_mute() -> void:
         music_player.volume_db = Settings.value("master") * -20.0 if not Sfx.muted else -80.0
     _pause()
 
+func _on_settings() -> void:
+    if _pause_column:
+        _pause_column.get_meta("screen").queue_free()
+        _pause_column = null
+    Menu.settings_screen(self)
 
 
 func _show_perk_menu() -> void:
@@ -575,6 +597,23 @@ func _show_perk_menu() -> void:
 func _make_perk_card(column: VBoxContainer, perk: Dictionary, index: int, color := "blue") -> void:
     var card = Ui.button(column, "", Rect2(0, 0, 500, 120), color)
     card.mouse_filter = Control.MOUSE_FILTER_PASS
+    
+    var perk_color = Color("#888888")
+    if index >= 0 and perk.has("id"):
+        match perk.id:
+            "dmg": perk_color = Color("#ff6b35")
+            "fir": perk_color = Color("#ffcc00")
+            "spd": perk_color = Color("#58c46a")
+            "hp": perk_color = Color("#40a0ff")
+            "rng": perk_color = Color("#00ffe1")
+    
+    var color_strip = ColorRect.new()
+    color_strip.color = perk_color
+    color_strip.custom_minimum_size = Vector2(8, 120)
+    color_strip.position = Vector2(0, 0)
+    color_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    card.add_child(color_strip)
+    
     var label_name = Label.new()
     label_name.text = perk.name
     label_name.add_theme_font_size_override("font_size", 28)
@@ -638,6 +677,20 @@ func _show_end(title: String) -> void:
     _end_column = Ui.screen(self, title)
     for line in lines:
         Ui.label(_end_column, line, Vector2.ZERO, 28).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    
+    if sim.status == "won" and _level_index == 0:
+        var continue_btn = Ui.menu_button(_end_column, "Weiter zur Kathedrale", "green")
+        continue_btn.pressed.connect(func(): _on_continue_to_level(1))
+    
     var btn = Ui.menu_button(_end_column, "Neu starten", "green")
     btn.name = "RestartButton"
     btn.pressed.connect(_on_restart)
+
+func _on_continue_to_level(level_index: int) -> void:
+    if _end_column:
+        _end_column.get_meta("screen").queue_free()
+        _end_column = null
+    _paused = false
+    hud.visible = true
+    minimap.visible = true
+    _start_game(level_index)

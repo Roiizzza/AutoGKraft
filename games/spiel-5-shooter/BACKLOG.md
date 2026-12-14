@@ -91,16 +91,16 @@
 
 - [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **Pause-Menü: "Einstellungen"-Knopf** – In `scripts/main.gd` `_pause()`: Knopf "Einstellungen" (grau) unter "Ton", öffnet `Settings.show_menu(self)` (Kit-Standard mit Lautstärke, Empfindlichkeit, Sichtfeld, Grafikstufe, Bildrate, Kamerawackeln). **Erledigt, wenn:** Aus Pause per Knopf ins volle Einstellungen-Menü, Rückkehr per "Zurück" klappt.
+- [x] **Pause-Menü: "Einstellungen"-Knopf** – In `scripts/main.gd` `_pause()`: Knopf "Einstellungen" (grau) unter "Ton", öffnet `Menu.settings_screen(self)` (Kit-Standard mit Lautstärke, Empfindlichkeit, Sichtfeld, Grafikstufe, Bildrate, Kamerawackeln). **Erledigt, wenn:** Aus Pause per Knopf ins volle Einstellungen-Menü, Rückkehr per "Zurück" klappt.
 
-- [ ] **Sieg Level 1: "Weiter zur Kathedrale"-Knopf** – In `scripts/main.gd` `_show_end()`: Wenn `sim.status == "won"` und `_level_index == 0`, zusätzlicher Knopf "Weiter zur Kathedrale" (grün) über "Neu starten", führt zu `_start_game(1)`. **Erledigt, wenn:** Nach Sieg in Hof direkt Level 2 startet, ohne Hauptmenü-Umweg.
+- [x] **Sieg Level 1: "Weiter zur Kathedrale"-Knopf** – In `scripts/main.gd` `_show_end()`: Wenn `sim.status == "won"` und `_level_index == 0`, zusätzlicher Knopf "Weiter zur Kathedrale" (grün) über "Neu starten", führt zu `_start_game(1)`. **Erledigt, wenn:** Nach Sieg in Hof direkt Level 2 startet, ohne Hauptmenü-Umweg.
 
-- [ ] **Boss-HP-Balken: Name "Prismatiker" anzeigen** – In `scripts/main.gd` `_ready()`: `hud.add_bar("boss", ..., label="Prismatiker")` oder `hud.add_text("boss_name", ...)` über dem Balken. In `_sync_enemies()` Text aktualisieren. **Erledigt, wenn:** Boss-Balken zeigt "Prismatiker" als Beschriftung.
+- [x] **Boss-HP-Balken: Name "Prismatiker" anzeigen** – In `scripts/main.gd` `_ready()`: `hud.add_bar("boss", ..., label="Prismatiker")` oder `hud.add_text("boss_name", ...)` über dem Balken. In `_sync_enemies()` Text aktualisieren. **Erledigt, wenn:** Boss-Balken zeigt "Prismatiker" als Beschriftung.
 
-- [ ] **Perk-Karten: Farb-Icons passend zum Effekt** – In `scripts/main.gd` `_make_perk_card()`: Linker Rand 8 px farbig (dmg=#ff6b35, fir=#ffcc00, spd=#58c46a, hp=#40a0ff, rng=#00ffe1). **Erledigt, wenn:** Perk-Karten zeigen farbigen Streifen, Zuordnung intuitiv.
+- [x] **Perk-Karten: Farb-Icons passend zum Effekt** – In `scripts/main.gd` `_make_perk_card()`: Linker Rand 8 px farbig (dmg=#ff6b35, fir=#ffcc00, spd=#58c46a, hp=#40a0ff, rng=#00ffe1). **Erledigt, wenn:** Perk-Karten zeigen farbigen Streifen, Zuordnung intuitiv.
 
-- [ ] **Combo-Zähler im HUD sichtbar** – In `scripts/main.gd` `_sync_hud()`: Wenn `sim.combo_count >= 2`, `hud.set_text("combo", "Combo x%d" % sim.combo_count)` (gelb, 24 px), nach `combo_timer` Ablauf ausblenden. **Erledigt, wenn:** Combo-Zähler erscheint bei 2+ schnellen Kills, verblasst nach 2 s.
+- [x] **Combo-Zähler im HUD sichtbar** – In `scripts/main.gd` `_sync_hud()`: Wenn `sim.combo_count >= 2`, `hud.set_text("combo", "Combo x%d" % sim.combo_count)` (gelb, 24 px), nach `combo_timer` Ablauf ausblenden. **Erledigt, wenn:** Combo-Zähler erscheint bei 2+ schnellen Kills, verblasst nach 2 s.
 
-- [ ] **Startmenü: Kamerahinweis präzisieren** – In `scripts/main.gd` `_show_start()`: Hinweiszeile "V: Kamera (1./3. Person)" statt "V: Kamera". **Erledigt, wenn:** Startmenü zeigt verständlichen Kamerahinweis.
+- [x] **Startmenü: Kamerahinweis präzisieren** – In `scripts/main.gd` `_show_start()`: Hinweiszeile "V: Kamera (1./3. Person)" statt "V: Kamera". **Erledigt, wenn:** Startmenü zeigt verständlichen Kamerahinweis.
 
-- [ ] **Pause: Hinweis auf Entwicklermenü (F1)** – In `scripts/main.gd` `_pause()`: Grauer Text "Entwicklermenü: F1" unter den Knöpfen (Kit hat Lastanzeige, Zeitlupe, Drahtgitter, Gott-Modus). **Erledigt, wenn:** Pause-Menü zeigt Tipp, F1 öffnet Dev-Menü.
+- [x] **Pause: Hinweis auf Entwicklermenü (F1)** – In `scripts/main.gd` `_pause()`: Grauer Text "Entwicklermenü: F1" unter den Knöpfen (Kit hat Lastanzeige, Zeitlupe, Drahtgitter, Gott-Modus). **Erledigt, wenn:** Pause-Menü zeigt Tipp, F1 öffnet Dev-Menü.
