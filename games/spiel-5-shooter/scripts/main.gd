@@ -199,6 +199,7 @@ func _play_events() -> void:
             "shot":
                 FX3D.tracer(self, event.from, event.to, Color.CYAN)
                 rig.kick(0.08)
+                _animate_viewmodel_kick()
                 Sfx.play(self, "blaster", -6)
             "hit":
                 _burst_limited(event.pos, Color(event.type[0], event.type[1], event.type[2]) if event.type else Color.YELLOW, 8)
@@ -244,6 +245,14 @@ func _play_events() -> void:
                 Sfx.play(self, "confirm", -6)
     
     sim.events.clear()
+
+func _animate_viewmodel_kick() -> void:
+    var vm = rig._viewmodel
+    if not vm:
+        return
+    var tween = vm.create_tween()
+    tween.tween_property(vm, "position:z", vm.position.z - 0.05, 0.025).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    tween.tween_property(vm, "position:z", vm.position.z, 0.025).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _start_game(level_index: int = 0) -> void:
     _level_root.queue_free()

@@ -67,7 +67,7 @@
 - [x] **FORMA: Prismatiker-Boss-Modell (data/models/prismatiker.forma)** – Kern `sphere(0.6) | mat("core", emissive=(1,1,1), emissive_strength=1.2)` + 6 Segmente `radial(6, r=1.5) | box(0.4, 3.0, 0.4) | move(0,0,1.5) | mat("seg", emissive=(1,1,1), emissive_strength=0.8)`. **Erledigt, wenn:** `testen` ohne Fehler, 4.5 m, weiss pulsierend, 6 Segmente schweben.
 - [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **Viewmodel-Animation beim Schiessen** – In `scripts/main.gd` `_play_events()` bei `shot`: Viewmodel (Blaster) kurz zurückschnellen lassen per Tween `position.z: -0.05 → 0` über 0.05 s, zusätzlich zu `rig.kick(0.08)`. **Erledigt, wenn:** Waffe "atmet" beim Feuern, Schuss fühlt sich wuchtiger an.
+- [x] **Viewmodel-Animation beim Schiessen** – In `scripts/main.gd` `_play_events()` bei `shot`: Viewmodel (Blaster) kurz zurückschnellen lassen per Tween `position.z: -0.05 → 0` über 0.05 s, zusätzlich zu `rig.kick(0.08)`. **Erledigt, wenn:** Waffe "atmet" beim Feuern, Schuss fühlt sich wuchtiger an.
 
 - [ ] **Gegner-Tod: Ausblenden statt sofort weg** – In `scripts/main.gd` `_sync_enemies()` beim Entfernen toter Nodes: `Tween` auf `modulate.a = 0` über 0.25 s, dann `queue_free()`. **Erledigt, wenn:** Getötete Gegner verblassen sauber, kein "Popping".
 
