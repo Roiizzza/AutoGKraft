@@ -309,7 +309,13 @@ func _play_events() -> void:
             "level_complete":
                 hud.toast("Level abgeschlossen!", 2.0)
                 Sfx.play(self, "confirm", -6)
-    
+            "spawn_soon":
+                var color = Color.WHITE
+                if event.color:
+                    color = Color(event.color[0], event.color[1], event.color[2])
+                FX3D.ring(self, event.pos, color, 2.0)
+                Sfx.play(self, "pluck", -8)
+     
     sim.events.clear()
 
 func _animate_viewmodel_kick() -> void:

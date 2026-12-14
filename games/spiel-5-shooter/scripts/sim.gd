@@ -31,6 +31,7 @@ var _enemy_hit_cooldown: float
 var _level_index: int
 var _kills_this_wave: int
 var _boss_spawned: bool
+var _pending_spawns: Array[Dictionary]
 var walls: Array
 var arena_half: float
 var spawns: Array
@@ -86,6 +87,7 @@ func _reset():
     _level_index = 0
     _kills_this_wave = 0
     _boss_spawned = false
+    _pending_spawns = []
 
 func step(delta: float) -> void:
     if status != "playing":
@@ -195,6 +197,8 @@ func _kill_enemy(enemy: Dictionary, pos: Vector2) -> void:
         _boss_spawned = false
 
 func _spawn_enemies(delta: float) -> void:
+    _process_pending_spawns(delta)
+    
     if _boss_spawned and score >= config.boss_at:
         return
     
@@ -208,16 +212,45 @@ func _spawn_enemies(delta: float) -> void:
         if point:
             var type = _spawner.pick_type(config.enemy_types, wave)
             if type:
-                var enemy = {
-                    "id": _next_enemy_id,
-                    "type": type,
-                    "pos": Vector2(point.x, point.y),
-                    "hp": type.hp,
-                    "cd": 0.0,
-                    "wp": 0
-                }
-                _next_enemy_id += 1
-                enemies.append(enemy)
+                _queue_spawn(point, type)
+
+func _queue_spawn(point: Vector2, type: Dictionary) -> void:
+    var spawn_data = {
+        "id": _next_enemy_id,
+        "type": type,
+        "pos": point,
+        "hp": type.hp,
+        "cd": 0.0,
+        "wp": 0,
+        "timer": 0.8
+    }
+    _next_enemy_id += 1
+    _pending_spawns.append(spawn_data)
+    events.append({
+        "t": "spawn_soon",
+        "pos": Vector3(point.x, type.height * 0.5, point.y),
+        "enemy_type": type.name,
+        "color": type.color
+    })
+
+func _process_pending_spawns(delta: float) -> void:
+    var to_spawn = []
+    for spawn in _pending_spawns:
+        spawn.timer -= delta
+        if spawn.timer <= 0.0:
+            to_spawn.append(spawn)
+    
+    for spawn in to_spawn:
+        _pending_spawns.erase(spawn)
+        var enemy = {
+            "id": spawn.id,
+            "type": spawn.type,
+            "pos": spawn.pos,
+            "hp": spawn.hp,
+            "cd": 0.0,
+            "wp": 0
+        }
+        enemies.append(enemy)
 
 func _spawn_boss() -> void:
     var boss_type = config.enemy_types[-1]
