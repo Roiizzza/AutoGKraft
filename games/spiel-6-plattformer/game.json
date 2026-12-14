@@ -1,4 +1,11 @@
 {
-  "title": "Spiel 6",
-  "description": "Neues Spiel, wird gerade entwickelt."
+  "title": "Wolken-Springer",
+  "description": "Springe als Windgeist über schwebende Inseln, nutze Aufwinde und meide Sturmwolken, um den Gipfel in drei stimmungsvollen Etappen zu erreichen. Sammle Windkristalle, nutze Power-Ups (Windschub, Schild, Zeitbonus), besiege patrouillierende Sturmwolken und den Boss am Donnergipfel. Mit Startmenü, Pause, Sieg/Verlust-Statistik, Highscore, Etappen-Auswahl und Touch-Steuerung.",
+  "version": "1.0",
+  "author": "AutoGKraft",
+  "genre": "3D-Plattformer",
+  "players": 1,
+  "controls": "Tastatur/Maus: WASD/Pfeile laufen, Maus umsehen, Leertaste springen, Shift rennen, V Kamera, Esc Pause. Touch: Virtueller Stick (links), Sprung-Knopf (rechts), Wischen für Kamera.",
+  "resolution": "1280x720",
+  "orientation": "landscape"
 }
