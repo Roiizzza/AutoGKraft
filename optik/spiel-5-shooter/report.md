@@ -6,39 +6,43 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtilem geometrischen Muster oder Farbverlauf auflockern
-- Buttons mit leichtem Schatten oder Glanz versehen, um Klickbarkeit zu signalisieren
+- Hintergrund mit einem subtilen Farbverlauf oder Muster auflockern, statt einfarbig dunkel zu sein.
+- Die kaum sichtbare Silhouette im unteren Bereich entfernen oder kontrastreicher gestalten.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Leerer oder einfarbiger Hintergrund (Mitte und rechts), keine Arena-Struktur oder Gegner sichtbar.
+- Statustexte links oben haben geringen Kontrast zum hellen Hintergrund (Ort: links oben)
+- Hintergrund ist komplett einfarbig und leer ohne sichtbare Arena-Struktur (Ort: Bildmitte)
+- Tastenhinweis "V: Kamera" passt nicht zur angezeigten Touch-Bedienung (Ort: unten)
 
 IDEEN:
-- Hintergrund mit einfacher Geometrie oder Textur gestalten.
-- UI-Elemente mit leichtem Schatten oder Rahmen hervorheben.
+- Statustexte dunkler hinterlegen oder mit Schatten versehen für bessere Lesbarkeit
+- Hintergrund mit dezentem Raster oder Farbverlauf auflockern
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- (unlesbarer Text auf hellem Grund: "Welle: 1", "Abschüsse: 5 / 40", "Trefferquote: 0%" oben links; leerer oder einfarbiger Himmel: großer Teil des Hintergrunds ist einfarbig hellblau/grau)
+- keine
 IDEEN:
-- (Text links mit dunklem Hintergrund oder Schatten hinterlegen für besseren Kontrast; Hintergrund mit subtiler Textur oder Muster auflockern)
+- Kontrast des Status-Textes oben links erhoehen (weisser Text auf hellem Grund)
+- Einfarbigen Hintergrund mit subtiler Textur oder Farbverlauf aufwerten
 
 ## Pausenmenue
 
 FEHLER:
-- Text oben links ("Welle: 1", "Abschüsse: 5 / 40", "Trefferquote: 0%") hat geringen Kontrast zum dunklen Hintergrund und ist im Pausenmenü sichtbar.
-- Text unten links (Steuerungshinweise) ist sehr klein und kaum lesbar.
+- Text "Welle: 1", "Abschüsse: 5 / 40", "Trefferquote: 0%" oben links ist aufgrund geringem Kontrast kaum lesbar.
+- Steuerungstext unten links ("Stick: Bewegen...") ist sehr klein und schlecht lesbar.
 
 IDEEN:
-- Menü-Hintergrund mit einem dunklen Overlay abdunkeln, damit die Buttons besser hervortreten.
-- Kontrast der Infotexte (oben links und unten links) erhöhen für bessere Lesbarkeit.
+- Einen halbtransparenten dunklen Overlay über den Hintergrund legen, um die Lesbarkeit zu verbessern.
+- Den Menü-Buttons einen leichten Schatten hinzufügen, um sie besser vom Hintergrund abzuheben.
 
 ## Spielende (verloren)
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund mit dezentem geometrischem Muster statt einfarbig dunkelgrau
-- Button "Neu starten" mit leichtem Schatten oder Verlauf für mehr Tiefe
+- Hintergrund mit einer subtilen Vignette oder einem dezenten Muster auflockern, statt einfarbig dunkel zu lassen.
+- Button "Neu starten" mit einem leichten Schatten oder Glanz versehen, um mehr Tiefe und Klickbarkeit zu suggerieren.
