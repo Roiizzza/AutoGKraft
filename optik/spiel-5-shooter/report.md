@@ -6,37 +6,37 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit einem subtilen Farbverlauf oder Muster auflockern, statt einfarbig dunkel zu sein.
-- Die kaum sichtbare Silhouette im unteren Bereich entfernen oder kontrastreicher gestalten.
+- Hintergrund mit subtilen geometrischen Formen oder Farbverlauf auflockern
+- Buttons mit leichterem Schatten oder Hover-Effekt versehen für bessere Interaktivität
 
 ## Laufendes Spiel
 
 FEHLER:
-- Statustexte links oben haben geringen Kontrast zum hellen Hintergrund (Ort: links oben)
-- Hintergrund ist komplett einfarbig und leer ohne sichtbare Arena-Struktur (Ort: Bildmitte)
-- Tastenhinweis "V: Kamera" passt nicht zur angezeigten Touch-Bedienung (Ort: unten)
+- keine
 
 IDEEN:
-- Statustexte dunkler hinterlegen oder mit Schatten versehen für bessere Lesbarkeit
-- Hintergrund mit dezentem Raster oder Farbverlauf auflockern
+- Hintergrund mit einem dezenten Raster oder geometrischen Muster versehen, um Tiefe und Arena-Fehl zu erzeugen.
+- UI-Elemente (Balken, Texte) im Prisma-Stil mit Farbverläufen und geometrischen Formen gestalten, statt einfacher Rechtecke.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- keine
+- Das blaue Objekt in der Bildmitte schwebt über dem Boden (kein Schatten oder Kontaktpunkt sichtbar).
+- Das UI-Element mit dem grossen "T" rechts oben überlappt den dunklen Randbereich.
+- Der schwarze Streifen am blauen Objekt wirkt wie ein hartkantiger Modellierungsfehler.
+
 IDEEN:
-- Kontrast des Status-Textes oben links erhoehen (weisser Text auf hellem Grund)
-- Einfarbigen Hintergrund mit subtiler Textur oder Farbverlauf aufwerten
+- Schatten unter dem Spielerobjekt hinzufügen für bessere räumliche Verankerung.
+- Den einfarbigen Hintergrund mit subtilen Texturen oder Farbverläufen auflockern.
 
 ## Pausenmenue
 
 FEHLER:
-- Text "Welle: 1", "Abschüsse: 5 / 40", "Trefferquote: 0%" oben links ist aufgrund geringem Kontrast kaum lesbar.
-- Steuerungstext unten links ("Stick: Bewegen...") ist sehr klein und schlecht lesbar.
+- Der grüne Fortschrittsbalken oben links ist am oberen und linken Bildrand abgeschnitten.
 
 IDEEN:
-- Einen halbtransparenten dunklen Overlay über den Hintergrund legen, um die Lesbarkeit zu verbessern.
-- Den Menü-Buttons einen leichten Schatten hinzufügen, um sie besser vom Hintergrund abzuheben.
+- Einen dunklen, halbtransparenten Overlay über den Hintergrund legen, damit das Pausenmenü besser hervorsticht.
+- Die Steuerungshinweise unten links heller gestalten oder mit einem Kontrast-Hintergrund versehen, um die Lesbarkeit zu verbessern.
 
 ## Spielende (verloren)
 
@@ -44,5 +44,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit einer subtilen Vignette oder einem dezenten Muster auflockern, statt einfarbig dunkel zu lassen.
-- Button "Neu starten" mit einem leichten Schatten oder Glanz versehen, um mehr Tiefe und Klickbarkeit zu suggerieren.
+- Titel "Verloren" mit einem leichten Schatten oder Glanz versehen, um den Kontrast zum dunklen Hintergrund zu erhöhen.
+- Hintergrund mit einem dezenten Farbverlauf oder einer Vignette statt einfarbigem Dunkelgrau gestalten.
