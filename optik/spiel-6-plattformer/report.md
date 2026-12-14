@@ -3,54 +3,53 @@
 ## Startbildschirm
 
 FEHLER:
-- HUD-Anzeigen "Münzen 0 / 22" und "Leben 3" sind im Menü-Hintergrund sichtbar
-- Text am unteren linken Bildrand ist abgeschnitten ("Leertaste: springen...")
-- Pause-Button oben rechts ist im Menü sichtbar
+- Oben links und unten links sind Spiel-HUD-Texte (Münzen, Leben, Steuerungstipps) auf dem Menübildschirm sichtbar (falscher Kontext).
+- Unten links ist die Textzeile mit den Tastenhinweisen sehr klein und schlecht lesbar (geringer Kontrast).
+- Oben rechts ist ein Pause-Button auf dem Startbildschirm platziert (falsches UI-Element).
 
 IDEEN:
-- Menü-Hintergrund abdunkeln für bessere Text-Lesbarkeit
-- Steuerungstexte zentraler und übersichtlicher anordnen
+- Menü-Hintergrund stärker abdunkeln, um Lesbarkeit von Text und Buttons zu verbessern.
+- Spiel-HUD-Elemente (Münzen, Leben, Pause) auf dem Startbildschirm ausblenden.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Text "Münzen 24 / 22" oben links ist logisch inkonsistent (falscher Text).
-- Text unten links ("Leertaste...") ist technische PC-Steuerung statt Touch-Hinweis (falscher/technischer Text).
-- Himmel ist einfarbig und leer (leerer oder einfarbiger Himmel).
-
+- Unten links: Technischer Text mit PC-Tastenbelegung ("Leertaste...") statt Touch-Hinweise sichtbar.
+- Gesamter Hintergrund: Einfarbiger, leerer Himmel ohne Wolken oder Details.
+- Mitte rechts: Rotes Objekt schwebt ohne sichtbare Stütze in der Luft.
+- Oben links: Text "Münzen 24 / 22" ist inkonsistent (Gesammeltes übersteigt angegebene Maximalzahl).
 IDEEN:
-- Hintergrund mit Wolken oder Etappen-Details gestalten.
-- Unten links Touch-Steuerungssymbole statt Tastaturtext anzeigen.
+- Hintergrund mit Wolken oder Farbverlauf gestalten statt einfarbigem Grau.
+- UI-Texte (Münzen, Leben) in ein stilvolles Panel einbetten statt freistehend.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- (oben links) "Münzen 25 / 22": Falscher Text/Zähler (mehr gesammelt als Gesamtanzahl).
-- (unten links) "Leertaste: springen V: Kamera Shift: rennen": Technischer Text (Tastenbelegung) im Spielbild sichtbar.
-- (Hintergrund) Leerer, einfarbiger Himmel ohne Wolken oder Details.
+- Einfarbiger Himmel (Hintergrund komplett leer, oberer und unterer Bildbereich).
+- Technische Texte unten links ("Leertaste: springen V: Kamera Shift: rennen").
+- Falscher Text bei Münzen-Anzeige oben links ("25 / 22" ist logisch inkonsistent).
 
 IDEEN:
-- Wolken oder Hintergrundgrafik zum leeren Himmel hinzufügen.
-- Technischen Text unten links entfernen oder ausblenden.
+- Hintergrund mit Wolken oder Farbverlauf gestalten.
+- PC-Tastenhinweise entfernen und durch Touch-Steuerung-Icons ersetzen.
 
 ## Pausenmenue
 
 FEHLER:
-- Falsche oder technische Texte: Unten links "Leertaste: springen | V: Kamera | Shift: rennen" (PC-Tasten statt Touch-Steuerung).
-- Falsche oder technische Texte: Oben links "Münzen 25 / 22" (inkonsistenter Zähler).
-- Abgeschnitten: Blauer Fortschrittsbalken am oberen linken Bildrand.
+- Unten links: "Leertaste: springen | V: Kamera | Shift: rennen" (technischer Text für Tastatursteuerung)
+- Oben links: "Münzen 25 / 22" (Anzeige zeigt mehr Münzen als das Ziel)
+- Hintergrund: sehr dunkel, Spielwelt kaum erkennbar (zu dunkel)
 
 IDEEN:
-- Halbtransparente dunkle Überlagerung hinter dem Menü für bessere Lesbarkeit.
-- Dezenter Schatten unter den Buttons für mehr Tiefe.
+- Hintergrund leicht aufhellen oder semi-transparente Überlagerung hinzufügen für besseren Kontrast
+- Tastenbelegung unten links entfernen oder durch Touch-Hinweise ersetzen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben links: Text "Münzen" widerspricht Spielbeschreibung ("Windkristalle").
-- Unten links: Technische PC-Tastenbelegung ("Leertaste...", "Shift...") sichtbar, passt nicht zu Touch-Steuerung.
-- Hintergrund: Sehr dunkel, fast einfarbig (zu dunkel).
+- Oben links: "Münzen 25 / 22" (falsche oder technische Texte, Zählerwert höher als Maximum).
+- Unten links: "Leertaste: springen | V: Kamera. Shift: rennen" (falsche oder technische Texte, passt nicht zu angegebener Touch-Steuerung).
 
 IDEEN:
-- "Münzen" durch "Windkristalle" ersetzen für konsistente Terminologie.
-- Hintergrund leicht aufhellen, um Spielwelt besser erkennbar zu machen.
+- Münzanzeige oben links auf logische Werte korrigieren.
+- Unten links Tastenbelegung entfernen oder durch Touch-Hinweise ersetzen.
