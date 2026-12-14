@@ -78,3 +78,5 @@
 - [x] **Boss-Intro dramatischer** – In `scripts/main.gd` `_play_events()` bei `boss`: `rig.shake(0.3)`, `FX3D.explosion` weiss Scale 3.0, Zeitlupe `Engine.time_scale = 0.3` für 0.5 s (dann 1.0), `hud.toast("BOSS: " + name, 3.0)`. **Erledigt, wenn:** Boss-Erscheinen "Event" wirkt, nicht nur Toast.
 
 - [x] **Touch-Stick Visualisierung (on-screen)** – In `scripts/touch.gd` `_draw()`: Stick-Basis (Kreis, 120 px Radius) + Knopf (36 px) unten links per CanvasItem-Zeichenbefehle, `Input3D.move` daraus lesen. **Erledigt, wenn:** Auf Handy sichtbarer Stick, Daumenführung klar, keine Fehlbedienung.
+
+- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
