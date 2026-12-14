@@ -147,8 +147,10 @@ func _sync_enemies() -> void:
         if id not in alive_ids:
             to_remove.append(id)
     for id in to_remove:
-        enemy_nodes[id].queue_free()
-        enemy_nodes.erase(id)
+        var node = enemy_nodes[id]
+        var tween = node.create_tween()
+        tween.tween_property(node, "modulate:a", 0.0, 0.25)
+        tween.tween_callback(Callable(self, "_on_enemy_faded").bind(id))
 
 func _make_enemy(enemy: Dictionary) -> Node3D:
     var model_path = enemy.type.model
@@ -368,6 +370,12 @@ func _explosion_limited(pos: Vector3, color: Color, amount: int = 30) -> void:
 
 func _on_particles_freed(count: int) -> void:
     _active_particles = max(0, _active_particles - count)
+
+func _on_enemy_faded(id: int) -> void:
+    var node = enemy_nodes.get(id)
+    if node:
+        node.queue_free()
+    enemy_nodes.erase(id)
 
 func _show_start() -> void:
     _paused = true

@@ -69,9 +69,9 @@
 
 - [x] **Viewmodel-Animation beim Schiessen** – In `scripts/main.gd` `_play_events()` bei `shot`: Viewmodel (Blaster) kurz zurückschnellen lassen per Tween `position.z: -0.05 → 0` über 0.05 s, zusätzlich zu `rig.kick(0.08)`. **Erledigt, wenn:** Waffe "atmet" beim Feuern, Schuss fühlt sich wuchtiger an.
 
-- [ ] **Gegner-Tod: Ausblenden statt sofort weg** – In `scripts/main.gd` `_sync_enemies()` beim Entfernen toter Nodes: `Tween` auf `modulate.a = 0` über 0.25 s, dann `queue_free()`. **Erledigt, wenn:** Getötete Gegner verblassen sauber, kein "Popping".
+- [x] **Gegner-Tod: Ausblenden statt sofort weg** – In `scripts/main.gd` `_sync_enemies()` beim Entfernen toter Nodes: `Tween` auf `modulate.a = 0` über 0.25 s, dann `queue_free()`. **Erledigt, wenn:** Getötete Gegner verblassen sauber, kein "Popping".
 
-- [ ] **Schadenszahlen schweben hoch & verblassen** – In `scripts/main.gd` `_play_events()` bei `hit`: `FX3D.float_text` prüfen (Position +Y über Zeit, Alpha 1→0 über 1 s). Falls Kit das nicht tut: eigenes `Label3D` mit Tween. **Erledigt, wenn:** Zahlen steigen sichtbar auf, verblassen, nicht starr stehen.
+- [x] **Schadenszahlen schweben hoch & verblassen** – In `scripts/main.gd` `_play_events()` bei `hit`: `FX3D.float_text` prüfen (Position +Y über Zeit, Alpha 1→0 über 1 s). Falls Kit das nicht tut: eigenes `Label3D` mit Tween. **Erledigt, wenn:** Zahlen steigen sichtbar auf, verblassen, nicht starr stehen.
 
 - [ ] **Bildschirmrand-Rot (Vignette) bei Spielertreffer** – In `scripts/main.gd` `_play_events()` bei `hurt`: `hud.hurt()` erweitert um roten Rand (z. B. `ColorRect` vollbild, `modulate.a` Tween 0.4→0 über 0.3 s). **Erledigt, wenn:** Treffer sofort spürbar, auch ohne HP-Balken-Blick.
 
