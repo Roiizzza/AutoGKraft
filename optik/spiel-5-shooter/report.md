@@ -4,44 +4,44 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund mit einem subtilen geometrischen Muster oder Farbverlauf gestalten, passend zum Spieltitel "Prisma".
-- Die kaum erkennbare dunkle Silhouette rechts unten entfernen oder dezent in den Hintergrund integrieren.
+- Hintergrund-Silhouette leicht konturieren oder aufhellen, damit sie besser erkennbar ist
+- Dezenter Farbverlauf im Hintergrund statt einfarbigem Dunkelton
 
 ## Laufendes Spiel
 
 FEHLER:
 - keine
+
 IDEEN:
-- Hintergrund mit einfachem Farbverlauf oder Muster statt einfarbigem Blau
-- UI-Elemente (Balken und Text) mit dezentem Schatten oder Rahmen für besseren Kontrast
+- Hintergrund mit subtilen Mustern oder einem Raster versehen, um die eintönige Fläche zu beleben.
+- UI-Elemente (Balken und Statustext) mit dezentem Schatten oder Rahmen besser vom Hintergrund abheben.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- einfarbiger, leerer Hintergrund ohne Details
-- blaues Objekt steht an der Kante der Geometrie (moegliches Stecken in der Wand)
+- Einfarbiger, leerer Hintergrund (rechte Bildhälfte und Oberbereich).
+- Blaues Objekt scheint in die Kante zu ragen oder darüber zu schweben (Mitte links).
 
 IDEEN:
-- Hintergrund mit Textur oder Farbverlauf versehen
-- UI-Elemente optisch vom Spielgrund absetzen (z.B. durch Schatten oder Rahmen)
+- Hintergrund mit subtiler Textur oder Farbverlauf auflockern.
+- Schatten unter dem Spielerobjekt hinzufügen für bessere Bodenhaftung.
 
 ## Pausenmenue
 
 FEHLER:
-- Text unten links ("Stick: Bewegen...") ist sehr klein und schlecht lesbar.
-- Text links oben ("Welle: 1...") hat geringen Kontrast zum dunklen Hintergrund.
+- Text links oben ("Welle: 1...") ist zu dunkel und schlecht lesbar.
+- Text unten links (Steuerungshinweise) ist zu dunkel und unlesbar.
 
 IDEEN:
-- Halbtransparente dunkle Überlagerung hinter dem Menü hinzufügen für bessere Lesbarkeit.
-- Schriftgröße und Kontrast der Steuerungshinweise unten erhöhen.
+- Kontrast der Info-Texte links oben und unten links erhöhen.
+- Einen halbtransparenten Hintergrund hinter dem Menü-Block hinzufügen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- keine
+- Einzelner schwarzer Punkt unter der Zeile "Bestwert: 0" (Bildmitte)
 
 IDEEN:
-- Hintergrund mit subtilem geometrischen Muster statt einfarbigem Dunkelgrau
-- Button "Neu starten" mit leuchtendem Effekt oder stärkerem Schatten hervorheben
+- Subtiler Hintergrundverlauf statt einfarbigem Dunkelgrau
+- Leichter Schatten oder Glow-Effekt auf dem grünen Button für mehr Tiefe
