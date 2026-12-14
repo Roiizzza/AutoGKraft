@@ -4,42 +4,42 @@
 
 FEHLER:
 - keine
+
 IDEEN:
-- Dunkle Silhouette unten rechts entfernen oder aufhellen
-- Hintergrund mit subtilem Muster oder Farbverlauf auflockern
+- Hintergrund ist sehr eintönig dunkel; ein subtiles geometrisches Muster passend zum Titel würde die Stimmung verbessern.
+- Die dunkle Silhouette im unteren Bereich ist kaum erkennbar und wirkt wie ein Platzhalter; entweder deutlicher gestalten oder entfernen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- leerer oder einfarbiger Hintergrund (Bildmitte)
+
 IDEEN:
-- Einfarbigen Hintergrund mit einfachem Raster oder Muster auflockern
-- Textanzeigen links oben mit leichtem Schatten oder Hintergrund hinterlegen
+- Hintergrund mit einfachem Raster oder Textur versehen
+- Obere Fortschrittsbalken mit Beschriftung versehen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger, leerer Hintergrund ohne Textur oder Details, Ort: oberer und linker Bildbereich (Umgebung/Himmel)
-
+- leerer oder einfarbiger Himmel (Hintergrund komplett einfarbig hellblau, Bildmitte/rechts)
 IDEEN:
-- Einen semi-transparenten dunklen Hintergrund hinter den Status-Texten links hinzufügen für besseren Kontrast
-- Den einfarbigen Hintergrund mit einfachen geometrischen Mustern oder einem subtilen Farbverlauf auflockern
+- Hintergrund mit einfachen Texturen oder Farbverläufen gestalten
+- UI-Elemente (z. B. Minimap rechts) optisch an das Spielthema anpassen
 
 ## Pausenmenue
-
-FEHLER:
-- UI-Texte links oben ("Welle: 1", "Abschüsse: 5 / 40", "Trefferquote: 0%") sind aufgrund des dunklen Hintergrunds kaum lesbar.
-- Steuerungshinweise unten links sind sehr klein und kontrastarm.
-
-IDEEN:
-- Halbtransparentes dunkles Overlay hinter dem Menü hinzufügen, um Kontrast und Lesbarkeit zu verbessern.
-- Schlagschatten oder Kontur für die Menü-Buttons einfügen, damit sie sich besser vom Hintergrund abheben.
-
-## Spielende (verloren)
 
 FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbig dunkelgrau gestalten.
-- Button "Neu starten" mit leichter Schattenwirkung oder Umrandung hervorheben.
+- HUD-Elemente oben links (Welle, Abschüsse) im Pausenmenü ausblenden
+- Kontrast der Steuerungshinweise unten links erhöhen
+
+## Spielende (verloren)
+
+FEHLER:
+- Kleiner schwarzer Punkt unter der Zeile "Bestwert: 0" (mittig im Bild)
+
+IDEEN:
+- Hintergrund mit subtiler Textur oder Farbverlauf statt einfarbigem Dunkelgrau
+- Button "Neu starten" mit leichter Schattierung oder 3D-Effekt für bessere Haptik
