@@ -215,20 +215,25 @@ func _play_events() -> void:
                 FX3D.float_text(self, event.pos + Vector3(0, 1, 0), "%d" % event.dmg, Color.YELLOW)
                 Sfx.play(self, "enemy_hurt", -5)
             "kill":
-                var scale = 1.0
-                var volume = -4
-                var exp_amount = 20
                 if event.type == "Prismatiker":
-                    scale = 2.0
-                    volume = 0
-                    exp_amount = 30
-                elif not sim.first_kill_done:
-                    scale = 2.0
-                    volume = 0
-                    exp_amount = 30
-                _explosion_limited(event.pos, Color("#ff8a3d"), exp_amount)
-                rig.shake(0.15 if scale > 1.0 else 0.08)
-                Sfx.play(self, "enemy_destroy", volume)
+                    rig.shake(0.4)
+                    Engine.time_scale = 0.2
+                    get_tree().create_timer(0.6).timeout.connect(_on_boss_death_end)
+                    _explosion_limited(event.pos, Color.WHITE, 60)
+                    FX3D.ring(self, Vector3(event.pos.x, 0.05, event.pos.z), Color.WHITE, 8.0)
+                    hud.toast("PRISMATIKER BESIEGT!", 3.0)
+                    Sfx.play(self, "lose", 0)
+                else:
+                    var scale = 1.0
+                    var volume = -4
+                    var exp_amount = 20
+                    if not sim.first_kill_done:
+                        scale = 2.0
+                        volume = 0
+                        exp_amount = 30
+                    _explosion_limited(event.pos, Color("#ff8a3d"), exp_amount)
+                    rig.shake(0.15 if scale > 1.0 else 0.08)
+                    Sfx.play(self, "enemy_destroy", volume)
             "hurt":
                 hud.hurt()
                 _animate_vignette()
@@ -389,6 +394,9 @@ func _on_enemy_faded(id: int) -> void:
     enemy_nodes.erase(id)
 
 func _on_boss_intro_end() -> void:
+    Engine.time_scale = 1.0
+
+func _on_boss_death_end() -> void:
     Engine.time_scale = 1.0
 
 func _animate_vignette() -> void:
