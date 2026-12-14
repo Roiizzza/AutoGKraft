@@ -4,43 +4,44 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund mit subtiler Beleuchtung oder Farbverlauf aufwerten, um Tiefe zu erzeugen
-- Buttons mit Schatten oder Hover-Effekt versehen, um Interaktivität zu signalisieren
+- Hintergrund mit einem subtilen Prisma- oder Lichtbrechungseffekt gestalten, um zum Spieltitel zu passen.
+- Buttons mit einer leichten Schattierung oder einem Farbverlauf versehen, um sie klickbarer wirken zu lassen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Hintergrund ohne Umgebung oder Skybox (ganzer Bildbereich).
+- leerer oder einfarbiger Himmel (Hintergrund ist komplett einfarbig hellblau, keine Arena-Struktur sichtbar)
+
 IDEEN:
-- Hintergrund mit einer Arena-Textur oder Skybox versehen.
-- UI-Elemente farblich an das Spielthema anpassen.
+- Hintergrund mit einfachen geometrischen Strukturen oder Arena-Wänden versehen, um Räumlichkeit zu erzeugen.
+- UI-Texte und -Balken optisch einheitlicher gestalten.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- leerer oder einfarbiger Himmel (Hintergrund ist eine einfarbige hellblaue Fläche)
+- keine
 
 IDEEN:
-- Weichen Schatten unter dem blauen Objekt hinzufügen für bessere Bodenhaftung
-- Hintergrund mit dezenten Farbverläufen oder geometrischen Mustern auflockern
+- Den einfarbigen Hintergrund/Himmel mit einer dezenten Textur oder einem Farbverlauf aufwerten.
+- Die Textanzeigen links (Welle, Abschüsse, Trefferquote) mit einem halbtransparenten Hintergrund hinterlegen, um den Kontrast zu verbessern.
 
 ## Pausenmenue
 
 FEHLER:
-- Text unten links ("Stick: Bewegen...") ist zu dunkel und kaum lesbar.
-- Text oben links ("Welle: 1...") hat aufgrund des dunklen Hintergrunds geringen Kontrast.
+- Text unten links ("Stick: Bewegen...") ist aufgrund geringem Kontrast kaum lesbar (unlesbar).
+- Text oben links ("Welle: 1...") ist im unscharfen Hintergrund schwer lesbar.
 
 IDEEN:
-- Ein dunkles, halbtransparentes Overlay über den gesamten Hintergrund legen, um die Lesbarkeit der Menütexte zu verbessern.
-- Die Button-Farben an ein einheitliches Farbschema anpassen (aktuell bunt gemischt: Grün, Gelb, Grau).
+- Halbtransparentes dunkles Overlay über den Hintergrund legen, um den Kontrast zu verbessern.
+- Steuerungstexte unten links heller gestalten oder mit einem Hintergrund hinterlegen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Rechtes unteres Viertel: Ein dunkles, unscharfes 3D-Objekt ist teilweise aus dem Bildrahmen geschnitten und wirkt wie ein fehlerhaft platziertes Asset (schwebend oder ohne Bodenkontakt).
+- Hintergrund ist fast einfarbig dunkel (rechte Bildseite).
+- Dunkle Silhouette rechts unten ist kaum sichtbar (zu dunkel).
 
 IDEEN:
-- Das störende dunkle Objekt rechts entfernen oder als dezentes Hintergrundelement korrekt integrieren und ausleuchten.
-- Einen leichten Textschatten oder Glow hinter die weiße Schrift setzen, um die Lesbarkeit auf dem dunklen Hintergrund zu verbessern.
+- Hintergrund mit subtilen geometrischen Mustern oder Farbverlauf auflockern.
+- Kontrast der dunklen Silhouette rechts erhöhen oder entfernen.
