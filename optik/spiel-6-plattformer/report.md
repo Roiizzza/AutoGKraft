@@ -3,54 +3,55 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten links: Steuerungstexte ("Leertaste: springen...") sind am Bildrand abgeschnitten und kaum lesbar.
-- Oben links: HUD-Texte ("Münzen 0 / 22", "Leben 3") sind auf dunklem Grund zu dunkel und schlecht lesbar.
-- Oben rechts: Pause-Button ist am Bildrand abgeschnitten.
+- Oben links: HUD-Texte ("Münzen 0 / 22", "Leben 3") sind grau auf dunklem Grund schlecht lesbar.
+- Rechts oben: Pause-Symbol ist auf dem Startbildschirm platziert.
+- Unten links: Steuerungstext ist sehr klein und teilweise abgeschnitten.
+- Menütexte und Buttons stehen ohne eigenen Hintergrund direkt auf dem dunklen, unscharfen Spielbild.
 
 IDEEN:
-- Hintergrund stärker abdunkeln oder unscharf stellen, um die Lesbarkeit der zentralen Texte zu verbessern.
-- Buttons mit einem leichten Schatten oder Glanz versehen, um sie optisch vom Hintergrund abzuheben.
+- Einen dunklen, halbtransparenten Hintergrund hinter Menütext und Buttons einfügen für bessere Lesbarkeit.
+- Pause-Button vom Startbildschirm entfernen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Münzen-Anzeige "24 / 22" ist inkonsistent (Gesammeltes übersteigt Maximum).
-- Unten links PC-Tastenbelegung ("Leertaste", "V", "Shift") statt Touch-Hinweise.
-- Himmel ist einfarbig und leer.
+- Münzen 24 / 22 (falscher Text, oben links)
+- Leertaste: springen V: Kamera Shift: rennen (technische PC-Texte statt Touch-Hinweise, unten links)
+- Einfarbiger, leerer Himmel (Hintergrund)
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten.
-- Unten links Touch-Steuerungs-Icons statt Tastaturtext anzeigen.
+- Unten links Touch-Button-Icons statt Tastaturtext anzeigen.
+- Himmel mit einfachen Wolken oder Farbverlauf gestalten.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Oben links: "Münzen 25 / 22" (falsche oder technische Texte).
-- Unten links: "Leertaste: springen V: Kamera Shift: rennen" (falscher oder technischer Text).
-- Hintergrund: einfarbiger, leerer Himmel (bei 3D).
+- Einfarbiger, leerer Himmel (ganzer Hintergrund)
+- Technischer Tastatur-Text unten links ("Leertaste: springen V: Kamera Shift: rennen")
+- Text "Münzen" statt "Windkristalle" (oben links)
+- Isolierter, schwebender weisser Block ohne erkennbaren Zweck (links unten)
 
 IDEEN:
-- Hintergrund mit Wolken oder Details gestalten.
-- Unten links Touch-Buttons statt Tastatur-Hinweis einblenden.
+- Hintergrund mit einfachen Wolken oder Farbverlauf gestalten
+- UI-Texte an Spielthema anpassen und Tastatur-Hinweise durch Touch-Symbole ersetzen
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: "Münzen 25 / 22" zeigt mehr gesammelte als maximale Münzen an (logisch falsch).
-- Unten links: "Leertaste: springen | V: Kamera | Shift: rennen" ist PC-Tastenbelegung, passt nicht zur angegebenen Touch-Steuerung (falscher/technischer Text).
-- Oben rechts: Pause-Symbol ist sichtbar, obwohl das Spiel bereits pausiert ist (redundant).
+- (falsche oder technische Texte: "Leertaste: springen V: Kamera Shift: rennen" unten links)
+- (falsche oder technische Texte: "Münzen 25 / 22" oben links, logisch inkonsistent)
+- (zu dunkel: Hintergrund fast schwarz, Spielwelt kaum erkennbar)
 
 IDEEN:
-- Halbtransparenter Hintergrund hinter den Menü-Buttons für bessere Lesbarkeit.
-- Unten links die Tastenbelegung entfernen oder durch Touch-Steuerungshinweise ersetzen.
+- (Buttons mit Schatten oder Glow versehen für besseren Kontrast)
+- (Hintergrund leicht aufhellen oder stärker unscharf stellen)
 
 ## Spielende (verloren)
 
 FEHLER:
-- (oben links) "Münzen 25 / 22" ist ein falscher Text (logisch inkonsistent).
-- (unten links) "Leertaste: springen | V: Kamera. Shift: rennen" sind technische Texte (PC-Tasten), unpassend zur angegebenen Touch-Steuerung.
-- (Hintergrund) Zu dunkel, Details der Inseln und Figur sind kaum erkennbar.
+- Oben links: "Münzen 25 / 22" (falscher oder inkonsistenter Textwert)
+- Unten links: "Leertaste: springen | V: Kamera. Shift: rennen" (technischer Text für Tastatur statt Touch-Steuerung)
 
 IDEEN:
-- Hintergrundkontrast erhöhen für bessere Lesbarkeit.
-- Button "Neu starten" optisch betonen (z. B. durch Schatten oder Glow).
+- Hintergrund leicht aufhellen für bessere Lesbarkeit der Spielwelt.
+- Unten links Tastenhinweise durch Touch-Symbole ersetzen.
