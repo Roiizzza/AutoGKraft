@@ -651,14 +651,14 @@ index 0000000..42b6bb1
 +]) | mat("inner", color=(1.0, 1.0, 0.5), roughness=0.2, emissive=(1.0, 1.0, 0.4), emissive_strength=0.8, metallic=0.6) | scale(0.4, 0.6, 0.4)
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 124786c..ebd4d43 100644
+index 124786c..76ccdc5 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,38 +1,276 @@
+@@ -1,38 +1,403 @@
  extends RefCounted
 -## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
 -## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
-+## Vollständige KI für Wolken-Springer: alle 3 Stages, Boss, Blitze, Gegner, Pickups.
++## Vollstaendige KI fuer Wolken-Springer: alle 3 Stages, Boss, Blitze, Gegner, Pickups.
  
 +static func act(sim) -> void:
 +	if sim.status != "playing":
@@ -705,7 +705,7 @@ index 124786c..ebd4d43 100644
 +			return next_idx
 +
 +	var best_idx: int = 0
-+	var best_dist: float = INF
++	var best_dist: float = 1e9
 +	var forward_dir: Vector2 = Vector2(-sin(sim.yaw), -cos(sim.yaw))
 +
 +	for i in range(plats.size()):
@@ -722,7 +722,7 @@ index 124786c..ebd4d43 100644
 +			best_dist = dist
 +			best_idx = i
 +
-+	if best_dist == INF:
++	if best_dist == 1e9:
 +		for i in range(plats.size()):
 +			if not sim.platform_alive(i):
 +				continue
@@ -744,13 +744,32 @@ index 124786c..ebd4d43 100644
 +
 +	var target_pos: Vector3
 +	var is_goal_target: bool = false
++	var target_vel: Vector2 = Vector2.ZERO
 +
 +	if target_idx >= plats.size() or (current_plat >= 0 and target_idx == current_plat):
 +		var goal: Dictionary = sim.stage_cfg["goal"]
-+		target_pos = Vector3(float(goal["x"]), float(goal["y"]), float(goal["z"]))
++		if current_plat >= 0 and current_plat < plats.size():
++			var last_plat_pos: Vector3 = sim.platform_pos(current_plat)
++			var last_plat_data: Dictionary = plats[current_plat]
++			var half_d: float = float(last_plat_data["d"]) / 2.0
++			var forward_dir: Vector2 = Vector2(-sin(sim.yaw), -cos(sim.yaw))
++			target_pos = Vector3(last_plat_pos.x + forward_dir.x * half_d * 0.9, float(goal["y"]), last_plat_pos.z + forward_dir.y * half_d * 0.9)
++		else:
++			target_pos = Vector3(float(goal["x"]), float(goal["y"]), float(goal["z"]))
 +		is_goal_target = true
 +	else:
 +		target_pos = sim.platform_pos(target_idx)
++		var target_plat_data: Dictionary = plats[target_idx]
++		var target_kind: String = String(target_plat_data.get("kind", "static"))
++		if target_kind == "slide":
++			target_vel = Vector2(0, cos(sim.time * float(target_plat_data["speed"])) * float(target_plat_data["range"]) * float(target_plat_data["speed"])
++		elif target_kind == "lift":
++			target_vel = Vector2(0, 0)
++		elif target_kind == "rotating":
++			var r = float(target_plat_data.get("radius", 4.0))
++			var ang = sim._rotating_angles[target_idx]
++			var ang_vel = float(target_plat_data["speed"])
++			target_vel = Vector2(cos(ang) * r * ang_vel, -sin(ang) * r * ang_vel)
 +
 +	var to_target: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
 +	var dist: float = to_target.length()
@@ -762,16 +781,20 @@ index 124786c..ebd4d43 100644
 -	sim.move = Vector2(0, 1)
 -	if not sim.on_ground or goal_mode:
 +
-+	var desired_yaw: float = atan2(-to_target.x, -to_target.y)
++	var lead_time: float = dist / max(7.0, float(sim.cfg["player_speed"]) * float(sim.cfg["sprint_factor"]))
++	var predicted_target = Vector2(target_pos.x + target_vel.x * lead_time, target_pos.z + target_vel.y * lead_time)
++	var to_predicted: Vector2 = predicted_target - sim.player_pos
++
++	var desired_yaw: float = atan2(-to_predicted.x, -to_predicted.y)
 +	sim.yaw = desired_yaw
 +
 +	var forward: Vector2 = sim.forward()
 +	var right: Vector2 = sim.right()
 +
-+	var fwd_amount: float = to_target.dot(forward)
-+	var right_amount: float = to_target.dot(right)
++	var fwd_amount: float = to_predicted.dot(forward)
++	var right_amount: float = to_predicted.dot(right)
 +
-+	sim.move.y = sign(fwd_amount)
++	sim.move.y = 1.0 if fwd_amount > 0.0 else (-1.0 if fwd_amount < 0.0 else 0.0)
 +	sim.move.x = clamp(right_amount * 0.8, -1.0, 1.0)
 +
 +	if current_plat >= 0 and not is_goal_target:
@@ -784,13 +807,32 @@ index 124786c..ebd4d43 100644
 +		var dx: float = sim.player_pos.x - plat_pos.x
 +		var dz: float = sim.player_pos.y - plat_pos.z
 +
-+		if plat_kind == "slide" or plat_kind == "falling" or half_w < 2.0:
++		if plat_kind == "rotating" and target_idx == current_plat + 1:
++			var target_dir: Vector2 = Vector2(target_pos.x - plat_pos.x, target_pos.z - plat_pos.z).normalized()
++			var desired_x: float = target_dir.x * (half_w * 0.7)
++			var desired_z: float = target_dir.y * (half_d * 0.7)
++			var pull_x: float = (desired_x - dx) / max(half_w, 0.5)
++			var pull_z: float = (desired_z - dz) / max(half_d, 0.5)
++			sim.move.x += pull_x * 0.8
++			sim.move.y += pull_z * 0.5
++			sim.move.x = clamp(sim.move.x, -1.0, 1.0)
++			sim.move.y = clamp(sim.move.y, -1.0, 1.0)
++		elif plat_kind == "slide" or half_w < 2.0:
 +			var center_pull_x: float = -dx / max(half_w, 0.5)
 +			var center_pull_z: float = -dz / max(half_d, 0.5)
 +			sim.move.x += center_pull_x * 0.5
 +			sim.move.y += center_pull_z * 0.3
 +			sim.move.x = clamp(sim.move.x, -1.0, 1.0)
 +			sim.move.y = clamp(sim.move.y, -1.0, 1.0)
++		elif plat_kind == "falling":
++			var to_target_2d: Vector2 = Vector2(target_pos.x - plat_pos.x, target_pos.z - plat_pos.z)
++			if to_target_2d.length() > 0.1:
++				var forward_2d: Vector2 = sim.forward()
++				var right_2d: Vector2 = sim.right()
++				sim.move.y = to_target_2d.dot(forward_2d) * 0.8
++				sim.move.x = to_target_2d.dot(right_2d) * 0.8
++				sim.move.x = clamp(sim.move.x, -1.0, 1.0)
++				sim.move.y = clamp(sim.move.y, -1.0, 1.0)
 +
 +
 +static func _handle_jumps(sim, target_idx: int) -> void:
@@ -832,33 +874,53 @@ index 124786c..ebd4d43 100644
 +	var on_falling: bool = (plat_kind == "falling")
 +	var on_slide: bool = (plat_kind == "slide")
 +	var on_lift: bool = (plat_kind == "lift")
++	var on_rotating: bool = (plat_kind == "rotating")
 +
-+	if on_falling and fall_state == 2 and sim._coyote > 0.0:
++	var dist_to_target_near_edge: float = 0.0
++	if not is_goal_target:
++		var target_plat_data: Dictionary = plats[target_idx]
++		var target_half_d: float = float(target_plat_data["d"]) / 2.0
++		var to_target_2d: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
++		dist_to_target_near_edge = max(0.0, to_target_2d.length() - target_half_d)
++	else:
++		var to_target_2d: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
++		dist_to_target_near_edge = to_target_2d.length()
++
++	if on_falling and (fall_state == 0 or fall_state == 1 or fall_state == 2) and sim._coyote > 0.0:
 +		sim.jump_request = true
++	elif on_rotating and at_edge and target_higher and dist_to_target_near_edge < 4.0:
++		var rot_angle: float = sim._rotating_angles[current_plat]
++		var target_dir_z: float = target_pos.z - plat_pos.z
++		var optimal_angle: float = 3.141592653589793 if target_dir_z < 0 else 0
++		var angle_diff: float = rot_angle - optimal_angle
++		while angle_diff > 3.141592653589793:
++			angle_diff -= 6.283185307179586
++		while angle_diff < -3.141592653589793:
++			angle_diff += 6.283185307179586
++		angle_diff = abs(angle_diff)
++		if angle_diff < 0.5 and sim._coyote > 0.0:
++			sim.jump_request = true
++		elif angle_diff > 1.0:
++			sim.move.y = 0.0
 +	elif at_edge and (target_higher or not supported_ahead):
 +		if sim._coyote > 0.0:
- 			sim.jump_request = true
--		else:
--			sim.move = Vector2.ZERO # warten, bis die Plattform passt
++			sim.jump_request = true
 +	elif on_slide and dz > half_d - 0.2 and sim.on_ground and sim._coyote > 0.0:
 +		sim.jump_request = true
 +
 +	var dy: float = target_pos.y - plat_pos.y
 +	var dist_to_target_center: float = Vector2(sim.player_pos.x - target_pos.x, sim.player_pos.y - target_pos.z).length()
 +
-+	var dist_to_target_near_edge: float = 0.0
-+	if not is_goal_target:
-+		var target_plat_data: Dictionary = plats[target_idx]
-+		var target_half_d: float = float(target_plat_data["d"]) / 2.0
-+		var target_half_w: float = float(target_plat_data["w"]) / 2.0
-+		var to_target_2d: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
-+		var forward_dir: Vector2 = to_target_2d.normalized()
-+		dist_to_target_near_edge = max(0.0, to_target_2d.length() - target_half_d)
-+	else:
-+		var to_target_2d: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
-+		dist_to_target_near_edge = to_target_2d.length()
-+
-+	if dy > 0.8 and dist_to_target_near_edge < 2.5 and sim._coyote > 0.0:
++	if is_goal_target and dist_to_target_near_edge < 3.0 and sim._coyote > 0.0:
++		sim.jump_request = true
++	elif is_goal_target and current_plat >= 0 and current_plat < plats.size():
++		var plat_data: Dictionary = plats[current_plat]
++		if plat_data.get("checkpoint", false):
++			var goal: Dictionary = sim.stage_cfg["goal"]
++			var goal_dist: float = Vector2(sim.player_pos.x - float(goal["x"]), sim.player_pos.y - float(goal["z"])).length()
++			if goal_dist < 6.0 and sim._coyote > 0.0:
++				sim.jump_request = true
++	elif dy > 0.8 and dist_to_target_near_edge < 2.5 and sim._coyote > 0.0:
 +		sim.jump_request = true
 +	elif dy < -0.5 and dy > -3.0 and dist_to_target_near_edge < 3.5 and sim._coyote > 0.0:
 +		sim.jump_request = true
@@ -868,21 +930,36 @@ index 124786c..ebd4d43 100644
 +	if on_lift and target_higher and dist_to_target_near_edge < 3.0:
 +		var lift_offset: float = sim._offsets[current_plat].y
 +		var lift_range: float = float(plat_data.get("range", 1.0))
-+		if lift_offset > lift_range * 1.8 and sim._coyote > 0.0:
++		var current_y: float = plat_pos.y + lift_offset
++		var lift_speed: float = float(plat_data.get("speed", 1.0))
++		var lift_phase: float = (sim.time * lift_speed) % 6.283185307179586
++		var at_low_point: bool = lift_phase > 4.71 or lift_phase < 1.57
++		if current_y <= target_pos.y + 0.5 and at_low_point and sim._coyote > 0.0:
++			sim.jump_request = true
++		elif at_edge and not at_low_point:
++			sim.move.y = 0.0
++		elif dist_to_target_near_edge < 2.0 and sim._coyote > 0.0:
 +			sim.jump_request = true
 +	elif on_lift and not target_higher and dist_to_target_near_edge < 3.5:
 +		var lift_offset: float = sim._offsets[current_plat].y
 +		var lift_range: float = float(plat_data.get("range", 1.0))
 +		var current_y: float = plat_pos.y + lift_offset
-+		if current_y > target_pos.y + 0.5 and current_y < target_pos.y + 3.0 and sim._coyote > 0.0:
++		var lift_speed: float = float(plat_data.get("speed", 1.0))
++		var lift_phase: float = (sim.time * lift_speed) % 6.283185307179586
++		var at_high_point: bool = lift_phase > 1.57 and lift_phase < 4.71
++		if current_y > target_pos.y + 0.5 and current_y < target_pos.y + 3.0 and at_high_point and sim._coyote > 0.0:
 +			sim.jump_request = true
++		elif at_edge and not at_high_point:
++			sim.move.y = 0.0
++		elif dist_to_target_near_edge < 2.0 and sim._coyote > 0.0:
+ 			sim.jump_request = true
 +
 +
 +static func _get_current_platform(sim) -> int:
 +	for i in range(sim.stage_cfg["platforms"].size()):
 +		if sim.platform_alive(i):
 +			var top: float = sim._top_at(i, sim.player_pos)
-+			if top > -INF and abs(top - sim.player_y) < 0.5:
++			if top > -1e9 and abs(top - sim.player_y) < 0.5:
 +				return i
 +	return -1
 +
@@ -899,7 +976,7 @@ index 124786c..ebd4d43 100644
 +			var away: Vector2 = d.normalized()
 +			var right: Vector2 = sim.right()
 +			var side: float = away.dot(right)
-+			sim.move.x = -sign(side) * 1.0
++			sim.move.x = -(1.0 if side > 0.0 else (-1.0 if side < 0.0 else 0.0)) * 1.0
 +
 +			if sim.player_y > e["y"] + 1.0 and sim.vy < 0.0:
 +				sim.jump_request = true
@@ -910,6 +987,18 @@ index 124786c..ebd4d43 100644
 +		var warn_pos: Vector2 = sim.lightning_warn_pos
 +		var d: Vector2 = Vector2(sim.player_pos.x - warn_pos.x, sim.player_pos.y - warn_pos.y)
 +		if d.length() < 3.5:
++			var away: Vector2 = d.normalized()
++			var forward: Vector2 = sim.forward()
++			var right: Vector2 = sim.right()
++			sim.move.y = away.dot(forward)
++			sim.move.x = away.dot(right)
++
++	for pending in sim.lightning_pending:
++		var warn_pos: Vector2 = pending["pos"]
++		var time_left: float = pending["timer"]
++		var d: Vector2 = Vector2(sim.player_pos.x - warn_pos.x, sim.player_pos.y - warn_pos.y)
++		var danger_radius: float = 3.0 + (0.5 - time_left) * 2.0
++		if d.length() < danger_radius:
 +			var away: Vector2 = d.normalized()
 +			var forward: Vector2 = sim.forward()
 +			var right: Vector2 = sim.right()
@@ -947,7 +1036,7 @@ index 124786c..ebd4d43 100644
 +				sim.move.x = away.dot(right)
 +
 +		3:
-+			_strafe_from_boss(sim, boss_pos_2d, d, dist)
++			_handle_boss_phase3(sim, boss_pos_2d, d, dist)
 +
 +
 +static func _strafe_from_boss(sim, boss_pos_2d: Vector2, d: Vector2, dist: float) -> void:
@@ -960,7 +1049,43 @@ index 124786c..ebd4d43 100644
 +
 +	if dist < 3.0 and sim.player_y > sim.boss_pos.y + 1.5 and sim.vy < 0.0:
 +		sim.jump_request = true
-\ No newline at end of file
++
++
++static func _handle_boss_phase3(sim, boss_pos_2d: Vector2, d: Vector2, dist: float) -> void:
++	var forward: Vector2 = sim.forward()
++	var right: Vector2 = sim.right()
++
++	if dist < 2.0 and sim.player_y > sim.boss_pos.y + 1.5 and sim.vy < 0.0:
++		sim.jump_request = true
++		return
++
++	var safe_dist: float = 4.0
++	var lightning_radius: float = 3.0
++
++	if dist < safe_dist:
++		var away: Vector2 = d.normalized()
++		var target_pos = boss_pos_2d + away * safe_dist
++		var to_target = target_pos - sim.player_pos
++		sim.move.y = to_target.dot(forward)
++		sim.move.x = to_target.dot(right)
++	else:
++		var approach_dist: float = 5.5
++		if dist > approach_dist:
++			var toward: Vector2 = (-d).normalized()
++			var target_pos = boss_pos_2d + toward * approach_dist
++			var to_target = target_pos - sim.player_pos
++			sim.move.y = to_target.dot(forward)
++			sim.move.x = to_target.dot(right)
+ 		else:
+-			sim.move = Vector2.ZERO # warten, bis die Plattform passt
++			var tangent: Vector2 = Vector2(-d.y, d.x).normalized()
++			sim.move.y = tangent.dot(forward)
++			sim.move.x = tangent.dot(right)
++
++	if sim.boss_attack_timer > 1.5 and dist < 6.0:
++		var away: Vector2 = d.normalized()
++		sim.move.y = away.dot(forward) * 0.5
++		sim.move.x = away.dot(right) * 0.5
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
 index 0d270f7..d4a7571 100644
 --- a/games/spiel-6-plattformer/scripts/main.gd
@@ -1434,7 +1559,7 @@ index 0d270f7..d4a7571 100644
 +		_show_start()
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
-index d9da2d5..a4af085 100644
+index d9da2d5..0539ce6 100644
 --- a/games/spiel-6-plattformer/scripts/sim.gd
 +++ b/games/spiel-6-plattformer/scripts/sim.gd
 @@ -1,10 +1,9 @@
@@ -1451,7 +1576,7 @@ index d9da2d5..a4af085 100644
  
  var cfg: Dictionary
  var status := "playing"
-@@ -19,70 +18,140 @@ var move := Vector2.ZERO
+@@ -19,70 +18,142 @@ var move := Vector2.ZERO
  var sprint := false
  var jump_request := false
  var on_ground := false
@@ -1478,6 +1603,7 @@ index d9da2d5..a4af085 100644
 +var lightning_timer := 0.0
 +var lightning_warn_pos: Vector2 = Vector2.ZERO
 +var lightning_warning := false
++var lightning_pending: Array[Dictionary] = []
 +var boss: Dictionary = {}
 +var boss_hp := 0
 +var boss_phase := 1
@@ -1539,6 +1665,7 @@ index d9da2d5..a4af085 100644
 +	lightning_timer = 0.0
 +	lightning_warning = false
 +	lightning_warn_pos = Vector2.ZERO
++	lightning_pending.clear()
 +	boss = stage_cfg.get("boss", {})
 +	boss_hp = int(boss.get("hp", 0))
 +	boss_phase = 1
@@ -1611,7 +1738,7 @@ index d9da2d5..a4af085 100644
  	if player_y < float(cfg["kill_y"]):
  		lives -= 1
  		events.append({"t": "fall"})
-@@ -90,14 +159,13 @@ func step(delta: float) -> void:
+@@ -90,14 +161,13 @@ func step(delta: float) -> void:
  			status = "lost"
  		else:
  			_respawn()
@@ -1628,7 +1755,7 @@ index d9da2d5..a4af085 100644
  	for i in plats.size():
  		var p: Dictionary = plats[i]
  		match String(p["kind"]):
-@@ -120,21 +188,206 @@ func _update_platforms(delta: float) -> void:
+@@ -120,21 +190,212 @@ func _update_platforms(delta: float) -> void:
  				if _fall_state[i] == 3 and _fall_timer[i] > float(cfg["fall_reset"]):
  					_fall_state[i] = 0
  					_offsets[i] = Vector3.ZERO
@@ -1690,28 +1817,41 @@ index d9da2d5..a4af085 100644
 +					if time < 0.0:
 +						time = 0.0
 +			events.append({"t": "pickup", "type": p["type"]})
- 
++
 +func _update_lightning(delta: float) -> void:
 +	var interval = float(stage_cfg.get("lightning_interval", 0.0))
-+	if interval <= 0.0:
++	if interval <= 0.0 and lightning_pending.is_empty():
 +		return
 +	lightning_timer += delta
+ 
++	for pending in lightning_pending:
++		pending["timer"] -= delta
++		if pending["timer"] <= 0.0:
++			events.append({"t": "lightning_strike", "pos": pending["pos"]})
++			var d = Vector2(player_pos.x - pending["pos"].x, player_pos.y - pending["pos"].y)
++			if d.length() < 2.0 and not shield_active:
++				lives -= 1
++				events.append({"t": "hit"})
++				if lives <= 0:
++					status = "lost"
++				else:
++					_respawn()
++			elif shield_active:
++				shield_active = false
++				events.append({"t": "pickup", "type": "shield_break"})
++
++	var new_pending = []
++	for pending in lightning_pending:
++		if pending["timer"] > 0.0:
++			new_pending.append(pending)
++	lightning_pending = new_pending
++
 +	if lightning_warning:
 +		lightning_timer = 0.0
 +		lightning_warning = false
-+		events.append({"t": "lightning_strike", "pos": lightning_warn_pos})
-+		var d = Vector2(player_pos.x - lightning_warn_pos.x, player_pos.y - lightning_warn_pos.y)
-+		if d.length() < 2.0 and not shield_active:
-+			lives -= 1
-+			events.append({"t": "hit"})
-+			if lives <= 0:
-+				status = "lost"
-+			else:
-+				_respawn()
-+		elif shield_active:
-+			shield_active = false
-+			events.append({"t": "pickup", "type": "shield_break"})
-+	elif lightning_timer >= interval - 0.5:
++		lightning_pending.append({"pos": lightning_warn_pos, "timer": 0.5})
++		lightning_warn_pos = Vector2.ZERO
++	elif interval > 0.0 and lightning_timer >= interval - 0.5:
 +		var plats = stage_cfg["platforms"]
 +		if plats.size() > 0:
 +			var idx = int(fmod(time * 137.0, plats.size()))
@@ -1787,14 +1927,7 @@ index d9da2d5..a4af085 100644
 +			var ang = time * 2.0 + i * 2.094
 +			var strike_pos = Vector2(boss_pos.x + sin(ang) * 3.0, boss_pos.z + cos(ang) * 3.0)
 +			events.append({"t": "lightning_warn", "pos": strike_pos})
-+			var d = Vector2(player_pos.x - strike_pos.x, player_pos.y - strike_pos.y)
-+			if d.length() < 1.5 and not shield_active:
-+				lives -= 1
-+				events.append({"t": "hit"})
-+				if lives <= 0:
-+					status = "lost"
-+				else:
-+					_respawn()
++			lightning_pending.append({"pos": strike_pos, "timer": 0.5})
 +	var to_player = Vector2(player_pos.x - boss_pos.x, player_pos.y - boss_pos.z)
 +	if to_player.length() < 2.5 and vy < 0.0 and player_y > boss_pos.y + 1.0:
 +		boss_hp -= 15
@@ -1837,7 +1970,7 @@ index d9da2d5..a4af085 100644
  	var old_y := player_y
  	vy -= float(cfg["gravity"]) * delta
  	player_y += vy * delta
-@@ -143,9 +396,8 @@ func _move_player(delta: float) -> void:
+@@ -143,9 +404,8 @@ func _move_player(delta: float) -> void:
  	standing = -1
  	if vy <= 0.0:
  		var best := -INF
@@ -1848,7 +1981,7 @@ index d9da2d5..a4af085 100644
  			if top > -INF and old_y >= top - 0.25 and player_y <= top and top > best:
  				best = top
  				standing = i
-@@ -156,43 +408,37 @@ func _move_player(delta: float) -> void:
+@@ -156,43 +416,37 @@ func _move_player(delta: float) -> void:
  			last_standing = standing
  			if not was_grounded:
  				events.append({"t": "land"})
@@ -1897,7 +2030,7 @@ index d9da2d5..a4af085 100644
  func _respawn() -> void:
  	var p := platform_pos(checkpoint)
  	_offsets[checkpoint] = Vector3.ZERO
-@@ -204,3 +450,8 @@ func _respawn() -> void:
+@@ -204,3 +458,8 @@ func _respawn() -> void:
  	standing = checkpoint
  	last_standing = checkpoint
  	events.append({"t": "respawn"})

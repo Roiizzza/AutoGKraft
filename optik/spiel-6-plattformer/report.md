@@ -3,52 +3,54 @@
 ## Startbildschirm
 
 FEHLER:
-- (Oben links und unten links) Technische PC-Steuerungstexte (WASD, Maus, Leertaste, Shift) sind sichtbar; Texte am unteren Bildrand sind abgeschnitten.
-- (Oben links) Spiel-Statusanzeigen (Münzen, Leben) sind im Startmenü eingeblendet.
+- Oben links: "Münzen 0 / 22" und "Leben 3" sind am oberen Bildrand platziert.
+- Unten links: Steuerungstexte ("Leertaste: springen...", "Shift: rennen") sind am unteren Rand und schwer lesbar.
+- Gesamtbild: Sehr dunkler Hintergrund.
 
 IDEEN:
-- (Menü) Hintergrund stärker abdunkeln oder unscharf stellen für bessere Textlesbarkeit.
-- (Buttons) Buttons mit einem leichten Schatten oder Umrandung hervorheben.
+- Hintergrund aufhellen für besseren Kontrast.
+- Texte vom Bildrand weg rücken.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Münzen 24 / 22 (oben links, inkonsistenter Zählerstand)
-- Tastaturbefehle "Leertaste: springen..." (unten links, unpassend für Touch-Steuerung/technischer Text)
-- Einfarbiger, leerer Himmel (Hintergrund)
+- Oben links: "Münzen 24 / 22" (falscher/technischer Text)
+- Unten links: "Leertaste: springen | V: Kamera | Shift: rennen" (technischer Text)
+- Hintergrund: einfarbiger, leerer Himmel (bei 3D)
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten.
-- UI-Texte mit Schatten oder Hintergrund hinterlegen für bessere Lesbarkeit.
+- Hintergrund mit sanften Wolken oder Farbverlauf auflockern.
+- Unten links PC-Tasten-Hinweise entfernen oder durch Touch-Symbole ersetzen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Technischer Text ("Leertaste: springen V: Kamera Shift: rennen") unten links im Bild.
-- Münzanzeige "25 / 22" oben links (inkonsistente Werte).
-- Einfarbiger, leerer Himmel im Hintergrund (3D).
+- Oben links: "Münzen 25 / 22" ist ein falscher Wert (mehr gesammelt als angezeigt).
+- Unten links: "Leertaste: springen V: Kamera Shift: rennen" ist falscher/technischer Text (PC-Tasten statt Touch).
+- Hintergrund: Einfarbiger, leerer Himmel ohne Wolken.
+- Spielwelt unten links: Weißer, untexturierter Klotz (fehlendes Modell).
 
 IDEEN:
-- Hintergrund mit einfachen Wolken oder Farbverlauf aufwerten.
-- Debug-Tastenbelegung unten links entfernen oder ausblenden.
+- Himmel mit Wolken oder Farbverlauf gestalten.
+- PC-Tastenanzeige entfernen und durch Touch-Icons ersetzen.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: "Münzen 25 / 22" (Anzeige zeigt mehr gesammelt als möglich, logisch falsch)
-- Unten links: "Leertaste: springen | V: Kamera | Shift: rennen" (PC-Tastenbelegung statt Touch-Hinweise, falscher Text für Plattform)
-- Oben links: UI-Texte "Münzen" und "Leben" zu klein und schlecht lesbar auf dunklem Grund
+- Münzen 25 / 22: Der Zähler zeigt mehr gesammelte Münzen als das Maximum an (oben links).
+- Leertaste: springen V: Kamera Shift: rennen: PC-Tastenbelegung statt Touch-Hinweise (unten links).
 
 IDEEN:
-- Buttons mit dezentem Schatten oder Verlauf versehen für bessere optische Tiefe
-- Hintergrund hinter dem Menü stärker abdunkeln, um Lesbarkeit und Fokus zu erhöhen
+- Hintergrund des Menüs leicht abdunkeln, um die Buttons besser hervorzuheben.
+- Buttons mit passenden Symbolen/Icons ergänzen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- (unten links: technischer Text "Leertaste: springen | V: Kamera. Shift: rennen" sichtbar)
-- (oben links: falscher Text "Münzen 25 / 22", mehr gesammelt als verfügbar)
-- (gesamter Hintergrund: zu dunkel, Spielwelt kaum erkennbar)
+- Links unten: "Leertaste: springen | V: Kamera, Shift: rennen" (technische Texte/Tastaturhinweise bei Touch-Steuerung)
+- Links oben: "Münzen 25 / 22" (falscher Text, mehr gesammelt als angegebenes Maximum)
+- Hintergrund: sehr dunkel (zu dunkel), Spielinhalte kaum erkennbar
+
 IDEEN:
-- (Hintergrund leicht aufhellen oder stärker unscharf stellen, um Menü besser hervorzuheben)
-- (Button "Neu starten" mit Schatten oder Rahmen versehen für bessere Tiefe)
+- Hintergrund leicht aufhellen oder farblich akzentuieren für besseren Kontrast zum Text
+- Doppelte Münzanzeige (links oben und Mitte) zu einer konsistenten Anzeige zusammenfassen
