@@ -651,122 +651,318 @@ index 0000000..42b6bb1
 +]) | mat("inner", color=(1.0, 1.0, 0.5), roughness=0.2, emissive=(1.0, 1.0, 0.4), emissive_strength=0.8, metallic=0.6) | scale(0.4, 0.6, 0.4)
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 124786c..cc9a84a 100644
+index 124786c..ebd4d43 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,38 +1,98 @@
+@@ -1,38 +1,276 @@
  extends RefCounted
 -## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
 -## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
--
-+## Vollständige KI für alle 3 Stages: folgt Plattform-Pfad, springt an Kanten,
-+## weicht Sturmwolken aus (seitlich oder von oben), meidet Blitze, besiegt Boss in 3 Phasen,
-+## nutzt Pickups (Windschub, Schild), handhabt Stage-Wechsel.
++## Vollständige KI für Wolken-Springer: alle 3 Stages, Boss, Blitze, Gegner, Pickups.
  
- static func _gap(sim, i: int) -> float:
++static func act(sim) -> void:
++	if sim.status != "playing":
++		return
+ 
+-static func _gap(sim, i: int) -> float:
 -	var plat: Dictionary = sim.cfg["platforms"][i]
-+	var plat: Dictionary = sim.stage_cfg["platforms"][i]
- 	var c: Vector3 = sim.platform_pos(i)
- 	var dx := maxf(absf(sim.player_pos.x - c.x) - float(plat["w"]) / 2.0, 0.0)
- 	var dz := maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
- 	return Vector2(dx, dz).length()
+-	var c: Vector3 = sim.platform_pos(i)
+-	var dx := maxf(absf(sim.player_pos.x - c.x) - float(plat["w"]) / 2.0, 0.0)
+-	var dz := maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
+-	return Vector2(dx, dz).length()
++	var target_idx: int = _get_next_platform_target(sim)
  
-+static func _enemy_ahead(sim) -> Dictionary:
++	_move_towards_target(sim, target_idx)
++	_handle_jumps(sim, target_idx)
++	_avoid_enemies(sim)
++	_avoid_lightning(sim)
++	_handle_boss(sim)
+ 
+-static func act(sim) -> void:
+-	sim.sprint = false
+-	var plats: Array = sim.cfg["platforms"]
+-	var current: int = sim.last_standing
+-	var target_index := mini(current + 1, plats.size() - 1)
+-	var goal_mode := current >= plats.size() - 1
+-	var target: Vector3 = sim.platform_pos(target_index)
+-	var aim := Vector2(target.x, target.z)
+-	if goal_mode:
+-		aim = Vector2(float(sim.cfg["goal"]["x"]), float(sim.cfg["goal"]["z"]))
+-	var to: Vector2 = aim - sim.player_pos
+-	if to.length() < 0.2:
++	sim.sprint = true
++
++
++static func _get_next_platform_target(sim) -> int:
++	var plats: Array = sim.stage_cfg["platforms"]
++	var current_plat: int = _get_current_platform(sim)
++
++	if current_plat >= 0 and current_plat + 1 < plats.size():
++		var next_idx: int = current_plat + 1
++		while next_idx < plats.size() and not sim.platform_alive(next_idx):
++			next_idx += 1
++		if next_idx < plats.size():
++			return next_idx
++
++	var best_idx: int = 0
++	var best_dist: float = INF
++	var forward_dir: Vector2 = Vector2(-sin(sim.yaw), -cos(sim.yaw))
++
++	for i in range(plats.size()):
++		if not sim.platform_alive(i):
++			continue
++		if i == current_plat:
++			continue
++		var plat_pos: Vector3 = sim.platform_pos(i)
++		var to_plat: Vector2 = Vector2(plat_pos.x - sim.player_pos.x, plat_pos.z - sim.player_pos.y)
++		var dot: float = to_plat.dot(forward_dir)
++		var dist: float = to_plat.length()
++
++		if dot > 0.0 and dist < best_dist:
++			best_dist = dist
++			best_idx = i
++
++	if best_dist == INF:
++		for i in range(plats.size()):
++			if not sim.platform_alive(i):
++				continue
++			if i == current_plat:
++				continue
++			var plat_pos: Vector3 = sim.platform_pos(i)
++			var to_plat: Vector2 = Vector2(plat_pos.x - sim.player_pos.x, plat_pos.z - sim.player_pos.y)
++			var dist: float = to_plat.length()
++			if dist < best_dist:
++				best_dist = dist
++				best_idx = i
++
++	return best_idx
++
++
++static func _move_towards_target(sim, target_idx: int) -> void:
++	var plats: Array = sim.stage_cfg["platforms"]
++	var current_plat: int = _get_current_platform(sim)
++
++	var target_pos: Vector3
++	var is_goal_target: bool = false
++
++	if target_idx >= plats.size() or (current_plat >= 0 and target_idx == current_plat):
++		var goal: Dictionary = sim.stage_cfg["goal"]
++		target_pos = Vector3(float(goal["x"]), float(goal["y"]), float(goal["z"]))
++		is_goal_target = true
++	else:
++		target_pos = sim.platform_pos(target_idx)
++
++	var to_target: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
++	var dist: float = to_target.length()
++
++	if dist < 1.0 and not is_goal_target:
+ 		sim.move = Vector2.ZERO
+ 		return
+-	sim.yaw = atan2(-to.x, -to.y)
+-	sim.move = Vector2(0, 1)
+-	if not sim.on_ground or goal_mode:
++
++	var desired_yaw: float = atan2(-to_target.x, -to_target.y)
++	sim.yaw = desired_yaw
++
++	var forward: Vector2 = sim.forward()
++	var right: Vector2 = sim.right()
++
++	var fwd_amount: float = to_target.dot(forward)
++	var right_amount: float = to_target.dot(right)
++
++	sim.move.y = sign(fwd_amount)
++	sim.move.x = clamp(right_amount * 0.8, -1.0, 1.0)
++
++	if current_plat >= 0 and not is_goal_target:
++		var plat_pos: Vector3 = sim.platform_pos(current_plat)
++		var plat_data: Dictionary = plats[current_plat]
++		var plat_kind: String = String(plat_data.get("kind", "static"))
++		var half_w: float = float(plat_data["w"]) / 2.0
++		var half_d: float = float(plat_data["d"]) / 2.0
++
++		var dx: float = sim.player_pos.x - plat_pos.x
++		var dz: float = sim.player_pos.y - plat_pos.z
++
++		if plat_kind == "slide" or plat_kind == "falling" or half_w < 2.0:
++			var center_pull_x: float = -dx / max(half_w, 0.5)
++			var center_pull_z: float = -dz / max(half_d, 0.5)
++			sim.move.x += center_pull_x * 0.5
++			sim.move.y += center_pull_z * 0.3
++			sim.move.x = clamp(sim.move.x, -1.0, 1.0)
++			sim.move.y = clamp(sim.move.y, -1.0, 1.0)
++
++
++static func _handle_jumps(sim, target_idx: int) -> void:
++	var plats: Array = sim.stage_cfg["platforms"]
++	var current_plat: int = _get_current_platform(sim)
++	if current_plat < 0:
+ 		return
+-	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
+-	if not sim.supported_at(ahead):
+-		var dy: float = target.y - sim.player_y
+-		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
++
++	var is_goal_target: bool = (target_idx >= plats.size() or target_idx == current_plat)
++	var target_pos: Vector3
++	if is_goal_target:
++		var goal: Dictionary = sim.stage_cfg["goal"]
++		target_pos = Vector3(float(goal["x"]), float(goal["y"]), float(goal["z"]))
++	else:
++		target_pos = sim.platform_pos(target_idx)
++
++	var plat_pos: Vector3 = sim.platform_pos(current_plat)
++	var plat_data: Dictionary = plats[current_plat]
++	var half_w: float = float(plat_data["w"]) / 2.0
++	var half_d: float = float(plat_data["d"]) / 2.0
++	var plat_kind: String = String(plat_data.get("kind", "static"))
++
++	var dx: float = abs(sim.player_pos.x - plat_pos.x)
++	var dz: float = abs(sim.player_pos.y - plat_pos.z)
++
++	var at_edge: bool = (dx > half_w - 0.5) or (dz > half_d - 0.5)
++
++	var target_higher: bool = target_pos.y > plat_pos.y + 0.3
++
++	var forward: Vector2 = sim.forward()
++	var next_pos: Vector2 = Vector2(sim.player_pos.x + forward.x * 1.2, sim.player_pos.y + forward.y * 1.2)
++	var supported_ahead: bool = sim.supported_at(next_pos)
++
++	var fall_state: int = sim.platform_state(current_plat)
++	var on_falling: bool = (plat_kind == "falling")
++	var on_slide: bool = (plat_kind == "slide")
++	var on_lift: bool = (plat_kind == "lift")
++
++	if on_falling and fall_state == 2 and sim._coyote > 0.0:
++		sim.jump_request = true
++	elif at_edge and (target_higher or not supported_ahead):
++		if sim._coyote > 0.0:
+ 			sim.jump_request = true
+-		else:
+-			sim.move = Vector2.ZERO # warten, bis die Plattform passt
++	elif on_slide and dz > half_d - 0.2 and sim.on_ground and sim._coyote > 0.0:
++		sim.jump_request = true
++
++	var dy: float = target_pos.y - plat_pos.y
++	var dist_to_target_center: float = Vector2(sim.player_pos.x - target_pos.x, sim.player_pos.y - target_pos.z).length()
++
++	var dist_to_target_near_edge: float = 0.0
++	if not is_goal_target:
++		var target_plat_data: Dictionary = plats[target_idx]
++		var target_half_d: float = float(target_plat_data["d"]) / 2.0
++		var target_half_w: float = float(target_plat_data["w"]) / 2.0
++		var to_target_2d: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
++		var forward_dir: Vector2 = to_target_2d.normalized()
++		dist_to_target_near_edge = max(0.0, to_target_2d.length() - target_half_d)
++	else:
++		var to_target_2d: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
++		dist_to_target_near_edge = to_target_2d.length()
++
++	if dy > 0.8 and dist_to_target_near_edge < 2.5 and sim._coyote > 0.0:
++		sim.jump_request = true
++	elif dy < -0.5 and dy > -3.0 and dist_to_target_near_edge < 3.5 and sim._coyote > 0.0:
++		sim.jump_request = true
++	elif at_edge and not supported_ahead and dist_to_target_near_edge < 4.0 and sim._coyote > 0.0:
++		sim.jump_request = true
++
++	if on_lift and target_higher and dist_to_target_near_edge < 3.0:
++		var lift_offset: float = sim._offsets[current_plat].y
++		var lift_range: float = float(plat_data.get("range", 1.0))
++		if lift_offset > lift_range * 1.8 and sim._coyote > 0.0:
++			sim.jump_request = true
++	elif on_lift and not target_higher and dist_to_target_near_edge < 3.5:
++		var lift_offset: float = sim._offsets[current_plat].y
++		var lift_range: float = float(plat_data.get("range", 1.0))
++		var current_y: float = plat_pos.y + lift_offset
++		if current_y > target_pos.y + 0.5 and current_y < target_pos.y + 3.0 and sim._coyote > 0.0:
++			sim.jump_request = true
++
++
++static func _get_current_platform(sim) -> int:
++	for i in range(sim.stage_cfg["platforms"].size()):
++		if sim.platform_alive(i):
++			var top: float = sim._top_at(i, sim.player_pos)
++			if top > -INF and abs(top - sim.player_y) < 0.5:
++				return i
++	return -1
++
++
++static func _avoid_enemies(sim) -> void:
 +	for e in sim.enemies:
 +		if not e["alive"]:
 +			continue
-+		var d = Vector2(e["pos"].x - sim.player_pos.x, e["pos"].y - sim.player_pos.y)
-+		var dist = d.length()
-+		var forward = sim.forward()
-+		var dot = d.normalized().dot(forward) if dist > 0.1 else 0.0
-+		if dot > 0.5 and dist < 8.0:
-+			return e
-+	return {}
++		var d: Vector2 = Vector2(sim.player_pos.x - e["pos"].x, sim.player_pos.y - e["pos"].y)
++		var dist: float = d.length()
++		var danger_radius: float = e["radius"] + float(sim.cfg["player_radius"]) + 1.2
 +
-+static func _can_jump_on_enemy(sim, e: Dictionary) -> bool:
-+	var dy = e["y"] - sim.player_y
-+	return dy <= 1.3 and dy >= -0.5 and _gap(sim, e["platform"]) <= 3.0
++		if dist < danger_radius:
++			var away: Vector2 = d.normalized()
++			var right: Vector2 = sim.right()
++			var side: float = away.dot(right)
++			sim.move.x = -sign(side) * 1.0
 +
-+static func _lightning_danger(sim) -> Vector2:
++			if sim.player_y > e["y"] + 1.0 and sim.vy < 0.0:
++				sim.jump_request = true
++
++
++static func _avoid_lightning(sim) -> void:
 +	if sim.lightning_warning:
-+		return sim.lightning_warn_pos
-+	return Vector2(0, 0)
++		var warn_pos: Vector2 = sim.lightning_warn_pos
++		var d: Vector2 = Vector2(sim.player_pos.x - warn_pos.x, sim.player_pos.y - warn_pos.y)
++		if d.length() < 3.5:
++			var away: Vector2 = d.normalized()
++			var forward: Vector2 = sim.forward()
++			var right: Vector2 = sim.right()
++			sim.move.y = away.dot(forward)
++			sim.move.x = away.dot(right)
 +
-+static func _boss_ahead(sim) -> bool:
++
++static func _handle_boss(sim) -> void:
 +	if sim.boss_hp <= 0:
-+		return false
-+	var d = Vector2(sim.boss_pos.x - sim.player_pos.x, sim.boss_pos.z - sim.player_pos.y)
-+	return d.length() < 10.0
- 
- static func act(sim) -> void:
--	sim.sprint = false
--	var plats: Array = sim.cfg["platforms"]
-+	sim.sprint = true
-+	var plats: Array = sim.stage_cfg["platforms"]
- 	var current: int = sim.last_standing
- 	var target_index := mini(current + 1, plats.size() - 1)
- 	var goal_mode := current >= plats.size() - 1
- 	var target: Vector3 = sim.platform_pos(target_index)
- 	var aim := Vector2(target.x, target.z)
- 	if goal_mode:
--		aim = Vector2(float(sim.cfg["goal"]["x"]), float(sim.cfg["goal"]["z"]))
-+		aim = Vector2(float(sim.stage_cfg["goal"]["x"]), float(sim.stage_cfg["goal"]["z"]))
- 	var to: Vector2 = aim - sim.player_pos
--	if to.length() < 0.2:
-+	if to.length() < 0.3:
- 		sim.move = Vector2.ZERO
- 		return
- 	sim.yaw = atan2(-to.x, -to.y)
--	sim.move = Vector2(0, 1)
-+	sim.move = Vector2(0, 1.0)
- 	if not sim.on_ground or goal_mode:
- 		return
--	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
-+	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.4
- 	if not sim.supported_at(ahead):
- 		var dy: float = target.y - sim.player_y
- 		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
- 			sim.jump_request = true
- 		else:
--			sim.move = Vector2.ZERO # warten, bis die Plattform passt
-+			sim.move = Vector2.ZERO
 +		return
-+	var enemy = _enemy_ahead(sim)
-+	if enemy:
-+		if _can_jump_on_enemy(sim, enemy):
-+			sim.jump_request = true
-+		else:
-+			sim.move = Vector2(-to.y * 0.5, to.x * 0.5)
-+		return
-+	var lightning_pos = _lightning_danger(sim)
-+	if lightning_pos != Vector2(0, 0):
-+		var d = sim.player_pos - lightning_pos
-+		if d.length() < 4.0:
-+			sim.move = d.normalized() * 0.5
-+			return
-+	if sim.boss_hp > 0:
-+		var boss_d = Vector2(sim.boss_pos.x - sim.player_pos.x, sim.boss_pos.z - sim.player_pos.y)
-+		var boss_dist = boss_d.length()
-+		if sim.boss_phase == 1 or sim.boss_phase == 2:
-+			if boss_dist < 4.0 and sim.player_y > sim.boss_pos.y + 1.0 and sim.vy < 0.0:
++
++	var boss_pos_2d: Vector2 = Vector2(sim.boss_pos.x, sim.boss_pos.z)
++	var d: Vector2 = Vector2(sim.player_pos.x - boss_pos_2d.x, sim.player_pos.y - boss_pos_2d.y)
++	var dist: float = d.length()
++
++	match sim.boss_phase:
++		1:
++			if dist < 3.0 and sim.player_y > sim.boss_pos.y + 1.5 and sim.vy < 0.0:
 +				sim.jump_request = true
-+			elif boss_dist < 6.0:
-+				sim.move = boss_d.normalized() * -0.5
-+		elif sim.boss_phase == 3:
-+			if boss_dist < 3.5 and sim.player_y > sim.boss_pos.y + 1.0 and sim.vy < 0.0:
++			elif dist > 5.0:
++				var away: Vector2 = d.normalized()
++				var forward: Vector2 = sim.forward()
++				var right: Vector2 = sim.right()
++				sim.move.y = away.dot(forward)
++				sim.move.x = away.dot(right)
++
++		2:
++			if dist < 3.5 and sim.player_y > sim.boss_pos.y + 1.5 and sim.vy < 0.0:
 +				sim.jump_request = true
-+			elif boss_dist < 7.0:
-+				sim.move = boss_d.normalized() * -0.4
-+		return
-+	if sim.wind_gust_timer <= 0.0 and sim.score < sim.stage_cfg["coins_needed"] - 5:
-+		for p in sim.pickups:
-+			if not p["taken"] and p["type"] == "wind_gust":
-+				var pd = Vector2(p["pos"].x - sim.player_pos.x, p["pos"].y - sim.player_pos.y)
-+				if pd.length() < 5.0:
-+					break
++			elif dist < 5.0:
++				var away: Vector2 = d.normalized()
++				var forward: Vector2 = sim.forward()
++				var right: Vector2 = sim.right()
++				sim.move.y = away.dot(forward)
++				sim.move.x = away.dot(right)
++
++		3:
++			_strafe_from_boss(sim, boss_pos_2d, d, dist)
++
++
++static func _strafe_from_boss(sim, boss_pos_2d: Vector2, d: Vector2, dist: float) -> void:
++	var tangent: Vector2 = Vector2(-d.y, d.x).normalized()
++	var forward: Vector2 = sim.forward()
++	var right: Vector2 = sim.right()
++
++	sim.move.y = tangent.dot(forward)
++	sim.move.x = tangent.dot(right)
++
++	if dist < 3.0 and sim.player_y > sim.boss_pos.y + 1.5 and sim.vy < 0.0:
++		sim.jump_request = true
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
-index 0d270f7..dbcd8ec 100644
+index 0d270f7..d4a7571 100644
 --- a/games/spiel-6-plattformer/scripts/main.gd
 +++ b/games/spiel-6-plattformer/scripts/main.gd
 @@ -1,7 +1,7 @@
@@ -793,7 +989,7 @@ index 0d270f7..dbcd8ec 100644
  var rig
  var hud
  var input
-@@ -27,83 +29,190 @@ var autoplay := false
+@@ -27,83 +29,194 @@ var autoplay := false
  var _clock := 0.0
  var _plat_nodes: Array[Node3D] = []
  var _coin_nodes: Array[Node3D] = []
@@ -905,8 +1101,7 @@ index 0d270f7..dbcd8ec 100644
 +	for p: Dictionary in stage_cfg["platforms"]:
 +		if String(p["kind"]) == "static" and rng.randf() < 0.6:
  			props.append({"model": "plattformer/grass", "x": float(p["x"]) + float(p["w"]) * 0.3, "y": float(p["y"]),
--				"z": float(p["z"]) + float(p["d"]) * 0.3, "h": 0.35, "ry": rng.randf_range(0, 360)})
-+				"z": float(p["z"]) + float(p["d"]) * 0.3, "h": 0.35, "ry": rng.rrandf_range(0, 360)})
+ 				"z": float(p["z"]) + float(p["d"]) * 0.3, "h": 0.35, "ry": rng.randf_range(0, 360)})
  	Level.props(self, props)
 -	for c: Dictionary in config["coins"]:
 +	for c: Dictionary in stage_cfg["coins"]:
@@ -917,22 +1112,24 @@ index 0d270f7..dbcd8ec 100644
 -	var goal: Dictionary = config["goal"]
 -	_flag = Models.make("plattformer/flag", 2.2)
 +	for e: Dictionary in stage_cfg["enemies"]:
-+		var plat_pos = sim.platform_pos(e["platform"])
++		var plat: Dictionary = stage_cfg["platforms"][e["platform"]]
++		var plat_pos := Vector3(float(plat["x"]), float(plat["y"]), float(plat["z"]))
 +		var enemy := Models.make("custom/sturmwolke", 1.0)
 +		if enemy == null:
 +			enemy = Models.make("plattformer/cloud", 0.8)
-+			enemy.modulate = Color(0.3, 0.3, 0.35, 1.0)
-+		enemy.position = Vector3(float(plat_pos.x), float(plat_pos.y) + 0.8, float(plat_pos.z))
++			Models.tint(enemy, Color(0.3, 0.3, 0.35, 1.0))
++		enemy.position = Vector3(plat_pos.x, plat_pos.y + 0.8, plat_pos.z)
 +		add_child(enemy)
 +		_enemy_nodes.append(enemy)
 +	for p: Dictionary in stage_cfg["pickups"]:
-+		var plat_pos = sim.platform_pos(p["platform"])
++		var plat: Dictionary = stage_cfg["platforms"][p["platform"]]
++		var plat_pos := Vector3(float(plat["x"]), float(plat["y"]), float(plat["z"]))
 +		var pickup := Models.make("plattformer/coin", 0.7, 1.0, true)
-+		pickup.position = Vector3(float(plat_pos.x), float(plat_pos.y) + 1.2, float(plat_pos.z))
++		pickup.position = Vector3(plat_pos.x, plat_pos.y + 1.2, plat_pos.z)
 +		match p["type"]:
-+			"wind_gust": pickup.modulate = Color("#88ffff")
-+			"shield": pickup.modulate = Color("#88ff88")
-+			"time_bonus": pickup.modulate = Color("#ffdd88")
++			"wind_gust": Models.tint(pickup, Color("#88ffff"))
++			"shield": Models.tint(pickup, Color("#88ff88"))
++			"time_bonus": Models.tint(pickup, Color("#ffdd88"))
 +		add_child(pickup)
 +		_pickup_nodes.append(pickup)
 +	var goal: Dictionary = stage_cfg["goal"]
@@ -942,9 +1139,11 @@ index 0d270f7..dbcd8ec 100644
 -
 +	if stage_cfg.has("boss"):
 +		var boss_pos = Vector3(float(goal["x"]), float(goal["y"]) + 2.0, float(goal["z"]) + 5.0)
-+		_boss_node = Models.make("plattformer/cloud", 1.5)
++		_boss_node = Models.make("custom/bosswolke", 1.2)
++		if _boss_node == null:
++			_boss_node = Models.make("plattformer/cloud", 1.5)
++			Models.tint(_boss_node, Color(0.8, 0.2, 0.2, 1.0))
 +		_boss_node.position = boss_pos
-+		_boss_node.modulate = Color(0.8, 0.2, 0.2, 1.0)
 +		add_child(_boss_node)
 +		_boss_bar_id = "boss"
 +		hud.add_bar(_boss_bar_id, Rect2(340, 660, 600, 22), Color("#c03030"))
@@ -1018,7 +1217,7 @@ index 0d270f7..dbcd8ec 100644
  
  func _pause() -> void:
  	if menu != null:
-@@ -111,8 +220,13 @@ func _pause() -> void:
+@@ -111,8 +224,13 @@ func _pause() -> void:
  	input.capture(false)
  	menu = Ui.screen(self, "Pause")
  	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
@@ -1033,7 +1232,7 @@ index 0d270f7..dbcd8ec 100644
  
  func _close_menu() -> void:
  	if menu != null:
-@@ -120,12 +234,10 @@ func _close_menu() -> void:
+@@ -120,12 +238,10 @@ func _close_menu() -> void:
  		menu = null
  	input.capture(true)
  
@@ -1046,7 +1245,7 @@ index 0d270f7..dbcd8ec 100644
  func _process(delta: float) -> void:
  	var dt := minf(delta, 0.05)
  	_clock += dt
-@@ -135,16 +247,13 @@ func _process(delta: float) -> void:
+@@ -135,16 +251,16 @@ func _process(delta: float) -> void:
  		_play_events()
  		if sim.status != "playing":
  			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
@@ -1054,6 +1253,9 @@ index 0d270f7..dbcd8ec 100644
 -				Save.store("best_coins", sim.score)
 -			_show_end("Geschafft!" if sim.status == "won" else "Verloren")
 +			_show_end(sim.status == "won")
++	else:
++		input.end_frame()
++		return
  	input.end_frame()
  	rig.pitch = look_pitch
  	rig.update(sim.player_pos, sim.yaw, dt, sim.player_y)
@@ -1064,7 +1266,7 @@ index 0d270f7..dbcd8ec 100644
  func _gather_input() -> void:
  	if autoplay:
  		look_yaw = sim.yaw
-@@ -164,22 +273,23 @@ func _gather_input() -> void:
+@@ -164,22 +280,23 @@ func _gather_input() -> void:
  		sim.jump_request = true
  	_moving = input.move.length() > 0.1
  
@@ -1093,7 +1295,7 @@ index 0d270f7..dbcd8ec 100644
  			"fall":
  				Sfx.play(self, "plat_fall")
  				hud.hurt()
-@@ -187,15 +297,48 @@ func _play_events() -> void:
+@@ -187,15 +304,48 @@ func _play_events() -> void:
  				hud.toast("Weiter geht's!")
  			"goal":
  				Fx3d.explosion(self, feet + Vector3(0, 1, 0), Color("#ffd23d"))
@@ -1144,7 +1346,7 @@ index 0d270f7..dbcd8ec 100644
  func _update_view() -> void:
  	for i in _plat_nodes.size():
  		var p: Vector3 = sim.platform_pos(i)
-@@ -207,7 +350,80 @@ func _update_view() -> void:
+@@ -207,7 +357,82 @@ func _update_view() -> void:
  	for i in _coin_nodes.size():
  		_coin_nodes[i].visible = not sim.coins_taken[i]
  		_coin_nodes[i].rotation.y = _clock * 3.0
@@ -1200,7 +1402,8 @@ index 0d270f7..dbcd8ec 100644
 +	menu = Ui.screen(self, title)
 +	Ui.label(menu, stats, Vector2(0, 160), 26)
 +	if close_text != "":
-+		Ui.label(menu, close_text, Vector2(0, 200), 28, Color("#ffaa44"))
++		var lbl = Ui.label(menu, close_text, Vector2(0, 200), 28)
++		lbl.add_theme_color_override("font_color", Color("#ffaa44"))
 +	if won:
 +		var best_c = Save.read("best_coins_%d" % sim.stage, 0)
 +		var best_t = Save.read("best_time_%d" % sim.stage, 999)
@@ -1215,6 +1418,7 @@ index 0d270f7..dbcd8ec 100644
 +			Save.store("unlocked", sim.stage + 1)
 +		_daily_coins += sim.score
 +		Save.store("daily_coins", _daily_coins)
++		Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_restart_stage)
 +		Ui.menu_button(menu, "Nächste Etappe" if sim.stage < 3 else "Hauptmenü", "green").pressed.connect(
 +			_next_or_menu.bind(sim.stage < 3))
 +		Ui.menu_button(menu, "Etappe wählen", "yellow").pressed.connect(_show_stage_select)
