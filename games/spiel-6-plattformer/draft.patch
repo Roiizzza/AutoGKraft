@@ -1,5 +1,5 @@
 diff --git a/games/spiel-6-plattformer/data/balance.json b/games/spiel-6-plattformer/data/balance.json
-index 9edb4c2..a97db0c 100644
+index 9edb4c2..07aa77b 100644
 --- a/games/spiel-6-plattformer/data/balance.json
 +++ b/games/spiel-6-plattformer/data/balance.json
 @@ -1,355 +1,280 @@
@@ -541,7 +541,7 @@ index 9edb4c2..a97db0c 100644
 +      "world_tag": "nacht",
 +      "fog_density": 0.005,
 +      "ambient": 0.3,
-+      "lightning_interval": 999.0,
++      "lightning_interval": 5.0,
 +      "coins_needed": 25,
 +      "time_limit": 300,
 +      "platforms": [
@@ -632,16 +632,16 @@ index 9edb4c2..a97db0c 100644
 +        {"platform_index": 18, "type": "shield", "respawn": 25.0}
 +      ],
 +      "goal": {"x": 21, "y": 9.0, "z": -128},
-+      "boss": {"hp": 50, "radius": 2.0, "phases": 3}
++      "boss": {"hp": 150, "radius": 2.0, "phases": 3}
 +    }
 +  ]
  }
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 124786c..cd79657 100644
+index 124786c..1c6fdad 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,38 +1,155 @@
+@@ -1,38 +1,213 @@
  extends RefCounted
  ## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
  ## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
@@ -663,6 +663,13 @@ index 124786c..cd79657 100644
  	return Vector2(dx, dz).length()
  
  
++static func _enemy_on_platform(sim, platform_index: int) -> bool:
++	for e in sim.enemies:
++		if e["alive"] and e["platform_index"] == platform_index:
++			return true
++	return false
++
++
 +static func _enemy_ahead(sim, ahead_pos: Vector2) -> bool:
 +	for e in sim.enemies:
 +		if not e["alive"]:
@@ -694,19 +701,27 @@ index 124786c..cd79657 100644
 +	return Vector2.ZERO
 +
 +
-+static func _find_nearest_coin(sim) -> Vector2:
-+	var best_dist: float = INF
-+	var best_pos: Vector2 = Vector2.ZERO
-+	for i in sim.stage_cfg["coins"].size():
-+		if i < sim.coins_taken.size() and sim.coins_taken[i]:
-+			continue
-+		var c: Dictionary = sim.stage_cfg["coins"][i]
-+		var coin_pos: Vector2 = Vector2(float(c["x"]), float(c["z"]))
-+		var dist: float = (coin_pos - sim.player_pos).length()
-+		if dist < best_dist:
-+			best_dist = dist
-+			best_pos = coin_pos
-+	return best_pos
++static func _should_jump_early(sim, current: int, target_index: int) -> bool:
++	# Fallende Plattform: frueher springen
++	var current_state: int = sim.platform_state(current)
++	if current_state == 1 or current_state == 2:
++		return true
++	# Gegner auf Zielplattform: frueher springen zum Ueberspringen
++	if _enemy_on_platform(sim, target_index):
++		return true
++	return false
++
++
++static func _can_skip_enemy_platform(sim, target_index: int) -> bool:
++	if target_index + 1 >= sim.stage_cfg["platforms"].size():
++		return false
++	if not _enemy_on_platform(sim, target_index):
++		return false
++	var next_idx: int = target_index + 1
++	var next_pos: Vector3 = sim.platform_pos(next_idx)
++	var dy: float = next_pos.y - sim.player_y
++	var gap: float = _gap(sim, next_idx)
++	return gap <= 12.0 and dy <= 6.0 and sim.platform_alive(next_idx)
 +
 +
  static func act(sim) -> void:
@@ -732,11 +747,6 @@ index 124786c..cd79657 100644
 -	var aim := Vector2(target.x, target.z)
 +	var aim: Vector2 = Vector2(target.x, target.z)
 +	
-+	# Naechsten Coin beruecksichtigen, wenn in der Naehe
-+	var coin_pos: Vector2 = _find_nearest_coin(sim)
-+	if coin_pos != Vector2.ZERO and (coin_pos - sim.player_pos).length() < 8.0:
-+		aim = coin_pos
-+	
  	if goal_mode:
 -		aim = Vector2(float(sim.cfg["goal"]["x"]), float(sim.cfg["goal"]["z"]))
 +		if sim.stage == 3 and sim.boss.has("alive") and sim.boss["alive"]:
@@ -755,13 +765,14 @@ index 124786c..cd79657 100644
  	sim.move = Vector2(0, 1)
 -	if not sim.on_ground or goal_mode:
 +	
-+	# Sprinten auf gerader Strecke (nicht in Goal-Mode, nicht bei Coin-Ablenkung)
-+	sim.sprint = not goal_mode and (coin_pos == Vector2.ZERO or (coin_pos - sim.player_pos).length() >= 8.0)
++	# Sprinten auf gerader Strecke (nicht in Goal-Mode)
++	sim.sprint = not goal_mode
 +	
 +	if not sim.on_ground:
  		return
 +	
  	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
+-	if not sim.supported_at(ahead):
 +	
 +	# Blitze meiden
 +	if sim.lightning_warn_active:
@@ -774,22 +785,50 @@ index 124786c..cd79657 100644
 +			sim.yaw = atan2(-to.x, -to.y)
 +			return
 +	
-+	# Gegner ausweichen
++	# Gegner auf Zielplattform: ueberspringen zur naechsten Plattform
++	if _can_skip_enemy_platform(sim, target_index):
++		var next_idx: int = target_index + 1
++		var next_target: Vector3 = sim.platform_pos(next_idx)
++		var dy: float = next_target.y - sim.player_y
++		var gap: float = _gap(sim, next_idx)
++		if gap <= 12.0 and dy <= 6.0 and sim.platform_alive(next_idx):
++			# Sofort springen zur naechsten Plattform
++			target_index = next_idx
++			target = next_target
++			aim = Vector2(target.x, target.z)
++			to = aim - sim.player_pos
++			sim.yaw = atan2(-to.x, -to.y)
++			sim.jump_request = true
++			return
++	
++	# Gegner ausweichen (falls nicht uebersprungen)
 +	if _enemy_ahead(sim, ahead):
 +		var dy: float = target.y - sim.player_y
-+		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
++		if _gap(sim, target_index) <= 10.0 and dy <= 5.0 and sim.platform_alive(target_index):
 +			sim.jump_request = true
 +		else:
-+			sim.move = Vector2(1.0, 0.0) if randf() > 0.5 else Vector2(-1.0, 0.0)
++			var enemy_pos: Vector2 = Vector2.ZERO
++			for e in sim.enemies:
++				if e["alive"]:
++					var edx: float = ahead.x - e["pos"].x
++					var edz: float = ahead.y - e["pos"].y
++					if Vector2(edx, edz).length() < 2.0:
++						enemy_pos = e["pos"]
++						break
++			if enemy_pos != Vector2.ZERO:
++				var away: Vector2 = (ahead - enemy_pos).normalized()
++				sim.move = Vector2(away.x * 0.7, 0.7).limit_length(1.0)
++			else:
++				sim.move = Vector2(0, 1)
 +		return
 +	
-+	# Auf Boss springen (alle Phasen, wenn horizontal nah und ueber Spieler)
++	# Auf Boss springen (alle Phasen, wenn horizontal nah und Spieler ueber Boss)
 +	if sim.stage == 3 and sim.boss.has("alive") and sim.boss["alive"] and sim.boss.has("phase"):
 +		var dx: float = sim.player_pos.x - sim.boss["pos"].x
 +		var dz: float = sim.player_pos.y - sim.boss["pos"].y
 +		var dist: float = Vector2(dx, dz).length()
-+		var dy: float = sim.boss["y"] - sim.player_y
-+		if dist < sim.boss["radius"] + 1.0 and dy > 0.5 and dy < 3.0:
++		var dy: float = sim.player_y - sim.boss["y"]
++		if dist < sim.boss["radius"] + 1.0 and dy > 0.5 and dy < 4.0:
 +			sim.jump_request = true
 +			return
 +	
@@ -800,17 +839,38 @@ index 124786c..cd79657 100644
 +			sim.move = strafe.normalized()
 +			return
 +	
-+	# Normaler Sprung an Kante
- 	if not sim.supported_at(ahead):
++	# Auf fallender Plattform: sofort zur naechsten springen
++	var current_state: int = sim.platform_state(current)
++	if current_state == 1 or current_state == 2:
++		var next_idx: int = min(current + 1, plats.size() - 1)
++		if next_idx != current and sim.platform_alive(next_idx):
++			var next_target: Vector3 = sim.platform_pos(next_idx)
++			var dy: float = next_target.y - sim.player_y
++			var gap: float = _gap(sim, next_idx)
++			if gap <= 14.0 and dy <= 8.0:
++				sim.jump_request = true
++				return
++	
++	# Normaler Sprung an Kante - frueher springen wenn Gegner auf Zielplattform
++	var check_ahead: float = 0.35
++	if _should_jump_early(sim, current, target_index):
++		check_ahead = 1.5
++	var ahead_check: Vector2 = sim.player_pos + to.normalized() * check_ahead
++	
++	if not sim.supported_at(ahead_check):
  		var dy: float = target.y - sim.player_y
- 		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
+-		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
++		var gap: float = _gap(sim, target_index)
++		var can_jump: bool = gap <= 12.0 and dy <= 6.0 and sim.platform_alive(target_index)
++		
++		if can_jump:
  			sim.jump_request = true
  		else:
 -			sim.move = Vector2.ZERO # warten, bis die Plattform passt
 +			sim.move = Vector2.ZERO
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
-index 0d270f7..edd2450 100644
+index 0d270f7..8536e0e 100644
 --- a/games/spiel-6-plattformer/scripts/main.gd
 +++ b/games/spiel-6-plattformer/scripts/main.gd
 @@ -1,5 +1,5 @@
@@ -842,7 +902,7 @@ index 0d270f7..edd2450 100644
  	rig = Rig.new()
  	add_child(rig)
  	rig.third_person = true
-@@ -45,56 +50,240 @@ func _ready() -> void:
+@@ -45,56 +50,233 @@ func _ready() -> void:
  	hud.add_bar("time", Rect2(24, 24, 320, 22), Color("#4fa3ff"))
  	hud.add_text("coins", Vector2(24, 54), 30)
  	hud.add_text("lives", Vector2(24, 94), 24)
@@ -1087,14 +1147,7 @@ index 0d270f7..edd2450 100644
 +func _start_stage(stage_idx: int) -> void:
 +	_close_menu()
 +	sim = Sim.new(config)
-+	# Sim starten und sofort Stage laden
-+	# (Sim._init lädt Stage 1, wir müssen Stage wechseln)
-+	if stage_idx > 1:
-+		# Hack: Sim.stage direkt setzen und _load_stage aufrufen
-+		# Aber Sim ist RefCounted, keine Nodes. Wir erstellen neue Sim.
-+		# Einfacher: Sim neu erstellen, dann _load_stage aufrufen
-+		# Aber Sim._init ist privat. Wir machen es über die neue Sim.
-+		pass
++	sim._load_stage(stage_idx)
 +	look_yaw = 0.0
 +	look_pitch = -0.25
 +	_load_stage(stage_idx)
@@ -1106,7 +1159,7 @@ index 0d270f7..edd2450 100644
  
  
  func _start() -> void:
-@@ -102,6 +291,7 @@ func _start() -> void:
+@@ -102,6 +284,7 @@ func _start() -> void:
  	sim = Sim.new(config)
  	look_yaw = 0.0
  	look_pitch = -0.25
@@ -1114,7 +1167,7 @@ index 0d270f7..edd2450 100644
  	hud.toast("Los!")
  
  
-@@ -111,7 +301,8 @@ func _pause() -> void:
+@@ -111,7 +294,8 @@ func _pause() -> void:
  	input.capture(false)
  	menu = Ui.screen(self, "Pause")
  	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
@@ -1124,7 +1177,7 @@ index 0d270f7..edd2450 100644
  
  
  func _close_menu() -> void:
-@@ -133,11 +324,29 @@ func _process(delta: float) -> void:
+@@ -133,11 +317,30 @@ func _process(delta: float) -> void:
  		_gather_input()
  		sim.step(dt)
  		_play_events()
@@ -1135,6 +1188,7 @@ index 0d270f7..edd2450 100644
 +			# Nächste Stage laden
 +			var next_stage: int = sim.stage + 1
 +			_load_stage(next_stage)
++			sim._load_stage(next_stage)
 +			# Sim weiterspielen lassen
 +			sim.status = "playing"
 +			hud.toast("Etappe %d!" % next_stage)
@@ -1158,7 +1212,7 @@ index 0d270f7..edd2450 100644
  	input.end_frame()
  	rig.pitch = look_pitch
  	rig.update(sim.player_pos, sim.yaw, dt, sim.player_y)
-@@ -170,16 +379,18 @@ func _play_events() -> void:
+@@ -170,16 +373,18 @@ func _play_events() -> void:
  		var feet := Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y)
  		match e["t"]:
  			"jump":
@@ -1181,7 +1235,7 @@ index 0d270f7..edd2450 100644
  			"fall":
  				Sfx.play(self, "plat_fall")
  				hud.hurt()
-@@ -187,6 +398,60 @@ func _play_events() -> void:
+@@ -187,6 +392,60 @@ func _play_events() -> void:
  				hud.toast("Weiter geht's!")
  			"goal":
  				Fx3d.explosion(self, feet + Vector3(0, 1, 0), Color("#ffd23d"))
@@ -1242,7 +1296,7 @@ index 0d270f7..edd2450 100644
  	sim.events.clear()
  
  
-@@ -194,6 +459,38 @@ func _animate() -> void:
+@@ -194,6 +453,38 @@ func _animate() -> void:
  	var animation := "jump" if not sim.on_ground else ("walk" if (_moving or autoplay and sim.move.length() > 0.1) else "idle")
  	Models.play(rig.hero(), animation)
  	rig.hero().rotation.y = 0.0 if not autoplay else 0.0
@@ -1281,7 +1335,7 @@ index 0d270f7..edd2450 100644
  
  
  func _update_view() -> void:
-@@ -204,10 +501,14 @@ func _update_view() -> void:
+@@ -204,10 +495,14 @@ func _update_view() -> void:
  		node.position = Vector3(p.x, p.y - 0.55, p.z)
  		if sim.platform_state(i) == 1:
  			node.position.x += sin(_clock * 60.0) * 0.05
