@@ -37,28 +37,28 @@
   - **Erledigt**: `testen` läuft durch, alle Effekte/Töne sichtbar, Tutorial-Pfeile führen.
 
 ## 8. FORMA-Modelle erstellen (5 Dateien für Identität)
-- [ ] `data/models/windgeist.forma` (Spieler: Kugel 0,4 + 3 `cone` Schwänzchen, pastellblau emissive 0,2).
+- [x] `data/models/windgeist.forma` (Spieler: Kugel 0,4 + 3 `cone` Schwänzchen, pastellblau emissive 0,2).
   - **Dateien**: `data/models/windgeist.forma`
   - **Erledigt**: `testen` zeigt keine `FORMA-FEHLER`, Modell ladbar.
 
-- [ ] `data/models/sturmwolke.forma` (Gegner: `sphere(0,6)` + `box(0,2,0,1,0,6)` Augen, dunkelgrau).
+- [x] `data/models/sturmwolke.forma` (Gegner: `sphere(0,6)` + `box(0,2,0,1,0,6)` Augen, dunkelgrau).
   - **Dateien**: `data/models/sturmwolke.forma`
   - **Erledigt**: `testen` zeigt keine `FORMA-FEHLER`, Modell ladbar.
 
-- [ ] `data/models/bosswolke.forma` (Boss: `sphere(1,2)` + 4 `cone` Arme, `emissive` gelb).
+- [x] `data/models/bosswolke.forma` (Boss: `sphere(1,2)` + 4 `cone` Arme, `emissive` gelb).
   - **Dateien**: `data/models/bosswolke.forma`
   - **Erledigt**: `testen` zeigt keine `FORMA-FEHLER`, Modell ladbar.
 
-- [ ] `data/models/windkristall.forma` (Kristall: `loft` 6-seitig, `emissive` gold, `rotation.y`).
+- [x] `data/models/windkristall.forma` (Kristall: `loft` 6-seitig, `emissive` gold, `rotation.y`).
   - **Dateien**: `data/models/windkristall.forma`
   - **Erledigt**: `testen` zeigt keine `FORMA-FEHLER`, Modell ladbar.
 
-- [ ] `data/models/rastplatz.forma` (Checkpoint: Ring `torus(0,8,0,1)` + `cylinder` Säule, cyan emissive + Partikel).
+- [x] `data/models/rastplatz.forma` (Checkpoint: Ring `torus(0,8,0,1)` + `cylinder` Säule, cyan emissive + Partikel).
   - **Dateien**: `data/models/rastplatz.forma`
   - **Erledigt**: `testen` zeigt keine `FORMA-FEHLER`, Modell ladbar.
 
 ## 9. main.gd – FORMA-Modelle einbinden & visuelle Rückmeldung
-- [ ] Ersetze Kenney durch FORMA: Spieler (`rig.set_hero(Models.make("custom/windgeist", 1.0))`), Gegner (`Models.make("custom/sturmwolke", 1.0)`), Boss (`Models.make("custom/bosswolke", 1.2)`), Kristalle (`Models.make("custom/windkristall", 0.5)` rotierend), Checkpoints (`Models.make("custom/rastplatz", 1.0)` mit Partikeln).
+- [x] Ersetze Kenney durch FORMA: Spieler (`rig.set_hero(Models.make("custom/windgeist", 1.0))`), Gegner (`Models.make("custom/sturmwolke", 1.0)`), Boss (`Models.make("custom/bosswolke", 1.2)`), Kristalle (`Models.make("custom/windkristall", 0.5)` rotierend), Checkpoints (`Models.make("custom/rastplatz", 1.0)` mit Partikeln).
   - **Dateien**: `scripts/main.gd`
   - **Erledigt**: `testen` läuft durch, FORMA-Modelle sichtbar, Kenney-Fallback entfernt.
 

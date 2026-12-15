@@ -1,0 +1,3 @@
+# Checkpoint: Ring torus(0.8,0.1) + cylinder Säule, cyan emissive + Partikel
+ring = torus(0.8, 0.1) | mat("ring", color=(0.0,0.8,1.0), roughness=0.1, metallic=0.5, emissive=(0.0,1.0,1.0), emissive_strength=0.8) | move(0,0,0.5) | smooth(35)
+saeule = cyl(0.15, 0.5) | mat("saeule", color=(0.2,0.6,0.8), roughness=0.3) | move(0,0,0.25)
