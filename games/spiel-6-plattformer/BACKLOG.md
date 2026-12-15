@@ -7,7 +7,7 @@
 - [!] **Spielgefuehl**: Tempo, Steuerung, Effekte, Sounds abstimmen (DIREKT nach Kern)
 
 ## 2. Spielgefuehl: Tempo, Steuerung, Effekte, Sounds abstimmen (DIREKT nach Kern)
-- [ ] `balance.json`: `player_speed: 5.5`, `jump_speed: 10.0`, `gravity: 28.0`, `coyote_time: 0.14`, `sprint_factor: 1.35`, `fall_delay: 0.6`, `fall_reset: 2.5`. `main.gd`: Touch-Deadzone 0.15, `rig.kick(0.06)` bei Landung, `Fx3d.ring` Radius 1.0, `Sfx.play` Lautstärken: `plat_jump -4 dB`, `plat_land -6 dB`, `plat_coin -3 dB`, `powerup -2 dB`. **Geführtes Tutorial (erste 15 s): 3 markierte Sprünge mit `hud.toast "Springen!"` + `Fx3d.tracer`, dann Hint-Text 15 s**. Sprung-Varianten `plat_jump_a/b/c` zufällig.
+- [!] `balance.json`: `player_speed: 5.5`, `jump_speed: 10.0`, `gravity: 28.0`, `coyote_time: 0.14`, `sprint_factor: 1.35`, `fall_delay: 0.6`, `fall_reset: 2.5`. `main.gd`: Touch-Deadzone 0.15, `rig.kick(0.06)` bei Landung, `Fx3d.ring` Radius 1.0, `Sfx.play` Lautstärken: `plat_jump -4 dB`, `plat_land -6 dB`, `plat_coin -3 dB`, `powerup -2 dB`. **Geführtes Tutorial (erste 15 s): 3 markierte Sprünge mit `hud.toast "Springen!"` + `Fx3d.tracer`, dann Hint-Text 15 s**. Sprung-Varianten `plat_jump_a/b/c` zufällig.
   - **Dateien**: `data/balance.json`, `scripts/sim.gd` (tutorial_step), `scripts/main.gd`
   - **Erledigt**: `testen` läuft durch, Spiel fühlt sich "rund" an, Tutorial führt 3 Sprünge an, erstes Hindernis (Gegner) bei 45 s, erstes Pickup bei 60 s.
 
