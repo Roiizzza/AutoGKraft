@@ -1,5 +1,5 @@
 diff --git a/games/spiel-6-plattformer/data/balance.json b/games/spiel-6-plattformer/data/balance.json
-index 9edb4c2..07aa77b 100644
+index 9edb4c2..b868e6c 100644
 --- a/games/spiel-6-plattformer/data/balance.json
 +++ b/games/spiel-6-plattformer/data/balance.json
 @@ -1,355 +1,280 @@
@@ -357,16 +357,16 @@ index 9edb4c2..07aa77b 100644
 - ],
 - "fall_delay": 0.7,
 - "fall_reset": 3.0
-+  "gravity": 20.0,
-+  "jump_speed": 14.0,
-+  "player_speed": 6.0,
-+  "sprint_factor": 1.5,
++  "gravity": 28.0,
++  "jump_speed": 10.0,
++  "player_speed": 5.5,
++  "sprint_factor": 1.35,
 +  "player_radius": 0.35,
-+  "coyote_time": 0.35,
++  "coyote_time": 0.14,
 +  "lives": 5,
 +  "kill_y": -15.0,
-+  "fall_delay": 0.8,
-+  "fall_reset": 3.0,
++  "fall_delay": 0.6,
++  "fall_reset": 2.5,
 +  "stages": [
 +    {
 +      "world_tag": "tag",
@@ -638,10 +638,10 @@ index 9edb4c2..07aa77b 100644
  }
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 124786c..1c6fdad 100644
+index 124786c..4247833 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,38 +1,213 @@
+@@ -1,38 +1,255 @@
  extends RefCounted
  ## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
  ## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
@@ -670,15 +670,28 @@ index 124786c..1c6fdad 100644
 +	return false
 +
 +
++static func _get_enemy_on_platform(sim, platform_index: int) -> Dictionary:
++	for e in sim.enemies:
++		if e["alive"] and e["platform_index"] == platform_index:
++			return e
++	return {}
++
++
 +static func _enemy_ahead(sim, ahead_pos: Vector2) -> bool:
 +	for e in sim.enemies:
 +		if not e["alive"]:
 +			continue
 +		var dx: float = ahead_pos.x - e["pos"].x
 +		var dz: float = ahead_pos.y - e["pos"].y
-+		if Vector2(dx, dz).length() < 2.0:
++		if Vector2(dx, dz).length() < 2.5:
 +			return true
 +	return false
++
++static func _enemy_on_current_platform(sim, current: int) -> Dictionary:
++	for e in sim.enemies:
++		if e["alive"] and e["platform_index"] == current:
++			return e
++	return {}
 +
 +
 +static func _can_jump_on_boss(sim) -> bool:
@@ -709,6 +722,12 @@ index 124786c..1c6fdad 100644
 +	# Gegner auf Zielplattform: frueher springen zum Ueberspringen
 +	if _enemy_on_platform(sim, target_index):
 +		return true
++	# Slide-Plattform: frueher springen
++	var plats: Array = sim.stage_cfg["platforms"]
++	if current >= 0 and current < plats.size():
++		var plat: Dictionary = plats[current]
++		if String(plat["kind"]) == "slide":
++			return true
 +	return false
 +
 +
@@ -721,7 +740,7 @@ index 124786c..1c6fdad 100644
 +	var next_pos: Vector3 = sim.platform_pos(next_idx)
 +	var dy: float = next_pos.y - sim.player_y
 +	var gap: float = _gap(sim, next_idx)
-+	return gap <= 12.0 and dy <= 6.0 and sim.platform_alive(next_idx)
++	return gap <= 8.0 and dy <= 4.0 and sim.platform_alive(next_idx)
 +
 +
  static func act(sim) -> void:
@@ -756,7 +775,8 @@ index 124786c..1c6fdad 100644
 +			aim = Vector2(float(goal["x"]), float(goal["z"]))
 +	
  	var to: Vector2 = aim - sim.player_pos
- 	if to.length() < 0.2:
+-	if to.length() < 0.2:
++	if to.length() < 0.2 and not (sim.stage == 3 and sim.boss.has("alive") and sim.boss["alive"]):
  		sim.move = Vector2.ZERO
 +		sim.sprint = false
  		return
@@ -785,6 +805,20 @@ index 124786c..1c6fdad 100644
 +			sim.yaw = atan2(-to.x, -to.y)
 +			return
 +	
++	# Gegner auf Zielplattform: auf den Kopf springen (Zielpunkt anpassen)
++	var enemy_on_target: Dictionary = _get_enemy_on_platform(sim, target_index)
++	if enemy_on_target:
++		var enemy_pos: Vector2 = enemy_on_target["pos"]
++		var dx: float = sim.player_pos.x - enemy_pos.x
++		var dz: float = sim.player_pos.y - enemy_pos.y
++		var dist: float = Vector2(dx, dz).length()
++		var dy: float = sim.player_y - enemy_on_target["y"]
++		# Wenn horizontal erreichbar und Hoehenunterschied passt: Feind anvisieren
++		if dist < 6.0 and dy >= -1.0 and dy <= 3.0:
++			aim = enemy_pos
++			to = aim - sim.player_pos
++			sim.yaw = atan2(-to.x, -to.y)
++	
 +	# Gegner auf Zielplattform: ueberspringen zur naechsten Plattform
 +	if _can_skip_enemy_platform(sim, target_index):
 +		var next_idx: int = target_index + 1
@@ -804,7 +838,7 @@ index 124786c..1c6fdad 100644
 +	# Gegner ausweichen (falls nicht uebersprungen)
 +	if _enemy_ahead(sim, ahead):
 +		var dy: float = target.y - sim.player_y
-+		if _gap(sim, target_index) <= 10.0 and dy <= 5.0 and sim.platform_alive(target_index):
++		if _gap(sim, target_index) <= 6.0 and dy <= 3.0 and sim.platform_alive(target_index):
 +			sim.jump_request = true
 +		else:
 +			var enemy_pos: Vector2 = Vector2.ZERO
@@ -822,22 +856,27 @@ index 124786c..1c6fdad 100644
 +				sim.move = Vector2(0, 1)
 +		return
 +	
-+	# Auf Boss springen (alle Phasen, wenn horizontal nah und Spieler ueber Boss)
++	# Gegner auf aktueller Plattform: seitlich ausweichen oder warten
++	var enemy_on_current: Dictionary = _enemy_on_current_platform(sim, current)
++	if enemy_on_current:
++		var dx: float = sim.player_pos.x - enemy_on_current["pos"].x
++		var dz: float = sim.player_pos.y - enemy_on_current["pos"].y
++		var dist: float = Vector2(dx, dz).length()
++		if dist < 3.0:
++			var away: Vector2 = (sim.player_pos - enemy_on_current["pos"]).normalized()
++			sim.move = Vector2(away.x * 0.5, 0.5).limit_length(1.0)
++			return
++	
++	# Auf Boss springen (alle Phasen, wenn horizontal nah am Boden)
 +	if sim.stage == 3 and sim.boss.has("alive") and sim.boss["alive"] and sim.boss.has("phase"):
 +		var dx: float = sim.player_pos.x - sim.boss["pos"].x
 +		var dz: float = sim.player_pos.y - sim.boss["pos"].y
 +		var dist: float = Vector2(dx, dz).length()
-+		var dy: float = sim.player_y - sim.boss["y"]
-+		if dist < sim.boss["radius"] + 1.0 and dy > 0.5 and dy < 4.0:
++		if dist < sim.boss["radius"] + 1.0:
 +			sim.jump_request = true
 +			return
 +	
-+	# Boss Phase 3: seitlich ausweichen, wenn nicht springen kann
-+	if sim.stage == 3 and sim.boss.has("alive") and sim.boss["alive"] and sim.boss.has("phase") and sim.boss["phase"] == 3:
-+		var strafe: Vector2 = _strafe_from_boss(sim)
-+		if strafe.length() > 0.1:
-+			sim.move = strafe.normalized()
-+			return
++
 +	
 +	# Auf fallender Plattform: sofort zur naechsten springen
 +	var current_state: int = sim.platform_state(current)
@@ -847,21 +886,25 @@ index 124786c..1c6fdad 100644
 +			var next_target: Vector3 = sim.platform_pos(next_idx)
 +			var dy: float = next_target.y - sim.player_y
 +			var gap: float = _gap(sim, next_idx)
-+			if gap <= 14.0 and dy <= 8.0:
++			if gap <= 10.0 and dy <= 5.0:
 +				sim.jump_request = true
 +				return
 +	
 +	# Normaler Sprung an Kante - frueher springen wenn Gegner auf Zielplattform
 +	var check_ahead: float = 0.35
++	var max_gap: float = 6.0
++	var max_dy: float = 3.0
 +	if _should_jump_early(sim, current, target_index):
 +		check_ahead = 1.5
++		max_gap = 8.0
++		max_dy = 4.0
 +	var ahead_check: Vector2 = sim.player_pos + to.normalized() * check_ahead
 +	
 +	if not sim.supported_at(ahead_check):
  		var dy: float = target.y - sim.player_y
 -		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
 +		var gap: float = _gap(sim, target_index)
-+		var can_jump: bool = gap <= 12.0 and dy <= 6.0 and sim.platform_alive(target_index)
++		var can_jump: bool = gap <= max_gap and dy <= max_dy and sim.platform_alive(target_index)
 +		
 +		if can_jump:
  			sim.jump_request = true
@@ -870,7 +913,7 @@ index 124786c..1c6fdad 100644
 +			sim.move = Vector2.ZERO
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
-index 0d270f7..8536e0e 100644
+index 0d270f7..77510f5 100644
 --- a/games/spiel-6-plattformer/scripts/main.gd
 +++ b/games/spiel-6-plattformer/scripts/main.gd
 @@ -1,5 +1,5 @@
@@ -902,7 +945,7 @@ index 0d270f7..8536e0e 100644
  	rig = Rig.new()
  	add_child(rig)
  	rig.third_person = true
-@@ -45,56 +50,233 @@ func _ready() -> void:
+@@ -45,56 +50,254 @@ func _ready() -> void:
  	hud.add_bar("time", Rect2(24, 24, 320, 22), Color("#4fa3ff"))
  	hud.add_text("coins", Vector2(24, 54), 30)
  	hud.add_text("lives", Vector2(24, 94), 24)
@@ -1125,9 +1168,19 @@ index 0d270f7..8536e0e 100644
 +		var line: String = stats_lines[i]
 +		Ui.label(menu, line, Vector2.ZERO, 28)
 +	
-+	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_restart_same_stage)
++	# Neu starten button - always present
++	var restart_btn = Ui.menu_button(menu, "Neu starten", "green")
++	restart_btn.pressed.connect(_restart_same_stage)
++	
++	# Nächste Etappe button - for won stages 1-2
++	if sim.status == "won" and sim.stage < 3:
++		var next_btn = Ui.menu_button(menu, "Nächste Etappe", "blue")
++		next_btn.pressed.connect(_next_stage)
++	
++	# Etappe wählen button - available if not final stage or won
 +	if sim.stage < 3 or sim.status == "won":
-+		Ui.menu_button(menu, "Etappe wählen", "yellow").pressed.connect(_show_stage_select)
++		var stage_btn = Ui.menu_button(menu, "Etappe wählen", "yellow")
++		stage_btn.pressed.connect(_show_stage_select)
 +
 +
 +func _show_stage_select() -> void:
@@ -1156,10 +1209,21 @@ index 0d270f7..8536e0e 100644
 +
 +func _restart_same_stage() -> void:
 +	_start_stage(sim.stage)
++
++
++func _next_stage() -> void:
++	_close_menu()
++	var next_stage: int = sim.stage + 1
++	sim = Sim.new(config)
++	sim._load_stage(next_stage)
++	look_yaw = 0.0
++	look_pitch = -0.25
++	_load_stage(next_stage)
++	hud.toast("Etappe %d!" % next_stage)
  
  
  func _start() -> void:
-@@ -102,6 +284,7 @@ func _start() -> void:
+@@ -102,6 +305,7 @@ func _start() -> void:
  	sim = Sim.new(config)
  	look_yaw = 0.0
  	look_pitch = -0.25
@@ -1167,7 +1231,7 @@ index 0d270f7..8536e0e 100644
  	hud.toast("Los!")
  
  
-@@ -111,7 +294,8 @@ func _pause() -> void:
+@@ -111,7 +315,8 @@ func _pause() -> void:
  	input.capture(false)
  	menu = Ui.screen(self, "Pause")
  	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
@@ -1177,22 +1241,12 @@ index 0d270f7..8536e0e 100644
  
  
  func _close_menu() -> void:
-@@ -133,11 +317,30 @@ func _process(delta: float) -> void:
+@@ -133,11 +338,21 @@ func _process(delta: float) -> void:
  		_gather_input()
  		sim.step(dt)
  		_play_events()
--		if sim.status != "playing":
 +
-+		# Stage-Wechsel pruefen
-+		if sim.status == "won" and sim.stage < 3:
-+			# Nächste Stage laden
-+			var next_stage: int = sim.stage + 1
-+			_load_stage(next_stage)
-+			sim._load_stage(next_stage)
-+			# Sim weiterspielen lassen
-+			sim.status = "playing"
-+			hud.toast("Etappe %d!" % next_stage)
-+		elif sim.status != "playing":
+ 		if sim.status != "playing":
  			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
 -			if sim.score > int(Save.read("best_coins", 0)):
 -				Save.store("best_coins", sim.score)
@@ -1212,7 +1266,7 @@ index 0d270f7..8536e0e 100644
  	input.end_frame()
  	rig.pitch = look_pitch
  	rig.update(sim.player_pos, sim.yaw, dt, sim.player_y)
-@@ -170,16 +373,18 @@ func _play_events() -> void:
+@@ -170,16 +385,18 @@ func _play_events() -> void:
  		var feet := Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y)
  		match e["t"]:
  			"jump":
@@ -1235,7 +1289,7 @@ index 0d270f7..8536e0e 100644
  			"fall":
  				Sfx.play(self, "plat_fall")
  				hud.hurt()
-@@ -187,6 +392,60 @@ func _play_events() -> void:
+@@ -187,6 +404,60 @@ func _play_events() -> void:
  				hud.toast("Weiter geht's!")
  			"goal":
  				Fx3d.explosion(self, feet + Vector3(0, 1, 0), Color("#ffd23d"))
@@ -1296,7 +1350,7 @@ index 0d270f7..8536e0e 100644
  	sim.events.clear()
  
  
-@@ -194,6 +453,38 @@ func _animate() -> void:
+@@ -194,6 +465,38 @@ func _animate() -> void:
  	var animation := "jump" if not sim.on_ground else ("walk" if (_moving or autoplay and sim.move.length() > 0.1) else "idle")
  	Models.play(rig.hero(), animation)
  	rig.hero().rotation.y = 0.0 if not autoplay else 0.0
@@ -1335,7 +1389,7 @@ index 0d270f7..8536e0e 100644
  
  
  func _update_view() -> void:
-@@ -204,10 +495,14 @@ func _update_view() -> void:
+@@ -204,10 +507,14 @@ func _update_view() -> void:
  		node.position = Vector3(p.x, p.y - 0.55, p.z)
  		if sim.platform_state(i) == 1:
  			node.position.x += sin(_clock * 60.0) * 0.05
@@ -1356,7 +1410,7 @@ index 0d270f7..8536e0e 100644
 +	hud.set_text("stage", "Etappe %d / 3" % sim.stage)
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
-index d9da2d5..fbb0f63 100644
+index d9da2d5..d0d9edb 100644
 --- a/games/spiel-6-plattformer/scripts/sim.gd
 +++ b/games/spiel-6-plattformer/scripts/sim.gd
 @@ -1,10 +1,9 @@
@@ -1701,7 +1755,7 @@ index d9da2d5..fbb0f63 100644
  		var d := Vector3(player_pos.x - float(c["x"]), player_y + 0.5 - float(c["y"]), player_pos.y - float(c["z"]))
  		if d.length() < 1.1:
  			coins_taken[i] = true
-@@ -193,6 +346,225 @@ func _collect() -> void:
+@@ -193,14 +346,260 @@ func _collect() -> void:
  			events.append({"t": "coin", "i": i})
  
  
@@ -1927,7 +1981,38 @@ index d9da2d5..fbb0f63 100644
  func _respawn() -> void:
  	var p := platform_pos(checkpoint)
  	_offsets[checkpoint] = Vector3.ZERO
-@@ -203,4 +575,4 @@ func _respawn() -> void:
+ 	_fall_state[checkpoint] = 0
+-	player_pos = Vector2(p.x, p.z)
++	
++	# Find safe spawn position on checkpoint platform, avoiding enemies
++	var spawn_pos := Vector2(p.x, p.z)
++	var plat: Dictionary = stage_cfg["platforms"][checkpoint]
++	var plat_half_w: float = float(plat["w"]) / 2.0
++	var plat_half_d: float = float(plat["d"]) / 2.0
++	
++	# Check for enemies on this platform
++	var enemy_on_plat: bool = false
++	var enemy_pos: Vector2 = Vector2.ZERO
++	for e in enemies:
++		if e["alive"] and e["platform_index"] == checkpoint:
++			enemy_on_plat = true
++			enemy_pos = e["pos"]
++			break
++	
++	if enemy_on_plat:
++		# Spawn at platform center offset away from enemy
++		var to_center: Vector2 = Vector2(p.x, p.z) - enemy_pos
++		if to_center.length() < 0.1:
++			to_center = Vector2(1.0, 0.0)
++		to_center = to_center.normalized()
++		spawn_pos = Vector2(p.x, p.z) + to_center * min(plat_half_w, plat_half_d) * 0.7
++		# Clamp to platform bounds
++		spawn_pos.x = clampf(spawn_pos.x, p.x - plat_half_w + 0.5, p.x + plat_half_w - 0.5)
++		spawn_pos.y = clampf(spawn_pos.y, p.z - plat_half_d + 0.5, p.z + plat_half_d - 0.5)
++	
++	player_pos = spawn_pos
+ 	player_y = p.y
+ 	vy = 0.0
  	on_ground = true
  	standing = checkpoint
  	last_standing = checkpoint

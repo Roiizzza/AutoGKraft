@@ -3,53 +3,53 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Falsche Texte: PC-Steuerungen (WASD, Maus, Leertaste, Shift) statt Touch-Hinweise (Zentrum, unten links).
+- Unpassendes UI: Pause-Symbol (II) oben rechts auf dem Startbildschirm.
+- Überflüssige Anzeige: HUD-Elemente "Münzen 0 / 22" und "Leben 3" oben links im Menü sichtbar.
 
 IDEEN:
-- Hintergrund kontrastreicher gestalten, damit der weiße Text besser lesbar ist
-- Buttons mit Schatten oder Rahmen optisch hervorheben
+- PC-Steuerungstexte durch Touch-Bedienungshinweise ersetzen.
+- Pause-Button im Startmenü entfernen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben links: Text "Münzen 24 / 22" (widerspricht Spielbeschreibung "Windkristalle"; Zähler über Zielwert).
-- Unten links: PC-Tastenbelegung "Leertaste... Shift..." obwohl Touch-Steuerung vorgesehen ist.
-- Hintergrund: Einfarbiger, leerer Himmel ohne Wolken.
+- Münzen-Anzeige "24 / 22" oben links zeigt mehr gesammelt als Maximum (falscher oder technischer Text).
+- Tastenbelegung "Leertaste: springen..." unten links passt nicht zur angegebenen Touch-Steuerung (falscher Text).
+- Hintergrund ist einfarbiger, leerer Himmel (bei 3D: leerer oder einfarbiger Himmel).
 
 IDEEN:
-- Wolken oder Farbverlauf im Himmel für mehr Stimmung hinzufügen.
-- Touch-Button-Icons statt Tastatur-Hinweisen im unteren Bildbereich anzeigen.
+- Hintergrund mit Wolken oder Farbverlauf gestalten statt einfarbigem Grau.
+- Unten links Tastenhinweis entfernen oder durch Touch-Steuerung-Icons ersetzen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Münzen 25 / 22 (falscher/inkonsistenter Text, oben links)
-- Leertaste: springen V: Kamera Shift: rennen (technischer Text, unten links)
-- Einfarbiger, leerer Himmel (Hintergrund)
-- Weißer Würfel schwebt isoliert im Leeren (untere Bildmitte)
+- Unten links: Technische Tastenbelegung ("Leertaste", "Shift") statt angekündigter Touch-Steuerung.
+- Oben links: Münzanzeige "25 / 22" ist inkonsistent (mehr gesammelt als Gesamtzahl).
+- Hintergrund: Einfarbiger, leerer Himmel ohne Wolken oder Details.
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten.
-- Tastatur-Hinweise entfernen und durch Touch-Steuerung-Icons ersetzen.
+- Wolken oder Hintergrundgrafiken hinzufügen für mehr Atmosphäre.
+- Tastenhinweis durch Touch-Steuerung-Buttons ersetzen.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: "Münzen 25 / 22" (aktueller Wert höher als Maximum, falscher Text)
-- Oben rechts: Pause-Symbol sichtbar, obwohl Menü bereits geöffnet ist (redundante Anzeige)
-- Unten links: PC-Tastenbelegung ("Leertaste", "V", "Shift") trotz angekündigter Touch-Steuerung (falscher Text)
+- Oben links: "Münzen 25 / 22" (Anzeige zeigt mehr gesammelte Münzen als das angegebene Maximum, logisch inkonsistent).
+- Unten links: "Leertaste: springen | V: Kamera | Shift: rennen" (PC-Tastenbelegung, passt nicht zur beschriebenen Touch-Steuerung).
 
 IDEEN:
-- Buttons mit dezentem Schatten oder Glanz versehen für bessere Tiefe
-- Hintergrund stärker abdunkeln oder unscharf stellen, um Fokus auf Menü zu lenken
+- Hintergrund hinter dem Menü stärker abdunkeln oder unschärfer stellen, um den Fokus auf die Buttons zu lenken.
+- Unten links die Tastenbelegung entfernen oder durch Touch-Symbole ersetzen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- (unten links) Technische Tastenbelegungen ("Leertaste", "Shift") statt Touch-Hinweise sichtbar.
-- (oben links) Inkonsistente Münz-Anzeige "25 / 22".
-- (allgemein) Sehr dunkler Hintergrund, geringe Helligkeit.
+- Unten links: Technischer PC-Text ("Leertaste", "Shift") ist dunkel und kaum lesbar, passt nicht zur angegebenen Touch-Steuerung.
+- Oben links: Text "Münzen 25 / 22" zeigt einen inkonsistenten Wert (mehr gesammelt als angezeigt).
+- Gesamter Bildschirm: Sehr dunkler Hintergrund, geringe Lesbarkeit der UI-Elemente.
 
 IDEEN:
-- Semi-transparentes Menü-Hintergrund-Overlay für besseren Kontrast hinzufügen.
-- PC-Tastenbelegungen entfernen oder durch Touch-Symbole ersetzen.
+- Hintergrund hinter dem Menü abdunkeln oder ausblenden, um den Kontrast zu verbessern.
+- PC-Tasten-Hinweise entfernen und durch Touch-Symbole ersetzen.
