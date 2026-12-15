@@ -638,10 +638,10 @@ index 9edb4c2..b868e6c 100644
  }
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 124786c..4247833 100644
+index 124786c..e461d0f 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,38 +1,255 @@
+@@ -1,38 +1,285 @@
  extends RefCounted
  ## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
  ## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
@@ -660,9 +660,9 @@ index 124786c..4247833 100644
 -	var dz := maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
 +	var dx: float = maxf(absf(sim.player_pos.x - c.x) - float(plat["w"]) / 2.0, 0.0)
 +	var dz: float = maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
- 	return Vector2(dx, dz).length()
- 
- 
++	return Vector2(dx, dz).length()
++
++
 +static func _enemy_on_platform(sim, platform_index: int) -> bool:
 +	for e in sim.enemies:
 +		if e["alive"] and e["platform_index"] == platform_index:
@@ -683,7 +683,7 @@ index 124786c..4247833 100644
 +			continue
 +		var dx: float = ahead_pos.x - e["pos"].x
 +		var dz: float = ahead_pos.y - e["pos"].y
-+		if Vector2(dx, dz).length() < 2.5:
++		if Vector2(dx, dz).length() < 3.0:
 +			return true
 +	return false
 +
@@ -728,21 +728,40 @@ index 124786c..4247833 100644
 +		var plat: Dictionary = plats[current]
 +		if String(plat["kind"]) == "slide":
 +			return true
++	# Lift-Plattform: frueher springen
++	if current >= 0 and current < plats.size():
++		var plat: Dictionary = plats[current]
++		if String(plat["kind"]) == "lift":
++			return true
 +	return false
 +
 +
-+static func _can_skip_enemy_platform(sim, target_index: int) -> bool:
++static func _can_skip_enemy_platform(sim, target_index: int, current: int) -> bool:
 +	if target_index + 1 >= sim.stage_cfg["platforms"].size():
 +		return false
 +	if not _enemy_on_platform(sim, target_index):
 +		return false
 +	var next_idx: int = target_index + 1
 +	var next_pos: Vector3 = sim.platform_pos(next_idx)
-+	var dy: float = next_pos.y - sim.player_y
-+	var gap: float = _gap(sim, next_idx)
-+	return gap <= 8.0 and dy <= 4.0 and sim.platform_alive(next_idx)
++	var current_pos: Vector3 = sim.platform_pos(current)
++	var dy: float = next_pos.y - current_pos.y
++	var gap: float = _gap_from_to(sim, current, next_idx)
++	return gap <= 6.0 and dy <= 5.0 and sim.platform_alive(next_idx)
 +
 +
++static func _gap_from_to(sim, from_index: int, to_index: int) -> float:
++	var plats: Array = sim.stage_cfg["platforms"]
++	if from_index < 0 or from_index >= plats.size() or to_index < 0 or to_index >= plats.size():
++		return 100.0
++	var from_plat: Dictionary = plats[from_index]
++	var to_plat: Dictionary = plats[to_index]
++	var from_c: Vector3 = sim.platform_pos(from_index)
++	var to_c: Vector3 = sim.platform_pos(to_index)
++	var dx: float = maxf(absf(from_c.x - to_c.x) - float(from_plat["w"]) / 2.0 - float(to_plat["w"]) / 2.0, 0.0)
++	var dz: float = maxf(absf(from_c.z - to_c.z) - float(from_plat["d"]) / 2.0 - float(to_plat["d"]) / 2.0, 0.0)
+ 	return Vector2(dx, dz).length()
+ 
+ 
  static func act(sim) -> void:
 -	sim.sprint = false
 -	var plats: Array = sim.cfg["platforms"]
@@ -776,7 +795,7 @@ index 124786c..4247833 100644
 +	
  	var to: Vector2 = aim - sim.player_pos
 -	if to.length() < 0.2:
-+	if to.length() < 0.2 and not (sim.stage == 3 and sim.boss.has("alive") and sim.boss["alive"]):
++	if to.length() < 0.5 and not (sim.stage == 3 and sim.boss.has("alive") and sim.boss["alive"]):
  		sim.move = Vector2.ZERO
 +		sim.sprint = false
  		return
@@ -790,41 +809,28 @@ index 124786c..4247833 100644
 +	
 +	if not sim.on_ground:
  		return
-+	
- 	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
+-	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
 -	if not sim.supported_at(ahead):
++	
++	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.5
 +	
 +	# Blitze meiden
 +	if sim.lightning_warn_active:
 +		var dx: float = ahead.x - sim.lightning_warn_pos.x
 +		var dz: float = ahead.y - sim.lightning_warn_pos.y
-+		if Vector2(dx, dz).length() < 3.0:
++		if Vector2(dx, dz).length() < 4.0:
 +			var away: Vector2 = (ahead - sim.lightning_warn_pos).normalized()
-+			aim = sim.player_pos + away * 3.0
++			aim = sim.player_pos + away * 4.0
 +			to = aim - sim.player_pos
 +			sim.yaw = atan2(-to.x, -to.y)
 +			return
 +	
-+	# Gegner auf Zielplattform: auf den Kopf springen (Zielpunkt anpassen)
-+	var enemy_on_target: Dictionary = _get_enemy_on_platform(sim, target_index)
-+	if enemy_on_target:
-+		var enemy_pos: Vector2 = enemy_on_target["pos"]
-+		var dx: float = sim.player_pos.x - enemy_pos.x
-+		var dz: float = sim.player_pos.y - enemy_pos.y
-+		var dist: float = Vector2(dx, dz).length()
-+		var dy: float = sim.player_y - enemy_on_target["y"]
-+		# Wenn horizontal erreichbar und Hoehenunterschied passt: Feind anvisieren
-+		if dist < 6.0 and dy >= -1.0 and dy <= 3.0:
-+			aim = enemy_pos
-+			to = aim - sim.player_pos
-+			sim.yaw = atan2(-to.x, -to.y)
-+	
 +	# Gegner auf Zielplattform: ueberspringen zur naechsten Plattform
-+	if _can_skip_enemy_platform(sim, target_index):
++	if _can_skip_enemy_platform(sim, target_index, current):
 +		var next_idx: int = target_index + 1
 +		var next_target: Vector3 = sim.platform_pos(next_idx)
 +		var dy: float = next_target.y - sim.player_y
-+		var gap: float = _gap(sim, next_idx)
++		var gap: float = _gap_from_to(sim, current, next_idx)
 +		if gap <= 12.0 and dy <= 6.0 and sim.platform_alive(next_idx):
 +			# Sofort springen zur naechsten Plattform
 +			target_index = next_idx
@@ -834,6 +840,31 @@ index 124786c..4247833 100644
 +			sim.yaw = atan2(-to.x, -to.y)
 +			sim.jump_request = true
 +			return
++	
++	# Gegner auf Zielplattform: auf den Kopf springen (ziel PAST den Feind anvisieren)
++	var enemy_on_target: Dictionary = _get_enemy_on_platform(sim, target_index)
++	if enemy_on_target:
++		var enemy_pos: Vector2 = enemy_on_target["pos"]
++		var dx: float = sim.player_pos.x - enemy_pos.x
++		var dz: float = sim.player_pos.y - enemy_pos.y
++		var dist: float = Vector2(dx, dz).length()
++		var dy: float = sim.player_y - enemy_on_target["y"]
++		# Wenn horizontal erreichbar und Hoehenunterschied passt: Sprungziel HINTER den Feind setzen
++		if dist < 8.0 and dy >= -1.0 and dy <= 4.0:
++			# Richtung vom Spieler zum Feind
++			var to_enemy: Vector2 = (enemy_pos - sim.player_pos).normalized()
++			# Zielplattform Zentrum
++			var target_center: Vector2 = Vector2(target.x, target.z)
++			# Vektor von aktuellem Spieler zum Plattformzentrum
++			var to_platform: Vector2 = target_center - sim.player_pos
++			# Projektion: wie weit ist der Feind entlang des Sprungwegs?
++			var proj: float = to_enemy.dot(to_platform)
++			# Wenn Feind auf dem Weg liegt (proj > 0 und proj < distance to platform)
++			if proj > 0.0 and proj < to_platform.length():
++				# Ziel HINTER den Feind setzen (Plattformzentrum + etwas in Sprungrichtung)
++				aim = target_center + to_enemy * 2.5
++				to = aim - sim.player_pos
++				sim.yaw = atan2(-to.x, -to.y)
 +	
 +	# Gegner ausweichen (falls nicht uebersprungen)
 +	if _enemy_ahead(sim, ahead):

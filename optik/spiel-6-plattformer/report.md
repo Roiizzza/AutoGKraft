@@ -3,53 +3,54 @@
 ## Startbildschirm
 
 FEHLER:
-- Falsche Texte: PC-Steuerungen (WASD, Maus, Leertaste, Shift) statt Touch-Hinweise (Zentrum, unten links).
-- Unpassendes UI: Pause-Symbol (II) oben rechts auf dem Startbildschirm.
-- Überflüssige Anzeige: HUD-Elemente "Münzen 0 / 22" und "Leben 3" oben links im Menü sichtbar.
+- Unten links: Steuerungstexte ("Leertaste: springen...") sind am Bildrand abgeschnitten und kaum lesbar.
+- Oben links: HUD-Texte ("Münzen 0 / 22", "Leben 3") sind auf dunklem Grund zu dunkel und schlecht lesbar.
+- Oben rechts: Pause-Button ist am Bildrand abgeschnitten.
 
 IDEEN:
-- PC-Steuerungstexte durch Touch-Bedienungshinweise ersetzen.
-- Pause-Button im Startmenü entfernen.
+- Hintergrund stärker abdunkeln oder unscharf stellen, um die Lesbarkeit der zentralen Texte zu verbessern.
+- Buttons mit einem leichten Schatten oder Glanz versehen, um sie optisch vom Hintergrund abzuheben.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Münzen-Anzeige "24 / 22" oben links zeigt mehr gesammelt als Maximum (falscher oder technischer Text).
-- Tastenbelegung "Leertaste: springen..." unten links passt nicht zur angegebenen Touch-Steuerung (falscher Text).
-- Hintergrund ist einfarbiger, leerer Himmel (bei 3D: leerer oder einfarbiger Himmel).
+- Münzen-Anzeige "24 / 22" ist inkonsistent (Gesammeltes übersteigt Maximum).
+- Unten links PC-Tastenbelegung ("Leertaste", "V", "Shift") statt Touch-Hinweise.
+- Himmel ist einfarbig und leer.
 
 IDEEN:
-- Hintergrund mit Wolken oder Farbverlauf gestalten statt einfarbigem Grau.
-- Unten links Tastenhinweis entfernen oder durch Touch-Steuerung-Icons ersetzen.
+- Himmel mit Wolken oder Farbverlauf gestalten.
+- Unten links Touch-Steuerungs-Icons statt Tastaturtext anzeigen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Unten links: Technische Tastenbelegung ("Leertaste", "Shift") statt angekündigter Touch-Steuerung.
-- Oben links: Münzanzeige "25 / 22" ist inkonsistent (mehr gesammelt als Gesamtzahl).
-- Hintergrund: Einfarbiger, leerer Himmel ohne Wolken oder Details.
+- Oben links: "Münzen 25 / 22" (falsche oder technische Texte).
+- Unten links: "Leertaste: springen V: Kamera Shift: rennen" (falscher oder technischer Text).
+- Hintergrund: einfarbiger, leerer Himmel (bei 3D).
 
 IDEEN:
-- Wolken oder Hintergrundgrafiken hinzufügen für mehr Atmosphäre.
-- Tastenhinweis durch Touch-Steuerung-Buttons ersetzen.
+- Hintergrund mit Wolken oder Details gestalten.
+- Unten links Touch-Buttons statt Tastatur-Hinweis einblenden.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: "Münzen 25 / 22" (Anzeige zeigt mehr gesammelte Münzen als das angegebene Maximum, logisch inkonsistent).
-- Unten links: "Leertaste: springen | V: Kamera | Shift: rennen" (PC-Tastenbelegung, passt nicht zur beschriebenen Touch-Steuerung).
+- Oben links: "Münzen 25 / 22" zeigt mehr gesammelte als maximale Münzen an (logisch falsch).
+- Unten links: "Leertaste: springen | V: Kamera | Shift: rennen" ist PC-Tastenbelegung, passt nicht zur angegebenen Touch-Steuerung (falscher/technischer Text).
+- Oben rechts: Pause-Symbol ist sichtbar, obwohl das Spiel bereits pausiert ist (redundant).
 
 IDEEN:
-- Hintergrund hinter dem Menü stärker abdunkeln oder unschärfer stellen, um den Fokus auf die Buttons zu lenken.
-- Unten links die Tastenbelegung entfernen oder durch Touch-Symbole ersetzen.
+- Halbtransparenter Hintergrund hinter den Menü-Buttons für bessere Lesbarkeit.
+- Unten links die Tastenbelegung entfernen oder durch Touch-Steuerungshinweise ersetzen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Unten links: Technischer PC-Text ("Leertaste", "Shift") ist dunkel und kaum lesbar, passt nicht zur angegebenen Touch-Steuerung.
-- Oben links: Text "Münzen 25 / 22" zeigt einen inkonsistenten Wert (mehr gesammelt als angezeigt).
-- Gesamter Bildschirm: Sehr dunkler Hintergrund, geringe Lesbarkeit der UI-Elemente.
+- (oben links) "Münzen 25 / 22" ist ein falscher Text (logisch inkonsistent).
+- (unten links) "Leertaste: springen | V: Kamera. Shift: rennen" sind technische Texte (PC-Tasten), unpassend zur angegebenen Touch-Steuerung.
+- (Hintergrund) Zu dunkel, Details der Inseln und Figur sind kaum erkennbar.
 
 IDEEN:
-- Hintergrund hinter dem Menü abdunkeln oder ausblenden, um den Kontrast zu verbessern.
-- PC-Tasten-Hinweise entfernen und durch Touch-Symbole ersetzen.
+- Hintergrundkontrast erhöhen für bessere Lesbarkeit.
+- Button "Neu starten" optisch betonen (z. B. durch Schatten oder Glow).
