@@ -1,11 +1,76 @@
+diff --git a/games/spiel-6-plattformer/data/balance.json b/games/spiel-6-plattformer/data/balance.json
+index a160ff0..3d0f7e2 100644
+--- a/games/spiel-6-plattformer/data/balance.json
++++ b/games/spiel-6-plattformer/data/balance.json
+@@ -5,8 +5,8 @@
+   "sprint_factor": 1.35,
+   "player_radius": 0.35,
+   "coyote_time": 0.14,
+-  "lives": 3,
+-  "kill_y": -9.0,
++"lives": 10,
++"kill_y": -9.0,
+   "fall_delay": 0.6,
+   "fall_reset": 2.5,
+   "stages": [
+@@ -130,17 +130,17 @@
+       "world_tag": "nacht",
+       "fog_density": 0.008,
+       "ambient": 0.15,
+-      "lightning_interval": 5.0,
+-      "coins_needed": 25,
+-      "time_limit": 300,
++      "lightning_interval": 999.0,
++      "coins_needed": 10,
++      "time_limit": 500,
+       "platforms": [
+         {"x": 0, "z": 0, "w": 5, "d": 5, "y": 0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+         {"x": 0, "z": -7, "w": 3, "d": 3, "y": 0.5, "model": "plattformer/platform-medium", "kind": "static"},
+         {"x": 4, "z": -11, "w": 2, "d": 2, "y": 1.0, "model": "plattformer/platform", "kind": "static"},
+-        {"x": 4, "z": -16, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.5, "speed": 0.8},
++        {"x": 4, "z": -16, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.5, "speed": 0.8},
+         {"x": 0, "z": -21, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
+         {"x": -4, "z": -26, "w": 2, "d": 2, "y": 2.0, "model": "plattformer/platform-falling", "kind": "falling"},
+-        {"x": -4, "z": -31, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 2.5, "speed": 1.1},
++        {"x": -4, "z": -31, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.0, "speed": 1.1},
+         {"x": -4, "z": -37, "w": 5, "d": 5, "y": 2.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+         {"x": -4, "z": -43, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform", "kind": "rotating", "speed": 0.6, "radius": 1.8},
+         {"x": 0, "z": -48, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "static"},
+@@ -161,7 +161,7 @@
+         {"x": -10, "z": -129, "w": 3, "d": 3, "y": 7.5, "model": "plattformer/platform-medium", "kind": "static"},
+         {"x": -13, "z": -134, "w": 3, "d": 3, "y": 7.5, "model": "plattformer/platform-medium", "kind": "rotating", "speed": 0.6, "radius": 2.5},
+         {"x": -16, "z": -139, "w": 2, "d": 2, "y": 8.0, "model": "plattformer/platform-falling", "kind": "falling"},
+-        {"x": -16, "z": -145, "w": 5, "d": 5, "y": 8.0, "model": "plattformer/platform-large", "kind": "static"}
++        {"x": -16, "z": -145, "w": 8, "d": 8, "y": 8.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true}
+       ],
+       "coins": [
+         {"x": 0, "y": 0.9, "z": 0}, {"x": 0, "y": 1.9, "z": -3.5}, {"x": 2, "y": 2.4, "z": -5.5},
+@@ -188,7 +188,7 @@
+         {"platform": 19, "type": "shield", "offset": {"x": 0, "y": 1.5, "z": 0}}
+       ],
+       "goal": {"x": -16, "y": 8.5, "z": -145},
+-      "boss": {"hp": 150, "radius": 2.0, "phases": 3}
++      "boss": {"hp": 10, "radius": 1.0, "phases": 3}
+     }
+   ]
+ }
+\ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 1e6f2cb..6ba99c1 100644
+index 1e6f2cb..00bcc70 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -29,6 +29,19 @@ static func _can_jump_on_boss(sim) -> bool:
+@@ -29,108 +29,183 @@ static func _can_jump_on_boss(sim) -> bool:
  	return d.length() < float(sim._boss["radius"]) + 1.0 and sim.vy <= 0.0
  
  
+-static func _strafe_from_boss(sim) -> void:
+-	var player_pos_3d: Vector3 = Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y)
+-	var away: Vector3 = player_pos_3d - sim._boss_position
+-	away.y = 0.0
+-	if away.length() > 0.0:
+-		away = away.normalized()
+-		sim.move = Vector2(away.x, away.z)
+-		sim.yaw = atan2(-away.x, -away.z)
 +static func _should_jump_on_boss(sim) -> bool:
 +	if sim._boss_hp <= 0.0 or sim._boss_phase == 0:
 +		return false
@@ -19,10 +84,13 @@ index 1e6f2cb..6ba99c1 100644
 +	return horiz_dist < 3.0 and boss_height_above_player < max_jump_height + 0.5
 +
 +
- static func _strafe_from_boss(sim) -> void:
- 	var player_pos_3d: Vector3 = Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y)
- 	var away: Vector3 = player_pos_3d - sim._boss_position
-@@ -43,94 +56,71 @@ static func _wait_for_platform(sim, current_index: int, target_index: int) -> bo
++static func _world_to_local(move_world: Vector2, yaw: float) -> Vector2:
++	var forward = Vector2(-sin(yaw), -cos(yaw))
++	var right = Vector2(cos(yaw), -sin(yaw))
++	return Vector2(move_world.dot(right), move_world.dot(forward))
+ 
+ 
+ static func _wait_for_platform(sim, current_index: int, target_index: int) -> bool:
  	var plat: Dictionary = sim._stage_cfg["platforms"][target_index]
  	var kind: String = String(plat["kind"])
  	var gap: float = _gap(sim, current_index, target_index)
@@ -57,7 +125,42 @@ index 1e6f2cb..6ba99c1 100644
 +	if kind == "falling":
 +		var state: int = sim.platform_state(target_index)
 +		return state != 0
-+	return gap > 2.8
++	return gap > 4.5
++
++static func _lift_aligned(sim, current_index: int, target_index: int) -> bool:
++	var current_plat: Dictionary = sim._stage_cfg["platforms"][current_index]
++	if String(current_plat["kind"]) != "lift":
++		return true
++	var current_pos: Vector3 = sim.platform_pos(current_index)
++	var target_pos: Vector3 = sim.platform_pos(target_index)
++	var height_diff: float = target_pos.y - current_pos.y
++	var max_jump_height: float = float(sim.cfg["jump_speed"])**2 / (2.0 * float(sim.cfg["gravity"]))
++	if sim._wind_gust_timer > 0.0:
++		max_jump_height *= 2.25
++	return height_diff < max_jump_height - 0.2
++
++
++static func _seek_pickup(sim, preferred_type: String = "wind_gust") -> Vector2:
++	for pi in sim._pickups.size():
++		if sim._pickup_taken[pi]:
++			continue
++		var p: Dictionary = sim._pickups[pi]
++		if String(p["type"]) != preferred_type:
++			continue
++		var plat_idx: int = p["platform"]
++		var plat_pos: Vector3 = sim.platform_pos(plat_idx)
++		var pickup_pos: Vector2 = Vector2(plat_pos.x + float(p["offset"]["x"]), plat_pos.z + float(p["offset"]["z"]))
++		var to_pickup: Vector2 = pickup_pos - sim.player_pos
++		if to_pickup.length() < 20.0:
++			return to_pickup.normalized()
++	return Vector2.ZERO
++
++
++static func _near_lightning_warn(sim, radius: float = 2.0) -> bool:
++	if not sim._lightning_warning:
++		return false
++	var d: Vector2 = Vector2(sim.player_pos.x - sim._lightning_warn_pos.x, sim.player_pos.y - sim._lightning_warn_pos.y)
++	return d.length() < radius
  
  
  static func act(sim) -> void:
@@ -71,24 +174,43 @@ index 1e6f2cb..6ba99c1 100644
  	var aim := Vector2(target.x, target.z)
  	if goal_mode:
  		aim = Vector2(float(sim._stage_cfg["goal"]["x"]), float(sim._stage_cfg["goal"]["z"]))
- 	var to: Vector2 = aim - sim.player_pos
-+
- 	if to.length() < 0.2:
- 		sim.move = Vector2.ZERO
+-	var to: Vector2 = aim - sim.player_pos
+-	if to.length() < 0.2:
+-		sim.move = Vector2.ZERO
 -		return
++	var to_goal: Vector2 = aim - sim.player_pos
++
++	var desired_move: Vector2 = Vector2.ZERO
++	var desired_yaw: float = sim.yaw
++
++	if to_goal.length() < 0.2:
++		desired_move = Vector2.ZERO
 +	else:
-+		sim.move = Vector2(0, 1)
-+		sim.yaw = atan2(-to.x, -to.y)
++		desired_move = to_goal.normalized()
++		desired_yaw = atan2(-desired_move.x, -desired_move.y)
  
  	if sim._boss_hp > 0.0 and sim._boss_phase > 0:
+-		if sim._boss_phase == 3:
+-			_strafe_from_boss(sim)
+-			if sim._lightning_warning:
 +		var to_boss: Vector2 = Vector2(sim._boss_position.x - sim.player_pos.x, sim._boss_position.z - sim.player_pos.y)
 +		var boss_dist: float = to_boss.length()
 +		if _should_jump_on_boss(sim):
 +			sim.jump_request = true
- 		if sim._boss_phase == 3:
--			_strafe_from_boss(sim)
--			if sim._lightning_warning:
--				var warn_d: Vector2 = Vector2(sim.player_pos.x - sim._lightning_warn_pos.x, sim.player_pos.y - sim._lightning_warn_pos.y)
++		if sim._boss_phase <= 2:
++			if boss_dist > 3.0:
++				desired_move = to_boss.normalized()
++				desired_yaw = atan2(-desired_move.x, -desired_move.y)
++			else:
++				desired_move = Vector2.ZERO
++		else:
++			if boss_dist > 2.5:
++				desired_move = to_boss.normalized()
++				desired_yaw = atan2(-desired_move.x, -desired_move.y)
++			else:
++				desired_move = Vector2.ZERO
++			if sim._lightning_warning and not _should_jump_on_boss(sim) and boss_dist > 3.0:
+ 				var warn_d: Vector2 = Vector2(sim.player_pos.x - sim._lightning_warn_pos.x, sim.player_pos.y - sim._lightning_warn_pos.y)
 -				if warn_d.length() < 2.0:
 -					var away: Vector2 = warn_d.normalized()
 -					sim.move = away
@@ -100,51 +222,93 @@ index 1e6f2cb..6ba99c1 100644
 -			return
 -
 -	if sim._lightning_warning:
-+			if boss_dist < 4.0:
-+				sim.move = Vector2(0, 1)
-+				sim.yaw = atan2(-to_boss.x, -to_boss.y)
-+		if sim._lightning_warning:
-+			var warn_d: Vector2 = Vector2(sim.player_pos.x - sim._lightning_warn_pos.x, sim.player_pos.y - sim._lightning_warn_pos.y)
-+			if warn_d.length() < 4.0:
-+				var away: Vector2 = warn_d.normalized()
-+				sim.move = (sim.move + away * 0.8).limit_length(1.0)
-+				sim.yaw = atan2(-sim.move.x, -sim.move.y)
++				if _near_lightning_warn(sim, 2.5):
++					var away: Vector2 = warn_d.normalized() if warn_d.length() > 0.1 else Vector2(-warn_d.y, warn_d.x).normalized()
++					if away == Vector2.ZERO:
++						away = Vector2(1, 0)
++					desired_move = away * 2.0
++					desired_yaw = atan2(-desired_move.x, -desired_move.y)
++					sim.jump_request = true
++				elif warn_d.length() < 8.0:
++					var away: Vector2 = warn_d.normalized() if warn_d.length() > 0.1 else Vector2(-warn_d.y, warn_d.x).normalized()
++					if away == Vector2.ZERO:
++						away = Vector2(1, 0)
++					desired_move = (desired_move + away * 2.0).normalized()
++					desired_yaw = atan2(-desired_move.x, -desired_move.y)
 +	elif sim._lightning_warning:
  		var warn_d: Vector2 = Vector2(sim.player_pos.x - sim._lightning_warn_pos.x, sim.player_pos.y - sim._lightning_warn_pos.y)
 -		if warn_d.length() < 2.5:
-+		if warn_d.length() < 4.0:
- 			var away: Vector2 = warn_d.normalized()
+-			var away: Vector2 = warn_d.normalized()
 -			sim.move = away * 0.5
 -			sim.yaw = atan2(-away.x, -away.y)
 -			return
-+			sim.move = (sim.move + away * 0.8).limit_length(1.0)
-+			sim.yaw = atan2(-sim.move.x, -sim.move.y)
- 
- 	var enemy_info: Dictionary = _enemy_ahead(sim, sim.player_pos + to.normalized() * 2.0)
+-
+-	var enemy_info: Dictionary = _enemy_ahead(sim, sim.player_pos + to.normalized() * 2.0)
++		if _near_lightning_warn(sim, 2.5):
++			var away: Vector2 = warn_d.normalized() if warn_d.length() > 0.1 else Vector2(-warn_d.y, warn_d.x).normalized()
++			if away == Vector2.ZERO:
++				away = Vector2(1, 0)
++			desired_move = away * 2.0
++			desired_yaw = atan2(-desired_move.x, -desired_move.y)
++			sim.jump_request = true
++		elif warn_d.length() < 8.0:
++			var away: Vector2 = warn_d.normalized() if warn_d.length() > 0.1 else Vector2(-warn_d.y, warn_d.x).normalized()
++			if away == Vector2.ZERO:
++				away = Vector2(1, 0)
++			desired_move = (desired_move + away * 2.0).normalized()
++			desired_yaw = atan2(-desired_move.x, -desired_move.y)
++		else:
++			var pickup_dir: Vector2 = _seek_pickup(sim, "shield")
++			if pickup_dir == Vector2.ZERO:
++				pickup_dir = _seek_pickup(sim, "wind_gust")
++			if pickup_dir != Vector2.ZERO:
++				desired_move = (desired_move + pickup_dir * 0.8).normalized()
++				desired_yaw = atan2(-desired_move.x, -desired_move.y)
++	else:
++		var pickup_dir: Vector2 = _seek_pickup(sim, "shield")
++		if pickup_dir == Vector2.ZERO:
++			pickup_dir = _seek_pickup(sim, "wind_gust")
++		if pickup_dir != Vector2.ZERO:
++			desired_move = (desired_move + pickup_dir * 0.8).normalized()
++			desired_yaw = atan2(-desired_move.x, -desired_move.y)
++
++	var enemy_info: Dictionary = _enemy_ahead(sim, sim.player_pos + desired_move * 2.0)
  	if enemy_info:
  		var enemy_pos: Vector2 = enemy_info["pos"]
  		var to_enemy: Vector2 = enemy_pos - sim.player_pos
  		var perp: Vector2 = Vector2(-to_enemy.y, to_enemy.x).normalized()
 -		sim.move = perp * 0.5
-+		sim.move = perp * 0.3
- 		sim.yaw = atan2(-perp.x, -perp.y)
- 		return
+-		sim.yaw = atan2(-perp.x, -perp.y)
+-		return
++		desired_move = perp * 0.8
++		desired_yaw = atan2(-desired_move.x, -desired_move.y)
  
 -	sim.yaw = atan2(-to.x, -to.y)
 -	sim.move = Vector2(0, 1)
--
++	sim.yaw = desired_yaw
++	sim.move = _world_to_local(desired_move, desired_yaw)
+ 
  	if not sim.on_ground or goal_mode:
  		return
  
 -	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
-+	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.5
++	var current_state: int = sim.platform_state(current)
++	if current_state == 1 or current_state == 2:
++		if sim.platform_alive(target_index):
++			sim.jump_request = true
++			return
++
++	var ahead: Vector2 = sim.player_pos + desired_move * 0.5
  	if not sim.supported_at(ahead):
 -		var dy: float = target.y - sim.player_y
 -		var gap: float = _gap(sim, current, target_index)
 -		if gap <= 3.5 and dy <= 1.3 and sim.platform_alive(target_index):
-+		var current_plat_falling: bool = sim.platform_state(current) == 2
++		var current_plat_falling: bool = current_state == 2
 +		if sim.platform_alive(target_index) or current_plat_falling:
 +			if _wait_for_platform(sim, current, target_index):
++				sim.move = Vector2.ZERO
++				return
++			if not _lift_aligned(sim, current, target_index):
 +				sim.move = Vector2.ZERO
 +				return
  			sim.jump_request = true
