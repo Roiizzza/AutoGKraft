@@ -3,55 +3,52 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: HUD-Texte ("Münzen 0 / 22", "Leben 3") sind grau auf dunklem Grund schlecht lesbar.
-- Rechts oben: Pause-Symbol ist auf dem Startbildschirm platziert.
-- Unten links: Steuerungstext ist sehr klein und teilweise abgeschnitten.
-- Menütexte und Buttons stehen ohne eigenen Hintergrund direkt auf dem dunklen, unscharfen Spielbild.
+- Text links oben ("Kristalle 0 / 12", "Leben: 3", "Etappe 1/3") ist auf dem dunklen Hintergrund kaum lesbar (unlesbar).
+- Steuerungstexte mischen PC-Eingaben (WASD, Maus) mit Mobile-Eingaben (Stick, Tippen), was inkonsistent wirkt (falsche Texte).
 
 IDEEN:
-- Einen dunklen, halbtransparenten Hintergrund hinter Menütext und Buttons einfügen für bessere Lesbarkeit.
-- Pause-Button vom Startbildschirm entfernen.
+- Kontrast des Textes links oben erhöhen (hellere Schriftfarbe oder Hintergrundbox).
+- Steuerungshinweise auf eine Plattform festlegen (entweder nur Touch oder nur Tastatur/Maus).
 
 ## Laufendes Spiel
 
 FEHLER:
-- Münzen 24 / 22 (falscher Text, oben links)
-- Leertaste: springen V: Kamera Shift: rennen (technische PC-Texte statt Touch-Hinweise, unten links)
-- Einfarbiger, leerer Himmel (Hintergrund)
+- Falscher/technischer Text "Kristalle 28 / 12" (oben links)
+- Einfarbiger, leerer Hintergrund ohne Wolken oder Details (zentrale Bildfläche)
+- UI-Element unten rechts ist abgeschnitten (untere rechte Ecke)
 
 IDEEN:
-- Unten links Touch-Button-Icons statt Tastaturtext anzeigen.
-- Himmel mit einfachen Wolken oder Farbverlauf gestalten.
+- Hintergrund mit einfachen Wolken oder einem Farbverlauf gestalten
+- Kontrast der Steuerungstexte unten links erhöhen (z. B. weiße Schrift)
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger, leerer Himmel (ganzer Hintergrund)
-- Technischer Tastatur-Text unten links ("Leertaste: springen V: Kamera Shift: rennen")
-- Text "Münzen" statt "Windkristalle" (oben links)
-- Isolierter, schwebender weisser Block ohne erkennbaren Zweck (links unten)
+- Text "Kristalle 29 / 12" oben links (falscher oder technischer Text)
+- Einfarbiger, leerer Himmel im Hintergrund
+- Text "Stick: laufen | Tippen: springen | Wechseln: Kamera" unten links (technische Texte)
 
 IDEEN:
-- Hintergrund mit einfachen Wolken oder Farbverlauf gestalten
-- UI-Texte an Spielthema anpassen und Tastatur-Hinweise durch Touch-Symbole ersetzen
+- Hintergrund mit einfachen Wolken oder Farbverlauf statt einfarbigem Himmel gestalten
+- Steuerungstext unten links entfernen oder in ein Menü auslagern
 
 ## Pausenmenue
 
 FEHLER:
-- (falsche oder technische Texte: "Leertaste: springen V: Kamera Shift: rennen" unten links)
-- (falsche oder technische Texte: "Münzen 25 / 22" oben links, logisch inkonsistent)
-- (zu dunkel: Hintergrund fast schwarz, Spielwelt kaum erkennbar)
+- Falscher Text: "Kristalle 29 / 12" ist logisch inkonsistent; Ort: oben links
+- Unlesbarer Text aufgrund geringem Kontrast; Ort: unten links
 
 IDEEN:
-- (Buttons mit Schatten oder Glow versehen für besseren Kontrast)
-- (Hintergrund leicht aufhellen oder stärker unscharf stellen)
+- Halbtransparentes dunkles Overlay über dem Spielhintergrund hinzufügen
+- Steuerungstexte unten links heller oder größer machen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben links: "Münzen 25 / 22" (falscher oder inkonsistenter Textwert)
-- Unten links: "Leertaste: springen | V: Kamera. Shift: rennen" (technischer Text für Tastatur statt Touch-Steuerung)
+- Unlesbarer Text auf sehr dunklem Grund (Ort: obere linke Ecke und untere linke Ecke)
+- Widersprüchliche Anzeige "Kristalle: 29/12" (Ort: Zentrum unter dem Titel)
+- Sehr dunkle Bildbereiche beeinträchtigen die Lesbarkeit der Seiteninformationen (Ort: linke Bildseite)
 
 IDEEN:
-- Hintergrund leicht aufhellen für bessere Lesbarkeit der Spielwelt.
-- Unten links Tastenhinweise durch Touch-Symbole ersetzen.
+- Kontrast der UI-Texte links erhöhen (hellere Schrift oder hinterlegter Balken)
+- Kristall-Zähler auf logische Konsistenz prüfen (29 von 12 ist widersprüchlich)
