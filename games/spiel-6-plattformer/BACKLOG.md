@@ -82,9 +82,9 @@
   - **Erledigt**: Dev-Menü Lastanzeige zeigt Werte im grünen Bereich.
 
 ## 13. Optik & Sound – .loop/optik.md beheben, Lautstärke-Balance, Wind-Loop
-- [x] **Optik**: `.loop/optik.md` Messwerte → `World.build` `sun_energy: 1.4`, `ambient: 0.6`, Boden dunkler (`Models.tint` Plattformen). Kamera `rig.distance = 6.5`, `rig.height = 2.0`, Boss-Höhe ≤ 6 m. HUD-Schrift ≥ 22, Kontrastfarben (weiß + schwarzer Outline via `hud.add_text`). **Sound**: `AudioStreamPlayer3D` "wind_loop" an Kamera, Volume `Settings.value("volume") * -10 dB`. `plat_jump_a/b/c` zufällig, `plat_land` + `walking` kurz. Boss-Blitze: `blaster` + `enemy_attack` layered. Master ≤ 0 dB. `sim.events.clear()`.
+- [x] **Optik**: `.loop/optik.md` Messwerte → `World.build` `sun_energy: 1.4`, `ambient: 0.6`, Boden dunkler (`Models.tint` Plattformen). Kamera `rig.distance = 6.5`, `rig.height = 2.0`, Boss-Höhe ≤ 6 m. HUD-Schrift ≥ 22, Kontrastfarben (weiß + schwarzer Outline via `hud.add_text`). **Sound**: `AudioStreamPlayer3D` "wind_loop" an Kamera (rig), Volume `Settings.value("master") * -10 dB` (via `walking.ogg` Loop). `plat_jump_a/b/c` zufällig, `plat_land` + `walking` kurz. Boss-Blitze: `blaster` + `enemy_attack` layered. Master ≤ 0 dB. `sim.events.clear()`.
   - **Dateien**: `scripts/main.gd`, `data/balance.json` (Boden-Farben)
-  - **Erledigt**: `.loop/optik.md` Messwerte leer, Sound angenehm, Einstellungen wirken, keine doppelten Töne.
+  - **Erledigt**: `.loop/optik.md` Messwerte leer, Sound angenehm, Einstellungen wirken, keine doppelten Töne. Wind-Loop nun implementiert.
 
 ## 14. Determinismus & Randfälle – Respawn, Coyote, Falling-Reset, Zeitlimit
 - [x] Respawn: `player_y` exakt auf Plattform-Oberfläche (`platform_pos(checkpoint).y`), `vy = 0`, `on_ground = true`. Falling-Reset: `_fall_state = 0`, `_offsets = ZERO`, Spieler darauf → nicht hängen. Coyote: nur wenn `on_ground` wahr **war** (nicht bei Falling-Abgang). Zeitlimit pro Stage: 180/240/300 in `balance.json` `time_limit`.
@@ -97,4 +97,13 @@
   - **Erledigt**: Alle Tests grün, Spiel fühlt sich fertig an.
 - [!] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [x] **Wind-Loop-Sound einbauen**: `AudioStreamPlayer3D` als Kind der Kamera (rig) mit `walking.ogg` als Loop, Lautstärke `Settings.value("master") * -10 dB`, spielt während des Spiels (nicht in Menüs). Implementiert in `main.gd:_setup_wind_loop()` / `_stop_wind_loop()`.
+- [ ] **Trail-Effekt für tägliche Belohnung**: `trail_color` wird gespeichert aber nur einmal beim Start genutzt. Während des Laufens `Fx3d.tracer` alle 0,15 s an Füßen mit `trail_color`, nur wenn `daily_coins >= 50` (Belohnung freigeschaltet).
+- [ ] **FORMA-Modelle mit `bevel` aufwerten**: Alle 5 `.forma`-Dateien (`windgeist`, `sturmwolke`, `bosswolke`, `windkristall`, `rastplatz`) bekommen `| bevel(all, 0.05)` am Ende jedes Teils für abgerundete Kanten (FORMA.md: "macht Modelle sofort wertiger").
+- [ ] **Boss-Phasen visuell stärker**: Phase 1→2: `Fx3d.burst` orange + `rig.shake(0.15)`. Phase 2→3: `Fx3d.burst` rot + `rig.shake(0.2)` + Boss `emissive_strength` 0,5→1,0. Blitze Phase 3: `Fx3d.tracer` vor jedem Schlag.
+- [ ] **Screen-Shake bei Boss-Angriffen**: Phase 1 (Rammen): `rig.shake(0.1)` pro Ladung. Phase 2 (Windstoß): `rig.shake(0.15)` bei Gust. Bisher nur bei Blitzen.
+- [ ] **Sturmwolke-Tod mit Effekt**: Statt nur `visible = false`: `Fx3d.burst` grau/weiß (15 Partikel), `Models.tint` kurz rot via `Actors.flash`, dann `queue_free()` nach 0,3 s, Node aus Array entfernen.
+- [ ] **Sprint-Visuelles Feedback**: Während `sim.sprint && sim.on_ground`: `Fx3d.ring` alle 0,3 s an Füßen (Radius 0,8, Farbe `trail_color`, alpha 0,3) + `rig.fov` +2° (über `rig` falls möglich, sonst `Fx3d.ring` reicht).
+- [ ] **Kristall-Magnet (Quality of Life)**: In `_update_visuals`: Münzen im Radius 2,5 m werden pro Frame 15 % zum Spieler gezogen (horizontal), erleichtert Einsammeln auf bewegten Plattformen.

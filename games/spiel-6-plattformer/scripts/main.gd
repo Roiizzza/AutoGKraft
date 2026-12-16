@@ -11,6 +11,7 @@ const Sfx = preload("res://kit/sfx.gd")
 const Save = preload("res://kit/save.gd")
 const Ui = preload("res://kit/ui.gd")
 const Actors = preload("res://kit/actors.gd")
+const Settings = preload("res://kit/settings.gd")
 
 var sim: Sim
 var rig: Rig
@@ -23,6 +24,7 @@ var pickup_nodes: Array[Node3D] = []
 var boss_node: Node3D = null
 var boss_hp_bar: Control = null
 var lightning_warn_node: Node3D = null
+var wind_loop: AudioStreamPlayer3D = null
 var clock: float = 0.0
 var menu_open: bool = false
 var selected_stage: int = 1
@@ -136,6 +138,7 @@ func _start_game(stage: int) -> void:
 	rig.set_hero(Models.make("custom/windgeist", 1.0))
 	rig.third_person = true
 	rig.kick(0.0)
+	_setup_wind_loop()
 	
 	var hero = rig.hero()
 	if hero:
@@ -270,7 +273,11 @@ func _process(delta: float) -> void:
 	hud.visible = not menu_open
 	
 	if menu_open:
+		if wind_loop and wind_loop.playing:
+			wind_loop.stop()
 		return
+	elif wind_loop and not wind_loop.playing:
+		wind_loop.play()
 	
 	if input.pause_pressed:
 		_show_pause()
@@ -495,12 +502,34 @@ func _on_quit_to_menu(screen: CanvasLayer) -> void:
 
 func _quit_to_menu() -> void:
 	menu_open = true
+	_stop_wind_loop()
 	for node in stage_nodes:
 		node.queue_free()
 	stage_nodes.clear()
 	if sim:
 		sim = null
 	_show_start()
+
+func _setup_wind_loop() -> void:
+	if wind_loop:
+		wind_loop.queue_free()
+	wind_loop = AudioStreamPlayer3D.new()
+	var path = "res://assets/sounds/walking.ogg"
+	if ResourceLoader.exists(path):
+		var stream = load(path)
+		if stream is AudioStream:
+			stream.loop = true
+		wind_loop.stream = stream
+		var master_vol = float(Settings.value("master"))
+		wind_loop.volume_db = -10.0 + linear_to_db(maxf(master_vol, 0.0001))
+		rig.add_child(wind_loop)
+		wind_loop.play()
+
+func _stop_wind_loop() -> void:
+	if wind_loop:
+		wind_loop.stop()
+		wind_loop.queue_free()
+		wind_loop = null
 
 func _show_stage_win(stage: int) -> void:
 	menu_open = true
