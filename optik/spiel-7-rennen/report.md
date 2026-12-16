@@ -4,37 +4,34 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Der Hintergrund ist einfarbig dunkel; ein subtiles Wüsten-Motiv oder Farbverlauf würde das Thema stärker unterstreichen.
-- Die Buttons "Beenden" und "Einstellungen" wirken farblich zu ähnlich; eine differenziertere Gestaltung könnte die visuelle Hierarchie verbessern.
+- Kontrast der kleinen grauen Texte ("Reifen -- Motor -- Federung --") zum dunklen Hintergrund erhöhen
+- Buttons mit dezentem Schatten oder Verlauf für mehr Tiefe versehen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich).
-- "Boost!" Text schlecht lesbar aufgrund geringem Kontrast zum hellen Hintergrund (Bildmitte).
-- Schwebende weiße Quader wirken wie Platzhalter oder fehlende 3D-Modelle (Himmel, oberer Bereich).
+- schwebende graue Würfel/Blöcke in der Luft (Mitte oben)
+- leerer, einfarbiger Himmel (Oberbereich)
 
 IDEEN:
-- "Boost!"-Text mit Schatten oder dunklem Hintergrund hinterlegen für bessere Lesbarkeit.
-- Himmel mit einfachem Farbverlauf oder dezenten Wolken gestalten statt einfarbig.
+- Schatten unter die schwebenden Blöcke setzen oder sie als Bodenobjekte platzieren
+- Himmel mit einfachen Wolken oder Farbverlauf aufwerten
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Ein dunkles, halbtransparentes Overlay über dem Hintergrund hinzufügen, um die Menü-Buttons stärker hervorzuheben.
-- Zu den Button-Beschriftungen passende Icons (z. B. Pfeil für "Weiter") hinzufügen.
+- Ein leichtes dunkles Overlay über dem Spielhintergrund einfügen, damit die Menü-Buttons stärker hervortreten.
+- Den Buttons einen dezenten Schatten oder Abrundung geben, damit sie interaktiver wirken.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Schwebende graue Blöcke im oberen Bildbereich (links und rechts)
-- Einfarbiger, sehr dunkler Himmel
-- Gesamtszene stark unterbelichtet / zu dunkel
+- Zu dunkel: Der Hintergrund ist stark unterbelichtet, Szenerie-Details sind kaum erkennbar (zentraler Bildbereich).
 
 IDEEN:
-- Wüstenhimmel mit Farbverlauf oder Sonne statt einfarbigem Dunkelgrau
-- Hintergrund heller oder kontrastreicher gestalten für bessere Lesbarkeit
+- Hintergrund leicht aufhellen für bessere Sichtbarkeit der Kulisse.
+- Text "Menü" hinter dem Button deutlicher abheben.
