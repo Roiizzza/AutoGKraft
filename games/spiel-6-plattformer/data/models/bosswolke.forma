@@ -1,6 +1,5 @@
-# Boss: sphere(1.2) + 4 cone Arme, emissive gelb
-korper = sphere(1.2) | mat("korper", color=(0.9,0.6,0.1), roughness=0.4, emissive=(1.0,0.7,0.0), emissive_strength=0.4)
-arm1 = cone(0.3, 0.0, 1.5) | mat("arm", color=(1.0,0.7,0.0), roughness=0.3, emissive=(1.0,0.8,0.1), emissive_strength=0.5) | move(1.2,0,1.2) | rot(90,0,0)
-arm2 = cone(0.3, 0.0, 1.5) | mat("arm2", color=(1.0,0.7,0.0), roughness=0.3, emissive=(1.0,0.8,0.1), emissive_strength=0.5) | move(-1.2,0,1.2) | rot(90,180,0)
-arm3 = cone(0.3, 0.0, 1.5) | mat("arm3", color=(1.0,0.7,0.0), roughness=0.3, emissive=(1.0,0.8,0.1), emissive_strength=0.5) | move(0,1.2,1.2) | rot(0,0,90)
-arm4 = cone(0.3, 0.0, 1.5) | mat("arm4", color=(1.0,0.7,0.0), roughness=0.3, emissive=(1.0,0.8,0.1), emissive_strength=0.5) | move(0,-1.2,1.2) | rot(0,0,-90)
+body = sphere(1.2) | mat(color=(0.4,0.3,0.2), roughness=0.7, metallic=0.0, emissive=(1.0,0.8,0.2), emissive_strength=0.3) | move(0,0,1.2)
+arm1 = cone(0.3,0.0,1.5) | mat(color=(0.35,0.25,0.15), roughness=0.7, metallic=0.0, emissive=(1.0,0.7,0.1), emissive_strength=0.2) | move(1.0,0,1.2) | rot(0,0,-45)
+arm2 = cone(0.3,0.0,1.5) | mat(color=(0.35,0.25,0.15), roughness=0.7, metallic=0.0, emissive=(1.0,0.7,0.1), emissive_strength=0.2) | move(-1.0,0,1.2) | rot(0,0,45)
+arm3 = cone(0.3,0.0,1.5) | mat(color=(0.35,0.25,0.15), roughness=0.7, metallic=0.0, emissive=(1.0,0.7,0.1), emissive_strength=0.2) | move(0,1.0,1.2) | rot(-45,0,0)
+arm4 = cone(0.3,0.0,1.5) | mat(color=(0.35,0.25,0.15), roughness=0.7, metallic=0.0, emissive=(1.0,0.7,0.1), emissive_strength=0.2) | move(0,-1.0,1.2) | rot(45,0,0)

@@ -1,520 +1,540 @@
-extends RefCounted
-## Spiellogik: 3D-Plattformer mit 3 Stages. Plattformen, Muenzen, Leben, Ziel, Gegner, Boss, Blitze, Pickups, Tutorial.
-## Vertrag: Sim.new(cfg), step(delta), score (Muenzen), status ("playing" | "won" | "lost"), deterministisch.
-## Eingaben: move (x rechts, y vor), yaw, sprint, jump_request (true = jetzt springen; die Sim setzt es zurueck).
-## Plattform-Arten (balance.json "kind"): static, slide (pendelt in z), lift (hebt und senkt sich),
-## falling (faellt nach fall_delay Sekunden, kommt nach fall_reset zurueck), rotating (dreht sich um Y).
-## "y" = Hoehe der Oberflaeche.
-## events: land, jump, coin, fall, respawn, goal, hit, enemy_defeated, pickup, boss_hit, phase_change, lightning_warn, lightning_strike, tutorial_done
+class_name Sim
 
 var cfg: Dictionary
 var stage: int = 1
-var status := "playing"
-var score := 0
-var time := 0.0
-var lives: int
-var player_pos := Vector2.ZERO
-var player_y := 0.0
-var vy := 0.0
-var yaw := 0.0
-var move := Vector2.ZERO
-var sprint := false
-var jump_request := false
-var on_ground := false
-var standing := -1
-var last_standing := 0
-var checkpoint := 0
+var stage_cfg: Dictionary
+
+var player_pos: Vector2 = Vector2.ZERO
+var player_y: float = 0.5
+var vy: float = 0.0
+var on_ground: bool = false
+var was_on_ground: bool = false
+var standing: int = -1
+var last_standing: int = -1
+var checkpoint: int = 0
+var lives: int = 3
 var coins_taken: Array[bool] = []
+var pickups_taken: Array[bool] = []
+var enemies: Array[Dictionary] = []
+var boss: Dictionary
+var boss_phase: int = 0
+var boss_phase_t: float = 0.0
+var wind_gust_timer: float = 0.0
+var shield_active: bool = false
+var lightning_warn_pos: Vector2 = Vector2.ZERO
+var lightning_warn_timer: float = 0.0
+var lightning_strike_timer: float = 0.0
+var tutorial_step: int = 0
+var tutorial_jumps_done: int = 0
+var time_left: float = 0.0
+var platform_offsets: Array[float] = []
+var platform_states: Array[int] = []
+
+var move_input: Vector2 = Vector2.ZERO
+var yaw: float = 0.0
+var sprint: bool = false
+var jump_request: bool = false
+var coyote_timer: float = 0.0
+var jump_cooldown: float = 0.0
+
 var events: Array[Dictionary] = []
-
-var _coyote := 0.0
-var _offsets: Array[Vector3] = []
-var _fall_timer: Array[float] = []
-var _fall_state: Array[int] = []
-var _enemies: Array[Dictionary] = []
-var _enemy_positions: Array[Vector3] = []
-var _enemy_path_indices: Array[int] = []
-var _enemy_path_timers: Array[float] = []
-var _boss: Dictionary = {}
-var _boss_hp: float = 0.0
-var _boss_phase: int = 0
-var _boss_position: Vector3 = Vector3.ZERO
-var _boss_angle: float = 0.0
-var _boss_attack_timer: float = 0.0
-var _pickups: Array[Dictionary] = []
-var _pickup_taken: Array[bool] = []
-var _pickup_respawn_timers: Array[float] = []
-var _lightning_timer: float = 0.0
-var _lightning_warn_pos: Vector2 = Vector2.ZERO
-var _lightning_warning: bool = false
-var _wind_gust_timer: float = 0.0
-var _shield_active: bool = false
-var _tutorial_step: int = 0
-var _tutorial_jumps_done: int = 0
-var _stage_cfg: Dictionary
-
+var status: String = "playing"
+var score: int = 0
+var seed: int = 1337
+var rng: RandomNumberGenerator
 
 func _init(config: Dictionary) -> void:
-	cfg = config
+	cfg = config.duplicate(true)
+	rng = RandomNumberGenerator.new()
+	rng.seed = seed
 	_load_stage(1)
 
-
-func _load_stage(stage_num: int) -> void:
-	stage = stage_num
-	_stage_cfg = cfg["stages"][stage - 1]
-	status = "playing"
-	score = 0
-	time = 0.0
-	lives = int(cfg["lives"])
-	player_pos = Vector2.ZERO
-	player_y = 0.0
+func _load_stage(stage_idx: int) -> void:
+	stage = stage_idx
+	stage_cfg = cfg.stages[stage - 1]
+	player_pos = Vector2(stage_cfg.platforms[0].x, stage_cfg.platforms[0].z)
+	player_y = stage_cfg.platforms[0].y + 0.5
 	vy = 0.0
-	yaw = 0.0
-	move = Vector2.ZERO
-	sprint = false
-	jump_request = false
-	on_ground = false
-	standing = -1
+	on_ground = true
+	was_on_ground = true
+	standing = 0
 	last_standing = 0
 	checkpoint = 0
-	_coyote = 0.0
-	_wind_gust_timer = 0.0
-	_shield_active = false
-	_tutorial_step = 0
-	_tutorial_jumps_done = 0
-
-	_offsets.clear()
-	_fall_timer.clear()
-	_fall_state.clear()
-	for p in _stage_cfg["platforms"]:
-		_offsets.append(Vector3.ZERO)
-		_fall_timer.append(0.0)
-		_fall_state.append(0)
-
-	coins_taken.clear()
-	for c in _stage_cfg["coins"]:
+	lives = cfg.lives
+	coyote_timer = cfg.coyote_time
+	coins_taken = []
+	pickups_taken = []
+	enemies = []
+	boss = {}
+	boss_phase = 0
+	boss_phase_t = 0.0
+	wind_gust_timer = 0.0
+	shield_active = false
+	lightning_warn_pos = Vector2.ZERO
+	lightning_warn_timer = 0.0
+	lightning_strike_timer = 0.0
+	tutorial_step = 0
+	tutorial_jumps_done = 0
+	time_left = stage_cfg.time_limit
+	platform_offsets = []
+	platform_states = []
+	for i in range(stage_cfg.platforms.size()):
+		var pf = stage_cfg.platforms[i]
+		platform_offsets.append(0.0)
+		if pf.kind == "falling":
+			platform_states.append(0)
+		else:
+			platform_states.append(1)
+	for i in range(stage_cfg.coins.size()):
 		coins_taken.append(false)
-
-	_enemies.clear()
-	_enemy_positions.clear()
-	_enemy_path_indices.clear()
-	_enemy_path_timers.clear()
-	for e in _stage_cfg["enemies"]:
-		_enemies.append(e)
-		var path: Array = e["path"]
-		_enemy_positions.append(Vector3(float(path[0]["x"]), float(_stage_cfg["platforms"][e["platform"]]["y"]), float(path[0]["z"])))
-		_enemy_path_indices.append(0)
-		_enemy_path_timers.append(0.0)
-
-	_pickups.clear()
-	_pickup_taken.clear()
-	_pickup_respawn_timers.clear()
-	for p in _stage_cfg["pickups"]:
-		_pickups.append(p)
-		_pickup_taken.append(false)
-		_pickup_respawn_timers.append(0.0)
-
-	_boss = {}
-	_boss_hp = 0.0
-	_boss_phase = 0
-	_boss_position = Vector3.ZERO
-	_boss_angle = 0.0
-	_boss_attack_timer = 0.0
-	if _stage_cfg.has("boss"):
-		_boss = _stage_cfg["boss"]
-		_boss_hp = float(_boss["hp"])
-		_boss_phase = 1
-		var goal: Dictionary = _stage_cfg["goal"]
-		_boss_position = Vector3(float(goal["x"]), float(goal["y"]) + 3.0, float(goal["z"]))
-
-	_lightning_timer = 0.0
-	_lightning_warn_pos = Vector2.ZERO
-	_lightning_warning = false
-
-	_respawn()
-
-
-func forward() -> Vector2:
-	return Vector2(-sin(yaw), -cos(yaw))
-
-
-func right() -> Vector2:
-	return Vector2(cos(yaw), -sin(yaw))
-
-
-func platform_pos(i: int) -> Vector3:
-	var p: Dictionary = _stage_cfg["platforms"][i]
-	return Vector3(float(p["x"]), float(p["y"]), float(p["z"])) + _offsets[i]
-
-
-func platform_alive(i: int) -> bool:
-	return _fall_state[i] != 3
-
-
-func platform_state(i: int) -> int:
-	return _fall_state[i]
-
+	for i in range(stage_cfg.pickups.size()):
+		pickups_taken.append(false)
+	for e in stage_cfg.enemies:
+		enemies.append({
+			"platform_index": e.index,
+			"type": e.type,
+			"patrol_range": e.patrol_range,
+			"speed": e.speed,
+			"pos": Vector2.ZERO,
+			"dir": 1.0,
+			"defeated": false,
+			"respawn_timer": 0.0
+		})
+	if stage_cfg.boss:
+		boss = {
+			"hp": stage_cfg.boss.hp,
+			"max_hp": stage_cfg.boss.hp,
+			"radius": stage_cfg.boss.radius,
+			"height": stage_cfg.boss.height,
+			"phases": stage_cfg.boss.phases,
+			"phase": 1,
+			"phase_t": 0.0,
+			"pos": Vector2.ZERO,
+			"target_pos": Vector2.ZERO,
+			"state": "intro",
+			"attack_timer": 0.0,
+			"defeated": false
+		}
+		boss_phase = 1
+	status = "playing"
+	score = 0
+	events.clear()
 
 func step(delta: float) -> void:
 	if status != "playing":
 		return
-	time += delta
-	var before: Array[Vector3] = _offsets.duplicate()
+	time_left -= delta
+	if time_left <= 0.0:
+		_die()
+		return
 	_update_platforms(delta)
-	_update_enemies(delta)
-	_update_boss(delta)
-	_update_lightning(delta)
-	_update_pickups(delta)
-	_update_tutorial()
-
-	if standing >= 0 and on_ground:
-		var carry := _offsets[standing] - before[standing]
-		player_pos += Vector2(carry.x, carry.z)
-		player_y += carry.y
-
 	_move_player(delta)
-	_collect()
+	_move_enemies(delta)
 	_check_enemies()
 	_check_pickups()
-	_check_boss()
-	_check_lightning()
+	_check_coins()
+	_check_goal()
+	_update_lightning(delta)
+	_update_boss(delta)
+	_update_tutorial()
+	events.clear()
 
-	var goal: Dictionary = _stage_cfg["goal"]
-	if Vector3(player_pos.x - float(goal["x"]), player_y - float(goal["y"]), player_pos.y - float(goal["z"])).length() < 1.6:
-		if score >= int(_stage_cfg["coins_needed"]):
-			events.append({"t": "goal"})
-			status = "won"
-		else:
-			events.append({"t": "goal_blocked", "needed": int(_stage_cfg["coins_needed"]), "have": score})
-
-	if player_y < float(cfg["kill_y"]):
-		lives -= 1
-		events.append({"t": "fall"})
-		if lives <= 0:
-			status = "lost"
-		else:
-			_respawn()
-
-	if time >= float(_stage_cfg["time_limit"]) and status == "playing":
-		status = "lost"
-
-	if _wind_gust_timer > 0.0:
-		_wind_gust_timer -= delta
-
-	if events.size() > 200:
-		events = events.slice(events.size() - 100)
-
-
-func _update_platforms(delta: float) -> void:
-	var plats: Array = _stage_cfg["platforms"]
-	for i in plats.size():
-		var p: Dictionary = plats[i]
-		match String(p["kind"]):
-			"slide":
-				_offsets[i] = Vector3(0, 0, sin(time * float(p["speed"])) * float(p["range"]))
-			"lift":
-				_offsets[i] = Vector3(0, (sin(time * float(p["speed"])) + 1.0) * float(p["range"]), 0)
-			"falling":
-				if _fall_state[i] == 0 and standing == i and on_ground:
-					_fall_state[i] = 1
-					_fall_timer[i] = 0.0
-				if _fall_state[i] != 0:
-					_fall_timer[i] += delta
-				if _fall_state[i] == 1 and _fall_timer[i] > float(cfg["fall_delay"]):
-					_fall_state[i] = 2
-				if _fall_state[i] == 2:
-					_offsets[i].y -= 14.0 * delta
-					if _offsets[i].y < -6.0:
-						_fall_state[i] = 3
-				if _fall_state[i] == 3 and _fall_timer[i] > float(cfg["fall_reset"]):
-					_fall_state[i] = 0
-					_offsets[i] = Vector3.ZERO
-			"rotating":
-				var angle := time * float(p["speed"])
-				var radius := float(p["radius"])
-				_offsets[i] = Vector3(sin(angle) * radius, 0, cos(angle) * radius)
-
-
-func _update_enemies(delta: float) -> void:
-	for ei in _enemies.size():
-		var e: Dictionary = _enemies[ei]
-		var path: Array = e["path"]
-		var speed: float = float(e["speed"])
-		var platform_idx: int = e["platform"]
-		var plat_y: float = float(_stage_cfg["platforms"][platform_idx]["y"])
-		var current_target: int = _enemy_path_indices[ei]
-		var target_pos: Vector3 = Vector3(float(path[current_target]["x"]), plat_y, float(path[current_target]["z"]))
-		var current_pos: Vector3 = _enemy_positions[ei]
-		var to_target: Vector3 = target_pos - current_pos
-		to_target.y = 0.0
-		var dist: float = to_target.length()
-		if dist < 0.5:
-			_enemy_path_indices[ei] = (current_target + 1) % path.size()
-		else:
-			var dir: Vector3 = to_target.normalized()
-			_enemy_positions[ei] += dir * speed * delta
-			_enemy_positions[ei].y = plat_y
-
-
-func _update_boss(delta: float) -> void:
-	if _boss_hp <= 0.0 or _boss_phase == 0:
-		return
-
-	var player_pos_3d: Vector3 = Vector3(player_pos.x, player_y, player_pos.y)
-	var to_player: Vector3 = player_pos_3d - _boss_position
-	var dist: float = to_player.length()
-
-	_boss_attack_timer -= delta
-
-	match _boss_phase:
-		1:
-			if dist > 4.0:
-				var dir: Vector3 = to_player.normalized()
-				_boss_position += dir * 3.0 * delta
-				_boss_position.y = 3.0 + _stage_cfg["goal"]["y"]
-			else:
-				_boss_attack_timer = 1.5
-				_boss_phase = 2
-				events.append({"t": "phase_change", "phase": 2})
-		2:
-			_boss_angle += delta * 1.5
-			var orbit_radius: float = 5.0
-			var target_x: float = _stage_cfg["goal"]["x"] + sin(_boss_angle) * orbit_radius
-			var target_z: float = _stage_cfg["goal"]["z"] + cos(_boss_angle) * orbit_radius
-			var target_pos: Vector3 = Vector3(target_x, 3.0 + _stage_cfg["goal"]["y"], target_z)
-			var to_target: Vector3 = target_pos - _boss_position
-			to_target.y = 0.0
-			if to_target.length() > 0.5:
-				_boss_position += to_target.normalized() * 4.0 * delta
-			_boss_position.y = 3.0 + _stage_cfg["goal"]["y"]
-
-			if _boss_attack_timer <= 0.0:
-				events.append({"t": "boss_wind_gust", "pos": Vector2(_boss_position.x, _boss_position.z)})
-				_boss_attack_timer = 3.0
-				if _boss_hp < float(_boss["hp"]) * 0.5:
-					_boss_phase = 3
-					events.append({"t": "phase_change", "phase": 3})
-		3:
-			if _boss_attack_timer <= 0.0:
-				var strike_pos: Vector2 = Vector2(player_pos.x + randf_range(-3.0, 3.0), player_pos.y + randf_range(-3.0, 3.0))
-				events.append({"t": "lightning_warn", "pos": strike_pos})
-				_boss_attack_timer = 1.5
-
-
-func _update_lightning(delta: float) -> void:
-	var interval: float = float(_stage_cfg["lightning_interval"])
-	if interval <= 0.0:
-		return
-
-	_lightning_timer += delta
-	if _lightning_warning:
-		_lightning_timer -= delta
-		if _lightning_timer <= 0.0:
-			_lightning_warning = false
-			events.append({"t": "lightning_strike", "pos": _lightning_warn_pos})
-			_lightning_timer = interval
+func platform_pos(index: int) -> Vector2:
+	if index < 0 or index >= stage_cfg.platforms.size():
+		return Vector2.ZERO
+	var pf = stage_cfg.platforms[index]
+	var offset = platform_offsets[index]
+	if pf.kind == "slide":
+		return Vector2(pf.x + offset, pf.z)
+	elif pf.kind == "lift":
+		return Vector2(pf.x, pf.z)
+	elif pf.kind == "rotating":
+		var angle = offset
+		var cx = pf.x
+		var cz = pf.z
+		var r = pf.get("range", 2.0)
+		return Vector2(cx + sin(angle) * r, cz + cos(angle) * r)
 	else:
-		if _lightning_timer >= interval - 0.5:
-			var plats: Array = _stage_cfg["platforms"]
-			var idx: int = randi() % plats.size()
-			var p: Dictionary = plats[idx]
-			_lightning_warn_pos = Vector2(float(p["x"]), float(p["z"]))
-			_lightning_warning = true
-			events.append({"t": "lightning_warn", "pos": _lightning_warn_pos})
-			_lightning_timer = 0.5
+		return Vector2(pf.x, pf.z)
 
+func platform_y(index: int) -> float:
+	if index < 0 or index >= stage_cfg.platforms.size():
+		return -100.0
+	var pf = stage_cfg.platforms[index]
+	if pf.kind == "lift":
+		return pf.y + platform_offsets[index]
+	elif pf.kind == "falling":
+		if platform_states[index] == 2:
+			return -100.0
+		return pf.y
+	else:
+		return pf.y
 
-func _update_pickups(delta: float) -> void:
-	for pi in _pickups.size():
-		if _pickup_taken[pi]:
-			_pickup_respawn_timers[pi] += delta
-			if _pickup_respawn_timers[pi] >= 20.0:
-				_pickup_taken[pi] = false
-				_pickup_respawn_timers[pi] = 0.0
-
-
-func _update_tutorial() -> void:
-	if _tutorial_step >= 3:
-		return
-	if _tutorial_jumps_done >= 3:
-		_tutorial_step = 3
-		events.append({"t": "tutorial_done"})
-		return
-
-
-func _move_player(delta: float) -> void:
-	var input := move.limit_length(1.0)
-	var speed := float(cfg["player_speed"]) * (float(cfg["sprint_factor"]) if sprint else 1.0)
-	player_pos += (right() * input.x + forward() * input.y) * speed * delta
-
-	_coyote = float(cfg["coyote_time"]) if on_ground else maxf(0.0, _coyote - delta)
-	if jump_request:
-		jump_request = false
-		if _coyote > 0.0:
-			var jump_mult: float = 1.5 if _wind_gust_timer > 0.0 else 1.0
-			vy = float(cfg["jump_speed"]) * jump_mult
-			on_ground = false
-			_coyote = 0.0
-			_wind_gust_timer = 0.0
-			_tutorial_jumps_done += 1
-			events.append({"t": "jump"})
-
-	var old_y := player_y
-	vy -= float(cfg["gravity"]) * delta
-	player_y += vy * delta
-	var was_grounded := on_ground
-	on_ground = false
-	standing = -1
-	if vy <= 0.0:
-		var best := -INF
-		for i in _stage_cfg["platforms"].size():
-			var top := _top_at(i, player_pos)
-			if top > -INF and old_y >= top - 0.25 and player_y <= top and top > best:
-				best = top
-				standing = i
-		if standing >= 0:
-			player_y = best
-			vy = 0.0
-			on_ground = true
-			last_standing = standing
-			if not was_grounded:
-				events.append({"t": "land"})
-			if _stage_cfg["platforms"][standing].get("checkpoint", false):
-				checkpoint = standing
-
-
-func _top_at(i: int, p: Vector2) -> float:
-	if _fall_state[i] == 3:
-		return -INF
-	var plat: Dictionary = _stage_cfg["platforms"][i]
-	var c := platform_pos(i)
-	var r := float(cfg["player_radius"]) * 0.6
-	if absf(p.x - c.x) <= float(plat["w"]) / 2.0 + r and absf(p.y - c.z) <= float(plat["d"]) / 2.0 + r:
-		return c.y
-	return -INF
-
-
-func supported_at(p: Vector2) -> bool:
-	for i in _stage_cfg["platforms"].size():
-		var top := _top_at(i, p)
-		if top > -INF and absf(top - player_y) < 0.6:
+func supported_at(pos: Vector2) -> bool:
+	for i in range(stage_cfg.platforms.size()):
+		var pf = stage_cfg.platforms[i]
+		if platform_states[i] == 2:
+			continue
+		var pp = platform_pos(i)
+		var py = platform_y(i)
+		var hw = pf.w * 0.5
+		var hd = pf.d * 0.5
+		if abs(pos.x - pp.x) <= hw + cfg.player_radius and abs(pos.y - pp.y) <= hd + cfg.player_radius:
 			return true
 	return false
 
+func _update_platforms(delta: float) -> void:
+	for i in range(stage_cfg.platforms.size()):
+		var pf = stage_cfg.platforms[i]
+		match pf.kind:
+			"slide":
+				var range = pf.get("range", 2.0)
+				var speed = pf.get("speed", 1.0)
+				platform_offsets[i] += speed * delta
+				if platform_offsets[i] > range:
+					platform_offsets[i] = range
+					speed = -abs(speed)
+					pf.speed = speed
+				elif platform_offsets[i] < -range:
+					platform_offsets[i] = -range
+					speed = abs(speed)
+					pf.speed = speed
+			"lift":
+				var range = pf.get("range", 2.0)
+				var speed = pf.get("speed", 1.0)
+				platform_offsets[i] += speed * delta
+				if platform_offsets[i] > range:
+					platform_offsets[i] = range
+					pf.speed = -abs(speed)
+				elif platform_offsets[i] < 0.0:
+					platform_offsets[i] = 0.0
+					pf.speed = abs(speed)
+			"rotating":
+				var speed = pf.get("speed", 0.5)
+				platform_offsets[i] += speed * delta
+			"falling":
+				if platform_states[i] == 0:
+					var pp = platform_pos(i)
+					if player_pos.distance_to(pp) < pf.w * 0.5 + cfg.player_radius and on_ground and standing == i:
+						platform_states[i] = 1
+						platform_offsets[i] = 0.0
+				elif platform_states[i] == 1:
+					platform_offsets[i] += delta
+					if platform_offsets[i] >= cfg.fall_delay:
+						platform_states[i] = 2
+						events.append({"t": "fall", "index": i})
+				elif platform_states[i] == 2:
+					platform_offsets[i] += delta
+					if platform_offsets[i] >= cfg.fall_reset:
+						platform_states[i] = 0
+						platform_offsets[i] = 0.0
 
-func _collect() -> void:
-	for i in _stage_cfg["coins"].size():
-		if coins_taken[i]:
+func _move_player(delta: float) -> void:
+	was_on_ground = on_ground
+	var speed = cfg.player_speed
+	if sprint:
+		speed *= cfg.sprint_factor
+	var forward = Vector2(-sin(yaw), -cos(yaw))
+	var right = Vector2(cos(yaw), -sin(yaw))
+	var move_dir = forward * move_input.y + right * move_input.x
+	if move_dir.length() > 1.0:
+		move_dir = move_dir.normalized()
+	player_pos += move_dir * speed * delta
+	vy -= cfg.gravity * delta
+	player_y += vy * delta
+	on_ground = false
+	standing = -1
+	for i in range(stage_cfg.platforms.size()):
+		if platform_states[i] == 2:
 			continue
-		var c: Dictionary = _stage_cfg["coins"][i]
-		var d := Vector3(player_pos.x - float(c["x"]), player_y + 0.5 - float(c["y"]), player_pos.y - float(c["z"]))
-		if d.length() < 1.1:
-			coins_taken[i] = true
-			score += 1
-			events.append({"t": "coin", "i": i})
+		var pf = stage_cfg.platforms[i]
+		var pp = platform_pos(i)
+		var py = platform_y(i)
+		var hw = pf.w * 0.5
+		var hd = pf.d * 0.5
+		var px = player_pos.x
+		var pz = player_pos.y
+		if abs(px - pp.x) <= hw + cfg.player_radius and abs(pz - pp.y) <= hd + cfg.player_radius:
+			var platform_top = py + 0.5
+			var at_platform_level = abs(player_y - platform_top) < 0.2 and vy <= 0.0
+			var crossing_down = player_y <= platform_top and player_y + vy * delta >= platform_top and vy < 0.0
+			if at_platform_level or crossing_down:
+				player_y = platform_top
+				vy = 0.0
+				on_ground = true
+				standing = i
+				if not was_on_ground:
+					events.append({"t": "land"})
+				break
+	# Fallback: if was on ground and still over same platform, keep grounded
+	if not on_ground and was_on_ground and last_standing >= 0:
+		var pf = stage_cfg.platforms[last_standing]
+		var pp = platform_pos(last_standing)
+		var hw = pf.w * 0.5
+		var hd = pf.d * 0.5
+		if abs(player_pos.x - pp.x) <= hw + cfg.player_radius and abs(player_pos.y - pp.y) <= hd + cfg.player_radius:
+			var py = platform_y(last_standing)
+			player_y = py + 0.5
+			vy = 0.0
+			on_ground = true
+			standing = last_standing
+	if on_ground:
+		coyote_timer = cfg.coyote_time
+		last_standing = standing
+	else:
+		coyote_timer -= delta
+	if jump_request and jump_cooldown <= 0.0:
+		if on_ground or coyote_timer > 0.0:
+			var jv = cfg.jump_speed
+			if wind_gust_timer > 0.0:
+				jv *= 1.5
+				wind_gust_timer = 0.0
+			vy = jv
+			on_ground = false
+			events.append({"t": "jump"})
+			jump_cooldown = 0.1
+			if tutorial_step < 3:
+				tutorial_jumps_done += 1
+				events.append({"t": "tutorial_done", "step": tutorial_jumps_done})
+	jump_request = false
+	if jump_cooldown > 0.0:
+		jump_cooldown -= delta
+	if wind_gust_timer > 0.0:
+		wind_gust_timer -= delta
+	if player_y < cfg.kill_y:
+		_die()
 
-
-func _check_enemies() -> void:
-	for ei in _enemies.size():
-		var epos: Vector3 = _enemy_positions[ei]
-		var d := Vector3(player_pos.x - epos.x, player_y + 0.5 - epos.y, player_pos.y - epos.z)
-		if d.length() < 1.0:
-			if vy > 0.0 and player_y > epos.y + 0.5:
-				_enemies.remove_at(ei)
-				_enemy_positions.remove_at(ei)
-				_enemy_path_indices.remove_at(ei)
-				_enemy_path_timers.remove_at(ei)
-				score += 1
-				events.append({"t": "enemy_defeated", "pos": Vector2(epos.x, epos.z)})
-				return
-			else:
-				if _shield_active:
-					_shield_active = false
-					events.append({"t": "shield_block"})
-				else:
-					lives -= 1
-					events.append({"t": "hit"})
-					if lives <= 0:
-						status = "lost"
-					else:
-						_respawn()
-				return
-
-
-func _check_pickups() -> void:
-	for pi in _pickups.size():
-		if _pickup_taken[pi]:
-			continue
-		var p: Dictionary = _pickups[pi]
-		var plat_idx: int = p["platform"]
-		var plat_pos: Vector3 = platform_pos(plat_idx)
-		var pickup_pos: Vector3 = plat_pos + Vector3(float(p["offset"]["x"]), float(p["offset"]["y"]), float(p["offset"]["z"]))
-		var d := Vector3(player_pos.x - pickup_pos.x, player_y + 0.5 - pickup_pos.y, player_pos.y - pickup_pos.z)
-		if d.length() < 1.0:
-			_pickup_taken[pi] = true
-			_pickup_respawn_timers[pi] = 0.0
-			var ptype: String = String(p["type"])
-			match ptype:
-				"wind_gust":
-					_wind_gust_timer = 5.0
-				"shield":
-					_shield_active = true
-				"time_bonus":
-					time -= 30.0
-			events.append({"t": "pickup", "type": ptype, "pos": Vector2(pickup_pos.x, pickup_pos.z)})
-
-
-func _check_boss() -> void:
-	if _boss_hp <= 0.0 or _boss_phase == 0:
-		return
-	var player_pos_3d: Vector3 = Vector3(player_pos.x, player_y, player_pos.y)
-	var d := player_pos_3d - _boss_position
-	if d.length() < float(_boss["radius"]) + 0.5:
-		if vy > 0.0 and player_y > _boss_position.y - 1.0:
-			_boss_hp -= 10.0
-			events.append({"t": "boss_hit", "hp": _boss_hp})
-			vy = float(cfg["jump_speed"]) * 0.7
-			if _boss_hp <= 0.0:
-				_boss_phase = 0
-				events.append({"t": "boss_defeated"})
-		else:
-			if _shield_active:
-				_shield_active = false
-				events.append({"t": "shield_block"})
-			else:
-				lives -= 1
-				events.append({"t": "hit"})
-				if lives <= 0:
-					status = "lost"
-				else:
-					_respawn()
-
-
-func _check_lightning() -> void:
-	if not _lightning_warning:
-		return
-	var d := Vector2(player_pos.x - _lightning_warn_pos.x, player_pos.y - _lightning_warn_pos.y)
-	if d.length() < 1.5:
-		if _shield_active:
-			_shield_active = false
-			events.append({"t": "shield_block"})
-		else:
-			lives -= 1
-			events.append({"t": "hit"})
-			if lives <= 0:
-				status = "lost"
-			else:
-				_respawn()
-
+func _die() -> void:
+	lives -= 1
+	if lives <= 0:
+		status = "lost"
+		events.append({"t": "game_over"})
+	else:
+		_respawn()
 
 func _respawn() -> void:
-	var p := platform_pos(checkpoint)
-	_offsets[checkpoint] = Vector3.ZERO
-	_fall_state[checkpoint] = 0
-	player_pos = Vector2(p.x, p.z)
-	player_y = p.y
+	var cp_idx = checkpoint
+	if cp_idx < 0 or cp_idx >= stage_cfg.platforms.size():
+		cp_idx = 0
+	var pf = stage_cfg.platforms[cp_idx]
+	player_pos = Vector2(pf.x, pf.z)
+	player_y = pf.y + 0.5
 	vy = 0.0
 	on_ground = true
-	standing = checkpoint
-	last_standing = checkpoint
+	standing = cp_idx
+	last_standing = cp_idx
 	events.append({"t": "respawn"})
+
+func _move_enemies(delta: float) -> void:
+	for e in enemies:
+		if e.defeated:
+			e.respawn_timer -= delta
+			if e.respawn_timer <= 0.0:
+				e.defeated = false
+				var pf = stage_cfg.platforms[e.platform_index]
+				e.pos = Vector2(pf.x, pf.z)
+				e.dir = 1.0
+			continue
+		var pf = stage_cfg.platforms[e.platform_index]
+		var pp = platform_pos(e.platform_index)
+		e.pos.x += e.dir * e.speed * delta
+		if abs(e.pos.x - pp.x) > e.patrol_range:
+			e.dir *= -1.0
+			e.pos.x = pp.x + e.dir * e.patrol_range
+
+func _check_enemies() -> void:
+	for e in enemies:
+		if e.defeated:
+			continue
+		var dist = player_pos.distance_to(e.pos)
+		var combined_radius = cfg.player_radius + 0.6
+		if dist <= combined_radius:
+			var enemy_platform_y = platform_y(e.platform_index)
+			var enemy_height = enemy_platform_y + 1.0
+			if vy < 0.0 and player_y > enemy_height:
+				e.defeated = true
+				e.respawn_timer = 20.0
+				score += 1
+				events.append({"t": "enemy_defeated", "pos": e.pos})
+			else:
+				if shield_active:
+					shield_active = false
+					events.append({"t": "shield_block"})
+				else:
+					events.append({"t": "hit"})
+					_die()
+				break
+
+func _check_pickups() -> void:
+	for i in range(stage_cfg.pickups.size()):
+		if pickups_taken[i]:
+			continue
+		var pu = stage_cfg.pickups[i]
+		var pf = stage_cfg.platforms[pu.index]
+		var pp = platform_pos(pu.index)
+		var py = platform_y(pu.index)
+		var dist = player_pos.distance_to(pp)
+		if dist < 1.5 and abs(player_y - py) < 2.0:
+			pickups_taken[i] = true
+			match pu.type:
+				"wind_gust":
+					wind_gust_timer = 5.0
+					events.append({"t": "pickup", "type": "wind_gust"})
+				"shield":
+					shield_active = true
+					events.append({"t": "pickup", "type": "shield"})
+				"time_bonus":
+					time_left += 30.0
+					events.append({"t": "pickup", "type": "time_bonus"})
+
+func _check_coins() -> void:
+	for i in range(stage_cfg.coins.size()):
+		if coins_taken[i]:
+			continue
+		var coin = stage_cfg.coins[i]
+		var dist = player_pos.distance_to(Vector2(coin.x, coin.z))
+		if dist < 1.0 and abs(player_y - coin.y) < 1.5:
+			coins_taken[i] = true
+			score += 1
+			events.append({"t": "coin", "index": i})
+
+func _check_goal() -> void:
+	for i in range(stage_cfg.platforms.size()):
+		var pf = stage_cfg.platforms[i]
+		if pf.get("goal", false):
+			var pp = platform_pos(i)
+			var py = platform_y(i)
+			var dist = player_pos.distance_to(pp)
+			if dist < 2.0 and abs(player_y - py) < 2.0:
+				var coins_collected = 0
+				for taken in coins_taken:
+					if taken:
+						coins_collected += 1
+				if coins_collected >= stage_cfg.coins_needed:
+					if stage < 3:
+						status = "won"
+						events.append({"t": "stage_complete", "stage": stage})
+					else:
+						status = "won"
+						events.append({"t": "game_complete"})
+				else:
+					events.append({"t": "not_enough_coins", "needed": stage_cfg.coins_needed, "have": coins_collected})
+			break
+
+func _update_lightning(delta: float) -> void:
+	if stage != 3:
+		return
+	var interval = stage_cfg.lightning_interval
+	if interval <= 0.0:
+		return
+	lightning_strike_timer -= delta
+	lightning_warn_timer -= delta
+	if lightning_warn_timer > 0.0:
+		return
+	if lightning_strike_timer <= 0.0:
+		var platforms_with_players = []
+		for i in range(stage_cfg.platforms.size()):
+			if platform_states[i] != 2:
+				platforms_with_players.append(i)
+		if platforms_with_players.is_empty():
+			return
+		var idx = platforms_with_players[rng.randi_range(0, platforms_with_players.size() - 1)]
+		var pf = stage_cfg.platforms[idx]
+		var pp = platform_pos(idx)
+		lightning_warn_pos = pp
+		lightning_warn_timer = 0.5
+		lightning_strike_timer = interval
+		events.append({"t": "lightning_warn", "pos": pp})
+	else:
+		var strike_pos = lightning_warn_pos
+		var dist = player_pos.distance_to(strike_pos)
+		if dist < 2.5:
+			if shield_active:
+				shield_active = false
+				events.append({"t": "shield_block"})
+			else:
+				events.append({"t": "hit"})
+				_die()
+		events.append({"t": "lightning_strike", "pos": strike_pos})
+		lightning_strike_timer = interval
+
+func _update_boss(delta: float) -> void:
+	if not boss or boss.defeated or stage != 3:
+		return
+	var bp = stage_cfg.boss
+	var spawn_pf = stage_cfg.platforms[bp.spawn_platform]
+	var spawn_pos = platform_pos(bp.spawn_platform)
+	boss.pos = spawn_pos
+	boss.phase_t += delta
+	match boss.phase:
+		1:
+			if boss.state == "intro":
+				boss.state = "charge"
+				boss.attack_timer = 2.0
+			elif boss.state == "charge":
+				boss.attack_timer -= delta
+				var to_player = (player_pos - boss.pos).normalized()
+				boss.pos += to_player * 8.0 * delta
+				if boss.attack_timer <= 0.0:
+					boss.state = "recover"
+					boss.attack_timer = 1.5
+			elif boss.state == "recover":
+				boss.attack_timer -= delta
+				if boss.attack_timer <= 0.0:
+					boss.state = "charge"
+					boss.attack_timer = 2.0
+			if boss.hp <= bp.max_hp * 2.0 / 3.0:
+				boss.phase = 2
+				boss.phase_t = 0.0
+				boss.state = "circle"
+				events.append({"t": "phase_change", "phase": 2})
+		2:
+			if boss.state == "circle":
+				var angle = boss.phase_t * 1.0
+				var r = 6.0
+				boss.pos = spawn_pos + Vector2(sin(angle) * r, cos(angle) * r)
+				boss.attack_timer -= delta
+				if boss.attack_timer <= 0.0:
+					boss.state = "gust"
+					boss.attack_timer = 1.0
+					events.append({"t": "boss_gust"})
+			elif boss.state == "gust":
+				boss.attack_timer -= delta
+				if boss.attack_timer <= 0.0:
+					boss.state = "circle"
+					boss.attack_timer = 3.0
+			if boss.hp <= bp.max_hp * 1.0 / 3.0:
+				boss.phase = 3
+				boss.phase_t = 0.0
+				boss.state = "barrage"
+				boss.attack_timer = 0.5
+				events.append({"t": "phase_change", "phase": 3})
+		3:
+			if boss.state == "barrage":
+				boss.attack_timer -= delta
+				if boss.attack_timer <= 0.0:
+					var strike_pos = player_pos + Vector2(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
+					events.append({"t": "lightning_strike", "pos": strike_pos})
+					var dist = player_pos.distance_to(strike_pos)
+					if dist < 2.0:
+						if shield_active:
+							shield_active = false
+							events.append({"t": "shield_block"})
+						else:
+							events.append({"t": "hit"})
+							_die()
+					boss.attack_timer = 0.3
+	var _dist = boss.pos.distance_to(player_pos)
+	if vy < 0.0 and player_y > boss.pos.y + 2.0 and boss.phase <= 2:
+		boss.hp -= 10
+		events.append({"t": "boss_hit"})
+		if boss.hp <= 0:
+			boss.defeated = true
+			events.append({"t": "goal"})
+
+func _update_tutorial() -> void:
+	if tutorial_step >= 3:
+		return
+	if tutorial_jumps_done >= 3:
+		tutorial_step = 3
+		events.append({"t": "tutorial_done", "step": 3})

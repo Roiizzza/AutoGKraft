@@ -1,520 +1,616 @@
 extends Node3D
-## Darstellung und Eingabe von Wolken-Springer (3D-Plattformer, 3 Stages).
-## Steuerung: WASD/Pfeile, Maus (Umsehen), Leertaste (Springen), Shift (Rennen), Esc (Pause).
-## Touch: Virtueller Stick, Sprung-Knopf, Wischen für Kamera.
 
-const Sim = preload("res://scripts/sim.gd")
-const Ui = preload("res://kit/ui.gd")
-const Sfx = preload("res://kit/sfx.gd")
-const Save = preload("res://kit/save.gd")
+const Models = preload("res://kit/models.gd")
 const World = preload("res://kit/world.gd")
 const Level = preload("res://kit/level.gd")
 const Rig = preload("res://kit/rig.gd")
-const Models = preload("res://kit/models.gd")
+const Input3d = preload("res://kit/input3d.gd")
 const Hud = preload("res://kit/hud.gd")
-const Input3D = preload("res://kit/input3d.gd")
 const Fx3d = preload("res://kit/fx3d.gd")
+const Sfx = preload("res://kit/sfx.gd")
+const Save = preload("res://kit/save.gd")
+const Ui = preload("res://kit/ui.gd")
+const Actors = preload("res://kit/actors.gd")
 
-var config: Dictionary
 var sim: Sim
-var menu: VBoxContainer
-var rig
-var hud
-var input
-var look_yaw := 0.0
-var look_pitch := -0.25
-var autoplay := false
-var _clock := 0.0
-var _plat_nodes: Array[Node3D] = []
-var _checkpoint_nodes: Array[Node3D] = []
-var _coin_nodes: Array[Node3D] = []
-var _flag: Node3D
-var _enemy_nodes: Array[Node3D] = []
-var _pickup_nodes: Array[Node3D] = []
-var _boss_node: Node3D
-var _moving := false
-var _current_stage: int = 1
-var _tutorial_arrows: Array[Node3D] = []
-var _hint_shown: bool = false
-var _boss_bar_id: String = ""
-var _trail_color: Color = Color("#00ffff")
-
+var rig: Rig
+var input: Input3d
+var hud: Hud
+var stage_nodes: Array[Node3D] = []
+var coin_nodes: Array[Node3D] = []
+var enemy_nodes: Array[Node3D] = []
+var pickup_nodes: Array[Node3D] = []
+var boss_node: Node3D = null
+var boss_hp_bar: Control = null
+var lightning_warn_node: Node3D = null
+var clock: float = 0.0
+var menu_open: bool = false
+var selected_stage: int = 1
+var unlocked_stages: int = 1
+var daily_coins: int = 0
+var daily_date: String = ""
+var trail_color: Color = Color(0.5, 0.8, 1.0)
+var yaw: float = 0.0
+var prev_status: String = "playing"
 
 func _ready() -> void:
-	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
 	rig = Rig.new()
 	add_child(rig)
-	rig.third_person = true
-	rig.set_hero(Models.make("custom/windgeist", 1.0))
-	rig.set_viewmodel(Node3D.new())
+	input = Input3d.new(self)
 	hud = Hud.new()
 	add_child(hud)
-	hud.add_bar("time", Rect2(24, 24, 320, 22), Color("#4fa3ff"))
-	hud.add_text("coins", Vector2(24, 54), 30)
-	hud.add_text("lives", Vector2(24, 94), 24)
-	hud.add_text("stage", Vector2(24, 134), 22)
-	hud.add_pause(_pause)
-	hud.add_hint("Stick: laufen | Tippen: springen | Wischen: Kamera")
-	input = Input3D.new(hud, ["jump", "cam"], [], [KEY_SPACE])
-	sim = Sim.new(config)
-	_load_stage(1)
+	_setup_hud()
+	_load_save_data()
 	_show_start()
 
+func _setup_hud() -> void:
+	hud.add_bar("time", Rect2(24, 24, 400, 18), Color("#44aaff"))
+	hud.add_text("coins", Vector2(24, 50), 22)
+	hud.set_text("coins", "0/12")
+	hud.add_text("lives", Vector2(24, 78), 22)
+	hud.set_text("lives", "Leben: 3")
+	hud.add_text("stage", Vector2(24, 106), 20)
+	hud.set_text("stage", "Etappe 1/3")
+	hud.add_pause(Callable(self, "_show_pause"))
+	hud.add_hint("Stick: laufen | Tippen: springen | Wischen: Kamera", 15.0)
+	
+	for i in range(3):
+		hud.add_text("pickup_icon_%d" % i, Vector2(100 + i * 40, 78), 22)
+		hud.set_text("pickup_icon_%d" % i, "")
 
-func _load_stage(stage_num: int) -> void:
-	_current_stage = stage_num
-	_clear_level()
-	var stage_cfg: Dictionary = config["stages"][stage_num - 1]
-	World.build(self, String(stage_cfg["world_tag"]), {"fog_density": float(stage_cfg["fog_density"]), "ambient": float(stage_cfg["ambient"])})
-	_build_level(stage_cfg)
-	sim = Sim.new(config)
-	sim._load_stage(stage_num)
-	look_yaw = 0.0
-	look_pitch = -0.25
-	_tutorial_arrows.clear()
-	_hint_shown = false
-	_boss_bar_id = ""
-
-
-func _clear_level() -> void:
-	for n in _plat_nodes:
-		if n and n.is_inside_tree():
-			n.queue_free()
-	for n in _checkpoint_nodes:
-		if n and n.is_inside_tree():
-			n.queue_free()
-	for n in _coin_nodes:
-		if n and n.is_inside_tree():
-			n.queue_free()
-	for n in _enemy_nodes:
-		if n and n.is_inside_tree():
-			n.queue_free()
-	for n in _pickup_nodes:
-		if n and n.is_inside_tree():
-			n.queue_free()
-	if _flag and _flag.is_inside_tree():
-		_flag.queue_free()
-	if _boss_node and _boss_node.is_inside_tree():
-		_boss_node.queue_free()
-	for n in _tutorial_arrows:
-		if n and n.is_inside_tree():
-			n.queue_free()
-	_plat_nodes.clear()
-	_checkpoint_nodes.clear()
-	_coin_nodes.clear()
-	_enemy_nodes.clear()
-	_pickup_nodes.clear()
-	_flag = null
-	_boss_node = null
-	_tutorial_arrows.clear()
-
-
-func _build_level(stage_cfg: Dictionary) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = stage_cfg["name"].hash()
-
-	for p: Dictionary in stage_cfg["platforms"]:
-		var size := Vector3(float(p["w"]), 0.55, float(p["d"]))
-		var node := Models.make_sized(String(p["model"]), size)
-		if String(p["kind"]) == "falling":
-			Models.tint(node, Color(0.7, 0.7, 0.8))
-		elif String(p["kind"]) == "slide":
-			Models.tint(node, Color(0.6, 0.8, 1.0))
-		elif String(p["kind"]) == "lift":
-			Models.tint(node, Color(0.8, 1.0, 0.7))
-		elif String(p["kind"]) == "rotating":
-			Models.tint(node, Color(1.0, 0.9, 0.6))
-		add_child(node)
-		_plat_nodes.append(node)
-		if p.get("checkpoint", false):
-			var checkpoint := Models.make("custom/rastplatz", 1.0)
-			checkpoint.position = Vector3(float(p["x"]), float(p["y"]), float(p["z"]))
-			add_child(checkpoint)
-			_checkpoint_nodes.append(checkpoint)
-
-	var props: Array = []
-	for i in 20:
-		props.append({"model": "plattformer/cloud", "x": rng.randf_range(-30, 30), "y": rng.randf_range(-25, -10),
-			"z": rng.randf_range(-50, 50), "h": rng.randf_range(4, 8), "ry": rng.randf_range(0, 360)})
-	for p: Dictionary in stage_cfg["platforms"]:
-		if String(p["kind"]) == "static" and rng.randf() < 0.6:
-			props.append({"model": "plattformer/grass", "x": float(p["x"]) + float(p["w"]) * 0.3, "y": float(p["y"]),
-				"z": float(p["z"]) + float(p["d"]) * 0.3, "h": 0.35, "ry": rng.randf_range(0, 360)})
-	Level.props(self, props)
-
-	for c: Dictionary in stage_cfg["coins"]:
-		var coin := Models.make("custom/windkristall", 0.5)
-		coin.position = Vector3(float(c["x"]), float(c["y"]), float(c["z"]))
-		add_child(coin)
-		_coin_nodes.append(coin)
-
-	for ei in stage_cfg["enemies"].size():
-		var e: Dictionary = stage_cfg["enemies"][ei]
-		var plat_idx: int = e["platform"]
-		var plat_y: float = float(stage_cfg["platforms"][plat_idx]["y"])
-		var path: Array = e["path"]
-		var enemy_pos: Vector3 = Vector3(float(path[0]["x"]), plat_y + 0.5, float(path[0]["z"]))
-		var enemy := Models.make("custom/sturmwolke", 1.0)
-		enemy.position = enemy_pos
-		add_child(enemy)
-		_enemy_nodes.append(enemy)
-
-	for pi in stage_cfg["pickups"].size():
-		var p: Dictionary = stage_cfg["pickups"][pi]
-		var plat_idx: int = p["platform"]
-		var plat_pos: Vector3 = Vector3(float(stage_cfg["platforms"][plat_idx]["x"]), float(stage_cfg["platforms"][plat_idx]["y"]), float(stage_cfg["platforms"][plat_idx]["z"]))
-		var pickup_pos: Vector3 = plat_pos + Vector3(float(p["offset"]["x"]), float(p["offset"]["y"]), float(p["offset"]["z"]))
-		var pickup := Models.make("custom/windkristall", 0.5)
-		pickup.position = pickup_pos
-		match String(p["type"]):
-			"wind_gust":
-				Models.tint(pickup, Color("#ffeb3b"))
-			"shield":
-				Models.tint(pickup, Color("#2196f3"))
-			"time_bonus":
-				Models.tint(pickup, Color("#4caf50"))
-		add_child(pickup)
-		_pickup_nodes.append(pickup)
-
-	var goal: Dictionary = stage_cfg["goal"]
-	_flag = Models.make("plattformer/flag", 2.2)
-	_flag.position = Vector3(float(goal["x"]), float(goal["y"]), float(goal["z"]))
-	add_child(_flag)
-
-	if stage_cfg.has("boss"):
-		var boss_pos: Vector3 = Vector3(float(goal["x"]), float(goal["y"]) + 3.0, float(goal["z"]))
-		_boss_node = Models.make("custom/bosswolke", 1.2)
-		_boss_node.position = boss_pos
-		add_child(_boss_node)
-		_boss_bar_id = "boss"
-		hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#c03030"))
-
-	_build_tutorial_arrows(stage_cfg)
-
-
-func _build_tutorial_arrows(stage_cfg: Dictionary) -> void:
-	var plats: Array = stage_cfg["platforms"]
-	for i in range(min(3, plats.size() - 1)):
-		var p1: Vector3 = Vector3(float(plats[i]["x"]), float(plats[i]["y"]), float(plats[i]["z"]))
-		var p2: Vector3 = Vector3(float(plats[i + 1]["x"]), float(plats[i + 1]["y"]), float(plats[i + 1]["z"]))
-		var mid: Vector3 = (p1 + p2) * 0.5
-		mid.y += 1.5
-		Fx3d.tracer(self, p1 + Vector3(0, 0.5, 0), p2 + Vector3(0, 0.5, 0), Color("#00ffff"))
-
-
-func _show_start() -> void:
-	input.capture(false)
-	var stage_cfg: Dictionary = config["stages"][_current_stage - 1]
-	var lines: Array[String] = [
-		"WASD: laufen    Maus: umsehen",
-		"Leertaste: springen (auch kurz nach Kante)",
-		"Sammle %d Windkristalle und erreiche die Fahne." % int(stage_cfg["coins_needed"]),
-		"Fällst du, geht es zum letzten Rastplatz."
-	]
-	menu = Ui.info_screen(self, "Wolken-Springer", lines, "Start", _start)
-	menu.get_meta("screen").set("size", Vector2(1280, 720))
-
-	for s in range(3):
-		var best_coins: int = Save.read("best_coins_%d" % (s + 1), 0)
-		var best_time: int = Save.read("best_time_%d" % (s + 1), 999)
-		if best_coins > 0 or best_time < 999:
-			var time_str: String = str(best_time) if best_time < 999 else "---"
-			var line: String = "Etappe " + str(s + 1) + ": " + str(best_coins) + " Kristalle, " + time_str + "s"
-			Ui.label(menu, line, Vector2.ZERO, 22)
-
-	var unlocked: int = Save.read("unlocked", 1)
-	if unlocked > 1:
-		Ui.menu_button(menu, "Etappe wählen", "yellow").pressed.connect(_show_stage_select)
-
-	var daily_coins: int = Save.read("daily_coins", 0)
-	var daily_date: String = Save.read("daily_date", "")
-	var dt: Dictionary = Time.get_datetime_dict_from_system()
-	var today: String = "%04d-%02d-%02d" % [dt["year"], dt["month"], dt["day"]]
+func _load_save_data() -> void:
+	unlocked_stages = Save.read("unlocked", 1)
+	daily_coins = Save.read("daily_coins", 0)
+	daily_date = Save.read("daily_date", "")
+	var today = Time.get_date_string_from_system()
 	if daily_date != today:
 		daily_coins = 0
+		daily_date = today
+		Save.store("daily_coins", 0)
 		Save.store("daily_date", today)
-	Ui.label(menu, "Tagesziel: Sammle 50 Kristalle heute (%d/50)" % daily_coins, Vector2.ZERO, 20)
+	trail_color = Color(
+		Save.read("trail_r", 0.5),
+		Save.read("trail_g", 0.8),
+		Save.read("trail_b", 1.0)
+	)
 
+func _show_start() -> void:
+	menu_open = true
+	var best_lines = []
+	for i in range(3):
+		var coins = Save.read("best_coins_%d" % (i+1), 0)
+		var time_s = Save.read("best_time_%d" % (i+1), 999)
+		var minutes = int(time_s / 60)
+		var seconds = time_s % 60
+		var time_str = "%dm %02ds" % [minutes, seconds]
+		best_lines.append("Etappe %d: %d Kristalle, Bestzeit %s" % [i+1, coins, time_str])
+	var daily_str = "Tagesziel: Sammle 50 Kristalle heute (%d/50)" % daily_coins
+	var lines = [
+		"Ein 3D-Plattformer: Springe als Windgeist ueber schwebende Inseln",
+		"Sammle Windkristalle, nutze Power-Ups, meide Sturmwolken",
+		"Drei Etappen: Sanfte Brise -> Sturmfront -> Donnergipfel",
+		daily_str
+	] + best_lines
+	
+	var column = Ui.screen(self, "Wolken-Springer")
+	for line in lines:
+		var l = Ui.label(column, line, Vector2.ZERO, 24)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = 500
+	
+	var screen = column.get_meta("screen")
+	Ui.menu_button(column, "Start", "green").pressed.connect(func(): screen.queue_free(); _start_game(1))
+	Ui.menu_button(column, "Etappe wählen", "blue").pressed.connect(func(): screen.queue_free(); _show_stage_select())
+	Ui.menu_button(column, "Einstellungen", "blue").pressed.connect(func(): screen.queue_free(); _show_settings())
 
 func _show_stage_select() -> void:
-	if menu != null:
-		menu.get_meta("screen").queue_free()
-	menu = Ui.screen(self, "Etappe wählen")
-	var unlocked: int = Save.read("unlocked", 1)
-	for s in 3:
-		var locked: bool = (s + 1) > unlocked
-		var btn = Ui.menu_button(menu, "Etappe %d" % (s + 1), "green" if not locked else "gray")
-		if locked:
-			btn.disabled = true
+	var column = Ui.screen(self, "Etappe wählen")
+	var l = Ui.label(column, "Wähle eine freigeschaltete Etappe", Vector2.ZERO, 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size.x = 500
+	
+	var screen = column.get_meta("screen")
+	for i in range(3):
+		var stage_idx = i + 1
+		var enabled = stage_idx <= unlocked_stages
+		var btn = Ui.menu_button(column, "Etappe %d" % stage_idx, "blue" if enabled else "grey")
+		if enabled:
+			btn.pressed.connect(Callable(self, "_on_stage_selected").bind(screen, stage_idx))
 		else:
-			var stage_num: int = s + 1
-			btn.pressed.connect(_on_stage_selected.bind(stage_num))
-	Ui.menu_button(menu, "Zurück", "gray").pressed.connect(_show_start)
+			btn.disabled = true
+	Ui.menu_button(column, "Zurück", "red").pressed.connect(Callable(self, "_on_back_to_start").bind(screen))
 
+func _show_settings() -> void:
+	var column = Ui.screen(self, "Einstellungen")
+	var l = Ui.label(column, "Lautstärke, Empfindlichkeit, Grafik im Pause-Menü", Vector2.ZERO, 24)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size.x = 500
+	
+	var screen = column.get_meta("screen")
+	Ui.menu_button(column, "Zurück", "red").pressed.connect(Callable(self, "_on_back_to_start").bind(screen))
 
-func _on_stage_selected(stage_num: int) -> void:
-	_close_menu()
-	_load_stage(stage_num)
-	hud.toast("Etappe %d" % stage_num)
+func _start_game(stage: int) -> void:
+	selected_stage = stage
+	menu_open = false
+	_load_stage(stage)
+	rig.set_hero(Models.make("custom/windgeist", 1.0))
+	rig.third_person = true
+	rig.kick(0.0)
+	
+	var hero = rig.hero()
+	if hero:
+		Fx3d.tracer(self, hero.global_position, hero.global_position + Vector3(0, 2, 0), trail_color)
 
+func _load_stage(stage: int) -> void:
+	for node in stage_nodes:
+		node.queue_free()
+	stage_nodes.clear()
+	coin_nodes.clear()
+	enemy_nodes.clear()
+	pickup_nodes.clear()
+	if boss_node:
+		boss_node.queue_free()
+		boss_node = null
+	if boss_hp_bar:
+		boss_hp_bar.queue_free()
+		boss_hp_bar = null
+	if lightning_warn_node:
+		lightning_warn_node.queue_free()
+		lightning_warn_node = null
+	
+	sim = Sim.new(JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json")))
+	sim.stage = stage
+	sim._load_stage(stage)
+	prev_status = "playing"
+	menu_open = false
+	
+	var stage_cfg = sim.stage_cfg
+	World.build(self, stage_cfg.world_tag, {
+		"fog_density": stage_cfg.fog_density,
+		"ambient": stage_cfg.ambient
+	})
+	
+	_build_level(stage_cfg)
+	_update_hud_stage()
+	hud.set_bar("time", 1.0)
+	hud.toast("Etappe %d: %s" % [stage, stage_cfg.name], 2.0)
 
-func _show_end(title: String) -> void:
-	input.capture(false)
-	menu = Ui.screen(self, title)
-	var stage_cfg: Dictionary = config["stages"][_current_stage - 1]
-	var stats: String = "Kristalle: %d/%d   Zeit: %ds   Bestwert: %d   Bestzeit: %ds" % [
-		sim.score, int(stage_cfg["coins_needed"]), int(sim.time),
-		Save.read("best_coins_%d" % _current_stage, 0),
-		Save.read("best_time_%d" % _current_stage, 999)
-	]
-	Ui.label(menu, stats, Vector2.ZERO, 26)
-
-	if sim.status == "lost":
-		var needed: int = int(stage_cfg["coins_needed"]) - sim.score
-		if needed > 0 and needed <= 3:
-			Ui.label(menu, "Nur %d Kristalle fehlten!" % needed, Vector2.ZERO, 24)
-		elif sim.time >= float(stage_cfg["time_limit"]) - 2.0:
-			Ui.label(menu, "Nur %.1f s zu langsam!" % (float(stage_cfg["time_limit"]) - sim.time), Vector2.ZERO, 24)
-
-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_restart_same_stage)
-	Ui.menu_button(menu, "Etappe wählen", "yellow").pressed.connect(_show_stage_select)
-
-	if sim.status == "won":
-		Save.store("best_coins_%d" % _current_stage, max(sim.score, Save.read("best_coins_%d" % _current_stage, 0)))
-		Save.store("best_time_%d" % _current_stage, min(int(sim.time), Save.read("best_time_%d" % _current_stage, 999)))
-		var unlocked: int = Save.read("unlocked", 1)
-		if _current_stage >= unlocked:
-			Save.store("unlocked", _current_stage + 1)
-		var daily_coins: int = Save.read("daily_coins", 0)
-		Save.store("daily_coins", daily_coins + sim.score)
-
-
-func _restart_same_stage() -> void:
-	_close_menu()
-	_load_stage(_current_stage)
-	hud.toast("Neu starten!")
-	input.capture(true)
-
-
-func _start() -> void:
-	_close_menu()
-	sim = Sim.new(config)
-	sim._load_stage(_current_stage)
-	look_yaw = 0.0
-	look_pitch = -0.25
-	hud.toast("Los!")
-
-
-func _pause() -> void:
-	if menu != null:
-		return
-	input.capture(false)
-	menu = Ui.screen(self, "Pause")
-	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_restart_same_stage)
-	Ui.menu_button(menu, "Etappe wählen", "gray").pressed.connect(_show_stage_select)
-
-
-func _close_menu() -> void:
-	if menu != null:
-		menu.get_meta("screen").queue_free()
-		menu = null
-	input.capture(true)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if menu == null:
-		input.event(event)
-
+func _build_level(cfg: Dictionary) -> void:
+	var walls = []
+	var max_x = 0.0
+	var max_z = 0.0
+	for idx in range(cfg.platforms.size()):
+		var pf = cfg.platforms[idx]
+		if pf.kind != "falling" or sim.platform_states[idx] != 2:
+			walls.append({"x": pf.x, "z": pf.z, "w": pf.w, "d": pf.d})
+			max_x = max(max_x, abs(pf.x) + pf.w * 0.5)
+			max_z = max(max_z, abs(pf.z) + pf.d * 0.5)
+	var arena_half = max(max_x, max_z) + 10.0
+	Level.build(self, {"walls": walls, "arena_half": arena_half, "wall_height": 5.0})
+	
+	for i in range(cfg.platforms.size()):
+		var pf = cfg.platforms[i]
+		var pp = sim.platform_pos(i)
+		var py = sim.platform_y(i)
+		var model_name = pf.model
+		var node = Models.make(model_name, max(pf.w, pf.d))
+		node.position = Vector3(pp.x, py, pp.y)
+		node.scale = Vector3(pf.w / 2.0, 0.3, pf.d / 2.0)
+		if pf.kind == "falling":
+			Models.tint(node, Color(0.8, 0.6, 0.4))
+		elif pf.get("checkpoint", false):
+			Models.tint(node, Color(0.4, 0.8, 1.0))
+		add_child(node)
+		stage_nodes.append(node)
+		
+		if pf.get("checkpoint", false):
+			var cp = Models.make("custom/rastplatz", 1.0)
+			cp.position = Vector3(pp.x, py + 0.5, pp.y)
+			add_child(cp)
+			stage_nodes.append(cp)
+	
+	for i in range(cfg.coins.size()):
+		var coin = cfg.coins[i]
+		var node = Models.make("custom/windkristall", 0.5)
+		node.position = Vector3(coin.x, coin.y, coin.z)
+		add_child(node)
+		coin_nodes.append(node)
+	
+	for e in cfg.enemies:
+		var pf = cfg.platforms[e.index]
+		var pp = sim.platform_pos(e.index)
+		var py = sim.platform_y(e.index)
+		var node = Models.make("custom/sturmwolke", 1.0)
+		node.position = Vector3(pp.x, py + 1.0, pp.y)
+		add_child(node)
+		enemy_nodes.append(node)
+	
+	for i in range(cfg.pickups.size()):
+		var pu = cfg.pickups[i]
+		var pf = cfg.platforms[pu.index]
+		var pp = sim.platform_pos(pu.index)
+		var py = sim.platform_y(pu.index)
+		var color = Color(1, 1, 0)
+		if pu.type == "shield":
+			color = Color(0, 0.5, 1)
+		elif pu.type == "time_bonus":
+			color = Color(0, 1, 0)
+		var node = Models.make("plattformer/coin", 0.6)
+		Models.tint(node, color)
+		node.position = Vector3(pp.x, py + 1.5, pp.y)
+		add_child(node)
+		pickup_nodes.append(node)
+	
+	if cfg.boss:
+		var pf = cfg.platforms[cfg.boss.spawn_platform]
+		var pp = sim.platform_pos(cfg.boss.spawn_platform)
+		var py = sim.platform_y(cfg.boss.spawn_platform)
+		boss_node = Models.make("custom/bosswolke", 1.2)
+		boss_node.position = Vector3(pp.x, py + 2.0, pp.y)
+		add_child(boss_node)
+		hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#c03030"))
+		hud.set_bar("boss", 1.0)
 
 func _process(delta: float) -> void:
-	var dt := minf(delta, 0.05)
-	_clock += dt
-	if menu == null:
-		_gather_input()
-		sim.step(dt)
-		_play_events()
-		if sim.status != "playing":
-			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
-			_show_end("Gipfel erreicht!" if sim.status == "won" else "Abgestürzt")
-		input.end_frame()
-	rig.pitch = look_pitch
-	rig.update(sim.player_pos, sim.yaw, dt, sim.player_y)
-	_animate()
-	_update_view()
-
-
-func _gather_input() -> void:
-	if autoplay:
-		look_yaw = sim.yaw
+	clock += delta
+	
+	if menu_open:
 		return
-	input.poll()
-	var look: Vector2 = input.take_look()
-	look_yaw -= look.x
-	look_pitch = clampf(look_pitch - look.y, -1.2, 1.2)
-	if input.cam_pressed:
-		rig.toggle()
+	
 	if input.pause_pressed:
-		_pause()
-	sim.move = input.move
-	sim.yaw = look_yaw
+		_show_pause()
+		return
+	
+	if not sim:
+		return
+	
+	var move = input.move
+	sim.move_input = Vector2(move.x, -move.y)
+	yaw += input.take_look().x
+	sim.yaw = yaw
 	sim.sprint = input.sprint
 	if input.jump_pressed:
 		sim.jump_request = true
-	_moving = input.move.length() > 0.1
-
+	
+	sim.step(delta)
+	_play_events()
+	
+	if sim.status != prev_status:
+		if sim.status == "won":
+			if sim.stage == 3:
+				_show_game_win()
+			else:
+				_show_stage_win(sim.stage)
+		elif sim.status == "lost":
+			_show_game_over()
+		prev_status = sim.status
+	
+	_update_visuals(delta)
+	_update_hud()
 
 func _play_events() -> void:
-	for e: Dictionary in sim.events:
-		var feet := Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y)
-		match String(e["t"]):
+	for ev in sim.events:
+		match ev.t:
 			"jump":
-				var jump_snd: String = "plat_jump_%s" % ["a", "b", "c"][randi() % 3]
-				Sfx.play(self, jump_snd, -4.0)
-				Fx3d.ring(self, feet + Vector3(0, 0.05, 0), Color(1, 1, 1, 0.6), 1.0)
+				Sfx.play(self, "plat_jump", -4)
+				var hero = rig.hero()
+				if hero:
+					Fx3d.ring(self, hero.global_position, Color(0.8, 0.9, 1.0), 1.0)
 			"land":
-				Sfx.play(self, "plat_land", -6.0)
-				Fx3d.ring(self, feet + Vector3(0, 0.05, 0), Color(1, 1, 1, 0.6), 1.0)
+				Sfx.play(self, "plat_land", -6)
 				rig.kick(0.06)
+				var hero = rig.hero()
+				if hero:
+					Fx3d.ring(self, hero.global_position, Color(0.6, 0.8, 1.0), 1.0)
 			"coin":
-				var c: Dictionary = config["stages"][_current_stage - 1]["coins"][e["i"]]
-				var pos := Vector3(float(c["x"]), float(c["y"]), float(c["z"]))
-				Fx3d.burst(self, pos, Color("#ffd23d"), 12)
-				Fx3d.float_text(self, pos + Vector3(0, 0.5, 0), "+1", Color("#ffd23d"))
-				Sfx.play(self, "plat_coin", -3.0)
-			"fall":
-				Sfx.play(self, "plat_fall")
-				hud.hurt()
-			"respawn":
-				hud.toast("Weiter geht's!")
-				Fx3d.burst(self, feet, Color("#00ffff"), 10)
-			"goal":
-				Fx3d.explosion(self, feet + Vector3(0, 1, 0), Color("#ffd23d"))
-			"goal_blocked":
-				hud.toast("Noch %d Kristalle nötig!" % (e["needed"] - e["have"]))
+				Sfx.play(self, "plat_coin", -3)
+				var coin_node = coin_nodes[ev.index] if ev.index < coin_nodes.size() else null
+				if coin_node:
+					Fx3d.burst(self, coin_node.global_position, Color(1, 0.9, 0.3), 12)
+					Fx3d.float_text(self, coin_node.global_position + Vector3(0, 1, 0), "+1", Color(1, 1, 0.3))
+					coin_node.queue_free()
+					coin_nodes[ev.index] = null
+			"pickup":
+				Sfx.play(self, "powerup", -2)
+				var color = Color(1, 1, 0)
+				if ev.type == "shield":
+					color = Color(0, 0.5, 1)
+				elif ev.type == "time_bonus":
+					color = Color(0, 1, 0)
+				var hero = rig.hero()
+				if hero:
+					Fx3d.ring(self, hero.global_position, color, 1.5)
+					hud.toast("%s!" % {"wind_gust": "Windschub", "shield": "Schild", "time_bonus": "Zeitbonus"}[ev.type], 2.0)
 			"hit":
+				Sfx.play(self, "drop", -5)
 				hud.hurt()
 				rig.shake(0.1)
-				Sfx.play(self, "drop", -5.0)
+			"respawn":
+				hud.toast("Respawn!", 1.5)
 			"enemy_defeated":
-				var ep: Vector2 = e["pos"]
-				var pos3d: Vector3 = Vector3(ep.x, sim.player_y, ep.y)
-				Fx3d.burst(self, pos3d, Color("#ffffff"), 15)
-				Sfx.play(self, "enemy_hurt", -3.0)
-				Fx3d.float_text(self, pos3d + Vector3(0, 1, 0), "+1", Color("#ffffff"))
-			"pickup":
-				var pp: Vector2 = e["pos"]
-				var pos3d: Vector3 = Vector3(pp.x, sim.player_y, pp.y)
-				var ptype: String = String(e["type"])
-				match ptype:
-					"wind_gust":
-						hud.toast("Windschub!")
-						Fx3d.ring(self, pos3d, Color("#ffeb3b"), 1.5)
-					"shield":
-						hud.toast("Schild aktiv!")
-						Fx3d.ring(self, pos3d, Color("#2196f3"), 1.5)
-					"time_bonus":
-						hud.toast("Zeitbonus +30s!")
-						Fx3d.ring(self, pos3d, Color("#4caf50"), 1.5)
-				Sfx.play(self, "powerup", -2.0)
+				Sfx.play(self, "enemy_hurt", -3)
+				Fx3d.burst(self, Vector3(ev.pos.x, 1.0, ev.pos.y), Color(1, 1, 1), 15)
 			"boss_hit":
-				var hp: float = e["hp"]
-				if _boss_bar_id != "":
-					var max_hp: float = float(config["stages"][_current_stage - 1]["boss"]["hp"])
-					hud.set_bar("boss", hp / max_hp)
+				Sfx.play(self, "hit", -3)
+				if boss_node:
+					Actors.flash(boss_node)
 			"phase_change":
-				var phase: int = e["phase"]
-				hud.toast("Phase %d!" % phase)
-				if phase == 2:
-					rig.distance = 5.5
-				elif phase == 3:
-					rig.distance = 5.0
+				hud.toast("Phase %d!" % ev.phase, 2.0)
+				if boss_node:
+					var colors = {2: Color(1, 0.6, 0), 3: Color(1, 0.2, 0.2)}
+					if ev.phase in colors:
+						Models.tint(boss_node, colors[ev.phase])
+				rig.distance = 5.0 if ev.phase == 3 else 6.5
 			"lightning_warn":
-				var lp: Vector2 = e["pos"]
-				var pos3d: Vector3 = Vector3(lp.x, sim.player_y + 2.0, lp.y)
-				Fx3d.tracer(self, pos3d + Vector3(0, 10, 0), pos3d, Color("#ff6600"))
-				Sfx.play(self, "blaster", -10.0)
+				Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 10, ev.pos.y), Color(1, 0.3, 0.3))
+				Sfx.play(self, "blaster", -10)
 			"lightning_strike":
-				var lp: Vector2 = e["pos"]
-				var pos3d: Vector3 = Vector3(lp.x, sim.player_y, lp.y)
-				Fx3d.explosion(self, pos3d, Color("#ff6600"))
+				Sfx.play(self, "blaster", -3)
+				Sfx.play(self, "enemy_attack", -6)
+				Fx3d.explosion(self, Vector3(ev.pos.x, 1, ev.pos.y), Color("#ff8a3d"))
 				rig.shake(0.2)
-				Sfx.play(self, "blaster")
-			"boss_wind_gust":
-				rig.shake(0.15)
-			"shield_block":
-				Fx3d.ring(self, feet, Color("#2196f3"), 1.0)
-				Sfx.play(self, "powerup", -6.0)
 			"tutorial_done":
-				if not _hint_shown:
-					_hint_shown = true
-					hud.add_hint("Stick: laufen | Tippen: springen | Wischen: Kamera")
-		sim.events.clear()
+				if ev.step == 3:
+					hud.add_hint("Stick: laufen | Tippen: springen | Wischen: Kamera", 15.0)
+				else:
+					hud.toast("Springen!", 1.0)
+					var next_idx = sim.standing + 1
+					if next_idx < sim.stage_cfg.platforms.size():
+						var pp = sim.platform_pos(next_idx)
+						Fx3d.tracer(self, Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y), Vector3(pp.x, sim.player_y + 2, pp.y), Color(0, 1, 0.5))
+			"stage_complete":
+				_show_stage_win(ev.stage)
+				prev_status = sim.status
+			"game_complete":
+				_show_game_win()
+				prev_status = sim.status
+			"game_over":
+				_show_game_over()
+				prev_status = sim.status
+			"not_enough_coins":
+				hud.toast("Nicht genug Kristalle! Benötigt: %d, Gesammelt: %d" % [ev.needed, ev.have], 3.0)
+			"shield_block":
+				hud.toast("Schild aktiv!", 1.0)
+				var hero = rig.hero()
+				if hero:
+					Fx3d.ring(self, hero.global_position, Color(0, 0.5, 1), 2.0)
+			"boss_gust":
+				Sfx.play(self, "enemy_attack", -3)
+				rig.shake(0.15)
 
+func _update_visuals(delta: float) -> void:
+	if not sim:
+		return
+	
+	rig.update(Vector2(sim.player_pos.x, sim.player_pos.y), sim.yaw, delta, sim.player_y)
+	
+	for i in range(sim.stage_cfg.platforms.size()):
+		if i < stage_nodes.size() and stage_nodes[i]:
+			var pf = sim.stage_cfg.platforms[i]
+			var pp = sim.platform_pos(i)
+			var py = sim.platform_y(i)
+			if pf.kind == "falling" and sim.platform_states[i] == 1:
+				var shake = sin(clock * 20.0) * 0.05
+				stage_nodes[i].position = Vector3(pp.x + shake, py, pp.y)
+			else:
+				stage_nodes[i].position = Vector3(pp.x, py, pp.y)
+	
+	for i in range(coin_nodes.size()):
+		if coin_nodes[i]:
+			coin_nodes[i].rotation.y = clock * 3.0
+			coin_nodes[i].position.y = sim.stage_cfg.coins[i].y + sin(clock * 2.0 + i) * 0.1
+	
+	for i in range(enemy_nodes.size()):
+		if enemy_nodes[i] and i < sim.enemies.size():
+			var e = sim.enemies[i]
+			if not e.defeated:
+				enemy_nodes[i].position = Vector3(e.pos.x, sim.platform_y(e.platform_index) + 1.0, e.pos.y)
+				enemy_nodes[i].rotation.y = atan2(e.pos.x - sim.player_pos.x, e.pos.y - sim.player_pos.y)
+			else:
+				enemy_nodes[i].visible = false
+	
+	for i in range(pickup_nodes.size()):
+		if pickup_nodes[i] and i < sim.pickups_taken.size():
+			pickup_nodes[i].visible = not sim.pickups_taken[i]
+			if pickup_nodes[i].visible:
+				pickup_nodes[i].rotation.y = clock * 2.0
+				pickup_nodes[i].position.y = sim.platform_y(sim.stage_cfg.pickups[i].index) + 1.5 + sin(clock * 3.0 + i) * 0.2
+	
+	if boss_node and sim.boss and not sim.boss.defeated:
+		boss_node.position = Vector3(sim.boss.pos.x, sim.platform_y(sim.stage_cfg.boss.spawn_platform) + 2.0, sim.boss.pos.y)
+		boss_node.rotation.y = clock * 0.5
+		hud.set_bar("boss", sim.boss.hp / sim.boss.max_hp)
 
-func _animate() -> void:
-	var animation := "jump" if not sim.on_ground else ("walk" if (_moving or autoplay and sim.move.length() > 0.1) else "idle")
-	Models.play(rig.hero(), animation)
-	rig.hero().rotation.y = 0.0 if not autoplay else 0.0
-
-	for coin in _coin_nodes:
-		if coin and coin.is_inside_tree():
-			coin.rotation.y = _clock * 3.0
-
-	for cp in _checkpoint_nodes:
-		if cp and cp.is_inside_tree():
-			cp.rotation.y = _clock * 1.0
-
-	if _flag and _flag.is_inside_tree():
-		_flag.rotation.y = sin(_clock * 2.0) * 0.2
-
-	for ei in _enemy_nodes.size():
-		if ei < sim._enemy_positions.size():
-			var epos: Vector3 = sim._enemy_positions[ei]
-			var node: Node3D = _enemy_nodes[ei]
-			if node and node.is_inside_tree():
-				node.position = epos
-				node.rotation.y = _clock * 1.0
-
-	for pi in _pickup_nodes.size():
-		if pi < sim._pickup_taken.size() and not sim._pickup_taken[pi]:
-			var node: Node3D = _pickup_nodes[pi]
-			if node and node.is_inside_tree():
-				node.rotation.y = _clock * 4.0
-				node.position.y += sin(_clock * 4.0) * 0.02
-
-	if _boss_node and _boss_node.is_inside_tree() and sim._boss_hp > 0.0:
-		_boss_node.position = sim._boss_position
-		_boss_node.rotation.y = _clock * 0.5
-		var hp_ratio: float = sim._boss_hp / float(config["stages"][_current_stage - 1]["boss"]["hp"])
-		var r: float = lerpf(1.0, 0.5, 1.0 - hp_ratio)
-		var g: float = lerpf(0.6, 0.0, 1.0 - hp_ratio)
-		Models.tint(_boss_node, Color(r, g, 0.0))
-
-
-func _update_view() -> void:
-	for i in _plat_nodes.size():
-		if i < sim._stage_cfg["platforms"].size():
-			var p: Vector3 = sim.platform_pos(i)
-			var node := _plat_nodes[i]
-			node.visible = sim.platform_alive(i)
-			node.position = Vector3(p.x, p.y - 0.55, p.z)
-			if sim.platform_state(i) == 1:
-				node.position.x += sin(_clock * 60.0) * 0.05
-
-	for n in _checkpoint_nodes:
-		n.rotation.y = _clock * 1.0
-
-	for i in _coin_nodes.size():
-		_coin_nodes[i].visible = not sim.coins_taken[i]
-
-	if _boss_bar_id != "" and sim._boss_hp > 0.0:
-		var max_hp: float = float(config["stages"][_current_stage - 1]["boss"]["hp"])
-		hud.set_bar("boss", sim._boss_hp / max_hp)
-	elif _boss_bar_id != "":
-		hud.set_bar("boss", 0.0)
-
-	hud.set_bar("time", 1.0 - sim.time / float(config["stages"][_current_stage - 1]["time_limit"]))
-	hud.set_text("coins", "Kristalle %d / %d" % [sim.score, int(config["stages"][_current_stage - 1]["coins_needed"])])
+func _update_hud() -> void:
+	if not sim:
+		return
+	var coins_collected = 0
+	for taken in sim.coins_taken:
+		if taken:
+			coins_collected += 1
+	hud.set_text("coins", "%d/%d" % [coins_collected, sim.stage_cfg.coins_needed])
 	hud.set_text("lives", "Leben: %d" % sim.lives)
-	hud.set_text("stage", "Etappe %d/3" % _current_stage)
+	hud.set_bar("time", sim.time_left / sim.stage_cfg.time_limit)
+
+func _update_hud_stage() -> void:
+	if not sim:
+		return
+	hud.set_text("stage", "Etappe %d/3" % sim.stage)
+
+func _show_pause() -> void:
+	menu_open = true
+	var column = Ui.screen(self, "Pause")
+	var label = Ui.label(column, "Spiel pausiert", Vector2.ZERO, 24)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size.x = 500
+	var screen = column.get_meta("screen")
+	Ui.menu_button(column, "Weiter", "green").pressed.connect(func(): screen.queue_free(); _resume_game())
+	Ui.menu_button(column, "Neu starten", "blue").pressed.connect(func(): screen.queue_free(); _restart_stage())
+	Ui.menu_button(column, "Hauptmenü", "red").pressed.connect(func(): screen.queue_free(); _quit_to_menu())
+
+func _resume_game() -> void:
+	menu_open = false
+
+func _restart_stage() -> void:
+	menu_open = false
+	_load_stage(sim.stage)
+
+func _on_stage_selected(screen: CanvasLayer, stage: int) -> void:
+	screen.queue_free()
+	_start_game(stage)
+
+func _on_back_to_start(screen: CanvasLayer) -> void:
+	screen.queue_free()
+	_show_start()
+
+func _on_restart_stage(screen: CanvasLayer, stage: int) -> void:
+	screen.queue_free()
+	_load_stage(stage)
+
+func _on_next_stage(screen: CanvasLayer, stage: int) -> void:
+	screen.queue_free()
+	_load_stage(stage)
+
+func _on_stage_select(screen: CanvasLayer) -> void:
+	screen.queue_free()
+	_show_stage_select()
+
+func _on_quit_to_menu(screen: CanvasLayer) -> void:
+	screen.queue_free()
+	_quit_to_menu()
+
+func _quit_to_menu() -> void:
+	menu_open = true
+	for node in stage_nodes:
+		node.queue_free()
+	stage_nodes.clear()
+	if sim:
+		sim = null
+	_show_start()
+
+func _show_stage_win(stage: int) -> void:
+	menu_open = true
+	var coins_collected = 0
+	for taken in sim.coins_taken:
+		if taken:
+			coins_collected += 1
+	var time_used = sim.stage_cfg.time_limit - sim.time_left
+	var best_coins = Save.read("best_coins_%d" % stage, 0)
+	var best_time = Save.read("best_time_%d" % stage, 999)
+	var new_best_coins = max(best_coins, coins_collected)
+	var new_best_time = min(best_time, time_used) if time_used > 0 else best_time
+	
+	Save.store("best_coins_%d" % stage, new_best_coins)
+	Save.store("best_time_%d" % stage, new_best_time)
+	
+	if stage < 3:
+		var next_unlocked = max(unlocked_stages, stage + 1)
+		if next_unlocked > unlocked_stages:
+			unlocked_stages = next_unlocked
+			Save.store("unlocked", unlocked_stages)
+	
+	daily_coins += coins_collected
+	Save.store("daily_coins", daily_coins)
+	Save.store("daily_date", daily_date)
+	
+	var close_text = ""
+	if coins_collected < sim.stage_cfg.coins_needed:
+		close_text = "Nur %d Kristalle fehlten!" % (sim.stage_cfg.coins_needed - coins_collected)
+	elif time_used > sim.stage_cfg.time_limit - 1:
+		close_text = "Nur %.1f s zu langsam!" % (sim.stage_cfg.time_limit - time_used)
+	
+	var column = Ui.screen(self, "Gipfel erreicht!")
+	var screen = column.get_meta("screen")
+	var lines = [
+		"Gipfel erreicht!",
+		"Kristalle: %d/%d" % [coins_collected, sim.stage_cfg.coins_needed],
+		"Zeit: %ds" % time_used,
+		"Bestwert: %d  Bestzeit: %ds" % [new_best_coins, new_best_time]
+	]
+	if close_text:
+		lines.append(close_text)
+	for line in lines:
+		var l = Ui.label(column, line, Vector2.ZERO, 24)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = 500
+	
+	var btn_restart = Ui.menu_button(column, "Neu starten", "green")
+	btn_restart.name = "btn_restart"
+	btn_restart.pressed.connect(Callable(self, "_on_restart_stage").bind(screen, stage))
+	if stage < 3:
+		Ui.menu_button(column, "Nächste Etappe", "blue").pressed.connect(Callable(self, "_on_next_stage").bind(screen, stage + 1))
+	else:
+		Ui.menu_button(column, "Etappe wählen", "yellow").pressed.connect(Callable(self, "_on_stage_select").bind(screen))
+	Ui.menu_button(column, "Hauptmenü", "red").pressed.connect(Callable(self, "_on_quit_to_menu").bind(screen))
+
+func _show_game_win() -> void:
+	menu_open = true
+	var coins_collected = 0
+	for taken in sim.coins_taken:
+		if taken:
+			coins_collected += 1
+	var time_used = sim.stage_cfg.time_limit - sim.time_left
+	var best_coins = Save.read("best_coins_3", 0)
+	var best_time = Save.read("best_time_3", 999)
+	var new_best_coins = max(best_coins, coins_collected)
+	var new_best_time = min(best_time, time_used) if time_used > 0 else best_time
+	
+	Save.store("best_coins_3", new_best_coins)
+	Save.store("best_time_3", new_best_time)
+	Save.store("unlocked", 3)
+	
+	daily_coins += coins_collected
+	Save.store("daily_coins", daily_coins)
+	Save.store("daily_date", daily_date)
+	
+	var column = Ui.screen(self, "Sieg!")
+	var screen = column.get_meta("screen")
+	var lines = [
+		"Du hast den Donnergipfel bezwungen!",
+		"Kristalle: %d/%d" % [coins_collected, sim.stage_cfg.coins_needed],
+		"Zeit: %ds" % time_used,
+		"Bestwert: %d  Bestzeit: %ds" % [new_best_coins, new_best_time],
+		"Alle Etappen freigeschaltet!"
+	]
+	for line in lines:
+		var l = Ui.label(column, line, Vector2.ZERO, 24)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = 500
+	
+	var btn_restart = Ui.menu_button(column, "Neu starten", "green")
+	btn_restart.name = "btn_restart"
+	btn_restart.pressed.connect(Callable(self, "_on_restart_stage").bind(screen, 1))
+	Ui.menu_button(column, "Etappe wählen", "yellow").pressed.connect(Callable(self, "_on_stage_select").bind(screen))
+	Ui.menu_button(column, "Hauptmenü", "red").pressed.connect(Callable(self, "_on_quit_to_menu").bind(screen))
+
+func _show_game_over() -> void:
+	menu_open = true
+	var coins_collected = 0
+	for taken in sim.coins_taken:
+		if taken:
+			coins_collected += 1
+	var time_used = sim.stage_cfg.time_limit - sim.time_left
+	
+	var column = Ui.screen(self, "Verloren")
+	var screen = column.get_meta("screen")
+	var lines = [
+		"Abgestürzt",
+		"Kristalle: %d/%d" % [coins_collected, sim.stage_cfg.coins_needed],
+		"Zeit: %ds" % time_used,
+		"Etappe %d nicht geschafft" % sim.stage
+	]
+	for line in lines:
+		var l = Ui.label(column, line, Vector2.ZERO, 24)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = 500
+	
+	var btn_restart = Ui.menu_button(column, "Neu starten", "green")
+	btn_restart.name = "btn_restart"
+	btn_restart.pressed.connect(Callable(self, "_on_restart_stage").bind(screen, sim.stage))
+	Ui.menu_button(column, "Etappe wählen", "yellow").pressed.connect(Callable(self, "_on_stage_select").bind(screen))
+	Ui.menu_button(column, "Hauptmenü", "red").pressed.connect(Callable(self, "_on_quit_to_menu").bind(screen))
+
+func _notification(what: int) -> void:
+	if what == 4018:  # NOTIFICATION_WM_FOCUS_OUT
+		if not menu_open and sim and sim.status == "playing":
+			_show_pause()
