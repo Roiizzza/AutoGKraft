@@ -3,33 +3,34 @@
 ## Startbildschirm
 
 FEHLER:
-- Falscher Text ("ueber" ohne Umlaut) in der ersten Beschreibungzeile unter dem Titel.
+- keine
 
 IDEEN:
-- Dezentes Hintergrundmotiv (z. B. Wolken oder Inseln) statt einfarbigem Dunkelgrau für mehr Stimmung.
-- Icons zu den Menü-Buttons hinzufügen (z. B. Pfeil bei "Start"), um die Funktion visuell zu unterstützen.
+- Dezenter Wolken-Hintergrund statt einfarbigem Dunkelgrau für mehr Atmosphäre
+- Leichter Textschatten oder Kontur beim Titel "Wolken-Springer" für besseren Kontrast
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger Himmel (oben links).
-- Spielfigur nicht sichtbar (fehlende Anzeige).
-- Braune Struktur am linken und oberen Rand abgeschnitten.
+- Grosse braune Fläche in der Bildmitte/links verdeckt fast das gesamte Spielgeschehen (Anzeigen, die das Spielgeschehen verdecken).
+- Himmel oben links ist einfarbig und leer (leerer oder einfarbiger Himmel).
+- Spielfigur und die meisten Inseln sind nicht sichtbar (Fehlende Anzeige).
 
 IDEEN:
-- Wolken oder Details in den Himmel einfügen.
-- UI-Elemente etwas kleiner oder transparenter gestalten.
+- Die blockierende braune Wand entfernen oder durch eine spielbare Insel ersetzen.
+- Den einfarbigen Himmel mit einfachen Wolken oder einem Farbverlauf gestalten.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- leerer oder einfarbiger Himmel (oberer Bildbereich)
-- fehlende Anzeige des Spielercharakters (Bildmitte)
-- unklare kleine weiße Objekte in der Luft (mittlerer Bildbereich)
+- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich).
+- Spielfigur nicht sichtbar (zentraler Bildbereich).
+- Kleine weiße Quadrate in der Luft ohne erkennbare Funktion oder Textur (Mitte und rechts).
+- Großer einfarbiger blauer Bereich im Vordergrund ohne Bodentextur oder Details (unterer Bildbereich).
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten
-- Spielercharakter (Windgeist) sichtbar machen oder Positionsanzeige hinzufügen
+- Himmel mit Wolken oder Farbverlauf gestalten.
+- Spielfigur und Plattformen mit einfachen Texturen oder Schatten versehen.
 
 ## Pausenmenue
 
@@ -37,8 +38,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Dezenter Schatten unter den Buttons für mehr räumliche Tiefe
-- Hintergrund leicht abdunkeln, um den Fokus stärker auf das Menü zu lenken
+- Buttons mit einem dezenten Drop-Shadow versehen, um mehr Tiefe und Klickbarkeit zu signalisieren.
+- Einen semi-transparenten dunklen Overlay über den Spielhintergrund legen, um den Fokus stärker auf das Menü zu lenken.
 
 ## Spielende (verloren)
 
@@ -46,5 +47,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht aufhellen für besseren Kontrast zum Text
-- Icons neben den Button-Texten hinzufügen
+- Hintergrund mit dezenten Wolkenkonturen versehen, um das Spielthema sichtbarer zu machen
+- Buttons mit einem leichten Glow- oder Schatteneffekt versehen für bessere Abhebung
