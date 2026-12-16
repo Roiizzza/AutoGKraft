@@ -360,13 +360,20 @@ func _play_events() -> void:
 			"phase_change":
 				hud.toast("Phase %d!" % ev.phase, 2.0)
 				if boss_node:
-					var colors = {2: Color(1, 0.6, 0), 3: Color(1, 0.2, 0.2)}
-					if ev.phase in colors:
-						Models.tint(boss_node, colors[ev.phase])
+					if ev.phase == 2:
+						Fx3d.burst(self, boss_node.global_position, Color(1, 0.6, 0), 20)
+						rig.shake(0.15)
+						Models.tint(boss_node, Color(1, 0.6, 0))
+					if ev.phase == 3:
+						Fx3d.burst(self, boss_node.global_position, Color(1, 0.2, 0.2), 25)
+						rig.shake(0.2)
+						Models.tint(boss_node, Color(1, 0.0, 0.0))
 			"lightning_warn":
 				Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 10, ev.pos.y), Color(1, 0.3, 0.3))
 				Sfx.play(self, "blaster", -10)
 			"lightning_strike":
+				if sim.boss and not sim.boss.defeated and sim.boss.phase == 3:
+					Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 12, ev.pos.y), Color(1, 0.3, 0.3))
 				Sfx.play(self, "blaster", -3)
 				Sfx.play(self, "enemy_attack", -6)
 				Fx3d.explosion(self, Vector3(ev.pos.x, 1, ev.pos.y), Color("#ff8a3d"))
