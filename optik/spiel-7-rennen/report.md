@@ -3,20 +3,22 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Technische Platzhalter-Texte ("Reifen -- Motor -- Federung --", "Best: -, -, -") in der Bildmitte.
+
 IDEEN:
-- Kontrast der kleinen grauen Texte ("Reifen -- Motor -- Federung --") zum dunklen Hintergrund erhöhen
-- Buttons mit dezentem Schatten oder Verlauf für mehr Tiefe versehen
+- Wüsten-Hintergrund (Sand/Dünen) statt einfarbigem Dunkelton für mehr Atmosphäre.
+- Buttons mit Farbverlauf oder Schatten für mehr Tiefe.
 
 ## Laufendes Spiel
 
 FEHLER:
-- schwebende graue Würfel/Blöcke in der Luft (Mitte oben)
-- leerer, einfarbiger Himmel (Oberbereich)
+- Schwebende weiße Würfel im Himmel (Ort: oberer Bildbereich, Mitte und rechts)
+- Text "Boost!" ist auf hellem Grund kaum lesbar (Ort: Bildmitte)
+- Technischer Steuerungstext "Gas ist automatisch (W / Stick hoch)" im Spiel sichtbar (Ort: untere linke Ecke)
 
 IDEEN:
-- Schatten unter die schwebenden Blöcke setzen oder sie als Bodenobjekte platzieren
-- Himmel mit einfachen Wolken oder Farbverlauf aufwerten
+- Kontrast des "Boost!" Textes erhöhen für bessere Lesbarkeit
+- Weiße Würfel durch Sandsturm-Partikeleffekte ersetzen, passend zum Wüsten-Thema
 
 ## Pausenmenue
 
@@ -24,14 +26,15 @@ FEHLER:
 - keine
 
 IDEEN:
-- Ein leichtes dunkles Overlay über dem Spielhintergrund einfügen, damit die Menü-Buttons stärker hervortreten.
-- Den Buttons einen dezenten Schatten oder Abrundung geben, damit sie interaktiver wirken.
+- Buttons mit einem leichten Drop-Shadow versehen, um sie optisch besser vom Hintergrund abzuheben.
+- Hintergrund leicht aufhellen, damit die Wüstenkulisse im Hintergrund besser erkennbar ist.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: Der Hintergrund ist stark unterbelichtet, Szenerie-Details sind kaum erkennbar (zentraler Bildbereich).
+- Zu dunkel: Der Hintergrund ist insgesamt sehr dunkel, Details sind kaum erkennbar (ganzes Bild).
+- Unklarer Hintergrund-Text: In der Bildmitte hinter dem Button ist ein schwacher, kaum lesbarer Text sichtbar (Mitte).
 
 IDEEN:
-- Hintergrund leicht aufhellen für bessere Sichtbarkeit der Kulisse.
-- Text "Menü" hinter dem Button deutlicher abheben.
+- Hintergrund heller gestalten oder Kontrast zum Vordergrund erhöhen.
+- Den unklaren Hintergrund-Text/Button entfernen oder ausblenden.
