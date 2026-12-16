@@ -6,27 +6,30 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtilen Wolken-Elementen oder einem dezenten Farbverlauf aufwerten, statt rein dunkler Fläche.
-- Zeilenabstand im Beschreibungstext und bei den Etappen-Statistiken erhöhen für bessere Lesbarkeit.
+- Dezentes Wolkenmuster oder Farbverlauf im Hintergrund hinzufügen
+- Zeilenabstand zwischen den Textblocken erhoehen
 
 ## Laufendes Spiel
 
 FEHLER:
-- leerer oder einfarbiger Himmel (Hintergrund oben)
-- fehlende Anzeige (Spielfigur/Windgeist nicht sichtbar)
+- Anzeigen, die das Spielgeschehen verdecken: Eine riesige braune Wand nimmt fast den gesamten Bildschirm ein und verdeckt den Spielbereich (Ort: Bildmitte).
+- Leerer oder einfarbiger Himmel: Der Himmel ist einfarbig hellblau ohne Wolken oder Inseln (Ort: oberer Bildrand links und rechts).
+- Abgeschnittener UI-Balken: Der blaue Fortschrittsbalken oben links ist am linken Bildrand abgeschnitten.
+- Fehlende Anzeige: Keine Spielfigur oder spielbare Fläche ist aufgrund der verdeckenden Wand sichtbar (Ort: Bildmitte).
 
 IDEEN:
-- Wolken oder Farbverlauf in den Himmel einfügen
-- Schatten oder Konturen an den Blöcken hinzufügen für bessere Tiefe
+- Kamera-Kollision oder Wand-Transparenz implementieren, damit die Sicht nicht komplett blockiert wird.
+- Den einfarbigen Himmel mit einfachen Wolken oder einem Farbverlauf aufwerten, passend zum Spielthema.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger Himmel (oberer Bildbereich)
+- Leerer/einfarbiger Himmel (Hintergrund)
+- Fehlende Anzeige der Spielfigur (keine Figur im Spielbild sichtbar)
 
 IDEEN:
 - Himmel mit Wolken oder Farbverlauf gestalten
-- Plattformen mit einfachen Schatten oder Texturen versehen
+- Spielfigur (Windgeist) sichtbar in die Szene einbinden
 
 ## Pausenmenue
 
@@ -34,8 +37,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Buttons mit einem leichten Drop-Shadow versehen, um sie vom dunklen Hintergrund besser abzuheben
-- Hintergrund leicht aufhellen oder einen sanften Farbverlauf hinzufügen für mehr visuelle Tiefe
+- Hintergrund leicht aufhellen oder mit sanftem Farbverlauf versehen, um Monotonie zu vermeiden
+- Buttons mit dezentem Schatten oder abgerundeten Ecken versehen für mehr Tiefe
 
 ## Spielende (verloren)
 
@@ -43,5 +46,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Einen schmalen, hellen Rahmen um den zentralen Text- und Button-Bereich setzen, um ihn vom dunklen Hintergrund besser abzuheben.
-- Den Hintergrund mit einem subtilen Farbverlauf (z. B. Dunkelblau zu Dunkelgrau) versehen, um mehr optische Tiefe zu erzeugen.
+- Hintergrund mit dezenten Wolken- oder Insel-Silhouetten auflockern
+- Buttons mit leichtem Glow oder Schatten vom dunklen Hintergrund abheben
