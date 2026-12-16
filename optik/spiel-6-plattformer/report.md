@@ -3,41 +3,42 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- "ueber" statt "ueber" (fehlender Umlaut) im Beschreibungstext unter dem Titel (Mitte oben)
+
 IDEEN:
-- Hintergrund mit dezenter Wolken-Textur statt einfarbig dunkel gestalten.
-- Buttons mit leichtem Schatten oder 3D-Effekt versehen für bessere Klick-Wirkung.
+- Dezente Wolkenkonturen im dunklen Hintergrund hinzufügen
+- Buttons mit leichter Schattierung oder Verlauf für mehr Tiefe versehen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Die große braune Wand in der Bildmitte verdeckt das gesamte Spielgeschehen (Ort: Bildmitte).
-- Die braune Fläche ist einfarbig und undetailliert (Ort: Bildmitte).
-- Der Himmel links oben ist einfarbig und leer (Ort: oben links).
-- Keine Spielfigur oder Spielobjekte sichtbar (Ort: gesamte Szene).
+- Leerer oder einfarbiger Himmel (Hintergrund oben).
+- Schwebende Dinge: Gelbe Plattform unten rechts ohne sichtbare Stütze.
+- Großer brauner Block verdeckt die meiste Sicht auf das Spielgeschehen (Mitte).
 
 IDEEN:
-- Die zentrale braune Wand entfernen oder verkleinern, um die Spielfigur und Inseln sichtbar zu machen.
-- Der braune Block benötigt eine passende Textur (z. B. Fels oder Wolke) statt einer einfarbigen Fläche.
+- Himmel mit Wolken oder Farbverlauf gestalten.
+- Braunen Block verkleinern oder halbtransparent machen, um die Sicht zu befreien.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Leerer oder einfarbiger Himmel (Oberer Bildbereich)
-- Fehlende Anzeige: Spielercharakter nicht sichtbar (zentraler Bildbereich)
+- Leerer, einfarbiger Himmel (oberer Bildbereich).
+- Gelbe Plattform rechts am Bildrand abgeschnitten.
+- Spielfigur/Windgeist nicht im Bild sichtbar (fehlende Anzeige).
 
 IDEEN:
-- Himmel mit Farbverlauf oder einfachen Wolken gestalten
-- Spielercharakter (Windgeist) ins Bild rücken oder Kamera folgen lassen
+- Himmel mit Wolken oder Farbverlauf gestalten.
+- UI-Texte (Leben, Etappe) auf dunklem, halbtransparentem Untergrund platzieren.
 
 ## Pausenmenue
 
 FEHLER:
-- Hintergrund ist sehr dunkel und kaum erkennbar (Ort: Hintergrund hinter dem Menü)
+- keine
 
 IDEEN:
-- Halbtransparentes dunkles Overlay über dem Spielhintergrund hinzufügen, um das Menü besser hervorzuheben
-- Buttons mit passenden Symbolen (z. B. Pfeil, Haus, Zahnrad) ergänzen
+- Leichter Schatten unter den Buttons für mehr Tiefe und Abhebung vom Hintergrund
+- Dezentes Abdunkeln oder Aufhellen des Hintergrunds für besseren Kontrast zum Menü
 
 ## Spielende (verloren)
 
@@ -45,5 +46,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit dezenten Wolken- oder Inselkonturen auflockern, statt fast einfarbig dunkel zu lassen.
-- Buttons mit leichtem äußeren Leuchten oder hellerem Rand hervorheben, um den Kontrast zum dunklen Hintergrund zu verbessern.
+- Hintergrund mit subtilen Wolken-Texturen oder Farbverlauf statt einfarbigem Dunkelgrau für mehr Stimmung.
+- Buttons mit abgerundeten Ecken oder leichter Schattenwirkung für bessere Lesbarkeit und Haptik.
