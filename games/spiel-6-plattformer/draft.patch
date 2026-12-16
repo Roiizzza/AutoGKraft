@@ -16,21 +16,42 @@ index cf03876..fefc053 100644
 +- [ ] **Stage-Vorschau im Etappen-Menü**: `_show_stage_select` zeigt nur Buttons. Je Etappe: Mini-Bild (ViewportTexture von versteckter Kamera) oder Text "Sanfte Brise / Sturmfront / Donnergipfel" + Bestwert inline, damit Wahl informierter ist.
 +- [ ] **Tutorial-Sprung-Varianten zufällig**: `balance.json` hat `plat_jump` nur einmal. In sim.gd: Array `jump_sounds = ["plat_jump_a", "plat_jump_b", "plat_jump_c"]`, zufällig wählen (Task 2 erwähnt es, Code unvollständig).
 diff --git a/games/spiel-6-plattformer/data/balance.json b/games/spiel-6-plattformer/data/balance.json
-index 2057604..1da0798 100644
+index 2057604..f294c03 100644
 --- a/games/spiel-6-plattformer/data/balance.json
 +++ b/games/spiel-6-plattformer/data/balance.json
-@@ -19,26 +19,26 @@
+@@ -2,219 +2,184 @@
+ 	"gravity": 28.0,
+ 	"jump_speed": 10.0,
+ 	"player_speed": 5.5,
+-	"player_radius": 0.4,
++	"sprint_factor": 1.35,
++	"player_radius": 0.35,
+ 	"coyote_time": 0.14,
+ 	"lives": 3,
+-	"kill_y": -10.0,
+-	"sprint_factor": 1.35,
++	"time_limit": 180,
++	"kill_y": -12.0,
++	"coins_needed": 12,
+ 	"fall_delay": 0.6,
+ 	"fall_reset": 2.5,
+ 	"stages": [
+ 		{
+-			"name": "Sanfte Brise",
+ 			"world_tag": "tag",
+-			"fog_density": 0.0,
+-			"ambient": 0.6,
++			"fog_density": 0.0015,
++			"ambient": 0.7,
+ 			"lightning_interval": 0.0,
  			"coins_needed": 12,
  			"time_limit": 180,
  			"platforms": [
 -				{"x": 0.0, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
 -				{"x": 3.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "static", "model": "plattformer/platform"},
-+				{"x": 0.0, "z": 0.0, "w": 4.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
-+				{"x": 3.0, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "static", "model": "plattformer/platform"},
- 				{"x": 6.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "static", "model": "plattformer/platform"},
+-				{"x": 6.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "static", "model": "plattformer/platform"},
 -				{"x": 9.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform-medium", "range": 2.0, "speed": 1.5},
-+				{"x": 9.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform-large", "range": 1.0, "speed": 0.8},
- 				{"x": 13.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "static", "model": "plattformer/platform", "checkpoint": true},
+-				{"x": 13.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "static", "model": "plattformer/platform", "checkpoint": true},
 -				{"x": 16.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "lift", "model": "plattformer/platform", "range": 2.0, "speed": 1.0},
 -				{"x": 19.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large"},
 -				{"x": 23.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-falling"},
@@ -46,99 +67,548 @@ index 2057604..1da0798 100644
 -				{"x": 56.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "static", "model": "plattformer/platform", "checkpoint": true},
 -				{"x": 59.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "lift", "model": "plattformer/platform", "range": 2.0, "speed": 1.2},
 -				{"x": 62.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large", "goal": true}
-+				{"x": 16.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "lift", "model": "plattformer/platform-medium", "range": 1.5, "speed": 1.0},
-+				{"x": 19.5, "z": 0.0, "w": 8.0, "d": 5.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
-+				{"x": 25.0, "z": 0.0, "w": 5.0, "d": 5.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-large"},
-+				{"x": 29.0, "z": 0.0, "w": 5.0, "d": 5.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large"},
-+				{"x": 29.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.5, "kind": "slide", "model": "plattformer/platform-large", "range": 1.0, "speed": 0.8},
-+				{"x": 33.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-medium", "checkpoint": true},
-+				{"x": 36.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "lift", "model": "plattformer/platform-medium", "range": 1.0, "speed": 0.8},
-+				{"x": 39.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.0, "kind": "static", "model": "plattformer/platform-large"},
-+				{"x": 43.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "falling", "model": "plattformer/platform-medium"},
-+				{"x": 46.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-medium"},
-+				{"x": 49.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large"},
-+				{"x": 53.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform-medium", "range": 1.0, "speed": 0.8},
-+				{"x": 56.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-medium", "checkpoint": true},
-+				{"x": 59.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "lift", "model": "plattformer/platform-medium", "range": 1.5, "speed": 1.0},
-+				{"x": 62.5, "z": 0.0, "w": 5.0, "d": 5.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large", "goal": true}
++				{"x": 0, "z": 0, "w": 5, "d": 5, "y": 0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++				{"x": 0, "z": -6, "w": 3, "d": 3, "y": 0, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 3.5, "z": -10.5, "w": 2, "d": 2, "y": 0.5, "model": "plattformer/platform", "kind": "static"},
++				{"x": 3.5, "z": -15, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
++				{"x": 3.5, "z": -20, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0},
++				{"x": 0, "z": -25, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
++				{"x": -3.5, "z": -29, "w": 2, "d": 2, "y": 2.0, "model": "plattformer/platform-falling", "kind": "falling"},
++				{"x": -3.5, "z": -34, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 0.9},
++				{"x": -3.5, "z": -40, "w": 5, "d": 5, "y": 2.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++				{"x": -3.5, "z": -45.5, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform", "kind": "static"},
++				{"x": 0, "z": -49.5, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform", "kind": "static"},
++				{"x": 4, "z": -53.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
++				{"x": 4, "z": -59, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.1},
++				{"x": 7, "z": -63.5, "w": 2, "d": 2, "y": 4.0, "model": "plattformer/platform-falling", "kind": "falling"},
++				{"x": 10.5, "z": -67.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 10.5, "z": -73.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.4, "speed": 1.0},
++				{"x": 10.5, "z": -80.0, "w": 5, "d": 5, "y": 4.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++				{"x": 10.5, "z": -86, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 7, "z": -91, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 3.5, "z": -96, "w": 5, "d": 5, "y": 3.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true}
  			],
  			"coins": [
- 				{"x": 1.5, "z": 0.0, "y": 1.5},
-@@ -63,7 +63,7 @@
- 				{"x": 64.0, "z": 0.0, "y": 4.0}
+-				{"x": 1.5, "z": 0.0, "y": 1.5},
+-				{"x": 5.0, "z": 0.0, "y": 1.5},
+-				{"x": 8.0, "z": 0.0, "y": 2.0},
+-				{"x": 11.5, "z": 1.5, "y": 2.0},
+-				{"x": 15.0, "z": 0.0, "y": 2.5},
+-				{"x": 18.0, "z": 0.0, "y": 3.0},
+-				{"x": 22.0, "z": 0.0, "y": 3.0},
+-				{"x": 25.0, "z": 0.0, "y": 3.0},
+-				{"x": 28.0, "z": 1.5, "y": 2.5},
+-				{"x": 32.0, "z": 0.0, "y": 2.5},
+-				{"x": 35.0, "z": 0.0, "y": 2.0},
+-				{"x": 38.0, "z": 0.0, "y": 2.0},
+-				{"x": 42.0, "z": 0.0, "y": 1.5},
+-				{"x": 45.0, "z": 0.0, "y": 1.5},
+-				{"x": 48.0, "z": 0.0, "y": 1.5},
+-				{"x": 52.0, "z": 1.5, "y": 2.0},
+-				{"x": 55.0, "z": 0.0, "y": 2.5},
+-				{"x": 58.0, "z": 0.0, "y": 3.0},
+-				{"x": 61.0, "z": 0.0, "y": 3.5},
+-				{"x": 64.0, "z": 0.0, "y": 4.0}
++				{"x": 0, "y": 0.9, "z": 0}, {"x": 0.0, "y": 1.9, "z": -3.0}, {"x": 0, "y": 0.9, "z": -6},
++				{"x": 1.75, "y": 2.4, "z": -8.25}, {"x": 3.5, "y": 1.4, "z": -10.5}, {"x": 3.5, "y": 2.9, "z": -12.75},
++				{"x": 3.5, "y": 1.9, "z": -15}, {"x": 3.5, "y": 2.9, "z": -17.5}, {"x": 3.5, "y": 1.9, "z": -20},
++				{"x": 1.75, "y": 3.9, "z": -22.5}, {"x": 0, "y": 2.9, "z": -25}, {"x": -1.75, "y": 3.9, "z": -27.0},
++				{"x": -3.5, "y": 2.9, "z": -29}, {"x": -3.5, "y": 3.9, "z": -31.5}, {"x": -3.5, "y": 2.9, "z": -34},
++				{"x": -3.5, "y": 3.9, "z": -37.0}, {"x": -3.5, "y": 2.9, "z": -40}, {"x": -3.5, "y": 4.4, "z": -42.75},
++				{"x": -3.5, "y": 3.4, "z": -45.5}, {"x": -1.75, "y": 4.9, "z": -47.5}, {"x": 0, "y": 3.9, "z": -49.5},
++				{"x": 2.0, "y": 4.9, "z": -51.5}, {"x": 4, "y": 3.9, "z": -53.5}, {"x": 4.0, "y": 4.9, "z": -56.25},
++				{"x": 4, "y": 3.4, "z": -59}, {"x": 5.5, "y": 5.9, "z": -61.25}, {"x": 7, "y": 4.9, "z": -63.5},
++				{"x": 8.75, "y": 5.9, "z": -65.5}, {"x": 10.5, "y": 4.9, "z": -67.5}, {"x": 10.5, "y": 5.9, "z": -70.5},
++				{"x": 10.5, "y": 4.9, "z": -73.5}, {"x": 10.5, "y": 5.9, "z": -76.75}, {"x": 10.5, "y": 4.9, "z": -80.0},
++				{"x": 10.5, "y": 5.9, "z": -83.0}, {"x": 8.75, "y": 4.9, "z": -87.5}, {"x": 5.5, "y": 5.9, "z": -91.5},
++				{"x": 3.5, "y": 3.9, "z": -96.0}
  			],
  			"enemies": [
 -				{"index": 7, "type": "sturmwolke", "patrol_range": 3.0, "speed": 2.0}
-+				{"index": 7, "type": "sturmwolke", "patrol_range": 1.5, "speed": 2.0}
++				{"platform": 7, "type": "sturmwolke", "radius": 0.8, "patrol_range": 2.0, "speed": 1.2}
  			],
  			"pickups": [
- 				{"index": 11, "type": "wind_gust", "respawn": 20.0}
-@@ -81,9 +81,9 @@
+-				{"index": 11, "type": "wind_gust", "respawn": 20.0}
++				{"platform": 11, "type": "wind_gust", "offset": {"x": 0, "y": 1.2, "z": 0}}
+ 			],
+ 			"boss": null
+ 		},
+ 		{
+-			"name": "Sturmfront",
+ 			"world_tag": "abend",
+-			"fog_density": 0.006,
+-			"ambient": 0.4,
++			"fog_density": 0.003,
++			"ambient": 0.5,
+ 			"lightning_interval": 0.0,
+ 			"coins_needed": 18,
+ 			"time_limit": 240,
  			"platforms": [
- 				{"x": 0.0, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
- 				{"x": 3.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "static", "model": "plattformer/platform"},
+-				{"x": 0.0, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+-				{"x": 3.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "static", "model": "plattformer/platform"},
 -				{"x": 6.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform", "range": 2.0, "speed": 1.8},
 -				{"x": 9.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "static", "model": "plattformer/platform-large"},
 -				{"x": 13.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "lift", "model": "plattformer/platform", "range": 2.5, "speed": 1.2},
-+				{"x": 6.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform-medium", "range": 2.0, "speed": 1.8},
-+				{"x": 9.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.0, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
-+				{"x": 13.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.5, "kind": "lift", "model": "plattformer/platform-large", "range": 1.5, "speed": 1.0},
- 				{"x": 16.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.5},
- 				{"x": 20.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
- 				{"x": 24.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-falling"},
-@@ -131,9 +131,9 @@
- 				{"x": 78.0, "z": 0.0, "y": 4.0}
+-				{"x": 16.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.5},
+-				{"x": 20.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+-				{"x": 24.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 27.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "slide", "model": "plattformer/platform", "range": 2.0, "speed": 1.5},
+-				{"x": 30.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 34.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.7},
+-				{"x": 37.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "lift", "model": "plattformer/platform", "range": 2.0, "speed": 1.0},
+-				{"x": 40.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+-				{"x": 44.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 47.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform", "range": 1.5, "speed": 1.3},
+-				{"x": 50.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.6},
+-				{"x": 53.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 57.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "lift", "model": "plattformer/platform", "range": 1.5, "speed": 0.9},
+-				{"x": 60.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.5, "kind": "static", "model": "plattformer/platform", "checkpoint": true},
+-				{"x": 63.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 3.0, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.8},
+-				{"x": 66.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 3.0, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 70.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 3.0, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 73.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.5, "kind": "static", "model": "plattformer/platform"},
+-				{"x": 76.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large", "goal": true}
++				{"x": 0, "z": 0, "w": 5, "d": 5, "y": 0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++				{"x": 3, "z": -6, "w": 3, "d": 3, "y": 0.5, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 6, "z": -11, "w": 2, "d": 2, "y": 1.0, "model": "plattformer/platform", "kind": "static"},
++				{"x": 3, "z": -16, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 2.0, "speed": 1.1, "checkpoint": true},
++				{"x": 0, "z": -21, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.2, "speed": 0.9},
++				{"x": -3, "z": -26, "w": 2, "d": 2, "y": 2.0, "model": "plattformer/platform-falling", "kind": "falling"},
++				{"x": -6, "z": -30, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
++				{"x": -6, "z": -35.5, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform", "kind": "slide", "range": 1.5, "speed": 1.0},
++				{"x": -3, "z": -40, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 0, "z": -45, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0},
++				{"x": 4, "z": -50, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
++				{"x": 7, "z": -55, "w": 2, "d": 2, "y": 3.5, "model": "plattformer/platform-falling", "kind": "falling"},
++				{"x": 10, "z": -59, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 10, "z": -64.5, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.8, "speed": 1.1},
++				{"x": 7, "z": -70, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
++				{"x": 3.5, "z": -75, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform", "kind": "static"},
++				{"x": 0, "z": -80, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.2, "speed": 0.9},
++				{"x": -3.5, "z": -85, "w": 2, "d": 2, "y": 1.5, "model": "plattformer/platform", "kind": "falling"},
++				{"x": -7, "z": -89, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": -10.5, "z": -94, "w": 5, "d": 5, "y": 0.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++				{"x": -10.5, "z": -100, "w": 3, "d": 3, "y": 0.5, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": -7, "z": -105, "w": 3, "d": 3, "y": 0.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 2.0, "speed": 1.0},
++				{"x": -3.5, "z": -110, "w": 5, "d": 5, "y": 0.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true}
+ 			],
+ 			"coins": [
+-				{"x": 1.5, "z": 0.0, "y": 1.5},
+-				{"x": 5.0, "z": 0.0, "y": 1.5},
+-				{"x": 8.0, "z": 1.5, "y": 2.0},
+-				{"x": 11.5, "z": 0.0, "y": 2.0},
+-				{"x": 15.0, "z": 0.0, "y": 3.0},
+-				{"x": 18.5, "z": 0.0, "y": 3.0},
+-				{"x": 22.5, "z": 1.5, "y": 3.0},
+-				{"x": 26.0, "z": 0.0, "y": 3.0},
+-				{"x": 29.0, "z": 0.0, "y": 2.5},
+-				{"x": 32.5, "z": 1.5, "y": 2.5},
+-				{"x": 36.0, "z": 0.0, "y": 2.0},
+-				{"x": 39.0, "z": 0.0, "y": 2.0},
+-				{"x": 42.5, "z": 0.0, "y": 1.5},
+-				{"x": 46.0, "z": 0.0, "y": 1.5},
+-				{"x": 49.0, "z": 1.5, "y": 2.0},
+-				{"x": 52.5, "z": 0.0, "y": 2.5},
+-				{"x": 56.0, "z": 0.0, "y": 3.0},
+-				{"x": 59.5, "z": 1.5, "y": 3.5},
+-				{"x": 62.5, "z": 0.0, "y": 4.0},
+-				{"x": 65.5, "z": 0.0, "y": 4.0},
+-				{"x": 69.0, "z": 1.5, "y": 4.0},
+-				{"x": 72.0, "z": 0.0, "y": 3.5},
+-				{"x": 75.0, "z": 0.0, "y": 3.5},
+-				{"x": 78.0, "z": 0.0, "y": 4.0}
++				{"x": 0, "y": 0.9, "z": 0}, {"x": 1.5, "y": 1.9, "z": -3}, {"x": 3, "y": 1.4, "z": -6},
++				{"x": 4.5, "y": 2.4, "z": -8.5}, {"x": 6, "y": 1.9, "z": -11}, {"x": 4.5, "y": 2.9, "z": -13.5},
++				{"x": 3, "y": 2.4, "z": -16}, {"x": 1.5, "y": 3.4, "z": -18.5}, {"x": 0, "y": 2.9, "z": -21},
++				{"x": -1.5, "y": 3.4, "z": -23.5}, {"x": -3, "y": 2.9, "z": -26}, {"x": -4.5, "y": 3.4, "z": -28.25},
++				{"x": -6, "y": 2.9, "z": -30}, {"x": -6, "y": 3.4, "z": -32.75}, {"x": -4.5, "y": 3.9, "z": -35.5},
++				{"x": -3, "y": 3.9, "z": -37.75}, {"x": -3, "y": 3.9, "z": -40}, {"x": -1.5, "y": 4.4, "z": -42.5},
++				{"x": 0, "y": 3.9, "z": -45}, {"x": 2.0, "y": 4.4, "z": -47.5}, {"x": 4, "y": 4.4, "z": -50},
++				{"x": 5.5, "y": 4.4, "z": -52.5}, {"x": 7, "y": 4.4, "z": -55}, {"x": 8.5, "y": 4.4, "z": -57.25},
++				{"x": 10, "y": 4.4, "z": -59}, {"x": 10, "y": 4.4, "z": -62.25}, {"x": 8.5, "y": 3.9, "z": -66.5},
++				{"x": 7, "y": 3.9, "z": -70}, {"x": 5.25, "y": 3.4, "z": -72.5}, {"x": 3.5, "y": 3.4, "z": -75},
++				{"x": 1.75, "y": 2.9, "z": -77.5}, {"x": 0, "y": 2.9, "z": -80}, {"x": -1.75, "y": 2.4, "z": -82.5},
++				{"x": -3.5, "y": 2.4, "z": -85}, {"x": -5.25, "y": 1.9, "z": -87}, {"x": -7, "y": 1.9, "z": -89},
++				{"x": -8.75, "y": 1.4, "z": -91.5}, {"x": -10.5, "y": 1.4, "z": -94}, {"x": -10.5, "y": 1.4, "z": -97},
++				{"x": -8.75, "y": 1.4, "z": -100}, {"x": -7, "y": 1.4, "z": -102.5}, {"x": -5.25, "y": 1.4, "z": -105},
++				{"x": -3.5, "y": 1.4, "z": -107.5}, {"x": -3.5, "y": 1.4, "z": -110}
  			],
  			"enemies": [
 -				{"index": 5, "type": "sturmwolke", "patrol_range": 4.0, "speed": 2.5},
 -				{"index": 13, "type": "sturmwolke", "patrol_range": 3.5, "speed": 2.2},
 -				{"index": 19, "type": "sturmwolke", "patrol_range": 4.0, "speed": 2.8}
-+				{"index": 5, "type": "sturmwolke", "patrol_range": 1.0, "speed": 2.5},
-+				{"index": 13, "type": "sturmwolke", "patrol_range": 1.0, "speed": 2.2},
-+				{"index": 19, "type": "sturmwolke", "patrol_range": 1.0, "speed": 2.8}
++				{"platform": 3, "type": "sturmwolke", "radius": 0.8, "patrol_range": 2.5, "speed": 1.3},
++				{"platform": 8, "type": "sturmwolke", "radius": 0.8, "patrol_range": 2.0, "speed": 1.2},
++				{"platform": 15, "type": "sturmwolke", "radius": 0.8, "patrol_range": 2.5, "speed": 1.4}
  			],
  			"pickups": [
- 				{"index": 8, "type": "shield", "respawn": 20.0},
+-				{"index": 8, "type": "shield", "respawn": 20.0},
+-				{"index": 16, "type": "time_bonus", "respawn": 20.0}
++				{"platform": 5, "type": "shield", "offset": {"x": 0, "y": 1.2, "z": 0}},
++				{"platform": 12, "type": "time_bonus", "offset": {"x": 0, "y": 1.2, "z": 0}}
+ 			],
+ 			"boss": null
+ 		},
+ 		{
+-			"name": "Donnergipfel",
+ 			"world_tag": "nacht",
+-			"fog_density": 0.008,
+-			"ambient": 0.15,
++			"fog_density": 0.005,
++			"ambient": 0.3,
+ 			"lightning_interval": 5.0,
+ 			"coins_needed": 25,
+ 			"time_limit": 300,
+ 			"platforms": [
+-				{"x": 0.0, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+-				{"x": 3.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "slide", "model": "plattformer/platform", "range": 2.0, "speed": 2.0},
+-				{"x": 6.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.8},
+-				{"x": 9.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 13.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "lift", "model": "plattformer/platform", "range": 2.0, "speed": 1.3},
+-				{"x": 16.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 19.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+-				{"x": 23.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "slide", "model": "plattformer/platform", "range": 2.5, "speed": 1.8},
+-				{"x": 26.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.5, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.9},
+-				{"x": 29.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 33.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 3.0, "kind": "lift", "model": "plattformer/platform", "range": 1.5, "speed": 1.1},
+-				{"x": 36.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 3.0, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 39.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+-				{"x": 43.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "slide", "model": "plattformer/platform", "range": 2.0, "speed": 2.0},
+-				{"x": 46.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 1.0},
+-				{"x": 49.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 53.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "lift", "model": "plattformer/platform", "range": 2.0, "speed": 1.2},
+-				{"x": 56.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 59.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+-				{"x": 63.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 1.2},
+-				{"x": 66.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "slide", "model": "plattformer/platform", "range": 1.5, "speed": 1.8},
+-				{"x": 69.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 73.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 76.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.5, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.8},
+-				{"x": 79.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large", "goal": true}
++				{"x": 0, "z": 0, "w": 5, "d": 5, "y": 0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++				{"x": -2.5, "z": -6, "w": 3, "d": 3, "y": 0.5, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": -5.5, "z": -11, "w": 2, "d": 2, "y": 1.0, "model": "plattformer/platform", "kind": "falling"},
++				{"x": -3, "z": -16, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 2.5, "speed": 1.2},
++				{"x": 0, "z": -21, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.5, "speed": 1.0, "checkpoint": true},
++				{"x": 3.5, "z": -26, "w": 2, "d": 2, "y": 2.0, "model": "plattformer/platform-falling", "kind": "falling"},
++				{"x": 7, "z": -30, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 7, "z": -35.5, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 2.0, "speed": 1.1},
++				{"x": 3.5, "z": -41, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform", "kind": "static", "checkpoint": true},
++				{"x": 0, "z": -46, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.2, "speed": 0.9},
++				{"x": -3.5, "z": -51, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": -3.5, "z": -56.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.8, "speed": 1.0},
++				{"x": 0, "z": -62, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "falling", "checkpoint": true},
++				{"x": 3.5, "z": -67, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "static"},
++				{"x": 3.5, "z": -72.5, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 2.2, "speed": 1.2},
++				{"x": 0, "z": -78, "w": 5, "d": 5, "y": 1.0, "model": "plattformer/platform-large", "kind": "static"},
++				{"x": 0, "z": -84, "w": 5, "d": 5, "y": 1.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++				{"x": 0, "z": -90, "w": 7, "d": 7, "y": 1.0, "model": "plattformer/platform-large", "kind": "static"},
++				{"x": 0, "z": -97, "w": 9, "d": 9, "y": 1.0, "model": "plattformer/platform-large", "kind": "static"},
++				{"x": 0, "z": -105, "w": 11, "d": 11, "y": 1.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++				{"x": 0, "z": -115, "w": 13, "d": 13, "y": 1.0, "model": "plattformer/platform-large", "kind": "static"},
++				{"x": 0, "z": -126, "w": 15, "d": 15, "y": 1.0, "model": "plattformer/platform-large", "kind": "static"},
++				{"x": 0, "z": -138, "w": 15, "d": 15, "y": 1.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true}
+ 			],
+ 			"coins": [
+-				{"x": 1.5, "z": 0.0, "y": 1.5},
+-				{"x": 5.0, "z": 1.5, "y": 1.5},
+-				{"x": 8.0, "z": 0.0, "y": 2.0},
+-				{"x": 11.5, "z": 0.0, "y": 2.0},
+-				{"x": 15.0, "z": 1.5, "y": 2.5},
+-				{"x": 18.0, "z": 0.0, "y": 3.0},
+-				{"x": 22.0, "z": 0.0, "y": 3.0},
+-				{"x": 25.0, "z": 1.5, "y": 3.5},
+-				{"x": 28.0, "z": 0.0, "y": 3.5},
+-				{"x": 32.0, "z": 0.0, "y": 4.0},
+-				{"x": 35.0, "z": 1.5, "y": 4.0},
+-				{"x": 38.0, "z": 0.0, "y": 3.5},
+-				{"x": 42.0, "z": 0.0, "y": 3.0},
+-				{"x": 45.0, "z": 1.5, "y": 3.0},
+-				{"x": 48.0, "z": 0.0, "y": 2.5},
+-				{"x": 52.0, "z": 0.0, "y": 2.0},
+-				{"x": 55.0, "z": 1.5, "y": 2.0},
+-				{"x": 58.0, "z": 0.0, "y": 1.5},
+-				{"x": 62.0, "z": 0.0, "y": 2.0},
+-				{"x": 65.0, "z": 1.5, "y": 2.5},
+-				{"x": 68.0, "z": 0.0, "y": 2.5},
+-				{"x": 72.0, "z": 0.0, "y": 3.0},
+-				{"x": 75.0, "z": 1.5, "y": 3.5},
+-				{"x": 78.0, "z": 0.0, "y": 3.5},
+-				{"x": 81.0, "z": 0.0, "y": 4.0}
++				{"x": 0, "y": 0.9, "z": 0}, {"x": -1.25, "y": 1.9, "z": -3}, {"x": -2.75, "y": 2.4, "z": -5.5},
++				{"x": -4.25, "y": 1.9, "z": -8.5}, {"x": -3, "y": 2.4, "z": -11}, {"x": -1.5, "y": 3.4, "z": -13.5},
++				{"x": 0, "y": 2.9, "z": -16}, {"x": 1.75, "y": 3.9, "z": -18.5}, {"x": 3.5, "y": 2.9, "z": -21},
++				{"x": 5.25, "y": 2.9, "z": -23.5}, {"x": 7, "y": 2.9, "z": -26}, {"x": 7, "y": 2.9, "z": -28.5},
++				{"x": 5.25, "y": 3.4, "z": -30.5}, {"x": 3.5, "y": 3.9, "z": -33}, {"x": 1.75, "y": 3.4, "z": -35.5},
++				{"x": 0, "y": 3.9, "z": -38}, {"x": -1.75, "y": 3.9, "z": -40.5}, {"x": -3.5, "y": 3.9, "z": -43.25},
++				{"x": -3.5, "y": 3.9, "z": -46}, {"x": -3.5, "y": 3.9, "z": -48.5}, {"x": -1.75, "y": 3.9, "z": -51},
++				{"x": 0, "y": 3.9, "z": -53.5}, {"x": 1.75, "y": 3.9, "z": -56}, {"x": 3.5, "y": 3.9, "z": -58.5},
++				{"x": 3.5, "y": 3.4, "z": -62}, {"x": 3.5, "y": 2.9, "z": -64.5}, {"x": 1.75, "y": 2.4, "z": -67},
++				{"x": 0, "y": 1.9, "z": -70.5}, {"x": 0, "y": 1.9, "z": -74.25}, {"x": 0, "y": 1.9, "z": -78},
++				{"x": 0, "y": 1.9, "z": -81.75}, {"x": 0, "y": 1.9, "z": -84}, {"x": 0, "y": 1.9, "z": -87.75},
++				{"x": 0, "y": 1.9, "z": -91.5}, {"x": 0, "y": 1.9, "z": -95.25}, {"x": 0, "y": 1.9, "z": -99},
++				{"x": 0, "y": 1.9, "z": -102.75}, {"x": 0, "y": 1.9, "z": -106.5}, {"x": 0, "y": 1.9, "z": -110.25},
++				{"x": 0, "y": 1.9, "z": -114.0}, {"x": 0, "y": 1.9, "z": -117.75}, {"x": 0, "y": 1.9, "z": -121.5},
++				{"x": 0, "y": 1.9, "z": -125.25}, {"x": 0, "y": 1.9, "z": -129.0}, {"x": 0, "y": 1.9, "z": -132.75},
++				{"x": 0, "y": 1.9, "z": -136.5}, {"x": 0, "y": 1.9, "z": -140.25}, {"x": 0, "y": 1.9, "z": -144.0}
+ 			],
+ 			"enemies": [],
+ 			"pickups": [
+-				{"index": 6, "type": "wind_gust", "respawn": 20.0},
+-				{"index": 18, "type": "shield", "respawn": 20.0}
++				{"platform": 4, "type": "wind_gust", "offset": {"x": 0, "y": 1.2, "z": 0}},
++				{"platform": 12, "type": "shield", "offset": {"x": 0, "y": 1.2, "z": 0}}
+ 			],
+-			"boss": {
+-				"hp": 150,
+-				"radius": 2.0,
+-				"height": 3.0,
+-				"phases": 3,
+-				"spawn_platform": 26
+-			}
++			"boss": {"hp": 150, "radius": 2.0, "phases": 3}
+ 		}
+ 	]
+ }
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/data/models/bosswolke.forma b/games/spiel-6-plattformer/data/models/bosswolke.forma
+index a4db704..a7ec9fa 100644
+--- a/games/spiel-6-plattformer/data/models/bosswolke.forma
++++ b/games/spiel-6-plattformer/data/models/bosswolke.forma
+@@ -1,5 +1,17 @@
+-body = sphere(1.2) | mat(color=(0.4,0.3,0.2), roughness=0.7, metallic=0.0, emissive=(1.0,0.8,0.2), emissive_strength=0.3) | move(0,0,1.2)
+-arm1 = cone(0.3,0.0,1.5) | mat(color=(0.35,0.25,0.15), roughness=0.7, metallic=0.0, emissive=(1.0,0.7,0.1), emissive_strength=0.2) | move(1.0,0,1.2) | rot(0,0,-45)
+-arm2 = cone(0.3,0.0,1.5) | mat(color=(0.35,0.25,0.15), roughness=0.7, metallic=0.0, emissive=(1.0,0.7,0.1), emissive_strength=0.2) | move(-1.0,0,1.2) | rot(0,0,45)
+-arm3 = cone(0.3,0.0,1.5) | mat(color=(0.35,0.25,0.15), roughness=0.7, metallic=0.0, emissive=(1.0,0.7,0.1), emissive_strength=0.2) | move(0,1.0,1.2) | rot(-45,0,0)
+-arm4 = cone(0.3,0.0,1.5) | mat(color=(0.35,0.25,0.15), roughness=0.7, metallic=0.0, emissive=(1.0,0.7,0.1), emissive_strength=0.2) | move(0,-1.0,1.2) | rot(45,0,0)
+\ No newline at end of file
++body1 = sphere(1.2) | mat("boss_main", color=(0.16,0.16,0.23), roughness=0.7) | smooth(35)
++body2 = sphere(1.0) | move(0.3,0.2,-0.3) | mat("boss_mid", color=(0.23,0.23,0.29), roughness=0.7) | smooth(35)
++body3 = sphere(0.9) | move(-0.3,-0.1,0.4) | mat("boss_low", color=(0.15,0.15,0.21), roughness=0.7) | smooth(35)
++arm1 = cone(0.3,0.0,1.5) | move(0,0.2,0) | rot(45,0,0) | mat("boss_arm", color=(0.27,0.27,0.33), roughness=0.6) | smooth(35)
++arm2 = arm1 | rot(0,90,0)
++arm3 = arm1 | rot(0,180,0)
++arm4 = arm1 | rot(0,270,0)
++arm_glow1 = cone(0.2,0.0,0.8) | move(0,0.5,0) | rot(45,0,0) | mat("boss_arm_glow", color=(1,0.87,0.27), emissive=(1,0.87,0.27), emissive_strength=0.3, roughness=0.3) | smooth(35)
++arm_glow2 = arm_glow1 | rot(0,90,0)
++arm_glow3 = arm_glow1 | rot(0,180,0)
++arm_glow4 = arm_glow1 | rot(0,270,0)
++core = sphere(0.4) | move(0,0.3,0) | mat("boss_core", color=(1,0.87,0.0), emissive=(1,0.87,0.0), emissive_strength=0.6, roughness=0.1) | smooth(35)
++eye_left = box(0.25,0.15,0.2) | move(-0.35,0.4,0.8) | rot(0,-20,0) | mat("boss_eye", color=(0.07,0.07,0.07), roughness=0.2)
++eye_right = box(0.25,0.15,0.2) | move(0.35,0.4,0.8) | rot(0,20,0) | mat("boss_eye", color=(0.07,0.07,0.07), roughness=0.2)
++pupil_left = sphere(0.08) | move(-0.4,0.45,0.95) | mat("boss_pupil", color=(1,0,0), emissive=(1,0,0), emissive_strength=0.5, roughness=0.1)
++pupil_right = sphere(0.08) | move(0.4,0.45,0.95) | mat("boss_pupil", color=(1,0,0), emissive=(1,0,0), emissive_strength=0.5, roughness=0.1)
++aura = sphere(1.5) | mat("boss_aura", color=(1,0.67,0.0), emissive=(1,0.67,0.0), emissive_strength=0.15, roughness=0.5, alpha=0.3) | smooth(35)
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/data/models/rastplatz.forma b/games/spiel-6-plattformer/data/models/rastplatz.forma
+index 15bd291..d0193ac 100644
+--- a/games/spiel-6-plattformer/data/models/rastplatz.forma
++++ b/games/spiel-6-plattformer/data/models/rastplatz.forma
+@@ -1,2 +1,11 @@
+-ring = torus(0.8, 0.1) | mat(color=(0.2,0.8,1.0), roughness=0.2, metallic=0.5, emissive=(0.2,0.8,1.0), emissive_strength=0.4) | move(0,0,0.1)
+-pillar = cyl(0.15, 0.5) | mat(color=(0.2,0.6,0.8), roughness=0.3, metallic=0.2) | move(0,0,-0.15)
+\ No newline at end of file
++pillar = cyl(0.3,1.5) | mat("rest_pillar", color=(0,0.53,0.67), emissive=(0,0.53,0.67), emissive_strength=0.2, roughness=0.4) | smooth(35)
++platform = cyl(0.5,0.15) | move(0,0.825,0) | mat("rest_plat", color=(0,0.67,0.8), emissive=(0,0.67,0.8), emissive_strength=0.3, roughness=0.3) | smooth(35)
++ring1 = torus(0.8,0.1) | rot(90,0,0) | move(0,0.3,0) | mat("rest_ring", color=(0,1,1), emissive=(0,1,1), emissive_strength=0.5, roughness=0.2) | smooth(35)
++ring2 = torus(1.0,0.04) | rot(90,0,0) | move(0,0.5,0) | mat("rest_ring2", color=(0,0.8,1), emissive=(0,0.8,1), emissive_strength=0.4, roughness=0.2) | smooth(35)
++ring3 = torus(0.6,0.06) | rot(90,0,0) | move(0,1.0,0) | mat("rest_ring3", color=(0.53,1,1), emissive=(0.53,1,1), emissive_strength=0.6, roughness=0.2) | smooth(35)
++gem = loft([(0,[(0.15,0),(0.08,0.05),(0.08,0.25),(0,0.35),(-0.08,0.25),(-0.08,0.05),(-0.15,0),(-0.08,-0.05),(-0.08,-0.25),(0,-0.35),(0.08,-0.25),(0.08,-0.05)]), (0.5,[(0.15,0),(0.08,0.05),(0.08,0.25),(0,0.35),(-0.08,0.25),(-0.08,0.05),(-0.15,0),(-0.08,-0.05),(-0.08,-0.25),(0,-0.35),(0.08,-0.25),(0.08,-0.05)])]) | move(0,1.4,0) | mat("rest_gem", color=(0,1,1), emissive=(0,1,1), emissive_strength=0.7, roughness=0.1) | flat()
++base_ring = torus(0.9,0.05) | rot(90,0,0) | move(0,0.05,0) | mat("rest_base", color=(0,0.4,0.53), emissive=(0,0.4,0.53), emissive_strength=0.3, roughness=0.5) | smooth(35)
++supp1 = cyl(0.08,1.2) | move(0.6,0.6,0) | mat("rest_supp", color=(0,0.33,0.47), emissive=(0,0.33,0.47), emissive_strength=0.1, roughness=0.6) | smooth(35)
++supp2 = supp1 | move(-0.6,0.6,0)
++supp3 = supp1 | move(0,0.6,0.6)
++supp4 = supp1 | move(0,0.6,-0.6)
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/data/models/sturmwolke.forma b/games/spiel-6-plattformer/data/models/sturmwolke.forma
+index 4c2348d..1ca4947 100644
+--- a/games/spiel-6-plattformer/data/models/sturmwolke.forma
++++ b/games/spiel-6-plattformer/data/models/sturmwolke.forma
+@@ -1,3 +1,8 @@
+-body = sphere(0.6) | mat(color=(0.3,0.3,0.35), roughness=0.8, metallic=0.0) | move(0,0,0.6)
+-eyes = box(0.2,0.1,0.6) | mat(color=(0.1,0.1,0.15), roughness=0.5, metallic=0.0) | move(0,0.2,0.9)
+-eyes2 = box(0.2,0.1,0.6) | mat(color=(0.1,0.1,0.15), roughness=0.5, metallic=0.0) | move(0,-0.2,0.9)
+\ No newline at end of file
++cloud1 = sphere(0.6) | mat("storm_main", color=(0.2,0.2,0.27), roughness=0.8) | smooth(35)
++cloud2 = sphere(0.5) | move(0.2,0.1,-0.2) | mat("storm_mid", color=(0.27,0.27,0.33), roughness=0.8) | smooth(35)
++cloud3 = sphere(0.4) | move(-0.2,-0.1,0.2) | mat("storm_low", color=(0.16,0.16,0.23), roughness=0.8) | smooth(35)
++eye_left = box(0.12,0.12,0.15) | move(-0.18,0.15,0.45) | rot(0,-15,0) | mat("storm_eye", color=(0.07,0.07,0.07), roughness=0.2)
++eye_right = box(0.12,0.12,0.15) | move(0.18,0.15,0.45) | rot(0,15,0) | mat("storm_eye", color=(0.07,0.07,0.07), roughness=0.2)
++pupil_left = sphere(0.04) | move(-0.2,0.18,0.55) | mat("storm_pupil", color=(1,1,1), emissive=(1,1,1), emissive_strength=0.1, roughness=0.1)
++pupil_right = sphere(0.04) | move(0.2,0.18,0.55) | mat("storm_pupil", color=(1,1,1), emissive=(1,1,1), emissive_strength=0.1, roughness=0.1)
++aura = sphere(0.7) | mat("storm_aura", color=(0.4,0.4,0.67), emissive=(0.4,0.4,0.67), emissive_strength=0.05, roughness=0.5, alpha=0.3) | smooth(35)
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/data/models/windgeist.forma b/games/spiel-6-plattformer/data/models/windgeist.forma
+index d00be6c..ac0e0ac 100644
+--- a/games/spiel-6-plattformer/data/models/windgeist.forma
++++ b/games/spiel-6-plattformer/data/models/windgeist.forma
+@@ -1,4 +1,5 @@
+-body = sphere(0.4) | mat(color=(0.5,0.8,1.0), roughness=0.3, metallic=0.1, emissive=(0.3,0.5,0.8), emissive_strength=0.2) | move(0,0,0.4)
+-tail1 = cone(0.15,0.0,0.6) | mat(color=(0.4,0.7,1.0), roughness=0.3, metallic=0.1, emissive=(0.2,0.4,0.7), emissive_strength=0.2) | move(0.35,0,0.4) | rot(90,0,0)
+-tail2 = cone(0.15,0.0,0.6) | mat(color=(0.4,0.7,1.0), roughness=0.3, metallic=0.1, emissive=(0.2,0.4,0.7), emissive_strength=0.2) | move(-0.25,0.3,0.4) | rot(90,0,0)
+-tail3 = cone(0.15,0.0,0.6) | mat(color=(0.4,0.7,1.0), roughness=0.3, metallic=0.1, emissive=(0.2,0.4,0.7), emissive_strength=0.2) | move(-0.25,-0.3,0.4) | rot(90,0,0)
+\ No newline at end of file
++body = sphere(0.4) | mat("wind_body", color=(0.66,0.81,1.0), emissive=(0.66,0.81,1.0), emissive_strength=0.2, roughness=0.3) | smooth(35)
++tail1 = cone(0.15,0.0,0.6) | move(0,-0.2,0) | rot(30,0,0) | mat("wind_tail", color=(0.53,0.75,1.0), emissive=(0.53,0.75,1.0), emissive_strength=0.15, roughness=0.3) | smooth(35)
++tail2 = tail1 | rot(0,120,0)
++tail3 = tail1 | rot(0,240,0)
++core = sphere(0.2) | mat("wind_core", color=(1,1,1), emissive=(1,1,1), emissive_strength=0.4, roughness=0.1) | smooth(35)
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/data/models/windkristall.forma b/games/spiel-6-plattformer/data/models/windkristall.forma
+index 2e74c70..e4abd86 100644
+--- a/games/spiel-6-plattformer/data/models/windkristall.forma
++++ b/games/spiel-6-plattformer/data/models/windkristall.forma
+@@ -1,5 +1,5 @@
+-crystal = loft([
+-	(0.0, [(0,0), (0.3,0), (0.15,0.26), (0,0)]),
+-	(0.4, [(0,0), (0.2,0), (0.1,0.17), (0,0)]),
+-	(0.8, [(0,0), (0.05,0), (0.025,0.09), (0,0)])
+-]) | mat(color=(1.0,0.9,0.3), roughness=0.1, metallic=0.8, emissive=(1.0,0.95,0.4), emissive_strength=0.5) | move(0,0,0.4)
+\ No newline at end of file
++crystal = loft([(0,[(0.3,0),(0.15,0.1),(0.15,0.4),(0,0.6),(-0.15,0.4),(-0.15,0.1),(-0.3,0),(-0.15,-0.1),(-0.15,-0.4),(0,-0.6),(0.15,-0.4),(0.15,-0.1)]), (0.8,[(0.3,0),(0.15,0.1),(0.15,0.4),(0,0.6),(-0.15,0.4),(-0.15,0.1),(-0.3,0),(-0.15,-0.1),(-0.15,-0.4),(0,-0.6),(0.15,-0.4),(0.15,-0.1)])]) | mat("crystal_main", color=(1,0.87,0.27), emissive=(1,0.87,0.27), emissive_strength=0.4, roughness=0.2) | flat()
++inner = loft([(0,[(0.15,0),(0.08,0.05),(0.08,0.3),(0,0.45),(-0.08,0.3),(-0.08,0.05),(-0.15,0),(-0.08,-0.05),(-0.08,-0.3),(0,-0.45),(0.08,-0.3),(0.08,-0.05)]), (0.8,[(0.15,0),(0.08,0.05),(0.08,0.3),(0,0.45),(-0.08,0.3),(-0.08,0.05),(-0.15,0),(-0.08,-0.05),(-0.08,-0.3),(0,-0.45),(0.08,-0.3),(0.08,-0.05)])]) | mat("crystal_inner", color=(1,1,0.53), emissive=(1,1,0.53), emissive_strength=0.7, roughness=0.1) | flat()
++tip_top = cone(0.15,0.0,0.3) | move(0,0.55,0) | mat("crystal_tip", color=(1,1,0.67), emissive=(1,1,0.67), emissive_strength=0.5, roughness=0.2) | smooth(35)
++tip_bot = cone(0.15,0.0,0.3) | move(0,-0.55,0) | rot(180,0,0) | mat("crystal_tip", color=(1,0.87,0.27), emissive=(1,0.87,0.27), emissive_strength=0.3, roughness=0.2) | smooth(35)
++ring = torus(0.25,0.03) | rot(90,0,0) | mat("crystal_ring", color=(1,0.87,0.0), emissive=(1,0.87,0.0), emissive_strength=0.6, roughness=0.1) | smooth(35)
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/game.json b/games/spiel-6-plattformer/game.json
+index b2a109f..8b93213 100644
+--- a/games/spiel-6-plattformer/game.json
++++ b/games/spiel-6-plattformer/game.json
+@@ -1,11 +1,6 @@
+ {
+-  "title": "Wolken-Springer",
+-  "description": "Springe als Windgeist über schwebende Inseln, nutze Aufwinde und meide Sturmwolken, um den Gipfel in drei stimmungsvollen Etappen zu erreichen. Sammle Windkristalle, nutze Power-Ups (Windschub, Schild, Zeitbonus), besiege patrouillierende Sturmwolken und den Boss am Donnergipfel. Mit Startmenü, Pause, Sieg/Verlust-Statistik, Highscore, Etappen-Auswahl und Touch-Steuerung.",
+-  "version": "1.0",
+-  "author": "AutoGKraft",
+-  "genre": "3D-Plattformer",
+-  "players": 1,
+-  "controls": "Tastatur/Maus: WASD/Pfeile laufen, Maus umsehen, Leertaste springen, Shift rennen, V Kamera, Esc Pause. Touch: Virtueller Stick (links), Sprung-Knopf (rechts), Wischen für Kamera.",
+-  "resolution": "1280x720",
+-  "orientation": "landscape"
++	"name": "Wolken-Springer",
++	"description": "Ein 3D-Plattformer durch drei Wolkenwelten: Sammle Kristalle, weiche Stürmen und Blitzen aus, bezwinge den Endboss.",
++	"genre": "plattformer",
++	"version": "1.0"
+ }
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/main.tscn b/games/spiel-6-plattformer/main.tscn
+index b5a07cb..4479b66 100644
+--- a/games/spiel-6-plattformer/main.tscn
++++ b/games/spiel-6-plattformer/main.tscn
+@@ -1,6 +1,6 @@
+-[gd_scene load_steps=2 format=3]
++[gd_scene load_steps=2 format=3 uid="//uid=main"]
+ 
+ [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+ 
+ [node name="Main" type="Node3D"]
+-script = ExtResource("1")
++script = ExtResource("1")
+\ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index cee1f4d..a0913f1 100644
+index cee1f4d..79d4d47 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,7 +1,19 @@
--extends RefCounted
- class_name Bot
- 
--static func act(sim) -> void:
-+# Bot-KI fuer Wolken-Springer: Pfadfolge, Spruenge, Gegner-Ausweichen, Blitz-Meiden, Boss-Kampf
-+static func act(sim):
-+	print("BOT act: stage=", sim.stage, " status=", sim.status, " pos=", sim.player_pos, " standing=", sim.standing)
-+	for ev in sim.events:
-+		if ev.t == "stage_complete" and ev.stage == sim.stage:
-+			print("BOT: stage_complete for stage ", ev.stage, " current sim.stage=", sim.stage)
-+			sim.stage += 1
-+			print("BOT: incremented sim.stage to ", sim.stage)
-+			sim._load_stage(sim.stage)
-+			print("BOT: _load_stage called, sim.stage now=", sim.stage)
-+			return
-+		elif ev.t == "game_complete":
-+			return
+@@ -1,271 +1,167 @@
+ extends RefCounted
+-class_name Bot
++## Vollständige KI für Wolken-Springer: alle 3 Stages, Gegner ausweichen, Blitze meiden, Boss besiegen.
 +
- 	var stage_cfg = sim.stage_cfg
- 	var current_pos = sim.player_pos
- 	var current_idx = sim.standing if sim.standing >= 0 else sim.last_standing
-@@ -10,6 +22,9 @@ static func act(sim) -> void:
- 	var target_y = sim.platform_y(next_idx)
- 	var dist = current_pos.distance_to(target_pos)
- 	
-+	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
-+	var right = Vector2(cos(sim.yaw), -sin(sim.yaw))
-+	
- 	# Predict target position for moving platforms
- 	var next_pf = stage_cfg.platforms[next_idx]
- 	var time_to_reach = dist / max(0.1, sim.cfg["player_speed"] * sim.cfg["sprint_factor"])
-@@ -41,19 +56,18 @@ static func act(sim) -> void:
- 		target_pos.x = next_pf.x + sin(predicted_offset) * r
- 		target_pos.y = next_pf.z + cos(predicted_offset) * r
- 	
++
++static func _gap(sim, i: int) -> float:
++	var plat: Dictionary = sim._stage_cfg["platforms"][i]
++	var c: Vector3 = sim.platform_pos(i)
++	var dx := maxf(absf(sim.player_pos.x - c.x) - float(plat["w"]) / 2.0, 0.0)
++	var dz := maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
++	return Vector2(dx, dz).length()
++
++
++static func _enemy_ahead(sim, ahead_dist: float = 3.0) -> Dictionary:
++	var to_next := Vector2.ZERO
++	var target_idx := min(sim.last_standing + 1, sim._stage_cfg["platforms"].size() - 1)
++	var target_pos := sim.platform_pos(target_idx)
++	to_next = Vector2(target_pos.x, target_pos.z) - sim.player_pos
++	if to_next.length() < 0.1:
++		return {}
++	var dir := to_next.normalized()
++	var check_pos := sim.player_pos + dir * ahead_dist
++	for e in sim._enemies:
++		if not e["alive"]:
++			continue
++		var d := Vector2(check_pos.x - e["pos"].x, check_pos.y - e["pos"].y)
++		if d.length() < e["radius"] + float(sim.cfg["player_radius"]) + 1.0:
++			return e
++	return {}
++
++
++static func _can_jump_on_boss(sim) -> bool:
++	if sim._boss_hp <= 0:
++		return false
++	var boss_data: Dictionary = sim._stage_cfg["boss"]
++	var to_boss := Vector2(sim._boss_pos.x - sim.player_pos.x, sim._boss_pos.y - sim.player_pos.y)
++	var dist := to_boss.length()
++	return dist < 4.0 and sim.player_y > sim._boss_y - 1.0 and sim.vy <= 0.0
++
++
++static func _strafe_from_boss(sim) -> Vector2:
++	var to_boss := Vector2(sim._boss_pos.x - sim.player_pos.x, sim._boss_pos.y - sim.player_pos.y)
++	if to_boss.length() < 0.1:
++		return Vector2(1, 0)
++	var perp := Vector2(-to_boss.y, to_boss.x).normalized()
++	var test_pos := sim.player_pos + perp * 3.0
++	if sim.supported_at(test_pos):
++		return perp
++	return -perp
++
++
++static func _lightning_danger(sim) -> Vector2:
++	var warn := sim.get_lightning_warn()
++	if warn.y > -50.0:
++		return Vector2(warn.x, warn.z)
++	return Vector2.ZERO
++
+ 
+ static func act(sim) -> void:
+-	var stage_cfg = sim.stage_cfg
+-	var current_pos = sim.player_pos
+-	var current_idx = sim.standing if sim.standing >= 0 else sim.last_standing
+-	var next_idx = min(current_idx + 1, stage_cfg.platforms.size() - 1)
+-	var target_pos = sim.platform_pos(next_idx)
+-	var target_y = sim.platform_y(next_idx)
+-	var dist = current_pos.distance_to(target_pos)
+-	
+-	# Predict target position for moving platforms
+-	var next_pf = stage_cfg.platforms[next_idx]
+-	var time_to_reach = dist / max(0.1, sim.cfg["player_speed"] * sim.cfg["sprint_factor"])
+-	
+-	if next_pf.kind == "slide":
+-		var move_range = next_pf.get("range", 2.0)
+-		var speed = next_pf.get("speed", 1.0)
+-		var offset = sim.platform_offsets[next_idx]
+-		var predicted_offset = offset + speed * time_to_reach
+-		while predicted_offset > move_range:
+-			predicted_offset = move_range - (predicted_offset - move_range)
+-		while predicted_offset < -move_range:
+-			predicted_offset = -move_range - (predicted_offset + move_range)
+-		target_pos.x = next_pf.x + predicted_offset
+-	elif next_pf.kind == "lift":
+-		var move_range = next_pf.get("range", 2.0)
+-		var speed = next_pf.get("speed", 1.0)
+-		var offset = sim.platform_offsets[next_idx]
+-		var predicted_offset = offset + speed * time_to_reach
+-		while predicted_offset > move_range:
+-			predicted_offset = move_range - (predicted_offset - move_range)
+-		while predicted_offset < 0.0:
+-			predicted_offset = -predicted_offset
+-		target_y = next_pf.y + predicted_offset
+-	elif next_pf.kind == "rotating":
+-		var speed = next_pf.get("speed", 0.5)
+-		var predicted_offset = sim.platform_offsets[next_idx] + speed * time_to_reach
+-		var r = next_pf.get("range", 2.0)
+-		target_pos.x = next_pf.x + sin(predicted_offset) * r
+-		target_pos.y = next_pf.z + cos(predicted_offset) * r
+-	
 -	# Face target
 -	var to_target = (target_pos - current_pos).normalized()
 -	if to_target.length() > 0.01:
@@ -147,293 +617,2658 @@ index cee1f4d..a0913f1 100644
 -	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
 -	var right = Vector2(cos(sim.yaw), -sin(sim.yaw))
 -	
- 	var should_jump = false
- 	var at_edge = false
- 	var wait_for_lift = false
-+	var move_handled = false
- 	
- 	if sim.on_ground and sim.standing >= 0:
-+		# Face target (only on ground)
-+		var to_target = (target_pos - current_pos).normalized()
-+		if to_target.length() > 0.01:
-+			sim.yaw = atan2(-to_target.x, -to_target.y)
-+			forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
-+			right = Vector2(cos(sim.yaw), -sin(sim.yaw))
- 		var pf = stage_cfg.platforms[sim.standing]
- 		var pp = sim.platform_pos(sim.standing)
- 		var hw = pf.w * 0.5
-@@ -79,25 +93,84 @@ static func act(sim) -> void:
- 			var current_lift_y = sim.platform_y(sim.standing)
- 			var height_diff = abs(current_lift_y - target_y)
- 			if height_diff < 0.6:
+-	var should_jump = false
+-	var at_edge = false
+-	var wait_for_lift = false
+-	
+-	if sim.on_ground and sim.standing >= 0:
+-		var pf = stage_cfg.platforms[sim.standing]
+-		var pp = sim.platform_pos(sim.standing)
+-		var hw = pf.w * 0.5
+-		var hd = pf.d * 0.5
+-		var edge_margin = 0.5
+-		if abs(current_pos.x - pp.x) > hw - edge_margin or abs(current_pos.y - pp.y) > hd - edge_margin:
+-			at_edge = true
++	sim.sprint = true
++	var plats: Array = sim._stage_cfg["platforms"]
++	var current: int = sim.last_standing
++	var target_index := min(current + 1, plats.size() - 1)
++	var goal_mode := current >= plats.size() - 1
++	var target: Vector3 = sim.platform_pos(target_index)
++	var aim := Vector2(target.x, target.z)
++	if goal_mode:
++		var goal: Dictionary = sim._stage_cfg["goal"]
++		aim = Vector2(float(goal["x"]), float(goal["z"]))
++	
++	var to: Vector2 = aim - sim.player_pos
++	if to.length() < 0.2:
++		sim.move = Vector2.ZERO
++		return
++	
++	sim.yaw = atan2(-to.x, -to.y)
++	sim.move = Vector2(0, 1)
++	
++	if not sim.on_ground or goal_mode:
++		return
++	
++	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
++	if not sim.supported_at(ahead):
++		var dy: float = target.y - sim.player_y
++		var gap := _gap(sim, target_index)
++		if gap <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
++			sim.jump_request = true
++		else:
++			sim.move = Vector2.ZERO
++		return
++	
++	var enemy := _enemy_ahead(sim, 4.0)
++	if enemy:
++		var to_enemy := Vector2(enemy["pos"].x - sim.player_pos.x, enemy["pos"].y - sim.player_pos.y)
++		var perp := Vector2(-to_enemy.y, to_enemy.x).normalized()
++		var test_right := sim.player_pos + perp * 3.0
++		var test_left := sim.player_pos - perp * 3.0
++		var right_clear := sim.supported_at(test_right)
++		var left_clear := sim.supported_at(test_left)
+ 		
+-		# FALLING PLATFORM: jump immediately
+-		if pf.kind == "falling" and sim.platform_states[sim.standing] == 1:
+-			should_jump = true
+-			var next_pp = sim.platform_pos(next_idx)
+-			var to_next = (next_pp - current_pos).normalized()
+-			if to_next.length() > 0.01:
+-				sim.yaw = atan2(-to_next.x, -to_next.y)
+-				forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
+-				right = Vector2(cos(sim.yaw), -sin(sim.yaw))
+-			sim.move_input = Vector2(0, 1)
+-			sim.sprint = true
++		if sim.player_y > enemy["y"] + enemy["radius"] * 0.5 and sim.vy <= 0.0:
++			var gap := Vector2(enemy["pos"].x - sim.player_pos.x, enemy["pos"].y - sim.player_pos.y).length()
++			if gap < 3.0:
++				sim.jump_request = true
++				return
+ 		
+-		# LIFT PLATFORM
+-		if pf.kind == "lift":
+-			var current_lift_y = sim.platform_y(sim.standing)
+-			var height_diff = abs(current_lift_y - target_y)
+-			if height_diff < 0.6:
 -				if at_edge:
-+				# Lift at correct height - move to correct edge and jump
-+				var edge_dir = 1.0 if next_pf.x > pf.x else -1.0
-+				var at_correct_edge = (edge_dir > 0 and current_pos.x > pp.x) or (edge_dir < 0 and current_pos.x < pp.x)
-+				if at_correct_edge:
- 					should_jump = true
--			else:
+-					should_jump = true
++		if right_clear and not left_clear:
++			sim.move = Vector2(1, 0.5)
++			sim.yaw = atan2(-perp.x, -perp.y)
++			return
++		elif left_clear and not right_clear:
++			sim.move = Vector2(-1, 0.5)
++			sim.yaw = atan2(perp.x, perp.y)
++			return
++		elif right_clear or left_clear:
++			if randf() < 0.5:
++				sim.move = Vector2(1, 0.5)
++				sim.yaw = atan2(-perp.x, -perp.y)
+ 			else:
 -				wait_for_lift = true
 -				if at_edge:
- 					sim.move_input = Vector2.ZERO
- 				else:
+-					sim.move_input = Vector2.ZERO
+-				else:
 -					var edge_dir = 1.0 if next_pf.x > current_pos.x else -1.0
-+					# Move toward correct edge
- 					var move_dir_lift = Vector2(edge_dir, 0.0)
- 					var dot_f = move_dir_lift.dot(forward)
- 					var dot_r = move_dir_lift.dot(right)
- 					sim.move_input = Vector2(dot_r, dot_f)
-+					sim.sprint = true
-+				move_handled = true
-+			else:
-+				# Lift not at correct height - wait at center (don't go to edge)
-+				wait_for_lift = true
-+				var to_center = (pp - current_pos).normalized()
-+				if to_center.length() > 0.1:
-+					var dot_f = to_center.dot(forward)
-+					var dot_r = to_center.dot(right)
-+					sim.move_input = Vector2(dot_r * 0.3, dot_f * 0.3)
-+				else:
-+					sim.move_input = Vector2.ZERO
-+				sim.sprint = false
-+				move_handled = true
+-					var move_dir_lift = Vector2(edge_dir, 0.0)
+-					var dot_f = move_dir_lift.dot(forward)
+-					var dot_r = move_dir_lift.dot(right)
+-					sim.move_input = Vector2(dot_r, dot_f)
+-				sim.sprint = true
++				sim.move = Vector2(-1, 0.5)
++				sim.yaw = atan2(perp.x, perp.y)
++			return
++		else:
++			sim.move = Vector2.ZERO
++			return
 +	
-+		# SLIDE PLATFORM: match platform velocity to stay on it, move toward edge when platform moves toward next
-+		if pf.kind == "slide" and sim.on_ground:
-+			var slide_speed = pf.get("speed", 1.0)
-+			var offset = sim.platform_offsets[sim.standing]
-+			var move_range = pf.get("range", 2.0)
++	var lightning_pos := _lightning_danger(sim)
++	if lightning_pos != Vector2.ZERO:
++		var d := Vector2(sim.player_pos.x - lightning_pos.x, sim.player_pos.y - lightning_pos.y)
++		if d.length() < 3.5:
++			var away := -d.normalized()
++			var safe_pos := sim.player_pos + away * 4.0
++			if sim.supported_at(safe_pos):
++				sim.move = Vector2(0, 0)
++				sim.yaw = atan2(-away.x, -away.y)
++				return
++	
++	if sim._boss_hp > 0:
++		if sim._boss_phase == 1 or sim._boss_phase == 2:
++			if _can_jump_on_boss(sim):
++				sim.jump_request = true
++				return
++			var to_boss := Vector2(sim._boss_pos.x - sim.player_pos.x, sim._boss_pos.y - sim.player_pos.y)
++			if to_boss.length() < 5.0:
++				var strafe := _strafe_from_boss(sim)
++				sim.move = Vector2(strafe.x * 0.5, strafe.y * 0.5)
++				sim.yaw = atan2(-strafe.x, -strafe.y)
++				return
++		elif sim._boss_phase == 3:
++			var strafe := _strafe_from_boss(sim)
++			sim.move = Vector2(strafe.x, strafe.y)
++			sim.yaw = atan2(-strafe.x, -strafe.y)
 +			
-+			# Check if platform is moving toward the next platform
-+			var platform_moving_toward_next = false
-+			if slide_speed > 0 and next_pf.x > pf.x:
-+				platform_moving_toward_next = true
-+			elif slide_speed < 0 and next_pf.x < pf.x:
-+				platform_moving_toward_next = true
-+			
-+			# Convert platform world velocity to local move_input to stay on platform
-+			# Platform moves along X axis (pf.x direction)
-+			var platform_vel_world = Vector2(slide_speed, 0.0)
-+			var platform_vel_f = platform_vel_world.dot(forward)
-+			var platform_vel_r = platform_vel_world.dot(right)
-+			var match_input = Vector2(platform_vel_r / sim.cfg["player_speed"], platform_vel_f / sim.cfg["player_speed"])
-+			
-+			# If platform brings us close to next, move to edge and jump
-+			var next_pp = sim.platform_pos(next_idx)
-+			var next_hw = next_pf.w * 0.5
-+			var curr_hw = pf.w * 0.5
-+			var gap = abs(next_pp.x - pp.x) - (next_hw + curr_hw)
-+			
-+			if gap < 1.5 and platform_moving_toward_next and at_edge:
-+				should_jump = true
-+				sim.move_input = Vector2.ZERO
-+				move_handled = true
-+			elif not at_edge and platform_moving_toward_next:
-+				# Move toward forward edge while matching platform velocity
-+				var edge_dir = 1.0 if next_pf.x > pf.x else -1.0
-+				var move_dir_lift = Vector2(edge_dir, 0.0)
-+				var dot_f = move_dir_lift.dot(forward)
-+				var dot_r = move_dir_lift.dot(right)
-+				var edge_input = Vector2(dot_r * 0.5, dot_f * 0.5)
-+				sim.move_input = match_input + edge_input
- 				sim.sprint = true
-+				move_handled = true
-+			else:
-+				# Just match platform velocity to stay on it
-+				sim.move_input = match_input
-+				sim.sprint = false
-+				move_handled = true
++			var lightning_pos := _lightning_danger(sim)
++			if lightning_pos != Vector2.ZERO:
++				var d := Vector2(sim.player_pos.x - lightning_pos.x, sim.player_pos.y - lightning_pos.y)
++				if d.length() < 3.0:
++					var away := -d.normalized()
++					sim.move = Vector2(away.x, away.y)
++					sim.yaw = atan2(-away.x, -away.y)
++			return
++	
++	if sim._wind_gust_timer > 0.0:
++		sim.sprint = true
  	
- 	var current_platform_y = sim.platform_y(sim.standing) if sim.standing >= 0 else sim.player_y - 0.5
- 	var max_jump_rise = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
- 	var max_reachable_y = current_platform_y + 0.5 + max_jump_rise
- 	var target_is_lift = next_pf.kind == "lift"
+-	var current_platform_y = sim.platform_y(sim.standing) if sim.standing >= 0 else sim.player_y - 0.5
+-	var max_jump_rise = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
+-	var max_reachable_y = current_platform_y + 0.5 + max_jump_rise
+-	var target_is_lift = next_pf.kind == "lift"
 -	var lift_reachable = target_y <= max_reachable_y
-+	var lift_reachable = target_y + 0.5 <= max_reachable_y
- 	
- 	# Jump if target is higher and reachable
- 	if dist < 4.0 and target_y > current_platform_y + 0.3 and (not target_is_lift or lift_reachable):
-@@ -117,7 +190,27 @@ static func act(sim) -> void:
- 		var curr_pp = sim.platform_pos(sim.standing)
- 		var curr_hw = curr_pf.w * 0.5
- 		var gap = abs(next_pp.x - curr_pp.x) - (next_hw + curr_hw)
+-	
+-	# Jump if target is higher and reachable
+-	if dist < 4.0 and target_y > current_platform_y + 0.3 and (not target_is_lift or lift_reachable):
+-		should_jump = true
+-	
+-	# Lift-specific
+-	if target_is_lift:
+-		if not lift_reachable and at_edge:
+-			wait_for_lift = true
+-		elif lift_reachable and at_edge and sim.on_ground:
+-			should_jump = true
+-			wait_for_lift = false
+-	elif at_edge and sim.on_ground and next_idx < stage_cfg.platforms.size():
+-		var next_pp = sim.platform_pos(next_idx)
+-		var next_hw = next_pf.w * 0.5
+-		var curr_pf = stage_cfg.platforms[sim.standing]
+-		var curr_pp = sim.platform_pos(sim.standing)
+-		var curr_hw = curr_pf.w * 0.5
+-		var gap = abs(next_pp.x - curr_pp.x) - (next_hw + curr_hw)
 -		if gap > 0.15 or dist < 2.5:
-+		
-+		# If next platform is slide, wait for it to come close
-+		if next_pf.kind == "slide":
-+			var slide_speed = next_pf.get("speed", 1.0)
-+			var move_range = next_pf.get("range", 2.0)
-+			var next_offset = sim.platform_offsets[next_idx]
-+			# Predict when slide will be closest
-+			var min_gap = abs(next_pf.x - curr_pp.x) - (next_hw + curr_hw) - move_range
-+			if min_gap > 0.5:
-+				# Even at closest, gap is too large - jump anyway if close enough
-+				if gap < 1.5:
-+					should_jump = true
-+			else:
-+				# Wait for slide to approach
-+				if gap < 1.0:
-+					should_jump = true
-+				else:
-+					wait_for_lift = true
-+					sim.move_input = Vector2.ZERO
-+					move_handled = true
-+		elif gap > 0.15 or dist < 2.5:
- 			should_jump = true
- 	
- 	# Proactive jump when approaching edge
-@@ -128,7 +221,16 @@ static func act(sim) -> void:
- 		var dist_to_edge_x = hw - abs(current_pos.x - pp.x)
- 		var dist_to_edge_z = hw - abs(current_pos.y - pp.y)
- 		var min_dist_to_edge = min(dist_to_edge_x, dist_to_edge_z)
+-			should_jump = true
+-	
+-	# Proactive jump when approaching edge
+-	if sim.on_ground and sim.standing >= 0 and not at_edge:
+-		var pf = stage_cfg.platforms[sim.standing]
+-		var pp = sim.platform_pos(sim.standing)
+-		var hw = pf.w * 0.5
+-		var dist_to_edge_x = hw - abs(current_pos.x - pp.x)
+-		var dist_to_edge_z = hw - abs(current_pos.y - pp.y)
+-		var min_dist_to_edge = min(dist_to_edge_x, dist_to_edge_z)
 -		if min_dist_to_edge < 1.2 and dist < 3.5:
-+		var allow_proactive = true
-+		if next_pf.kind == "lift":
-+			var cp_y = sim.platform_y(sim.standing)
-+			var mjr = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
-+			var mry = cp_y + 0.5 + mjr
-+			allow_proactive = target_y + 0.5 <= mry
-+		# Only proactive jump when moving toward next platform
-+		var to_next = (target_pos - current_pos).normalized()
-+		var moving_toward_next = to_next.dot(forward) > 0.3
-+		if min_dist_to_edge < 1.2 and dist < 3.5 and allow_proactive and moving_toward_next:
- 			should_jump = true
- 	
- 	# COIN COLLECTION
-@@ -140,7 +242,7 @@ static func act(sim) -> void:
- 		var coin = stage_cfg.coins[i]
- 		var coin_pos = Vector2(coin.x, coin.z)
- 		var coin_dist = current_pos.distance_to(coin_pos)
+-			should_jump = true
+-	
+-	# COIN COLLECTION
+-	var best_coin_dir = Vector2.ZERO
+-	var best_coin_dist = 100.0
+-	for i in range(stage_cfg.coins.size()):
+-		if sim.coins_taken[i]:
+-			continue
+-		var coin = stage_cfg.coins[i]
+-		var coin_pos = Vector2(coin.x, coin.z)
+-		var coin_dist = current_pos.distance_to(coin_pos)
 -		if coin_dist < 4.0 and coin_dist < best_coin_dist:
-+		if coin_dist < 6.0 and coin_dist < best_coin_dist:
- 			best_coin_dist = coin_dist
- 			best_coin_dir = (coin_pos - current_pos).normalized()
- 	
-@@ -208,7 +310,7 @@ static func act(sim) -> void:
- 	
- 	# Apply movement - deterministic slowdown
- 	if wait_for_lift and at_edge:
+-			best_coin_dist = coin_dist
+-			best_coin_dir = (coin_pos - current_pos).normalized()
+-	
+-	# ENEMY HANDLING
+-	var enemy_on_path = false
+-	if sim.on_ground and sim.standing >= 0:
+-		for e in sim.enemies:
+-			if e.defeated:
+-				continue
+-			if e.platform_index == sim.standing:
+-				var enemy_dist = current_pos.distance_to(e.pos)
+-				var to_enemy = (e.pos - current_pos).normalized()
+-				var dot = to_enemy.dot(forward)
+-				if dot > 0.15 and enemy_dist < 5.5:
+-					should_jump = true
+-					enemy_on_path = true
+-			elif e.platform_index == next_idx:
+-				var enemy_dist = current_pos.distance_to(e.pos)
+-				if enemy_dist < 6.0:
+-					should_jump = true
+-					enemy_on_path = true
+-	elif _enemy_ahead(sim):
+-		var enemy = _get_nearest_enemy(sim)
+-		if enemy and sim.on_ground:
+-			var enemy_dist = current_pos.distance_to(enemy.pos)
+-			if enemy_dist < 5.5:
+-				should_jump = true
+-				enemy_on_path = true
+-	
+-	# Lightning avoidance
+-	if sim.lightning_warn_timer > 0.0:
+-		var warn_pos = sim.lightning_warn_pos
+-		var dist_to_warn = current_pos.distance_to(warn_pos)
+-		if dist_to_warn < 4.5:
+-			var away = (current_pos - warn_pos).normalized()
+-			sim.move_input = Vector2(away.dot(right), away.dot(forward))
+-			should_jump = false
+-	
+-	# Boss handling
+-	if sim.boss and not sim.boss.defeated:
+-		var boss = sim.boss
+-		var boss_pos = boss.pos
+-		var dist_to_boss = current_pos.distance_to(boss_pos)
+-		if boss.phase <= 2:
+-			if dist_to_boss < 5.5 and sim.on_ground:
+-				should_jump = true
+-				sim.move_input = Vector2.ZERO
+-		elif boss.phase == 3:
+-			if dist_to_boss < 6.5:
+-				var away = (current_pos - boss_pos).normalized()
+-				sim.move_input = Vector2(away.dot(right), away.dot(forward))
+-	
+-	# Wind gust boost
+-	if sim.wind_gust_timer > 0.0 and sim.on_ground and dist > 2.0:
+-		should_jump = true
+-	
+-	# Emergency jump if falling
+-	if not sim.on_ground and sim.vy < 0.0:
+-		var next_pf2 = stage_cfg.platforms[next_idx]
+-		var next_pp = sim.platform_pos(next_idx)
+-		var next_py = sim.platform_y(next_idx)
+-		var horizontal_dist = current_pos.distance_to(next_pp)
+-		if horizontal_dist < 2.5 and sim.player_y > next_py + 0.5:
+-			should_jump = true
+-	
+-	# Apply movement - deterministic slowdown
+-	if wait_for_lift and at_edge:
 -		sim.move_input = Vector2.ZERO
-+		sim.move_input = Vector2(0, -0.3)
- 		sim.sprint = false
- 	elif sim.on_ground and sim.standing >= 0 and stage_cfg.platforms[sim.standing].kind == "lift" and at_edge:
- 		sim.move_input = Vector2.ZERO
-@@ -224,27 +326,45 @@ static func act(sim) -> void:
- 		var max_reachable_y2 = current_platform_y2 + 0.5 + max_jump_rise2
- 		if gap > 0.15 and target_y <= max_reachable_y2:
- 			should_jump = true
+-		sim.sprint = false
+-	elif sim.on_ground and sim.standing >= 0 and stage_cfg.platforms[sim.standing].kind == "lift" and at_edge:
+-		sim.move_input = Vector2.ZERO
+-		sim.sprint = false
+-		var pf = stage_cfg.platforms[sim.standing]
+-		var curr_pp = sim.platform_pos(sim.standing)
+-		var curr_hw = pf.w * 0.5
+-		var next_pp = sim.platform_pos(next_idx)
+-		var next_hw = next_pf.w * 0.5
+-		var gap = abs(next_pp.x - curr_pp.x) - (next_hw + curr_hw)
+-		var current_platform_y2 = sim.platform_y(sim.standing)
+-		var max_jump_rise2 = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
+-		var max_reachable_y2 = current_platform_y2 + 0.5 + max_jump_rise2
+-		if gap > 0.15 and target_y <= max_reachable_y2:
+-			should_jump = true
 -	else:
-+	elif not move_handled:
- 		# Deterministic sprint decision based on position hash
- 		var pos_hash = int(current_pos.x * 100 + current_pos.y * 100) % 10
- 		var use_sprint = (sim.time_left > stage_cfg.time_limit * 0.3) and (pos_hash > 2)
+-		# Deterministic sprint decision based on position hash
+-		var pos_hash = int(current_pos.x * 100 + current_pos.y * 100) % 10
+-		var use_sprint = (sim.time_left > stage_cfg.time_limit * 0.3) and (pos_hash > 2)
 -		sim.move_input = Vector2(0, 1)
 -		if best_coin_dir != Vector2.ZERO and sim.on_ground and not enemy_on_path:
 -			var coin_dot_f = best_coin_dir.dot(forward)
 -			var coin_dot_r = best_coin_dir.dot(right)
 -			if coin_dot_f > 0.2:
 -				sim.move_input = Vector2(coin_dot_r * 0.7, max(0.6, coin_dot_f))
-+		if should_jump and at_edge and sim.on_ground:
-+			sim.move_input = Vector2.ZERO
-+		else:
-+			sim.move_input = Vector2(0, 1)
-+			if best_coin_dir != Vector2.ZERO and sim.on_ground and not enemy_on_path:
-+				var coin_dot_f = best_coin_dir.dot(forward)
-+				var coin_dot_r = best_coin_dir.dot(right)
-+				if coin_dot_f > 0.1:
-+					sim.move_input = Vector2(coin_dot_r * 0.7, max(0.6, coin_dot_f))
- 		sim.sprint = use_sprint
+-		sim.sprint = use_sprint
 -	
 -	if should_jump and sim.coyote_timer > 0.0:
 -		sim.jump_request = true
 -	
 -	# Stage progression for test
--	if sim.status == "won" and sim.stage < 3:
--		sim.stage += 1
+ 	if sim.status == "won" and sim.stage < 3:
+ 		sim.stage += 1
 -		sim._load_stage(sim.stage)
-+ 
-+ 	# Safety: prevent walking off platform edges when not jumping
-+ 	if sim.on_ground and sim.standing >= 0 and at_edge and not should_jump:
-+ 		var pf = stage_cfg.platforms[sim.standing]
-+ 		var pp = sim.platform_pos(sim.standing)
-+ 		var hw = pf.w * 0.5
-+ 		var hd = pf.d * 0.5
-+ 		var edge_margin = 0.5
-+ 		var at_forward_edge = false
-+ 		if forward.x > 0.3 and current_pos.x > pp.x + hw - edge_margin:
-+ 			at_forward_edge = true
-+ 		elif forward.x < -0.3 and current_pos.x < pp.x - hw + edge_margin:
-+ 			at_forward_edge = true
-+ 		elif forward.y > 0.3 and current_pos.y > pp.y + hd - edge_margin:
-+ 			at_forward_edge = true
-+ 		elif forward.y < -0.3 and current_pos.y < pp.y - hd + edge_margin:
-+ 			at_forward_edge = true
-+ 		if at_forward_edge:
-+ 			sim.move_input = Vector2.ZERO
-+ 			sim.sprint = false
-+ 	
-+ 	if should_jump and sim.coyote_timer > 0.0:
-+ 		sim.jump_request = true
- 
+-
 -static func _enemy_ahead(sim) -> bool:
-+static func _enemy_ahead(sim):
- 	var current_pos = sim.player_pos
- 	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
- 	for e in sim.enemies:
-@@ -257,7 +377,7 @@ static func _enemy_ahead(sim) -> bool:
- 			return true
- 	return false
- 
+-	var current_pos = sim.player_pos
+-	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
+-	for e in sim.enemies:
+-		if e.defeated:
+-			continue
+-		var to_enemy = (e.pos - current_pos).normalized()
+-		var dot = to_enemy.dot(forward)
+-		var dist = current_pos.distance_to(e.pos)
+-		if dot > 0.35 and dist < 6.5:
+-			return true
+-	return false
+-
 -static func _get_nearest_enemy(sim) -> Dictionary:
-+static func _get_nearest_enemy(sim):
- 	var current_pos = sim.player_pos
- 	var nearest = null
- 	var nearest_dist = 100.0
+-	var current_pos = sim.player_pos
+-	var nearest = null
+-	var nearest_dist = 100.0
+-	for e in sim.enemies:
+-		if e.defeated:
+-			continue
+-		var dist = current_pos.distance_to(e.pos)
+-		if dist < nearest_dist:
+-			nearest_dist = dist
+-			nearest = e
+-	return nearest
+\ No newline at end of file
++		sim._load_stage(sim.stage)
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
+index 536e11c..d7ce076 100644
+--- a/games/spiel-6-plattformer/scripts/main.gd
++++ b/games/spiel-6-plattformer/scripts/main.gd
+@@ -1,616 +1,674 @@
+ extends Node3D
++## Darstellung und Eingabe: Wolken-Springer. 3 Stages, FORMA-Modelle, Menüs, Effekte, Sound.
+ 
+-const Models = preload("res://kit/models.gd")
++const Sim = preload("res://scripts/sim.gd")
++const Bot = preload("res://scripts/bot.gd")
++const Ui = preload("res://kit/ui.gd")
++const Sfx = preload("res://kit/sfx.gd")
++const Save = preload("res://kit/save.gd")
+ const World = preload("res://kit/world.gd")
+ const Level = preload("res://kit/level.gd")
+ const Rig = preload("res://kit/rig.gd")
+-const Input3d = preload("res://kit/input3d.gd")
++const Models = preload("res://kit/models.gd")
+ const Hud = preload("res://kit/hud.gd")
++const Input3D = preload("res://kit/input3d.gd")
+ const Fx3d = preload("res://kit/fx3d.gd")
+-const Sfx = preload("res://kit/sfx.gd")
+-const Save = preload("res://kit/save.gd")
+-const Ui = preload("res://kit/ui.gd")
+-const Actors = preload("res://kit/actors.gd")
++const Settings = preload("res://kit/settings.gd")
+ 
++var config: Dictionary
+ var sim: Sim
+-var rig: Rig
+-var input: Input3d
+-var hud: Hud
+-var stage_nodes: Array[Node3D] = []
+-var coin_nodes: Array[Node3D] = []
+-var enemy_nodes: Array[Node3D] = []
+-var pickup_nodes: Array[Node3D] = []
+-var boss_node: Node3D = null
+-var boss_hp_bar: Control = null
+-var lightning_warn_node: Node3D = null
+-var clock: float = 0.0
+-var menu_open: bool = false
+-var selected_stage: int = 1
+-var unlocked_stages: int = 1
+-var daily_coins: int = 0
+-var daily_date: String = ""
+-var trail_color: Color = Color(0.5, 0.8, 1.0)
+-var yaw: float = 0.0
+-var prev_status: String = "playing"
++var menu: VBoxContainer
++var rig
++var hud
++var input
++var look_yaw := 0.0
++var look_pitch := -0.25
++var autoplay := false
++var _clock := 0.0
++var _plat_nodes: Array[Node3D] = []
++var _plat_meshes: Array[MeshInstance3D] = []
++var _coin_nodes: Array[Node3D] = []
++var _coin_multimesh: MultiMeshInstance3D
++var _enemy_multimesh: MultiMeshInstance3D
++var _enemy_transforms: Array[Transform3D] = []
++var _pickup_nodes: Array[Node3D] = []
++var _flag: Node3D
++var _boss_node: Node3D
++var _boss_hp_bar: HBoxContainer
++var _moving := false
++var _wind_loop: AudioStreamPlayer3D
++var _trail_color: Color = Color("#88ccff")
++var _stage_names := ["Sanfte Brise", "Sturmfront", "Donnergipfel"]
++var _tutorial_arrows: Array[Node3D] = []
++var _checkpoint_particles: Array[GPUParticles3D] = []
++
+ 
+ func _ready() -> void:
++	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
++	_show_start()
++	
++	_trail_color = Color(Save.read("trail_color", "#88ccff"))
++	
++	World.build(self, "tag", {"fog_density": 0.0015, "ambient": 0.7})
++	_build_level()
++	
+ 	rig = Rig.new()
+ 	add_child(rig)
+-	input = Input3d.new(self)
++	rig.third_person = true
++	rig.set_hero(Models.make("custom/windgeist", 1.0))
++	rig.set_viewmodel(Node3D.new())
++	rig.distance = 6.5
++	rig.height = 2.0
++	
+ 	hud = Hud.new()
+ 	add_child(hud)
+-	_setup_hud()
+-	_load_save_data()
++	_build_hud()
++	
++	input = Input3D.new(hud, ["jump", "cam"], [], [KEY_SPACE])
++	sim = Sim.new(config)
++	
++	_wind_loop = AudioStreamPlayer3D.new()
++	_wind_loop.stream = load("res://assets/sounds/wind_loop.ogg") if ResourceLoader.exists("res://assets/sounds/wind_loop.ogg") else null
++	if _wind_loop.stream:
++		add_child(_wind_loop)
++		_wind_loop.volume_db = Settings.value("volume") * -10.0
++		_wind_loop.playing = true
++	
+ 	_show_start()
+ 
+-func _setup_hud() -> void:
+-	hud.add_bar("time", Rect2(24, 24, 400, 18), Color("#44aaff"))
+-	hud.add_text("coins", Vector2(24, 50), 22)
+-	hud.set_text("coins", "0/12")
+-	hud.add_text("lives", Vector2(24, 78), 22)
+-	hud.set_text("lives", "Leben: 3")
+-	hud.add_text("stage", Vector2(24, 106), 20)
+-	hud.set_text("stage", "Etappe 1/3")
+-	hud.add_pause(Callable(self, "_show_pause"))
+-	hud.add_hint("Stick: laufen | Tippen: springen | Wischen: Kamera", 15.0)
+-	
+-	for i in range(3):
+-		hud.add_text("pickup_icon_%d" % i, Vector2(100 + i * 40, 78), 22)
++
++func _build_hud() -> void:
++	hud.add_bar("time", Rect2(24, 24, 320, 22), Color("#4fa3ff"))
++	hud.add_text("coins", Vector2(24, 54), 24)
++	hud.add_text("lives", Vector2(24, 90), 22)
++	hud.add_text("stage", Vector2(24, 124), 22)
++	hud.add_pause(_pause)
++	hud.add_hint("Leertaste: springen   V: Kamera   Shift: rennen")
++	
++	for i in 3:
++		hud.add_text("pickup_icon_%d" % i, Vector2(24 + i * 40, 160), 20)
+ 		hud.set_text("pickup_icon_%d" % i, "")
+ 
+-func _load_save_data() -> void:
+-	unlocked_stages = Save.read("unlocked", 1)
+-	daily_coins = Save.read("daily_coins", 0)
+-	daily_date = Save.read("daily_date", "")
+-	var today = Time.get_date_string_from_system()
+-	if daily_date != today:
++
++func _build_level() -> void:
++	_clear_level()
++	
++	var stage_cfg: Dictionary = sim._stage_cfg
++	World.build(self, String(stage_cfg["world_tag"]), {
++		"fog_density": float(stage_cfg.get("fog_density", 0.002)),
++		"ambient": float(stage_cfg.get("ambient", 0.6)),
++		"sun_energy": 1.4
++	})
++	
++	_plat_nodes.clear()
++	_plat_meshes.clear()
++	for i in stage_cfg["platforms"].size():
++		var p: Dictionary = stage_cfg["platforms"][i]
++		var size := Vector3(float(p["w"]), 0.55, float(p["d"]))
++		var node := Models.make_sized(String(p["model"]), size)
++		if String(p["model"]).begins_with("plattformer/platform"):
++			Models.tint(node, Color("#444455"))
++		add_child(node)
++		_plat_nodes.append(node)
++		var mesh: MeshInstance3D = node.find_child("*") as MeshInstance3D
++		if not mesh:
++			mesh = node.get_child(0) as MeshInstance3D
++		_plat_meshes.append(mesh)
++	
++	_build_coin_multimesh()
++	_build_enemy_multimesh()
++	_build_pickups()
++	_build_flag()
++	_build_checkpoints()
++	_build_props()
++
++
++func _clear_level() -> void:
++	for n in _plat_nodes:
++		if n and n.is_inside_tree():
++			n.queue_free()
++	for n in _coin_nodes:
++		if n and n.is_inside_tree():
++			n.queue_free()
++	for n in _pickup_nodes:
++		if n and n.is_inside_tree():
++			n.queue_free()
++	for n in _tutorial_arrows:
++		if n and n.is_inside_tree():
++			n.queue_free()
++	for p in _checkpoint_particles:
++		if p and p.is_inside_tree():
++			p.queue_free()
++	if _flag and _flag.is_inside_tree():
++		_flag.queue_free()
++	if _boss_node and _boss_node.is_inside_tree():
++		_boss_node.queue_free()
++	if _coin_multimesh and _coin_multimesh.is_inside_tree():
++		_coin_multimesh.queue_free()
++	if _enemy_multimesh and _enemy_multimesh.is_inside_tree():
++		_enemy_multimesh.queue_free()
++	
++	_plat_nodes.clear()
++	_plat_meshes.clear()
++	_coin_nodes.clear()
++	_pickup_nodes.clear()
++	_tutorial_arrows.clear()
++	_checkpoint_particles.clear()
++	_enemy_transforms.clear()
++
++
++func _build_coin_multimesh() -> void:
++	var stage_cfg: Dictionary = sim._stage_cfg
++	var multimesh = MultiMesh.new()
++	multimesh.mesh = Models.make("plattformer/coin", 0.6).mesh
++	multimesh.transform_format = MultiMesh.TRANSFORM_3D
++	multimesh.instance_count = stage_cfg["coins"].size()
++	_coin_multimesh = MultiMeshInstance3D.new()
++	_coin_multimesh.multimesh = multimesh
++	add_child(_coin_multimesh)
++
++
++func _build_enemy_multimesh() -> void:
++	var multimesh = MultiMesh.new()
++	multimesh.mesh = Models.make("custom/sturmwolke", 1.0).mesh
++	multimesh.transform_format = MultiMesh.TRANSFORM_3D
++	multimesh.instance_count = 10
++	_enemy_multimesh = MultiMeshInstance3D.new()
++	_enemy_multimesh.multimesh = multimesh
++	_enemy_multimesh.visible = false
++	add_child(_enemy_multimesh)
++	_enemy_transforms.clear()
++	for i in 10:
++		_enemy_transforms.append(Transform3D.IDENTITY)
++
++
++func _build_pickups() -> void:
++	var stage_cfg: Dictionary = sim._stage_cfg
++	_pickup_nodes.clear()
++	for pu in sim.get_pickup_data():
++		var node := Models.make("custom/windkristall", 0.5)
++		node.position = pu["pos"]
++		node.rotation.y = randf_range(0, TAU)
++		add_child(node)
++		_pickup_nodes.append(node)
++
++
++func _build_flag() -> void:
++	var stage_cfg: Dictionary = sim._stage_cfg
++	var goal: Dictionary = stage_cfg["goal"]
++	_flag = Models.make("plattformer/flag", 2.2)
++	_flag.position = Vector3(float(goal["x"]), float(goal["y"]), float(goal["z"]))
++	add_child(_flag)
++
++
++func _build_checkpoints() -> void:
++	var stage_cfg: Dictionary = sim._stage_cfg
++	_checkpoint_particles.clear()
++	for i in stage_cfg["platforms"].size():
++		var p: Dictionary = stage_cfg["platforms"][i]
++		if p.get("checkpoint", false):
++			var cp_node := Models.make("custom/rastplatz", 1.0)
++			cp_node.position = Vector3(float(p["x"]), float(p["y"]) + 0.55, float(p["z"]))
++			add_child(cp_node)
++			
++			var particles := GPUParticles3D.new()
++			var pm := ParticleProcessMaterial.new()
++			pm.amount = 8
++			pm.lifetime = 2.0
++			pm.one_shot = false
++			pm.explosiveness = 0.3
++			pm.spread = 1.0
++			pm.gravity = Vector3(0, -2, 0)
++			pm.scale = Vector2(0.3, 0.3)
++			particles.process_material = pm
++			particles.position = Vector3(0, 0.5, 0)
++			particles.emitting = true
++			cp_node.add_child(particles)
++			_checkpoint_particles.append(particles)
++
++
++func _build_props() -> void:
++	var stage_cfg: Dictionary = sim._stage_cfg
++	var rng := RandomNumberGenerator.new()
++	rng.seed = sim.stage * 1000 + 42
++	var props: Array = []
++	var tag: String = String(stage_cfg["world_tag"])
++	var cloud_model := "plattformer/cloud"
++	
++	if tag == "nacht":
++		cloud_model = "plattformer/cloud"
++	
++	for i in 20:
++		props.append({
++			"model": cloud_model,
++			"x": rng.randf_range(-30, 30),
++			"y": rng.randf_range(-20, -5),
++			"z": rng.randf_range(-150, 20),
++			"h": rng.randf_range(4, 8),
++			"ry": rng.randf_range(0, 360)
++		})
++	
++	for i in stage_cfg["platforms"].size():
++		var p: Dictionary = stage_cfg["platforms"][i]
++		if String(p["kind"]) == "static" and rng.randf() < 0.6:
++			props.append({
++				"model": "plattformer/grass-small",
++				"x": float(p["x"]) + float(p["w"]) * rng.randf_range(-0.4, 0.4),
++				"y": float(p["y"]),
++				"z": float(p["z"]) + float(p["d"]) * rng.randf_range(-0.4, 0.4),
++				"h": 0.3,
++				"ry": rng.randf_range(0, 360)
++			})
++	
++	Level.props(self, props)
++
++
++func _show_start() -> void:
++	input.capture(false)
++	
++	var best_lines: Array[String] = []
++	for s in range(3):
++		var coins: int = Save.read("best_coins_%d" % [s + 1], 0)
++		var time_s: float = Save.read("best_time_%d" % [s + 1], 999.0)
++		if coins > 0 or time_s < 999:
++			best_lines.append("Etappe %d: %d Kristalle  %.1fs" % [s + 1, coins, time_s])
++		else:
++			best_lines.append("Etappe %d: --" % [s + 1])
++	
++	var daily_coins: int = Save.read("daily_coins", 0)
++	var daily_date: String = Save.read("daily_date", "")
++	var today: Dictionary = Time.get_datetime_dict_from_unix_time(Time.get_unix_time_from_system())
++	var date_str: String = "%04d-%02d-%02d" % [today["year"], today["month"], today["day"]]
++	if daily_date != date_str:
+ 		daily_coins = 0
+-		daily_date = today
+ 		Save.store("daily_coins", 0)
+-		Save.store("daily_date", today)
+-	trail_color = Color(
+-		Save.read("trail_r", 0.5),
+-		Save.read("trail_g", 0.8),
+-		Save.read("trail_b", 1.0)
+-	)
++		Save.store("daily_date", date_str)
++	
++	var lines := [
++		"Ein 3D-Plattformer durch die Wolken.",
++		"Sammle Kristalle, weiche Stürmen und Blitzen aus.",
++		"Bezwinge den Boss auf dem Donnergipfel!",
++		"",
++		"Bestwerte:"
++	] + best_lines + [
++		"",
++		"Tagesziel: Sammle 50 Kristalle heute (%d/50)" % [daily_coins],
++		"Belohnung: Neuer Trail-Farbeffekt"
++	]
++	
++	menu = Ui.info_screen(self, "Wolken-Springer", lines, "Start", _start)
++	
++	var unlocked: int = Save.read("unlocked", 1)
++	if unlocked > 1:
++		var select_btn = Ui.menu_button(menu, "Etappe wählen", "yellow")
++		select_btn.pressed.connect(_show_stage_select)
+ 
+-func _show_start() -> void:
+-	menu_open = true
+-	var best_lines = []
+-	for i in range(3):
+-		var coins = Save.read("best_coins_%d" % (i+1), 0)
+-		var time_s = Save.read("best_time_%d" % (i+1), 999)
+-		var minutes = int(time_s / 60)
+-		var seconds = time_s % 60
+-		var time_str = "%dm %02ds" % [minutes, seconds]
+-		best_lines.append("Etappe %d: %d Kristalle, Bestzeit %s" % [i+1, coins, time_str])
+-	var daily_str = "Tagesziel: Sammle 50 Kristalle heute (%d/50)" % daily_coins
+-	var lines = [
+-		"Ein 3D-Plattformer: Springe als Windgeist ueber schwebende Inseln",
+-		"Sammle Windkristalle, nutze Power-Ups, meide Sturmwolken",
+-		"Drei Etappen: Sanfte Brise -> Sturmfront -> Donnergipfel",
+-		daily_str
+-	] + best_lines
+-	
+-	var column = Ui.screen(self, "Wolken-Springer")
+-	for line in lines:
+-		var l = Ui.label(column, line, Vector2.ZERO, 24)
+-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		l.custom_minimum_size.x = 500
+-	
+-	var screen = column.get_meta("screen")
+-	Ui.menu_button(column, "Start", "green").pressed.connect(func(): screen.queue_free(); _start_game(1))
+-	Ui.menu_button(column, "Etappe wählen", "blue").pressed.connect(func(): screen.queue_free(); _show_stage_select())
+-	Ui.menu_button(column, "Einstellungen", "blue").pressed.connect(func(): screen.queue_free(); _show_settings())
+ 
+ func _show_stage_select() -> void:
+-	var column = Ui.screen(self, "Etappe wählen")
+-	var l = Ui.label(column, "Wähle eine freigeschaltete Etappe", Vector2.ZERO, 24)
+-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-	l.custom_minimum_size.x = 500
+-	
+-	var screen = column.get_meta("screen")
+-	for i in range(3):
+-		var stage_idx = i + 1
+-		var enabled = stage_idx <= unlocked_stages
+-		var btn = Ui.menu_button(column, "Etappe %d" % stage_idx, "blue" if enabled else "grey")
++	if menu and menu.is_inside_tree():
++		menu.get_meta("screen").queue_free()
++	
++	menu = Ui.screen(self, "Etappe wählen")
++	Ui.label(menu, "Wähle eine freigeschaltete Etappe:", Vector2.ZERO, 24)
++	
++	var unlocked: int = Save.read("unlocked", 1)
++	for s in range(3):
++		var stage_num := s + 1
++		var enabled: bool = stage_num <= unlocked
++		var btn_text := "Etappe %d: %s" % [stage_num, _stage_names[s]]
++		if stage_num == 1:
++			btn_text += " (Tutorial)"
++		var btn = Ui.menu_button(menu, btn_text, "green" if enabled else "gray")
+ 		if enabled:
+-			btn.pressed.connect(Callable(self, "_on_stage_selected").bind(screen, stage_idx))
++			btn.pressed.connect(_start_stage.bind(stage_num))
+ 		else:
+ 			btn.disabled = true
+-	Ui.menu_button(column, "Zurück", "red").pressed.connect(Callable(self, "_on_back_to_start").bind(screen))
+ 
+-func _show_settings() -> void:
+-	var column = Ui.screen(self, "Einstellungen")
+-	var l = Ui.label(column, "Lautstärke, Empfindlichkeit, Grafik im Pause-Menü", Vector2.ZERO, 24)
+-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-	l.custom_minimum_size.x = 500
+-	
+-	var screen = column.get_meta("screen")
+-	Ui.menu_button(column, "Zurück", "red").pressed.connect(Callable(self, "_on_back_to_start").bind(screen))
+ 
+-func _start_game(stage: int) -> void:
+-	selected_stage = stage
+-	menu_open = false
+-	_load_stage(stage)
++func _start_stage(stage_num: int) -> void:
++	_close_menu()
++	sim = Sim.new(config)
++	sim.stage = stage_num
++	sim._load_stage(stage_num)
++	look_yaw = 0.0
++	look_pitch = -0.25
++	_rebuild_for_stage(stage_num)
++	hud.toast("Etappe %d: %s" % [stage_num, _stage_names[stage_num - 1]])
++
++
++func _rebuild_for_stage(stage_num: int) -> void:
++	_build_level()
+ 	rig.set_hero(Models.make("custom/windgeist", 1.0))
+-	rig.third_person = true
+-	rig.kick(0.0)
+-	
+-	var hero = rig.hero()
+-	if hero:
+-		Fx3d.tracer(self, hero.global_position, hero.global_position + Vector3(0, 2, 0), trail_color)
+-
+-func _load_stage(stage: int) -> void:
+-	for node in stage_nodes:
+-		node.queue_free()
+-	stage_nodes.clear()
+-	coin_nodes.clear()
+-	enemy_nodes.clear()
+-	pickup_nodes.clear()
+-	if boss_node:
+-		boss_node.queue_free()
+-		boss_node = null
+-	if boss_hp_bar:
+-		boss_hp_bar.queue_free()
+-		boss_hp_bar = null
+-	if lightning_warn_node:
+-		lightning_warn_node.queue_free()
+-		lightning_warn_node = null
+-	
+-	sim = Sim.new(JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json")))
+-	sim.stage = stage
+-	sim._load_stage(stage)
+-	prev_status = "playing"
+-	menu_open = false
+-	
+-	var stage_cfg = sim.stage_cfg
+-	World.build(self, stage_cfg.world_tag, {
+-		"fog_density": stage_cfg.fog_density,
+-		"ambient": stage_cfg.ambient
+-	})
+-	
+-	_build_level(stage_cfg)
+-	_update_hud_stage()
+-	hud.set_bar("time", 1.0)
+-	hud.toast("Etappe %d: %s" % [stage, stage_cfg.name], 2.0)
+-
+-func _build_level(cfg: Dictionary) -> void:
+-	var walls = []
+-	var max_x = 0.0
+-	var max_z = 0.0
+-	for idx in range(cfg.platforms.size()):
+-		var pf = cfg.platforms[idx]
+-		if pf.kind != "falling" or sim.platform_states[idx] != 2:
+-			walls.append({"x": pf.x, "z": pf.z, "w": pf.w, "d": pf.d})
+-			max_x = max(max_x, abs(pf.x) + pf.w * 0.5)
+-			max_z = max(max_z, abs(pf.z) + pf.d * 0.5)
+-	var arena_half = max(max_x, max_z) + 10.0
+-	Level.build(self, {"walls": walls, "arena_half": arena_half, "wall_height": 5.0})
+-	
+-	for i in range(cfg.platforms.size()):
+-		var pf = cfg.platforms[i]
+-		var pp = sim.platform_pos(i)
+-		var py = sim.platform_y(i)
+-		var model_name = pf.model
+-		var node = Models.make(model_name, max(pf.w, pf.d))
+-		node.position = Vector3(pp.x, py, pp.y)
+-		node.scale = Vector3(pf.w / 2.0, 0.3, pf.d / 2.0)
+-		if pf.kind == "falling":
+-			Models.tint(node, Color(0.8, 0.6, 0.4))
+-		elif pf.get("checkpoint", false):
+-			Models.tint(node, Color(0.4, 0.8, 1.0))
+-		add_child(node)
+-		stage_nodes.append(node)
+-		
+-		if pf.get("checkpoint", false):
+-			var cp = Models.make("custom/rastplatz", 1.0)
+-			cp.position = Vector3(pp.x, py + 0.5, pp.y)
+-			add_child(cp)
+-			stage_nodes.append(cp)
+-	
+-	for i in range(cfg.coins.size()):
+-		var coin = cfg.coins[i]
+-		var node = Models.make("custom/windkristall", 0.5)
+-		node.position = Vector3(coin.x, coin.y, coin.z)
+-		add_child(node)
+-		coin_nodes.append(node)
+-	
+-	for e in cfg.enemies:
+-		var pf = cfg.platforms[e.index]
+-		var pp = sim.platform_pos(e.index)
+-		var py = sim.platform_y(e.index)
+-		var node = Models.make("custom/sturmwolke", 1.0)
+-		node.position = Vector3(pp.x, py + 1.0, pp.y)
+-		add_child(node)
+-		enemy_nodes.append(node)
+-	
+-	for i in range(cfg.pickups.size()):
+-		var pu = cfg.pickups[i]
+-		var pf = cfg.platforms[pu.index]
+-		var pp = sim.platform_pos(pu.index)
+-		var py = sim.platform_y(pu.index)
+-		var color = Color(1, 1, 0)
+-		if pu.type == "shield":
+-			color = Color(0, 0.5, 1)
+-		elif pu.type == "time_bonus":
+-			color = Color(0, 1, 0)
+-		var node = Models.make("plattformer/coin", 0.6)
+-		Models.tint(node, color)
+-		node.position = Vector3(pp.x, py + 1.5, pp.y)
+-		add_child(node)
+-		pickup_nodes.append(node)
+-	
+-	if cfg.boss:
+-		var pf = cfg.platforms[cfg.boss.spawn_platform]
+-		var pp = sim.platform_pos(cfg.boss.spawn_platform)
+-		var py = sim.platform_y(cfg.boss.spawn_platform)
+-		boss_node = Models.make("custom/bosswolke", 1.2)
+-		boss_node.position = Vector3(pp.x, py + 2.0, pp.y)
+-		add_child(boss_node)
+-		hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#c03030"))
+-		hud.set_bar("boss", 1.0)
++	_build_hud()
+ 
+-func _process(delta: float) -> void:
+-	clock += delta
+-	
+-	if menu_open:
++
++func _start() -> void:
++	_close_menu()
++	sim = Sim.new(config)
++	look_yaw = 0.0
++	look_pitch = -0.25
++	hud.toast("Los!")
++
++
++func _pause() -> void:
++	if menu != null:
+ 		return
+-	
++	input.capture(false)
++	menu = Ui.screen(self, "Pause")
++	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
++	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
++	Ui.menu_button(menu, "Etappe wählen", "yellow").pressed.connect(_show_stage_select)
++	var quit_btn = Ui.menu_button(menu, "Zum Startmenü", "red")
++	quit_btn.pressed.connect(_show_start)
++
++
++func _close_menu() -> void:
++	if menu != null:
++		if menu.has_meta("screen"):
++			menu.get_meta("screen").queue_free()
++		menu = null
++	input.capture(true)
++
++
++func _unhandled_input(event: InputEvent) -> void:
++	if menu == null:
++		input.event(event)
++
++
++func _process(delta: float) -> void:
++	var dt := minf(delta, 0.05)
++	_clock += dt
++	
++	if menu == null:
++		if autoplay:
++			Bot.act(sim)
++		_gather_input()
++		sim.step(dt)
++		_play_events()
++		
++		if sim.status != "playing":
++			if _wind_loop and _wind_loop.playing:
++				_wind_loop.playing = false
++			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
++			_handle_end()
++	
++	input.end_frame()
++	rig.pitch = look_pitch
++	rig.update(sim.player_pos, sim.yaw, dt, sim.player_y)
++	_animate()
++	_update_view()
++
++
++func _gather_input() -> void:
++	input.poll()
++	var look: Vector2 = input.take_look()
++	look_yaw -= look.x
++	look_pitch = clampf(look_pitch - look.y, -1.2, 1.2)
++	if input.cam_pressed:
++		rig.toggle()
+ 	if input.pause_pressed:
+-		_show_pause()
+-		return
+-	
+-	if not sim:
+-		return
+-	
+-	var move = input.move
+-	sim.move_input = Vector2(move.x, -move.y)
+-	yaw += input.take_look().x
+-	sim.yaw = yaw
++		_pause()
++	sim.move = input.move
++	sim.yaw = look_yaw
+ 	sim.sprint = input.sprint
+ 	if input.jump_pressed:
+ 		sim.jump_request = true
+-	
+-	sim.step(delta)
+-	_play_events()
+-	
+-	if sim.status != prev_status:
+-		if sim.status == "won":
+-			if sim.stage == 3:
+-				_show_game_win()
+-			else:
+-				_show_stage_win(sim.stage)
+-		elif sim.status == "lost":
+-			_show_game_over()
+-		prev_status = sim.status
+-	
+-	_update_visuals(delta)
+-	_update_hud()
++	_moving = input.move.length() > 0.1
++
+ 
+ func _play_events() -> void:
+-	for ev in sim.events:
+-		match ev.t:
++	for e: Dictionary in sim.events:
++		var feet := Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y)
++		match String(e["t"]):
+ 			"jump":
+-				Sfx.play(self, "plat_jump", -4)
+-				var hero = rig.hero()
+-				if hero:
+-					Fx3d.ring(self, hero.global_position, Color(0.8, 0.9, 1.0), 1.0)
++				var jump_sounds := ["plat_jump", "plat_jump_a", "plat_jump_b", "plat_jump_c"]
++				var snd: String = jump_sounds[randi() % jump_sounds.size()]
++				Sfx.play(self, snd, -4.0)
++				if sim._tutorial_step > 0 and sim._tutorial_step < 4:
++					var plat_idx := sim._tutorial_step - 1
++					if plat_idx < sim._stage_cfg["platforms"].size():
++						var p := sim.platform_pos(plat_idx)
++						Fx3d.tracer(self, p + Vector3(0, 1, 0), feet + Vector3(0, 0.5, 0), Color("#88ccff"))
+ 			"land":
+-				Sfx.play(self, "plat_land", -6)
++				Sfx.play(self, "plat_land", -6.0)
++				Fx3d.ring(self, feet + Vector3(0, 0.05, 0), Color(1, 1, 1, 0.6), 1.0)
+ 				rig.kick(0.06)
+-				var hero = rig.hero()
+-				if hero:
+-					Fx3d.ring(self, hero.global_position, Color(0.6, 0.8, 1.0), 1.0)
+ 			"coin":
+-				Sfx.play(self, "plat_coin", -3)
+-				var coin_node = coin_nodes[ev.index] if ev.index < coin_nodes.size() else null
+-				if coin_node:
+-					Fx3d.burst(self, coin_node.global_position, Color(1, 0.9, 0.3), 12)
+-					Fx3d.float_text(self, coin_node.global_position + Vector3(0, 1, 0), "+1", Color(1, 1, 0.3))
+-					coin_node.queue_free()
+-					coin_nodes[ev.index] = null
+-			"pickup":
+-				Sfx.play(self, "powerup", -2)
+-				var color = Color(1, 1, 0)
+-				if ev.type == "shield":
+-					color = Color(0, 0.5, 1)
+-				elif ev.type == "time_bonus":
+-					color = Color(0, 1, 0)
+-				var hero = rig.hero()
+-				if hero:
+-					Fx3d.ring(self, hero.global_position, color, 1.5)
+-					hud.toast("%s!" % {"wind_gust": "Windschub", "shield": "Schild", "time_bonus": "Zeitbonus"}[ev.type], 2.0)
+-			"hit":
+-				Sfx.play(self, "drop", -5)
++				var c: Dictionary = sim._stage_cfg["coins"][e["i"]]
++				var pos := Vector3(float(c["x"]), float(c["y"]), float(c["z"]))
++				Fx3d.burst(self, pos, Color("#ffd23d"), 12)
++				Fx3d.tracer(self, pos, feet + Vector3(0, 0.5, 0), Color("#ffd23d"))
++				Fx3d.float_text(self, pos + Vector3(0, 0.5, 0), "+1", Color("#ffd23d"))
++				var coin_sounds := ["plat_coin", "plat_coin_a", "plat_coin_b"]
++				Sfx.play(self, coin_sounds[randi() % coin_sounds.size()], -3.0)
++			"fall":
++				Sfx.play(self, "plat_fall")
+ 				hud.hurt()
+-				rig.shake(0.1)
+ 			"respawn":
+-				hud.toast("Respawn!", 1.5)
++				hud.toast("Weiter geht's!")
++				rig.shake(0.15)
++			"checkpoint":
++				hud.toast("Rastplatz erreicht")
++				Fx3d.burst(self, feet + Vector3(0, 1, 0), Color("#00ffff"), 15)
++			"goal":
++				if e.get("stage_clear", false):
++					Fx3d.explosion(self, feet + Vector3(0, 1, 0), Color("#ffd23d"))
++					Fx3d.ring(self, feet + Vector3(0, 0.5, 0), Color("#ffd23d"), 3.0)
++				elif e.get("final", false):
++					Fx3d.explosion(self, feet + Vector3(0, 2, 0), Color("#ffd23d"))
++					Fx3d.ring(self, feet + Vector3(0, 1, 0), Color("#ffd23d"), 5.0)
++			"hit":
++				hud.hurt()
++				rig.shake(0.3)
+ 			"enemy_defeated":
+-				Sfx.play(self, "enemy_hurt", -3)
+-				Fx3d.burst(self, Vector3(ev.pos.x, 1.0, ev.pos.y), Color(1, 1, 1), 15)
++				Sfx.play(self, "enemy_destroy", -3.0)
++				Fx3d.burst(self, e["pos"], Color("#88ccff"), 20)
++				Fx3d.float_text(self, e["pos"] + Vector3(0, 0.5, 0), "+1", Color("#88ccff"))
++			"pickup":
++				Sfx.play(self, "powerup", -2.0)
++				var pt := String(e["type"])
++				match pt:
++					"wind_gust":
++						hud.toast("Windschub aktiv! Nächster Sprung 1.5×")
++						_show_pickup_icon(0, "→", Color("#88ccff"))
++					"shield":
++						hud.toast("Schild aktiv! Nächster Schaden wird geblockt")
++						_show_pickup_icon(1, "⛨", Color("#ffff88"))
++					"time_bonus":
++						hud.toast("Zeitbonus! +30 Sekunden")
++						_show_pickup_icon(2, "⏱", Color("#88ff88"))
+ 			"boss_hit":
+-				Sfx.play(self, "hit", -3)
+-				if boss_node:
+-					Actors.flash(boss_node)
++				Sfx.play(self, "enemy_hurt", -3.0)
++				Fx3d.burst(self, feet + Vector3(0, 2, 0), Color("#ff4444"), 15)
++				rig.shake(0.1)
+ 			"phase_change":
+-				hud.toast("Phase %d!" % ev.phase, 2.0)
+-				if boss_node:
+-					var colors = {2: Color(1, 0.6, 0), 3: Color(1, 0.2, 0.2)}
+-					if ev.phase in colors:
+-						Models.tint(boss_node, colors[ev.phase])
+-				rig.distance = 5.0 if ev.phase == 3 else 6.5
++				Sfx.play(self, "blaster", -3.0)
++				hud.toast("Boss Phase %d!" % [e["phase"]])
++				rig.shake(0.2)
+ 			"lightning_warn":
+-				Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 10, ev.pos.y), Color(1, 0.3, 0.3))
+-				Sfx.play(self, "blaster", -10)
++				Fx3d.tracer(self, e["pos"] + Vector3(0, 10, 0), e["pos"], Color("#ffff88"))
++				Fx3d.ring(self, e["pos"] + Vector3(0, 0.1, 0), Color("#ffff88"), 2.5)
++				if sim._boss_phase == 3:
++					hud.toast("Blitzsalve!")
+ 			"lightning_strike":
+-				Sfx.play(self, "blaster", -3)
+-				Sfx.play(self, "enemy_attack", -6)
+-				Fx3d.explosion(self, Vector3(ev.pos.x, 1, ev.pos.y), Color("#ff8a3d"))
++				Sfx.play(self, "blaster", -2.0)
++				Sfx.play(self, "enemy_attack", -4.0)
++				Fx3d.explosion(self, e["pos"], Color("#ffff88"))
+ 				rig.shake(0.2)
+-			"tutorial_done":
+-				if ev.step == 3:
+-					hud.add_hint("Stick: laufen | Tippen: springen | Wischen: Kamera", 15.0)
+-				else:
+-					hud.toast("Springen!", 1.0)
+-					var next_idx = sim.standing + 1
+-					if next_idx < sim.stage_cfg.platforms.size():
+-						var pp = sim.platform_pos(next_idx)
+-						Fx3d.tracer(self, Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y), Vector3(pp.x, sim.player_y + 2, pp.y), Color(0, 1, 0.5))
+-			"stage_complete":
+-				_show_stage_win(ev.stage)
+-				prev_status = sim.status
+-			"game_complete":
+-				_show_game_win()
+-				prev_status = sim.status
+-			"game_over":
+-				_show_game_over()
+-				prev_status = sim.status
+-			"not_enough_coins":
+-				hud.toast("Nicht genug Kristalle! Benötigt: %d, Gesammelt: %d" % [ev.needed, ev.have], 3.0)
+ 			"shield_block":
+-				hud.toast("Schild aktiv!", 1.0)
+-				var hero = rig.hero()
+-				if hero:
+-					Fx3d.ring(self, hero.global_position, Color(0, 0.5, 1), 2.0)
+-			"boss_gust":
+-				Sfx.play(self, "enemy_attack", -3)
+-				rig.shake(0.15)
++				Fx3d.burst(self, feet + Vector3(0, 1, 0), Color("#00ffff"), 20)
++				hud.toast("Schild geblockt!")
++			"tutorial_show":
++				_show_tutorial_arrow(e["platform"])
++			"tutorial_done":
++				hud.add_hint("Gut gemacht! Sammle Kristalle und erreiche die Fahne.", 15.0)
++				_clear_tutorial_arrows()
++			"boss_defeated":
++				Fx3d.explosion(self, e["pos"] + Vector3(0, 2, 0), Color("#ffd23d"))
++				Fx3d.ring(self, e["pos"] + Vector3(0, 1, 0), Color("#ffd23d"), 4.0)
++	sim.events.clear()
++
++
++func _show_pickup_icon(slot: int, symbol: String, color: Color) -> void:
++	var label: Label = hud.get_text("pickup_icon_%d" % [slot])
++	if label:
++		label.text = symbol
++		label.add_theme_color_override("font_color", color)
++		call_deferred("_clear_pickup_icon", slot, 5.0)
+ 
+-func _update_visuals(delta: float) -> void:
+-	if not sim:
++
++func _clear_pickup_icon(slot: int) -> void:
++	var label: Label = hud.get_text("pickup_icon_%d" % [slot])
++	if label:
++		label.text = ""
++
++
++func _show_tutorial_arrow(platform_idx: int) -> void:
++	if platform_idx >= sim._stage_cfg["platforms"].size():
+ 		return
++	var p := sim.platform_pos(platform_idx)
++	Fx3d.tracer(self, p + Vector3(0, 2, 0), p + Vector3(0, 0.5, 0), Color("#88ccff"))
++
++
++func _clear_tutorial_arrows() -> void:
++	for a in _tutorial_arrows:
++		if a and a.is_inside_tree():
++			a.queue_free()
++	_tutorial_arrows.clear()
++
++
++func _animate() -> void:
++	var hero: Node3D = rig.hero()
++	if hero:
++		var animation := "jump" if not sim.on_ground else ("walk" if (_moving or autoplay and sim.move.length() > 0.1) else "idle")
++		Models.play(hero, animation)
++		hero.rotation.y = 0.0 if not autoplay else 0.0
++	
++	if _coin_multimesh and _coin_multimesh.multimesh:
++		for i in sim.coins_taken.size():
++			if not sim.coins_taken[i]:
++				var c: Dictionary = sim._stage_cfg["coins"][i]
++				var t := Transform3D.IDENTITY
++				t.origin = Vector3(float(c["x"]), float(c["y"]), float(c["z"]))
++				t.basis = Basis(Vector3(0, 1, 0), _clock * 3.0)
++				_coin_multimesh.multimesh.set_instance_transform(i, t)
++			else:
++				_coin_multimesh.multimesh.set_instance_transform(i, Transform3D.IDENTITY.translated(Vector3(0, -100, 0)))
++	
++	var enemy_data := sim.get_enemy_data()
++	_enemy_multimesh.visible = enemy_data.size() > 0
++	for i in 10:
++		if i < enemy_data.size():
++			var ed := enemy_data[i]
++			var t := Transform3D.IDENTITY
++			t.origin = ed["pos"]
++			t.basis = Basis(Vector3(0, 1, 0), _clock * 2.0)
++			_enemy_multimesh.multimesh.set_instance_transform(i, t)
++			_enemy_multimesh.multimesh.set_instance_color(i, Color(0.3, 0.3, 0.4, 1.0))
++		else:
++			_enemy_multimesh.multimesh.set_instance_transform(i, Transform3D.IDENTITY.translated(Vector3(0, -100, 0)))
++	
++	var boss_data := sim.get_boss_data()
++	if boss_data:
++		if not _boss_node or not _boss_node.is_inside_tree():
++			_boss_node = Models.make("custom/bosswolke", 1.2)
++			add_child(_boss_node)
++		_boss_node.position = boss_data["pos"]
++		_boss_node.rotation.y = _clock * 0.5
++		
++		var hp_ratio := float(boss_data["hp"]) / float(boss_data["max_hp"])
++		if _boss_hp_bar:
++			_boss_hp_bar.get_child(0).value = hp_ratio
++	else:
++		if _boss_node and _boss_node.is_inside_tree():
++			_boss_node.queue_free()
++			_boss_node = null
+ 	
+-	rig.update(Vector2(sim.player_pos.x, sim.player_pos.y), sim.yaw, delta, sim.player_y)
++	for pu_node in _pickup_nodes:
++		pu_node.rotation.y = _clock * 2.0
++		pu_node.position.y += sin(_clock * 4.0) * 0.01
+ 	
+-	for i in range(sim.stage_cfg.platforms.size()):
+-		if i < stage_nodes.size() and stage_nodes[i]:
+-			var pf = sim.stage_cfg.platforms[i]
+-			var pp = sim.platform_pos(i)
+-			var py = sim.platform_y(i)
+-			if pf.kind == "falling" and sim.platform_states[i] == 1:
+-				var shake = sin(clock * 20.0) * 0.05
+-				stage_nodes[i].position = Vector3(pp.x + shake, py, pp.y)
+-			else:
+-				stage_nodes[i].position = Vector3(pp.x, py, pp.y)
+-	
+-	for i in range(coin_nodes.size()):
+-		if coin_nodes[i]:
+-			coin_nodes[i].rotation.y = clock * 3.0
+-			coin_nodes[i].position.y = sim.stage_cfg.coins[i].y + sin(clock * 2.0 + i) * 0.1
+-	
+-	for i in range(enemy_nodes.size()):
+-		if enemy_nodes[i] and i < sim.enemies.size():
+-			var e = sim.enemies[i]
+-			if not e.defeated:
+-				enemy_nodes[i].position = Vector3(e.pos.x, sim.platform_y(e.platform_index) + 1.0, e.pos.y)
+-				enemy_nodes[i].rotation.y = atan2(e.pos.x - sim.player_pos.x, e.pos.y - sim.player_pos.y)
+-			else:
+-				enemy_nodes[i].visible = false
+-	
+-	for i in range(pickup_nodes.size()):
+-		if pickup_nodes[i] and i < sim.pickups_taken.size():
+-			pickup_nodes[i].visible = not sim.pickups_taken[i]
+-			if pickup_nodes[i].visible:
+-				pickup_nodes[i].rotation.y = clock * 2.0
+-				pickup_nodes[i].position.y = sim.platform_y(sim.stage_cfg.pickups[i].index) + 1.5 + sin(clock * 3.0 + i) * 0.2
+-	
+-	if boss_node and sim.boss and not sim.boss.defeated:
+-		boss_node.position = Vector3(sim.boss.pos.x, sim.platform_y(sim.stage_cfg.boss.spawn_platform) + 2.0, sim.boss.pos.y)
+-		boss_node.rotation.y = clock * 0.5
+-		hud.set_bar("boss", sim.boss.hp / sim.boss.max_hp)
+-
+-func _update_hud() -> void:
+-	if not sim:
+-		return
+-	var coins_collected = 0
+-	for taken in sim.coins_taken:
+-		if taken:
+-			coins_collected += 1
+-	hud.set_text("coins", "%d/%d" % [coins_collected, sim.stage_cfg.coins_needed])
+-	hud.set_text("lives", "Leben: %d" % sim.lives)
+-	hud.set_bar("time", sim.time_left / sim.stage_cfg.time_limit)
+-
+-func _update_hud_stage() -> void:
+-	if not sim:
+-		return
+-	hud.set_text("stage", "Etappe %d/3" % sim.stage)
+-
+-func _show_pause() -> void:
+-	menu_open = true
+-	var column = Ui.screen(self, "Pause")
+-	var label = Ui.label(column, "Spiel pausiert", Vector2.ZERO, 24)
+-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-	label.custom_minimum_size.x = 500
+-	var screen = column.get_meta("screen")
+-	Ui.menu_button(column, "Weiter", "green").pressed.connect(func(): screen.queue_free(); _resume_game())
+-	Ui.menu_button(column, "Neu starten", "blue").pressed.connect(func(): screen.queue_free(); _restart_stage())
+-	Ui.menu_button(column, "Hauptmenü", "red").pressed.connect(func(): screen.queue_free(); _quit_to_menu())
+-
+-func _resume_game() -> void:
+-	menu_open = false
+-
+-func _restart_stage() -> void:
+-	menu_open = false
+-	_load_stage(sim.stage)
+-
+-func _on_stage_selected(screen: CanvasLayer, stage: int) -> void:
+-	screen.queue_free()
+-	_start_game(stage)
+-
+-func _on_back_to_start(screen: CanvasLayer) -> void:
+-	screen.queue_free()
+-	_show_start()
++	if _flag:
++		_flag.rotation.y = sin(_clock * 2.0) * 0.2
+ 
+-func _on_restart_stage(screen: CanvasLayer, stage: int) -> void:
+-	screen.queue_free()
+-	_load_stage(stage)
+-
+-func _on_next_stage(screen: CanvasLayer, stage: int) -> void:
+-	screen.queue_free()
+-	_load_stage(stage)
+-
+-func _on_stage_select(screen: CanvasLayer) -> void:
+-	screen.queue_free()
+-	_show_stage_select()
+-
+-func _on_quit_to_menu(screen: CanvasLayer) -> void:
+-	screen.queue_free()
+-	_quit_to_menu()
+-
+-func _quit_to_menu() -> void:
+-	menu_open = true
+-	for node in stage_nodes:
+-		node.queue_free()
+-	stage_nodes.clear()
+-	if sim:
+-		sim = null
+-	_show_start()
+ 
+-func _show_stage_win(stage: int) -> void:
+-	menu_open = true
+-	var coins_collected = 0
+-	for taken in sim.coins_taken:
+-		if taken:
+-			coins_collected += 1
+-	var time_used = sim.stage_cfg.time_limit - sim.time_left
+-	var best_coins = Save.read("best_coins_%d" % stage, 0)
+-	var best_time = Save.read("best_time_%d" % stage, 999)
+-	var new_best_coins = max(best_coins, coins_collected)
+-	var new_best_time = min(best_time, time_used) if time_used > 0 else best_time
+-	
+-	Save.store("best_coins_%d" % stage, new_best_coins)
+-	Save.store("best_time_%d" % stage, new_best_time)
+-	
+-	if stage < 3:
+-		var next_unlocked = max(unlocked_stages, stage + 1)
+-		if next_unlocked > unlocked_stages:
+-			unlocked_stages = next_unlocked
+-			Save.store("unlocked", unlocked_stages)
+-	
+-	daily_coins += coins_collected
+-	Save.store("daily_coins", daily_coins)
+-	Save.store("daily_date", daily_date)
+-	
+-	var close_text = ""
+-	if coins_collected < sim.stage_cfg.coins_needed:
+-		close_text = "Nur %d Kristalle fehlten!" % (sim.stage_cfg.coins_needed - coins_collected)
+-	elif time_used > sim.stage_cfg.time_limit - 1:
+-		close_text = "Nur %.1f s zu langsam!" % (sim.stage_cfg.time_limit - time_used)
+-	
+-	var column = Ui.screen(self, "Gipfel erreicht!")
+-	var screen = column.get_meta("screen")
+-	var lines = [
+-		"Gipfel erreicht!",
+-		"Kristalle: %d/%d" % [coins_collected, sim.stage_cfg.coins_needed],
+-		"Zeit: %ds" % time_used,
+-		"Bestwert: %d  Bestzeit: %ds" % [new_best_coins, new_best_time]
+-	]
+-	if close_text:
+-		lines.append(close_text)
+-	for line in lines:
+-		var l = Ui.label(column, line, Vector2.ZERO, 24)
+-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		l.custom_minimum_size.x = 500
+-	
+-	var btn_restart = Ui.menu_button(column, "Neu starten", "green")
+-	btn_restart.name = "btn_restart"
+-	btn_restart.pressed.connect(Callable(self, "_on_restart_stage").bind(screen, stage))
+-	if stage < 3:
+-		Ui.menu_button(column, "Nächste Etappe", "blue").pressed.connect(Callable(self, "_on_next_stage").bind(screen, stage + 1))
+-	else:
+-		Ui.menu_button(column, "Etappe wählen", "yellow").pressed.connect(Callable(self, "_on_stage_select").bind(screen))
+-	Ui.menu_button(column, "Hauptmenü", "red").pressed.connect(Callable(self, "_on_quit_to_menu").bind(screen))
+-
+-func _show_game_win() -> void:
+-	menu_open = true
+-	var coins_collected = 0
+-	for taken in sim.coins_taken:
+-		if taken:
+-			coins_collected += 1
+-	var time_used = sim.stage_cfg.time_limit - sim.time_left
+-	var best_coins = Save.read("best_coins_3", 0)
+-	var best_time = Save.read("best_time_3", 999)
+-	var new_best_coins = max(best_coins, coins_collected)
+-	var new_best_time = min(best_time, time_used) if time_used > 0 else best_time
+-	
+-	Save.store("best_coins_3", new_best_coins)
+-	Save.store("best_time_3", new_best_time)
+-	Save.store("unlocked", 3)
+-	
+-	daily_coins += coins_collected
++func _update_view() -> void:
++	for i in _plat_nodes.size():
++		var p: Vector3 = sim.platform_pos(i)
++		var node := _plat_nodes[i]
++		node.visible = sim.platform_alive(i)
++		node.position = Vector3(p.x, p.y - 0.275, p.z)
++		if sim.platform_state(i) == 1:
++			node.position.x += sin(_clock * 60.0) * 0.05
++	
++	var time_limit := float(sim._stage_cfg["time_limit"])
++	hud.set_bar("time", 1.0 - sim.time / time_limit)
++	hud.set_text("coins", "Kristalle %d / %d" % [sim.score, int(sim._stage_cfg["coins_needed"])])
++	hud.set_text("lives", "♥".repeat(sim.lives))
++	hud.set_text("stage", "Etappe %d / 3: %s" % [sim.stage, _stage_names[sim.stage - 1]])
++	
++	if _boss_hp_bar:
++		var boss_data := sim.get_boss_data()
++		_boss_hp_bar.visible = boss_data.size() > 0
++
++
++func _handle_end() -> void:
++	var title: String = "Gipfel erreicht!" if sim.status == "won" else "Abgestürzt"
++	var best_coins: int = Save.read("best_coins_%d" % [sim.stage], 0)
++	var best_time: float = Save.read("best_time_%d" % [sim.stage], 999.0)
++	var new_best_coins: int = max(best_coins, sim.score)
++	var new_best_time: float = min(best_time, sim.time) if sim.status == "won" else best_time
++	
++	if sim.status == "won":
++		Save.store("best_coins_%d" % [sim.stage], new_best_coins)
++		Save.store("best_time_%d" % [sim.stage], new_best_time)
++		Save.store("unlocked", max(Save.read("unlocked", 1), sim.stage + 1))
++	
++	var daily_coins: int = Save.read("daily_coins", 0) + sim.score
+ 	Save.store("daily_coins", daily_coins)
+-	Save.store("daily_date", daily_date)
+-	
+-	var column = Ui.screen(self, "Sieg!")
+-	var screen = column.get_meta("screen")
+-	var lines = [
+-		"Du hast den Donnergipfel bezwungen!",
+-		"Kristalle: %d/%d" % [coins_collected, sim.stage_cfg.coins_needed],
+-		"Zeit: %ds" % time_used,
+-		"Bestwert: %d  Bestzeit: %ds" % [new_best_coins, new_best_time],
+-		"Alle Etappen freigeschaltet!"
+-	]
+-	for line in lines:
+-		var l = Ui.label(column, line, Vector2.ZERO, 24)
+-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		l.custom_minimum_size.x = 500
+-	
+-	var btn_restart = Ui.menu_button(column, "Neu starten", "green")
+-	btn_restart.name = "btn_restart"
+-	btn_restart.pressed.connect(Callable(self, "_on_restart_stage").bind(screen, 1))
+-	Ui.menu_button(column, "Etappe wählen", "yellow").pressed.connect(Callable(self, "_on_stage_select").bind(screen))
+-	Ui.menu_button(column, "Hauptmenü", "red").pressed.connect(Callable(self, "_on_quit_to_menu").bind(screen))
+-
+-func _show_game_over() -> void:
+-	menu_open = true
+-	var coins_collected = 0
+-	for taken in sim.coins_taken:
+-		if taken:
+-			coins_collected += 1
+-	var time_used = sim.stage_cfg.time_limit - sim.time_left
+-	
+-	var column = Ui.screen(self, "Verloren")
+-	var screen = column.get_meta("screen")
+-	var lines = [
+-		"Abgestürzt",
+-		"Kristalle: %d/%d" % [coins_collected, sim.stage_cfg.coins_needed],
+-		"Zeit: %ds" % time_used,
+-		"Etappe %d nicht geschafft" % sim.stage
++	if daily_coins >= 50 and Save.read("trail_color", "") == "":
++		var colors: Array[String] = ["#ff8844", "#44ff88", "#ff44ff", "#ffff44", "#44ffff"]
++		var new_color: String = colors[randi() % colors.size()]
++		Save.store("trail_color", new_color)
++		_trail_color = Color(new_color)
++	
++	var miss_coins: int = int(sim._stage_cfg["coins_needed"]) - sim.score
++	var miss_time: float = sim.time - float(sim._stage_cfg["time_limit"])
++	var close_text := ""
++	if sim.status == "lost":
++		if miss_coins > 0 and miss_coins <= 3:
++			close_text = "Nur %d Kristalle fehlten!" % [miss_coins]
++		elif miss_time > 0 and miss_time <= 2.0:
++			close_text = "%.1f s zu langsam!" % [miss_time]
++	
++	var stats := "Kristalle: %d/%d  Zeit: %.1fs  Bestwert: %d/%d  Bestzeit: %.1fs" % [
++		sim.score, int(sim._stage_cfg["coins_needed"]), sim.time,
++		new_best_coins, int(sim._stage_cfg["coins_needed"]), new_best_time
+ 	]
+-	for line in lines:
+-		var l = Ui.label(column, line, Vector2.ZERO, 24)
+-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+-		l.custom_minimum_size.x = 500
+ 	
+-	var btn_restart = Ui.menu_button(column, "Neu starten", "green")
+-	btn_restart.name = "btn_restart"
+-	btn_restart.pressed.connect(Callable(self, "_on_restart_stage").bind(screen, sim.stage))
+-	Ui.menu_button(column, "Etappe wählen", "yellow").pressed.connect(Callable(self, "_on_stage_select").bind(screen))
+-	Ui.menu_button(column, "Hauptmenü", "red").pressed.connect(Callable(self, "_on_quit_to_menu").bind(screen))
++	_show_end(title, stats, close_text)
++
++
++func _show_end(title: String, stats: String, close_text: String) -> void:
++	input.capture(false)
++	menu = Ui.screen(self, title)
++	Ui.label(menu, stats, Vector2.ZERO, 24)
++	if close_text != "":
++		var l := Ui.label(menu, close_text, Vector2(0, 50), 26)
++		l.add_theme_color_override("font_color", Color("#ff8844"))
++	
++	var restart_btn = Ui.menu_button(menu, "Neu starten", "green")
++	restart_btn.pressed.connect(_start)
++	
++	var stage_select_btn = Ui.menu_button(menu, "Etappe wählen", "yellow")
++	stage_select_btn.pressed.connect(_show_stage_select)
++	
++	if sim.status == "won" and sim.stage < 3:
++		var next_btn = Ui.menu_button(menu, "Nächste Etappe", "blue")
++		next_btn.pressed.connect(_start_stage.bind(sim.stage + 1))
++
+ 
+ func _notification(what: int) -> void:
+-	if what == 4018:  # NOTIFICATION_WM_FOCUS_OUT
+-		if not menu_open and sim and sim.status == "playing":
+-			_show_pause()
+\ No newline at end of file
++	if what == 1003: # NOTIFICATION_WM_QUIT_REQUEST
++		if _wind_loop:
++			_wind_loop.playing = false
+\ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
-index 60339a2..11b4159 100644
+index 60339a2..4efa4cd 100644
 --- a/games/spiel-6-plattformer/scripts/sim.gd
 +++ b/games/spiel-6-plattformer/scripts/sim.gd
-@@ -50,7 +50,9 @@ func _init(config: Dictionary) -> void:
+@@ -1,540 +1,616 @@
++extends RefCounted
++## Spiellogik: Wolken-Springer. 3 Stages mit Plattformen, Gegnern, Pickups, Boss, Blitzen, Tutorial.
++## Vertrag: Sim.new(cfg), step(delta), score, status ("playing"|"won"|"lost"), deterministisch.
++## Eingaben: move (x rechts, y vor), yaw, sprint, jump_request.
++## Plattform-Arten: static, slide, lift, falling, rotating.
++## Events: jump, land, coin, fall, respawn, goal, hit, enemy_defeated, pickup, boss_hit, phase_change, lightning_warn, lightning_strike, tutorial_done.
++
+ class_name Sim
+ 
+ var cfg: Dictionary
+-var stage: int = 1
+-var stage_cfg: Dictionary
+-
+-var player_pos: Vector2 = Vector2.ZERO
+-var player_y: float = 0.5
+-var vy: float = 0.0
+-var on_ground: bool = false
+-var was_on_ground: bool = false
+-var standing: int = -1
+-var last_standing: int = -1
+-var checkpoint: int = 0
+-var lives: int = 3
++var status := "playing"
++var score := 0
++var time := 0.0
++var lives: int
++var stage := 1
++var player_pos := Vector2.ZERO
++var player_y := 0.0
++var vy := 0.0
++var yaw := 0.0
++var move := Vector2.ZERO
++var sprint := false
++var jump_request := false
++var on_ground := false
++var standing := -1
++var last_standing := 0
++var checkpoint := 0
+ var coins_taken: Array[bool] = []
+-var pickups_taken: Array[bool] = []
+-var enemies: Array[Dictionary] = []
+-var boss: Dictionary
+-var boss_phase: int = 0
+-var boss_phase_t: float = 0.0
+-var wind_gust_timer: float = 0.0
+-var shield_active: bool = false
+-var lightning_warn_pos: Vector2 = Vector2.ZERO
+-var lightning_warn_timer: float = 0.0
+-var lightning_strike_timer: float = 0.0
+-var tutorial_step: int = 0
+-var tutorial_jumps_done: int = 0
+-var time_left: float = 0.0
+-var platform_offsets: Array[float] = []
+-var platform_states: Array[int] = []
+-
+-var move_input: Vector2 = Vector2.ZERO
+-var yaw: float = 0.0
+-var sprint: bool = false
+-var jump_request: bool = false
+-var coyote_timer: float = 0.0
+-var jump_cooldown: float = 0.0
+-
+ var events: Array[Dictionary] = []
+-var status: String = "playing"
+-var score: int = 0
+-var seed: int = 1337
+-var rng: RandomNumberGenerator
++
++var _coyote := 0.0
++var _offsets: Array[Vector3] = []
++var _fall_timer: Array[float] = []
++var _fall_state: Array[int] = []
++
++var _enemies: Array[Dictionary] = []
++var _enemy_paths: Array[Vector2] = []
++var _pickups: Array[Dictionary] = []
++var _pickup_taken: Array[bool] = []
++var _lightning_timer := 0.0
++var _lightning_warn_pos: Vector2 = Vector2.ZERO
++var _lightning_warning := false
++var _lightning_warn_timer := 0.0
++var _boss: Dictionary = {}
++var _boss_hp := 0
++var _boss_phase := 1
++var _boss_phase_timer := 0.0
++var _boss_pos := Vector2.ZERO
++var _boss_y := 0.0
++var _boss_vel := Vector2.ZERO
++var _boss_attack_timer := 0.0
++var _wind_gust_timer := 0.0
++var _shield_active := false
++var _time_bonus := 0
++var _tutorial_step := 0
++var _tutorial_jumps := 0
++var _stage_cfg: Dictionary = {}
++
+ 
+ func _init(config: Dictionary) -> void:
+-	cfg = config.duplicate(true)
+-	rng = RandomNumberGenerator.new()
+-	rng.seed = seed
++	cfg = config
  	_load_stage(1)
  
- func _load_stage(stage_idx: int) -> void:
-+	print("_load_stage called with stage_idx=", stage_idx)
- 	stage = stage_idx
-+	print("_load_stage set stage to ", stage)
- 	stage_cfg = cfg.stages[stage - 1]
- 	player_pos = Vector2(stage_cfg.platforms[0].x, stage_cfg.platforms[0].z)
- 	player_y = stage_cfg.platforms[0].y + 0.5
-@@ -123,6 +125,7 @@ func _load_stage(stage_idx: int) -> void:
+-func _load_stage(stage_idx: int) -> void:
+-	stage = stage_idx
+-	stage_cfg = cfg.stages[stage - 1]
+-	player_pos = Vector2(stage_cfg.platforms[0].x, stage_cfg.platforms[0].z)
+-	player_y = stage_cfg.platforms[0].y + 0.5
++
++func forward() -> Vector2:
++	return Vector2(-sin(yaw), -cos(yaw))
++
++
++func right() -> Vector2:
++	return Vector2(cos(yaw), -sin(yaw))
++
++
++func platform_pos(i: int) -> Vector3:
++	var p: Dictionary = _stage_cfg["platforms"][i]
++	return Vector3(float(p["x"]), float(p["y"]), float(p["z"])) + _offsets[i]
++
++
++func platform_alive(i: int) -> bool:
++	return _fall_state[i] != 3
++
++
++func platform_state(i: int) -> int:
++	return _fall_state[i]
++
++
++func _load_stage(stage_num: int) -> void:
++	stage = stage_num
++	_stage_cfg = cfg["stages"][stage - 1]
++	lives = int(cfg["lives"])
++	score = 0
++	time = 0.0
++	player_pos = Vector2.ZERO
++	player_y = 0.0
+ 	vy = 0.0
+-	on_ground = true
+-	was_on_ground = true
+-	standing = 0
++	yaw = 0.0
++	move = Vector2.ZERO
++	sprint = false
++	jump_request = false
++	on_ground = false
++	standing = -1
+ 	last_standing = 0
+ 	checkpoint = 0
+-	lives = cfg.lives
+-	coyote_timer = cfg.coyote_time
+-	coins_taken = []
+-	pickups_taken = []
+-	enemies = []
+-	boss = {}
+-	boss_phase = 0
+-	boss_phase_t = 0.0
+-	wind_gust_timer = 0.0
+-	shield_active = false
+-	lightning_warn_pos = Vector2.ZERO
+-	lightning_warn_timer = 0.0
+-	lightning_strike_timer = 0.0
+-	tutorial_step = 0
+-	tutorial_jumps_done = 0
+-	time_left = stage_cfg.time_limit
+-	platform_offsets = []
+-	platform_states = []
+-	for i in range(stage_cfg.platforms.size()):
+-		var pf = stage_cfg.platforms[i]
+-		platform_offsets.append(0.0)
+-		if pf.kind == "falling":
+-			platform_states.append(0)
+-		else:
+-			platform_states.append(1)
+-	for i in range(stage_cfg.coins.size()):
++	
++	_offsets.clear()
++	_fall_timer.clear()
++	_fall_state.clear()
++	for p in _stage_cfg["platforms"]:
++		_offsets.append(Vector3.ZERO)
++		_fall_timer.append(0.0)
++		_fall_state.append(0)
++	
++	coins_taken.clear()
++	for c in _stage_cfg["coins"]:
+ 		coins_taken.append(false)
+-	for i in range(stage_cfg.pickups.size()):
+-		pickups_taken.append(false)
+-	for e in stage_cfg.enemies:
+-		enemies.append({
+-			"platform_index": e.index,
+-			"type": e.type,
+-			"patrol_range": e.patrol_range,
+-			"speed": e.speed,
+-			"pos": Vector2.ZERO,
++	
++	_enemies.clear()
++	_enemy_paths.clear()
++	for e in _stage_cfg["enemies"]:
++		var ep: Dictionary = _stage_cfg["platforms"][int(e["platform"])]
++		var start := Vector2(float(ep["x"]), float(ep["z"]))
++		_enemies.append({
++			"pos": start,
++			"y": float(ep["y"]),
++			"radius": float(e["radius"]),
++			"patrol_range": float(e["patrol_range"]),
++			"speed": float(e["speed"]),
+ 			"dir": 1.0,
+-			"defeated": false,
+-			"respawn_timer": 0.0
++			"alive": true,
++			"start": start,
++			"type": String(e["type"])
+ 		})
+-	if stage_cfg.boss:
+-		boss = {
+-			"hp": stage_cfg.boss.hp,
+-			"max_hp": stage_cfg.boss.hp,
+-			"radius": stage_cfg.boss.radius,
+-			"height": stage_cfg.boss.height,
+-			"phases": stage_cfg.boss.phases,
+-			"phase": 1,
+-			"phase_t": 0.0,
+-			"pos": Vector2.ZERO,
+-			"target_pos": Vector2.ZERO,
+-			"state": "intro",
+-			"attack_timer": 0.0,
+-			"defeated": false
+-		}
+-		boss_phase = 1
+-	status = "playing"
+-	score = 0
+-	events.clear()
++		_enemy_paths.append(start)
++	
++	_pickups.clear()
++	_pickup_taken.clear()
++	for pu in _stage_cfg["pickups"]:
++		var pp: Dictionary = _stage_cfg["platforms"][int(pu["platform"])]
++		var pos := Vector2(float(pp["x"]) + float(pu["offset"]["x"]), float(pp["z"]) + float(pu["offset"]["z"]))
++		_pickups.append({
++			"pos": pos,
++			"y": float(pp["y"]) + float(pu["offset"]["y"]),
++			"type": String(pu["type"]),
++			"radius": 0.6
++		})
++		_pickup_taken.append(false)
++	
++	_lightning_timer = 0.0
++	_lightning_warn_pos = Vector2.ZERO
++	_lightning_warning = false
++	_lightning_warn_timer = 0.0
++	
++	var boss_data: Dictionary = _stage_cfg.get("boss", {})
++	if boss_data:
++		_boss_hp = int(boss_data["hp"])
++		_boss_phase = 1
++		_boss_phase_timer = 0.0
++		var last_plat: Dictionary = _stage_cfg["platforms"][-1]
++		_boss_pos = Vector2(float(last_plat["x"]), float(last_plat["z"]))
++		_boss_y = float(last_plat["y"]) + float(boss_data["radius"])
++		_boss_vel = Vector2.ZERO
++		_boss_attack_timer = 0.0
++	else:
++		_boss_hp = 0
++	
++	_wind_gust_timer = 0.0
++	_shield_active = false
++	_time_bonus = 0
++	_tutorial_step = 0
++	_tutorial_jumps = 0
++	
++	_respawn()
++
++
++func _respawn() -> void:
++	var p := platform_pos(checkpoint)
++	_offsets[checkpoint] = Vector3.ZERO
++	_fall_state[checkpoint] = 0
++	player_pos = Vector2(p.x, p.z)
++	player_y = p.y
++	vy = 0.0
++	on_ground = true
++	standing = checkpoint
++	last_standing = checkpoint
++	events.append({"t": "respawn"})
++
+ 
  func step(delta: float) -> void:
  	if status != "playing":
  		return
-+	events.clear()
- 	time_left -= delta
- 	if time_left <= 0.0:
- 		_die()
-@@ -137,7 +140,6 @@ func step(delta: float) -> void:
+-	time_left -= delta
+-	if time_left <= 0.0:
+-		_die()
+-		return
++	time += delta
++	var before: Array[Vector3] = _offsets.duplicate()
+ 	_update_platforms(delta)
++	
++	if standing >= 0 and on_ground:
++		var carry := _offsets[standing] - before[standing]
++		player_pos += Vector2(carry.x, carry.z)
++		player_y += carry.y
++	
+ 	_move_player(delta)
+-	_move_enemies(delta)
++	_collect()
++	_update_enemies(delta)
+ 	_check_enemies()
+-	_check_pickups()
+-	_check_coins()
+-	_check_goal()
++	_update_pickups()
  	_update_lightning(delta)
  	_update_boss(delta)
  	_update_tutorial()
 -	events.clear()
+-
+-func platform_pos(index: int) -> Vector2:
+-	if index < 0 or index >= stage_cfg.platforms.size():
+-		return Vector2.ZERO
+-	var pf = stage_cfg.platforms[index]
+-	var offset = platform_offsets[index]
+-	if pf.kind == "slide":
+-		return Vector2(pf.x + offset, pf.z)
+-	elif pf.kind == "lift":
+-		return Vector2(pf.x, pf.z)
+-	elif pf.kind == "rotating":
+-		var angle = offset
+-		var cx = pf.x
+-		var cz = pf.z
+-		var r = pf.get("range", 2.0)
+-		return Vector2(cx + sin(angle) * r, cz + cos(angle) * r)
+-	else:
+-		return Vector2(pf.x, pf.z)
+-
+-func platform_y(index: int) -> float:
+-	if index < 0 or index >= stage_cfg.platforms.size():
+-		return -100.0
+-	var pf = stage_cfg.platforms[index]
+-	if pf.kind == "lift":
+-		return pf.y + platform_offsets[index]
+-	elif pf.kind == "falling":
+-		if platform_states[index] == 2:
+-			return -100.0
+-		return pf.y
+-	else:
+-		return pf.y
++	
++	if _wind_gust_timer > 0.0:
++		_wind_gust_timer -= delta
++	if _time_bonus > 0:
++		_time_bonus -= 1
++	
++	var goal: Dictionary = _stage_cfg["goal"] if _stage_cfg.has("goal") else {"x": 0, "y": 0, "z": 0}
++	if Vector3(player_pos.x - float(goal["x"]), player_y - float(goal["y"]), player_pos.y - float(goal["z"])).length() < 1.6:
++		if score >= int(_stage_cfg["coins_needed"]):
++			if stage < 3:
++				events.append({"t": "goal", "stage_clear": true})
++				status = "won"
++			else:
++				if _boss_hp <= 0:
++					events.append({"t": "goal", "final": true})
++					status = "won"
++	
++	if player_y < float(cfg["kill_y"]):
++		lives -= 1
++		events.append({"t": "fall"})
++		if lives <= 0:
++			status = "lost"
++		else:
++			_respawn()
++	
++	if time >= float(_stage_cfg["time_limit"]) and status == "playing":
++		status = "lost"
++	
++	if events.size() > 200:
++		events = events.slice(events.size() - 100)
  
- func platform_pos(index: int) -> Vector2:
- 	if index < 0 or index >= stage_cfg.platforms.size():
-@@ -244,7 +246,7 @@ func _move_player(delta: float) -> void:
+-func supported_at(pos: Vector2) -> bool:
+-	for i in range(stage_cfg.platforms.size()):
+-		var pf = stage_cfg.platforms[i]
+-		if platform_states[i] == 2:
+-			continue
+-		var pp = platform_pos(i)
+-		var py = platform_y(i)
+-		var hw = pf.w * 0.5
+-		var hd = pf.d * 0.5
+-		if abs(pos.x - pp.x) <= hw + cfg.player_radius and abs(pos.y - pp.y) <= hd + cfg.player_radius:
+-			return true
+-	return false
+ 
+ func _update_platforms(delta: float) -> void:
+-	for i in range(stage_cfg.platforms.size()):
+-		var pf = stage_cfg.platforms[i]
+-		match pf.kind:
++	var plats: Array = _stage_cfg["platforms"]
++	for i in plats.size():
++		var p: Dictionary = plats[i]
++		match String(p["kind"]):
+ 			"slide":
+-				var range = pf.get("range", 2.0)
+-				var speed = pf.get("speed", 1.0)
+-				platform_offsets[i] += speed * delta
+-				if platform_offsets[i] > range:
+-					platform_offsets[i] = range
+-					speed = -abs(speed)
+-					pf.speed = speed
+-				elif platform_offsets[i] < -range:
+-					platform_offsets[i] = -range
+-					speed = abs(speed)
+-					pf.speed = speed
++				_offsets[i] = Vector3(0, 0, sin(time * float(p["speed"])) * float(p["range"]))
+ 			"lift":
+-				var range = pf.get("range", 2.0)
+-				var speed = pf.get("speed", 1.0)
+-				platform_offsets[i] += speed * delta
+-				if platform_offsets[i] > range:
+-					platform_offsets[i] = range
+-					pf.speed = -abs(speed)
+-				elif platform_offsets[i] < 0.0:
+-					platform_offsets[i] = 0.0
+-					pf.speed = abs(speed)
+-			"rotating":
+-				var speed = pf.get("speed", 0.5)
+-				platform_offsets[i] += speed * delta
++				_offsets[i] = Vector3(0, (sin(time * float(p["speed"])) + 1.0) * float(p["range"]), 0)
+ 			"falling":
+-				if platform_states[i] == 0:
+-					var pp = platform_pos(i)
+-					if player_pos.distance_to(pp) < pf.w * 0.5 + cfg.player_radius and on_ground and standing == i:
+-						platform_states[i] = 1
+-						platform_offsets[i] = 0.0
+-				elif platform_states[i] == 1:
+-					platform_offsets[i] += delta
+-					if platform_offsets[i] >= cfg.fall_delay:
+-						platform_states[i] = 2
+-						events.append({"t": "fall", "index": i})
+-				elif platform_states[i] == 2:
+-					platform_offsets[i] += delta
+-					if platform_offsets[i] >= cfg.fall_reset:
+-						platform_states[i] = 0
+-						platform_offsets[i] = 0.0
++				if _fall_state[i] == 0 and standing == i and on_ground:
++					_fall_state[i] = 1
++					_fall_timer[i] = 0.0
++				if _fall_state[i] != 0:
++					_fall_timer[i] += delta
++				if _fall_state[i] == 1 and _fall_timer[i] > float(cfg["fall_delay"]):
++					_fall_state[i] = 2
++				if _fall_state[i] == 2:
++					_offsets[i].y -= 14.0 * delta
++					if _offsets[i].y < -6.0:
++						_fall_state[i] = 3
++				if _fall_state[i] == 3 and _fall_timer[i] > float(cfg["fall_reset"]):
++					_fall_state[i] = 0
++					_offsets[i] = Vector3.ZERO
++			"rotating":
++				var angle := time * float(p["speed"])
++				_offsets[i] = Vector3(sin(angle) * float(p["range"]), 0, cos(angle) * float(p["range"]))
++
+ 
+ func _move_player(delta: float) -> void:
+-	was_on_ground = on_ground
+-	var speed = cfg.player_speed
+-	if sprint:
+-		speed *= cfg.sprint_factor
+-	var forward = Vector2(-sin(yaw), -cos(yaw))
+-	var right = Vector2(cos(yaw), -sin(yaw))
+-	var move_dir = forward * move_input.y + right * move_input.x
+-	if move_dir.length() > 1.0:
+-		move_dir = move_dir.normalized()
+-	player_pos += move_dir * speed * delta
+-	vy -= cfg.gravity * delta
++	var input := move.limit_length(1.0)
++	var speed := float(cfg["player_speed"]) * (float(cfg["sprint_factor"]) if sprint else 1.0)
++	if _wind_gust_timer > 0.0:
++		speed *= 1.5
++	player_pos += (right() * input.x + forward() * input.y) * speed * delta
++	
++	_coyote = float(cfg["coyote_time"]) if on_ground else maxf(0.0, _coyote - delta)
++	if jump_request:
++		jump_request = false
++		if _coyote > 0.0:
++			var jump_vel := float(cfg["jump_speed"])
++			if _wind_gust_timer > 0.0:
++				jump_vel *= 1.5
++			vy = jump_vel
++			on_ground = false
++			_coyote = 0.0
++			events.append({"t": "jump"})
++			_tutorial_jumps += 1
++	
++	var old_y := player_y
++	vy -= float(cfg["gravity"]) * delta
  	player_y += vy * delta
++	var was_grounded := on_ground
  	on_ground = false
  	standing = -1
 -	for i in range(stage_cfg.platforms.size()):
-+	for i in range(stage_cfg.platforms.size() - 1, -1, -1):
- 		if platform_states[i] == 2:
+-		if platform_states[i] == 2:
+-			continue
+-		var pf = stage_cfg.platforms[i]
+-		var pp = platform_pos(i)
+-		var py = platform_y(i)
+-		var hw = pf.w * 0.5
+-		var hd = pf.d * 0.5
+-		var px = player_pos.x
+-		var pz = player_pos.y
+-		if abs(px - pp.x) <= hw + cfg.player_radius and abs(pz - pp.y) <= hd + cfg.player_radius:
+-			var platform_top = py + 0.5
+-			var at_platform_level = abs(player_y - platform_top) < 0.2 and vy <= 0.0
+-			var crossing_down = player_y <= platform_top and player_y + vy * delta >= platform_top and vy < 0.0
+-			if at_platform_level or crossing_down:
+-				player_y = platform_top
+-				vy = 0.0
+-				on_ground = true
++	if vy <= 0.0:
++		var best := -INF
++		for i in _stage_cfg["platforms"].size():
++			var top := _top_at(i, player_pos)
++			if top > -INF and old_y >= top - 0.25 and player_y <= top and top > best:
++				best = top
+ 				standing = i
+-				if not was_on_ground:
+-					events.append({"t": "land"})
+-				break
+-	# Fallback: if was on ground and still over same platform, keep grounded
+-	if not on_ground and was_on_ground and last_standing >= 0:
+-		var pf = stage_cfg.platforms[last_standing]
+-		var pp = platform_pos(last_standing)
+-		var hw = pf.w * 0.5
+-		var hd = pf.d * 0.5
+-		if abs(player_pos.x - pp.x) <= hw + cfg.player_radius and abs(player_pos.y - pp.y) <= hd + cfg.player_radius:
+-			var py = platform_y(last_standing)
+-			player_y = py + 0.5
++		if standing >= 0:
++			player_y = best
+ 			vy = 0.0
+ 			on_ground = true
+-			standing = last_standing
+-	if on_ground:
+-		coyote_timer = cfg.coyote_time
+-		last_standing = standing
+-	else:
+-		coyote_timer -= delta
+-	if jump_request and jump_cooldown <= 0.0:
+-		if on_ground or coyote_timer > 0.0:
+-			var jv = cfg.jump_speed
+-			if wind_gust_timer > 0.0:
+-				jv *= 1.5
+-				wind_gust_timer = 0.0
+-			vy = jv
+-			on_ground = false
+-			events.append({"t": "jump"})
+-			jump_cooldown = 0.1
+-			if tutorial_step < 3:
+-				tutorial_jumps_done += 1
+-				events.append({"t": "tutorial_done", "step": tutorial_jumps_done})
+-	jump_request = false
+-	if jump_cooldown > 0.0:
+-		jump_cooldown -= delta
+-	if wind_gust_timer > 0.0:
+-		wind_gust_timer -= delta
+-	if player_y < cfg.kill_y:
+-		_die()
+-
+-func _die() -> void:
+-	lives -= 1
+-	if lives <= 0:
+-		status = "lost"
+-		events.append({"t": "game_over"})
+-	else:
+-		_respawn()
++			last_standing = standing
++			if not was_grounded:
++				events.append({"t": "land"})
++			if _stage_cfg["platforms"][standing].get("checkpoint", false):
++				checkpoint = standing
++				events.append({"t": "checkpoint"})
++
++
++func _top_at(i: int, p: Vector2) -> float:
++	if _fall_state[i] == 3:
++		return -INF
++	var plat: Dictionary = _stage_cfg["platforms"][i]
++	var c := platform_pos(i)
++	var r := float(cfg["player_radius"]) * 0.6
++	if absf(p.x - c.x) <= float(plat["w"]) / 2.0 + r and absf(p.y - c.z) <= float(plat["d"]) / 2.0 + r:
++		return c.y
++	return -INF
++
++
++func supported_at(p: Vector2) -> bool:
++	for i in _stage_cfg["platforms"].size():
++		var top := _top_at(i, p)
++		if top > -INF and absf(top - player_y) < 0.6:
++			return true
++	return false
+ 
+-func _respawn() -> void:
+-	var cp_idx = checkpoint
+-	if cp_idx < 0 or cp_idx >= stage_cfg.platforms.size():
+-		cp_idx = 0
+-	var pf = stage_cfg.platforms[cp_idx]
+-	player_pos = Vector2(pf.x, pf.z)
+-	player_y = pf.y + 0.5
+-	vy = 0.0
+-	on_ground = true
+-	standing = cp_idx
+-	last_standing = cp_idx
+-	events.append({"t": "respawn"})
+ 
+-func _move_enemies(delta: float) -> void:
+-	for e in enemies:
+-		if e.defeated:
+-			e.respawn_timer -= delta
+-			if e.respawn_timer <= 0.0:
+-				e.defeated = false
+-				var pf = stage_cfg.platforms[e.platform_index]
+-				e.pos = Vector2(pf.x, pf.z)
+-				e.dir = 1.0
++func _collect() -> void:
++	for i in _stage_cfg["coins"].size():
++		if coins_taken[i]:
  			continue
- 		var pf = stage_cfg.platforms[i]
-@@ -412,7 +414,7 @@ func _check_goal() -> void:
- 						coins_collected += 1
- 				if coins_collected >= stage_cfg.coins_needed:
- 					if stage < 3:
+-		var pf = stage_cfg.platforms[e.platform_index]
+-		var pp = platform_pos(e.platform_index)
+-		e.pos.x += e.dir * e.speed * delta
+-		if abs(e.pos.x - pp.x) > e.patrol_range:
+-			e.dir *= -1.0
+-			e.pos.x = pp.x + e.dir * e.patrol_range
++		var c: Dictionary = _stage_cfg["coins"][i]
++		var d := Vector3(player_pos.x - float(c["x"]), player_y + 0.5 - float(c["y"]), player_pos.y - float(c["z"]))
++		if d.length() < 1.1:
++			coins_taken[i] = true
++			score += 1
++			events.append({"t": "coin", "i": i})
++
++
++func _update_enemies(delta: float) -> void:
++	for i in _enemies.size():
++		var e: Dictionary = _enemies[i]
++		if not e["alive"]:
++			continue
++		var start: Vector2 = e["start"]
++		var range_val: float = e["patrol_range"]
++		e["pos"].x += e["dir"] * e["speed"] * delta
++		if absf(e["pos"].x - start.x) > range_val:
++			e["dir"] *= -1.0
++			e["pos"].x = start.x + sign(e["dir"]) * range_val
++
+ 
+ func _check_enemies() -> void:
+-	for e in enemies:
+-		if e.defeated:
++	for i in _enemies.size():
++		var e: Dictionary = _enemies[i]
++		if not e["alive"]:
+ 			continue
+-		var dist = player_pos.distance_to(e.pos)
+-		var combined_radius = cfg.player_radius + 0.6
+-		if dist <= combined_radius:
+-			var enemy_platform_y = platform_y(e.platform_index)
+-			var enemy_height = enemy_platform_y + 1.0
+-			if vy < 0.0 and player_y > enemy_height:
+-				e.defeated = true
+-				e.respawn_timer = 20.0
++		var d := Vector2(player_pos.x - e["pos"].x, player_pos.y - e["pos"].y)
++		var dist := d.length()
++		var combined_radius := float(cfg["player_radius"]) + e["radius"]
++		if dist < combined_radius:
++			if player_y > e["y"] + e["radius"] * 0.5 and vy <= 0.0:
++				e["alive"] = false
++				vy = float(cfg["jump_speed"]) * 0.7
+ 				score += 1
+-				events.append({"t": "enemy_defeated", "pos": e.pos})
+-			else:
+-				if shield_active:
+-					shield_active = false
+-					events.append({"t": "shield_block"})
++				events.append({"t": "enemy_defeated", "pos": Vector3(e["pos"].x, e["y"], e["pos"].y)})
++			elif not _shield_active:
++				lives -= 1
++				events.append({"t": "hit"})
++				if lives <= 0:
++					status = "lost"
+ 				else:
+-					events.append({"t": "hit"})
+-					_die()
+-				break
++					_respawn()
++				_shield_active = false
++			else:
++				_shield_active = false
++				events.append({"t": "shield_block"})
++
+ 
+-func _check_pickups() -> void:
+-	for i in range(stage_cfg.pickups.size()):
+-		if pickups_taken[i]:
++func _update_pickups() -> void:
++	for i in _pickups.size():
++		if _pickup_taken[i]:
+ 			continue
+-		var pu = stage_cfg.pickups[i]
+-		var pf = stage_cfg.platforms[pu.index]
+-		var pp = platform_pos(pu.index)
+-		var py = platform_y(pu.index)
+-		var dist = player_pos.distance_to(pp)
+-		if dist < 1.5 and abs(player_y - py) < 2.0:
+-			pickups_taken[i] = true
+-			match pu.type:
++		var pu: Dictionary = _pickups[i]
++		var d := Vector3(player_pos.x - pu["pos"].x, player_y + 0.5 - pu["y"], player_pos.y - pu["pos"].y)
++		if d.length() < pu["radius"] + float(cfg["player_radius"]):
++			_pickup_taken[i] = true
++			match pu["type"]:
+ 				"wind_gust":
+-					wind_gust_timer = 5.0
++					_wind_gust_timer = 5.0
+ 					events.append({"t": "pickup", "type": "wind_gust"})
+ 				"shield":
+-					shield_active = true
++					_shield_active = true
+ 					events.append({"t": "pickup", "type": "shield"})
+ 				"time_bonus":
+-					time_left += 30.0
++					time -= 30.0
++					_time_bonus = 30
+ 					events.append({"t": "pickup", "type": "time_bonus"})
+ 
+-func _check_coins() -> void:
+-	for i in range(stage_cfg.coins.size()):
+-		if coins_taken[i]:
+-			continue
+-		var coin = stage_cfg.coins[i]
+-		var dist = player_pos.distance_to(Vector2(coin.x, coin.z))
+-		if dist < 1.0 and abs(player_y - coin.y) < 1.5:
+-			coins_taken[i] = true
+-			score += 1
+-			events.append({"t": "coin", "index": i})
+-
+-func _check_goal() -> void:
+-	for i in range(stage_cfg.platforms.size()):
+-		var pf = stage_cfg.platforms[i]
+-		if pf.get("goal", false):
+-			var pp = platform_pos(i)
+-			var py = platform_y(i)
+-			var dist = player_pos.distance_to(pp)
+-			if dist < 2.0 and abs(player_y - py) < 2.0:
+-				var coins_collected = 0
+-				for taken in coins_taken:
+-					if taken:
+-						coins_collected += 1
+-				if coins_collected >= stage_cfg.coins_needed:
+-					if stage < 3:
 -						status = "won"
-+						print("STAGE_COMPLETE emitted for stage ", stage, " coins=", coins_collected)
- 						events.append({"t": "stage_complete", "stage": stage})
- 					else:
- 						status = "won"
+-						events.append({"t": "stage_complete", "stage": stage})
+-					else:
+-						status = "won"
+-						events.append({"t": "game_complete"})
+-				else:
+-					events.append({"t": "not_enough_coins", "needed": stage_cfg.coins_needed, "have": coins_collected})
+-			break
+ 
+ func _update_lightning(delta: float) -> void:
+-	if stage != 3:
+-		return
+-	var interval = stage_cfg.lightning_interval
++	var interval: float = float(_stage_cfg.get("lightning_interval", 0.0))
+ 	if interval <= 0.0:
+ 		return
+-	lightning_strike_timer -= delta
+-	lightning_warn_timer -= delta
+-	if lightning_warn_timer > 0.0:
+-		return
+-	if lightning_strike_timer <= 0.0:
+-		var platforms_with_players = []
+-		for i in range(stage_cfg.platforms.size()):
+-			if platform_states[i] != 2:
+-				platforms_with_players.append(i)
+-		if platforms_with_players.is_empty():
+-			return
+-		var idx = platforms_with_players[rng.randi_range(0, platforms_with_players.size() - 1)]
+-		var pf = stage_cfg.platforms[idx]
+-		var pp = platform_pos(idx)
+-		lightning_warn_pos = pp
+-		lightning_warn_timer = 0.5
+-		lightning_strike_timer = interval
+-		events.append({"t": "lightning_warn", "pos": pp})
+-	else:
+-		var strike_pos = lightning_warn_pos
+-		var dist = player_pos.distance_to(strike_pos)
+-		if dist < 2.5:
+-			if shield_active:
+-				shield_active = false
+-				events.append({"t": "shield_block"})
+-			else:
++	
++	_lightning_timer += delta
++	if not _lightning_warning and _lightning_timer >= interval:
++		var rng := RandomNumberGenerator.new()
++		rng.seed = hash(int(time * 1000) + stage * 1000)
++		var plat_idx := rng.randi_range(0, _stage_cfg["platforms"].size() - 1)
++		var plat: Dictionary = _stage_cfg["platforms"][plat_idx]
++		_lightning_warn_pos = Vector2(float(plat["x"]), float(plat["z"]))
++		_lightning_warning = true
++		_lightning_warn_timer = 0.5
++		events.append({"t": "lightning_warn", "pos": Vector3(_lightning_warn_pos.x, float(plat["y"]), _lightning_warn_pos.y)})
++		_lightning_timer = 0.0
++	
++	if _lightning_warning:
++		_lightning_warn_timer -= delta
++		if _lightning_warn_timer <= 0.0:
++			_lightning_warning = false
++			events.append({"t": "lightning_strike", "pos": Vector3(_lightning_warn_pos.x, 10.0, _lightning_warn_pos.y)})
++			var d := Vector2(player_pos.x - _lightning_warn_pos.x, player_pos.y - _lightning_warn_pos.y)
++			if d.length() < 2.5 and not _shield_active:
++				lives -= 1
+ 				events.append({"t": "hit"})
+-				_die()
+-		events.append({"t": "lightning_strike", "pos": strike_pos})
+-		lightning_strike_timer = interval
++				if lives <= 0:
++					status = "lost"
++				else:
++					_respawn()
++			elif _shield_active:
++				_shield_active = false
++				events.append({"t": "shield_block"})
++
+ 
+ func _update_boss(delta: float) -> void:
+-	if not boss or boss.defeated or stage != 3:
++	if _boss_hp <= 0:
+ 		return
+-	var bp = stage_cfg.boss
+-	var spawn_pf = stage_cfg.platforms[bp.spawn_platform]
+-	var spawn_pos = platform_pos(bp.spawn_platform)
+-	boss.pos = spawn_pos
+-	boss.phase_t += delta
+-	match boss.phase:
+-		1:
+-			if boss.state == "intro":
+-				boss.state = "charge"
+-				boss.attack_timer = 2.0
+-			elif boss.state == "charge":
+-				boss.attack_timer -= delta
+-				var to_player = (player_pos - boss.pos).normalized()
+-				boss.pos += to_player * 8.0 * delta
+-				if boss.attack_timer <= 0.0:
+-					boss.state = "recover"
+-					boss.attack_timer = 1.5
+-			elif boss.state == "recover":
+-				boss.attack_timer -= delta
+-				if boss.attack_timer <= 0.0:
+-					boss.state = "charge"
+-					boss.attack_timer = 2.0
+-			if boss.hp <= bp.max_hp * 2.0 / 3.0:
+-				boss.phase = 2
+-				boss.phase_t = 0.0
+-				boss.state = "circle"
+-				events.append({"t": "phase_change", "phase": 2})
+-		2:
+-			if boss.state == "circle":
+-				var angle = boss.phase_t * 1.0
+-				var r = 6.0
+-				boss.pos = spawn_pos + Vector2(sin(angle) * r, cos(angle) * r)
+-				boss.attack_timer -= delta
+-				if boss.attack_timer <= 0.0:
+-					boss.state = "gust"
+-					boss.attack_timer = 1.0
+-					events.append({"t": "boss_gust"})
+-			elif boss.state == "gust":
+-				boss.attack_timer -= delta
+-				if boss.attack_timer <= 0.0:
+-					boss.state = "circle"
+-					boss.attack_timer = 3.0
+-			if boss.hp <= bp.max_hp * 1.0 / 3.0:
+-				boss.phase = 3
+-				boss.phase_t = 0.0
+-				boss.state = "barrage"
+-				boss.attack_timer = 0.5
+-				events.append({"t": "phase_change", "phase": 3})
+-		3:
+-			if boss.state == "barrage":
+-				boss.attack_timer -= delta
+-				if boss.attack_timer <= 0.0:
+-					var strike_pos = player_pos + Vector2(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
+-					events.append({"t": "lightning_strike", "pos": strike_pos})
+-					var dist = player_pos.distance_to(strike_pos)
+-					if dist < 2.0:
+-						if shield_active:
+-							shield_active = false
+-							events.append({"t": "shield_block"})
++	
++	_boss_phase_timer += delta
++	var boss_data: Dictionary = _stage_cfg["boss"]
++	var max_hp: int = int(boss_data["hp"])
++	
++	if _boss_phase == 1 and _boss_phase_timer > 15.0:
++		_boss_phase = 2
++		_boss_phase_timer = 0.0
++		events.append({"t": "phase_change", "phase": 2})
++	elif _boss_phase == 2 and _boss_phase_timer > 20.0:
++		_boss_phase = 3
++		_boss_phase_timer = 0.0
++		events.append({"t": "phase_change", "phase": 3})
++	
++	var to_player := Vector2(player_pos.x - _boss_pos.x, player_pos.y - _boss_pos.y)
++	var dist := to_player.length()
++	
++	if _boss_phase == 1:
++		if dist > 3.0:
++			_boss_vel = to_player.normalized() * 3.0
++		else:
++			_boss_vel = Vector2.ZERO
++			_boss_attack_timer += delta
++			if _boss_attack_timer > 2.0:
++				_boss_attack_timer = 0.0
++				if dist < 2.5:
++					if not _shield_active:
++						lives -= 1
++						events.append({"t": "hit"})
++						if lives <= 0:
++							status = "lost"
+ 						else:
+-							events.append({"t": "hit"})
+-							_die()
+-					boss.attack_timer = 0.3
+-	var _dist = boss.pos.distance_to(player_pos)
+-	if vy < 0.0 and player_y > boss.pos.y + 2.0 and boss.phase <= 2:
+-		boss.hp -= 10
+-		events.append({"t": "boss_hit"})
+-		if boss.hp <= 0:
+-			boss.defeated = true
+-			events.append({"t": "goal"})
++							_respawn()
++					else:
++						_shield_active = false
++						events.append({"t": "shield_block"})
++	elif _boss_phase == 2:
++		var angle := time * 0.8
++		var orbit_pos := _boss_pos + Vector2(cos(angle), sin(angle)) * 5.0
++		var to_orbit := orbit_pos - _boss_pos
++		if to_orbit.length() > 0.5:
++			_boss_vel = to_orbit.normalized() * 4.0
++		else:
++			_boss_vel = Vector2.ZERO
++		
++		_boss_attack_timer += delta
++		if _boss_attack_timer > 3.0:
++			_boss_attack_timer = 0.0
++			if dist < 6.0:
++				var push_dir := to_player.normalized()
++				player_pos += push_dir * 4.0
++				events.append({"t": "wind_gust"})
++	elif _boss_phase == 3:
++		if dist > 4.0:
++			_boss_vel = to_player.normalized() * 2.5
++		else:
++			_boss_vel = Vector2.ZERO
++		
++		_boss_attack_timer += delta
++		if _boss_attack_timer > 1.5:
++			_boss_attack_timer = 0.0
++			var rng := RandomNumberGenerator.new()
++			rng.seed = hash(int(time * 1000) + _boss_attack_timer * 100)
++			for j in 3:
++				var angle_off := rng.randf_range(-0.5, 0.5)
++				var strike_pos := _boss_pos + to_player.normalized() * 4.0 + Vector2(cos(angle_off), sin(angle_off)) * 3.0
++				events.append({"t": "lightning_warn", "pos": Vector3(strike_pos.x, _boss_y, strike_pos.y)})
++				call_deferred("_delayed_lightning", strike_pos)
++	
++	_boss_pos += _boss_vel * delta
++	
++	if dist < float(cfg["player_radius"]) + float(boss_data["radius"]) and vy <= 0.0 and player_y > _boss_y - 1.0:
++		if _boss_phase == 3:
++			if not _shield_active:
++				lives -= 1
++				events.append({"t": "hit"})
++				if lives <= 0:
++					status = "lost"
++				else:
++					_respawn()
++			else:
++				_shield_active = false
++				events.append({"t": "shield_block"})
++		else:
++			_boss_hp -= 10
++			vy = float(cfg["jump_speed"]) * 0.8
++			events.append({"t": "boss_hit", "hp": _boss_hp})
++			if _boss_hp <= 0:
++				events.append({"t": "boss_defeated"})
++				score += 10
++
++
++func _delayed_lightning(strike_pos: Vector2) -> void:
++	await get_tree().create_timer(0.5).timeout
++	events.append({"t": "lightning_strike", "pos": Vector3(strike_pos.x, 10.0, strike_pos.y)})
++	var d := Vector2(player_pos.x - strike_pos.x, player_pos.y - strike_pos.y)
++	if d.length() < 2.5 and not _shield_active:
++		lives -= 1
++		events.append({"t": "hit"})
++		if lives <= 0:
++			status = "lost"
++		else:
++			_respawn()
++	elif _shield_active:
++		_shield_active = false
++		events.append({"t": "shield_block"})
++
+ 
+ func _update_tutorial() -> void:
+-	if tutorial_step >= 3:
++	if stage != 1:
+ 		return
+-	if tutorial_jumps_done >= 3:
+-		tutorial_step = 3
+-		events.append({"t": "tutorial_done", "step": 3})
+\ No newline at end of file
++	if _tutorial_step == 0 and standing == 0:
++		_tutorial_step = 1
++		events.append({"t": "tutorial_show", "step": 1, "platform": 0})
++	elif _tutorial_step == 1 and _tutorial_jumps >= 1 and standing >= 1:
++		_tutorial_step = 2
++		events.append({"t": "tutorial_show", "step": 2, "platform": 1})
++	elif _tutorial_step == 2 and _tutorial_jumps >= 2 and standing >= 2:
++		_tutorial_step = 3
++		events.append({"t": "tutorial_show", "step": 3, "platform": 2})
++	elif _tutorial_step == 3 and _tutorial_jumps >= 3:
++		_tutorial_step = 4
++		events.append({"t": "tutorial_done"})
++
++
++func get_enemy_data() -> Array[Dictionary]:
++	var result: Array[Dictionary] = []
++	for i in _enemies.size():
++		var e: Dictionary = _enemies[i]
++		if e["alive"]:
++			result.append({
++				"pos": Vector3(e["pos"].x, e["y"], e["pos"].y),
++				"radius": e["radius"],
++				"type": e["type"]
++			})
++	return result
++
++
++func get_pickup_data() -> Array[Dictionary]:
++	var result: Array[Dictionary] = []
++	for i in _pickups.size():
++		if not _pickup_taken[i]:
++			var pu: Dictionary = _pickups[i]
++			result.append({
++				"pos": Vector3(pu["pos"].x, pu["y"], pu["pos"].y),
++				"type": pu["type"]
++			})
++	return result
++
++
++func get_boss_data() -> Dictionary:
++	if _boss_hp <= 0:
++		return {}
++	return {
++		"pos": Vector3(_boss_pos.x, _boss_y, _boss_pos.y),
++		"hp": _boss_hp,
++		"max_hp": int(_stage_cfg["boss"]["hp"]),
++		"phase": _boss_phase,
++		"radius": float(_stage_cfg["boss"]["radius"])
++	}
++
++
++func get_lightning_warn() -> Vector3:
++	if _lightning_warning:
++		var plat_idx := -1
++		for i in _stage_cfg["platforms"].size():
++			var p: Dictionary = _stage_cfg["platforms"][i]
++			if absf(float(p["x"]) - _lightning_warn_pos.x) < 0.1 and absf(float(p["z"]) - _lightning_warn_pos.y) < 0.1:
++				plat_idx = i
++				break
++		var y_pos: float = 0.0
++		if plat_idx >= 0:
++			y_pos = float(_stage_cfg["platforms"][plat_idx]["y"])
++		return Vector3(_lightning_warn_pos.x, y_pos, _lightning_warn_pos.y)
++	return Vector3(0, -100, 0)
+\ No newline at end of file

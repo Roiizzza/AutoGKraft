@@ -3,47 +3,51 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: Technische Texte ("0/12", "Leben: 3", "Etappe 1/3") auf dem Startmenü sichtbar.
-- Im Beschreibungstext: "ueber" statt "über" (fehlender Umlaut).
+- Technische Texte (Debug-Anzeige "0/12", "Leben: 3", "Etappe 1/3") oben links.
 
 IDEEN:
-- Hintergrund mit dezentem Wolkenmuster oder Farbverlauf auflockern.
-- Buttons mit Schatten oder Hover-Effekt hervorheben.
+- Hintergrund leicht aufhellen für besseren Kontrast.
+- Buttons mit dezentem Schatten versehen für mehr Tiefe.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Text im Fortschrittsbalken oben links ist abgeschnitten und unlesbar ("...hen: Kamera").
-- Himmel links ist einfarbig grau/blau ohne Wolken oder Details.
+- Oben links: Text neben dem blauen Balken ist abgeschnitten und unlesbar ("...hen: Kamera").
+- Bildmitte: Kamera ist in eine braune Wand geclipt, Spielfigur und Umgebung sind fast vollständig verdeckt.
+
 IDEEN:
-- Fortschrittsbalken-Text vollständig anzeigen oder Balkenbreite reduzieren.
-- Himmel mit einfachen Wolken oder einem Farbverlauf gestalten.
+- Einfarbige Blöcke mit einfachen Texturen (z. B. Wolken- oder Steinmuster) versehen.
+- UI-Elemente oben links mit einem dezenten Hintergrund hinterlegen für bessere Lesbarkeit.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Oben links: Text im blauen Balken ist abgeschnitten und unlesbar ("...then Kamera").
-- Oberer Bildbereich: Himmel ist einfarbig und leer (keine Wolken).
-- Rechte Bildseite: Nur eine einzelne Plattform sichtbar, keine Spielfigur oder Spielobjekte.
+- Überlappender, unlesbarer Text (Debug-Info) oben links im Bild.
+- Einfarbiger, leerer Himmel ohne Wolken im oberen Bildbereich.
+- Kontrastarmer, kleiner UI-Text ("0/12", "Leben", "Etappe") auf hellem Grund oben links.
 
 IDEEN:
-- Wolken in den einfarbigen Himmel einfügen.
-- Den technischen Text oben links durch ein stimmiges UI ersetzen.
+- UI-Text mit dunklem Hintergrund oder Schatten versehen für bessere Lesbarkeit.
+- Himmel mit einfachen Wolken-Grafiken gestalten, um zum Spielthema zu passen.
 
 ## Pausenmenue
 
 FEHLER:
-- Technischer Text ("Item: Camera") und Spiel-HUD (0/12, Leben, Etappe) oben links im Hintergrund sichtbar.
+- (abgeschnittener Text "...Item: Camera" oben links)
+- (abgeschnittener Pause-Button am oberen rechten Rand)
+- (technische Debug-Texte "0/12", "Leben: 3", "Etappe 1/6" im Menü sichtbar oben links)
 
 IDEEN:
-- Hintergrund hinter dem Menü stärker abdunkeln oder unscharf stellen, um den Fokus auf die Buttons zu lenken.
-- Debug-Informationen oben links entfernen.
+- (Hintergrund des Menüs mit einem dunklen Overlay stärker abdunkeln für besseren Kontrast)
+- (Titel "Pause" mit einem leichten Schatten oder Glow versehen, um ihn vom Hintergrund abzuheben)
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben links: HUD-Anzeigen ("0/12", "Leben: 3", "Etappe 1/6") und blauer Statusbalken sind am linken Bildrand abgeschnitten.
+- Oben links: HUD-Anzeigen ("0/12", "Leben: 3", "Etappe 1/6") sind im Game-Over-Menü sichtbar und teilweise abgeschnitten/unlesbar.
+- Oben rechts: Pause-Button ist auf dem Verlusten-Bildschirm sichtbar.
+- Oben links am oberen Bildschirmrand: Ein Textfetzen ist abgeschnitten und unlesbar.
 
 IDEEN:
-- Hintergrund leicht aufhellen für besseren Kontrast zum Vordergrund.
-- Pause-Button im Game-Over-Screen ausblenden.
+- HUD-Elemente und Pause-Button im Game-Over-Bildschirm ausblenden.
+- Menü-Hintergrund stärker abdunkeln für bessere Textlesbarkeit.
