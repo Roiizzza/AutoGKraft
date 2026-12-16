@@ -3,47 +3,46 @@
 ## Startbildschirm
 
 FEHLER:
-- (Im Fließtext unter dem Titel: "ueber" statt "ueber" / fehlender Umlaut)
-
+- (Hintergrund: komplett dunkel und einfarbig, keine Spielgrafik oder Atmosphäre sichtbar)
+- (Text: Etappe 1 bis 3 zeigen identische Bestzeiten 16m 39s, wirkt wie unfertige Platzhalter)
 IDEEN:
-- (Hintergrund mit dezenten Wolken-Grafiken aufwerten)
-- (Zeilenabstand im Info-Text erhoehen fuer bessere Lesbarkeit)
+- (Hintergrund mit dezenten Wolken oder Inseln gestalten für mehr Stimmung)
+- (Buttons mit leichten Schatten oder Glanz-Effekten versehen für bessere Tiefe)
 
 ## Laufendes Spiel
 
 FEHLER:
-- Ein großer brauner Block in der Bildmitte verdeckt das gesamte Spielgeschehen.
-- Der Himmel im Hintergrund ist einfarbig blau und leer.
+- Einfarbige, detailfreie braune Fläche blockiert die zentrale Sicht (Bildmitte).
+- Keine Spielfigur im laufenden Spiel sichtbar (Bildmitte).
+- Einfarbiger Himmel ohne Wolken-Details (obere linke Ecke).
 
 IDEEN:
-- Den blockierenden braunen Block entfernen oder durch das eigentliche Level-Design ersetzen.
-- Den einfarbigen Himmel mit Wolken oder einem Farbverlauf gestalten.
+- Wolken-Textur auf die braune Fläche auftragen.
+- Spielfigur (Windgeist) in die Szene einfügen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- leerer oder einfarbiger Himmel (oberer Bildbereich)
-- fehlende Anzeige: Spielfigur/Charakter nicht sichtbar (zentraler Spielbereich)
-- schwebende Dinge: kleine weiße Objekte in der Luft ohne erkennbaren Zweck (Mitte/rechter Bildbereich)
+- Leerer/einfarbiger Himmel (Hintergrund)
+- Schwebende Dinge (drei kleine weiße Quadrate in der Luft, Mitte/Rechts)
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten
-- Plattformen mit Texturen oder Kanten-Details versehen
+- Himmel mit Wolken oder Farbverlauf gestalten.
+- Plattformen und Sammelobjekte mit Texturen oder Farben versehen.
 
 ## Pausenmenue
-
-FEHLER:
-- zu dunkler Hintergrund (Ort: Hintergrund)
-
-IDEEN:
-- semi-transparentes Overlay über dem Spielhintergrund für besseren Kontrast
-- dezente Schatten unter den Buttons für mehr Tiefe
-
-## Spielende (verloren)
 
 FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit subtilen Wolken-Animationen oder Partikeln gestalten, um Stimmung zu erzeugen.
-- Icons neben den Statistik-Zeilen (z. B. Kristall-Symbol) hinzufügen für bessere visuelle Gliederung.
+- Ein semi-transparentes dunkles Overlay über dem Spielhintergrund hinzufügen, um den Kontrast der Menütexte zu erhöhen.
+- Kleine Icons neben den Button-Texten einfügen (z. B. Pfeil für "Weiter"), um die Touch-Bedienung zu erleichtern.
+
+## Spielende (verloren)
+
+FEHLER:
+- keine
+IDEEN:
+- Hintergrund leicht aufhellen für besseren Kontrast
+- Kleines Symbol (z. B. Wolke) neben dem Titel "Verloren" hinzufügen
