@@ -7,6 +7,7 @@ extends RefCounted
 ## events: lap, boost, finish, offtrack (main.gd leert sie).
 
 var cfg: Dictionary
+var track_index: int = 0
 var status := "playing"
 var score := 0 # geschaffte Runden
 var time := 0.0
@@ -26,10 +27,18 @@ var place := 1
 var events: Array[Dictionary] = []
 var boosts_taken: Array[bool] = []
 var paused := false
+var wind_gust_timer := 0.0
+var wind_active := false
+var wind_force := Vector2.ZERO
+var jump_timer := 0.0
+var jump_active := false
+var jump_offset_y := 0.0
 
 
-func _init(config: Dictionary) -> void:
-	cfg = config
+func _init(config: Dictionary, track_index: int = 0) -> void:
+	var tracks: Array = config["tracks"]
+	self.track_index = track_index
+	cfg = tracks[track_index]
 	_build_track()
 	player_pos = centerline[0] + _normal(0) * 1.5
 	yaw = _yaw_of(tangents[0])
@@ -37,9 +46,16 @@ func _init(config: Dictionary) -> void:
 		boosts_taken.append(false)
 	var index := 0
 	for r: Dictionary in cfg["rivals"]:
-		rivals.append({"idx": 0.0, "speed": float(r["speed"]), "lane": float(r["lane"]),
-			"pos": centerline[0] + _normal(0) * float(r["lane"]) + tangents[0] * (-6.0 - 4.0 * index), "yaw": yaw, "lap": 0})
+		var speed_val: float = float(r["speed_factor"]) * float(cfg["max_speed"])
+		rivals.append({"idx": 0.0, "speed": speed_val, "lane": float(r["lane_offset"]),
+			"pos": centerline[0] + _normal(0) * float(r["lane_offset"]) + tangents[0] * (-6.0 - 4.0 * index), "yaw": yaw, "lap": 0})
 		index += 1
+	wind_gust_timer = 15.0
+	wind_active = false
+	wind_force = Vector2.ZERO
+	jump_timer = 0.0
+	jump_active = false
+	jump_offset_y = 0.0
 
 
 static func _yaw_of(t: Vector2) -> float:
@@ -90,12 +106,60 @@ func step(delta: float) -> void:
 	if status != "playing" or paused:
 		return
 	time += delta
+	_wind_gusts(delta)
+	_jumps(delta)
 	_drive(delta)
 	_track_progress()
 	_rivals(delta)
 	if time >= float(cfg["time_limit"]) and status == "playing":
 		status = "lost"
 
+
+func _wind_gusts(delta: float) -> void:
+	if not bool(cfg["wind_gusts"]):
+		wind_active = false
+		wind_force = Vector2.ZERO
+		return
+	wind_gust_timer -= delta
+	if wind_active:
+		wind_gust_timer -= delta
+		if wind_gust_timer <= 0.0:
+			wind_active = false
+			wind_force = Vector2.ZERO
+			wind_gust_timer = 15.0
+	else:
+		if wind_gust_timer <= 0.0:
+			wind_active = true
+			wind_gust_timer = 1.0
+			var rng := RandomNumberGenerator.new()
+			rng.seed = int(time * 1000) + track_index
+			var angle := rng.randf_range(0.0, TAU)
+			wind_force = Vector2(cos(angle), sin(angle)) * 12.0
+
+func _jumps(delta: float) -> void:
+	var jumps: Array = cfg["jumps"]
+	if jumps.is_empty():
+		jump_active = false
+		jump_offset_y = 0.0
+		return
+	var n: int = centerline.size()
+	for j in jumps:
+		var ji: int = int(j)
+		var dist: int = absi(progress - ji)
+		if dist > n / 2:
+			dist = n - dist
+		if dist <= 2 and not jump_active:
+			jump_active = true
+			jump_timer = 0.8
+			break
+	if jump_active:
+		jump_timer -= delta
+		jump_offset_y = 0.5 * sin(PI * (0.8 - jump_timer) / 0.8)
+		if jump_timer <= 0.0:
+			jump_active = false
+			jump_offset_y = 0.0
+	else:
+		jump_offset_y = 0.0
 
 func _drive(delta: float) -> void:
 	var gas := clampf(move.y, -1.0, 1.0)
@@ -118,6 +182,10 @@ func _drive(delta: float) -> void:
 	speed = clampf(speed, -8.0, 45.0)
 	var grip := clampf(absf(speed) / 8.0, 0.0, 1.0)
 	yaw -= steer * float(cfg["turn_rate"]) * grip * signf(speed) * delta * (1.0 - clampf(speed / 90.0, 0.0, 0.4))
+	if wind_active:
+		var right_dir := right()
+		player_pos += right_dir * wind_force.x * delta
+		player_pos += forward() * wind_force.y * delta
 	player_pos += forward() * speed * delta
 
 
@@ -159,7 +227,7 @@ func _rivals(delta: float) -> void:
 	var n := centerline.size()
 	var ahead := 0
 	for r in rivals:
-		r["idx"] = float(r["idx"]) + float(r["speed"]) * float(cfg["max_speed"]) * delta / 5.5
+		r["idx"] = float(r["idx"]) + float(r["speed"]) * delta / 5.5
 		if r["idx"] >= n:
 			r["idx"] -= n
 			r["lap"] += 1

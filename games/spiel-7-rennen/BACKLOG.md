@@ -8,8 +8,8 @@
 ## Etappe 2: Content (Strecken, Rivalen, Upgrades, FORMA, Deko)
 
 ### Daten & Strecken
-- [ ] **Balance: Tracks 1 & 2 + Rivalen definieren** – `balance.json`: `tracks[1]` Canyon (`wind_gusts=true`, `road_width` 10, `time_limit` 130, `sandstorm_wave=2`), `tracks[2]` Oase (`jumps[]`, `sandstorm_wave=0`, `road_width` 12, `time_limit` 140). `rivals` pro Track: 3× `{behavior: "racer"/"technician"/"blocker", speed_factor: 0.8–0.95, lane_offset, color}`. *Erledigt, wenn 3 Tracks + 9 Rivalen in balance.json, `testen` grün.*
-- [ ] **Sim: Track-Index, wind_gusts, jumps** – `sim.gd`: `_init(config, track_index)`, `wind_force` nutzt `wind_gusts` (Canyon: Böe 12 m/s 1 s alle 15 s), `jumps` Indizes für visuelles Abheben (Y-Offset +0.5 m 0.8 s). *Erledigt, wenn Track-Wechsel funktioniert, Canyon-Wind spürbar, Oase-Rampen visuell.*
+- [x] **Balance: Tracks 1 & 2 + Rivalen definieren** – `balance.json`: `tracks[1]` Canyon (`wind_gusts=true`, `road_width` 10, `time_limit` 130, `sandstorm_wave=2`), `tracks[2]` Oase (`jumps[]`, `sandstorm_wave=0`, `road_width` 12, `time_limit` 140). `rivals` pro Track: 3× `{behavior: "racer"/"technician"/"blocker", speed_factor: 0.8–0.95, lane_offset, color}`. *Erledigt, wenn 3 Tracks + 9 Rivalen in balance.json, `testen` grün.*
+- [x] **Sim: Track-Index, wind_gusts, jumps** – `sim.gd`: `_init(config, track_index)`, `wind_force` nutzt `wind_gusts` (Canyon: Böe 12 m/s 1 s alle 15 s), `jumps` Indizes für visuelles Abheben (Y-Offset +0.5 m 0.8 s). *Erledigt, wenn Track-Wechsel funktioniert, Canyon-Wind spürbar, Oase-Rampen visuell.*
 - [ ] **Main: Streckenwahl-Bildschirm** – `Ui.screen` Grid 3 Knöpfe (Bild + Name + Beschreibung), "Zurück". `_start(track_index)` → `sim = Sim.new(config, track_index)`, `World.build` passend (Tag/Abend/Tag+Nebel). *Erledigt, wenn Streckenwahl nach Startmenü, 3 Tracks spielbar, Optik pro Track stimmt.*
 
 ### Upgrade-System
