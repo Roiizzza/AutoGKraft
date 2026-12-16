@@ -3,53 +3,51 @@
 ## Startbildschirm
 
 FEHLER:
-- UI-Texte oben links ("Kristalle 0 / 12", "Leben: 3", "Etappe 1/3") sind zu dunkel auf dunklem Grund und schlecht lesbar (Ort: oben links).
-- Steuerungshinweis unten links ("Stick: laufen | Tippen: springen | Wischen: Kamera") ist zu klein und dunkel (Ort: unten links).
-- Textfehler: "Fällt du" statt "Fällst du" (Ort: Mitte).
+- Text "Kristalle 0 / 12", "Leben: 3", "Etappe 1/3" links oben: unlesbar wegen zu geringem Kontrast auf dunklem Grund.
+- Text "Stick: laufen | Tippen: springen | Wischen: Kamera" unten links: unlesbar wegen zu geringem Kontrast.
 
 IDEEN:
-- Helligkeit und Kontrast der Rand-UI-Texte erhöhen.
-- Buttons mit einem dezenten Hintergrund oder Schatten vom Spielhintergrund abheben.
+- UI-Texte links oben und unten links in Weiß oder heller Grau ändern für bessere Lesbarkeit.
+- Einen semi-transparenten dunklen Hintergrund hinter den Info-Texten links oben hinzufügen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel ohne Wolken (Hintergrund).
-- UI-Leiste und Steuerungstext am unteren Bildrand abgeschnitten.
+- Kristalle 28 / 12 (falscher oder technischer Text, oben links)
+- Einfarbiger Hintergrund ohne Details (leerer oder einfarbiger Himmel, Bildmitte)
+- Gelbes UI-Element am unteren rechten Rand abgeschnitten (abgeschnitten, unten rechts)
 
 IDEEN:
-- Dezente Wolken im Hintergrund hinzufügen, um das Thema zu unterstreichen.
-- Die großen "+1"-Texte etwas kleiner oder transparenter gestalten.
+- Hintergrund mit einfachen Wolken oder Farbverlauf gestalten, um Stimmung zu erzeugen.
+- Kristallzähler in logische Reihenfolge (z. B. Gesammelt / Ziel) bringen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Falscher Text "Kristalle 29 / 12" (oben links)
-- Einfarbiger, leerer Himmel (Hintergrund)
-- Technischer Steuerungstext "Stick: laufen | Tippen: springen | Wische: Kamera" (unten links)
+- (oben links) Technischer/inkonsistenter Text: "Kristalle 29 / 12" (Anzahl gesammelt übersteigt angezeigtes Gesamtziel).
+- (ganzer Hintergrund) Einfarbiger, leerer Himmel ohne Wolken oder Details.
 
 IDEEN:
-- Himmel mit Farbverlauf oder einfachen Wolken gestalten
-- Kristall-Anzeige auf logische Werte korrigieren (z. B. 12 / 12)
+- Wolken oder atmosphärische Details in den Hintergrund einfügen.
+- Weiche Schatten unter schwebenden Plattformen und Objekten für mehr Tiefe hinzufügen.
 
 ## Pausenmenue
 
 FEHLER:
-- Falscher Textwert: "Kristalle 29 / 12" (logisch inkonsistent), oben links.
-- Unlesbarer Text durch geringen Kontrast: HUD-Infos (Kristalle, Leben, Etappe), oben links.
-- Unlesbarer Text durch kleine Schrift und geringen Kontrast: Steuerungshinweise, unten links.
-- Kaum sichtbarer Button: Pause-Icon oben rechts ohne klaren Rahmen oder Kontrast.
+- Oben links: "Kristalle 29 / 12" ist logisch falsch (mehr gesammelt als Gesamtzahl).
+- Oben rechts: Pause-Symbol ist sichtbar, obwohl das Spiel bereits pausiert ist.
 
 IDEEN:
-- Halbtransparente dunkle Überlagerung über dem Spielhintergrund legen, um Menü-Lesbarkeit zu verbessern.
-- HUD-Texte oben links heller gestalten oder mit Textversatz versehen.
+- Hintergrund stärker abdunkeln oder unscharf stellen, um die Menütexte besser hervorzuheben.
+- Buttons mit einem leichten Schatten versehen, um sie optisch vom Hintergrund abzuheben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Die Texte "Kristalle 29 / 12", "Leben: 2" und "Etappe 1/3" oben links sind zu dunkel und kaum lesbar.
-- Der Text "Sticks laufen | Tippen: springen | Wischen: Kamera" unten links ist zu dunkel und kaum lesbar.
+- Oben links: UI-Texte ("Kristalle 29/12", "Leben: 2", "Etappe 1/3") sind auf dunklem Hintergrund kaum lesbar.
+- Unten links: Steuerungstipp ist sehr klein und schlecht kontrastiert.
+- Mitte: Kristall-Anzeige "29/12" ist logisch inkonsistent (mehr gesammelt als Gesamtanzahl).
 
 IDEEN:
-- Den Kontrast der UI-Texte links und unten links erhöhen (z. B. weiße Schrift oder Hintergrundleiste).
-- Einen dezenten Schatten oder Hintergrund hinter den Buttons hinzufügen, um sie besser vom dunklen Spielhintergrund abzuheben.
+- Kontrast der linken UI-Texte erhöhen.
+- Steuerungstipp unten links größer oder deutlicher gestalten.
