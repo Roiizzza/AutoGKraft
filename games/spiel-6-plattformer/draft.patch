@@ -16,7 +16,7 @@ index cf03876..fefc053 100644
 +- [ ] **Stage-Vorschau im Etappen-Menü**: `_show_stage_select` zeigt nur Buttons. Je Etappe: Mini-Bild (ViewportTexture von versteckter Kamera) oder Text "Sanfte Brise / Sturmfront / Donnergipfel" + Bestwert inline, damit Wahl informierter ist.
 +- [ ] **Tutorial-Sprung-Varianten zufällig**: `balance.json` hat `plat_jump` nur einmal. In sim.gd: Array `jump_sounds = ["plat_jump_a", "plat_jump_b", "plat_jump_c"]`, zufällig wählen (Task 2 erwähnt es, Code unvollständig).
 diff --git a/games/spiel-6-plattformer/data/balance.json b/games/spiel-6-plattformer/data/balance.json
-index 2057604..f7c9020 100644
+index 2057604..1da0798 100644
 --- a/games/spiel-6-plattformer/data/balance.json
 +++ b/games/spiel-6-plattformer/data/balance.json
 @@ -19,26 +19,26 @@
@@ -47,9 +47,9 @@ index 2057604..f7c9020 100644
 -				{"x": 59.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "lift", "model": "plattformer/platform", "range": 2.0, "speed": 1.2},
 -				{"x": 62.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large", "goal": true}
 +				{"x": 16.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "lift", "model": "plattformer/platform-medium", "range": 1.5, "speed": 1.0},
-+				{"x": 19.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large"},
-+				{"x": 23.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-medium"},
-+				{"x": 26.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-medium"},
++				{"x": 19.5, "z": 0.0, "w": 8.0, "d": 5.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
++				{"x": 25.0, "z": 0.0, "w": 5.0, "d": 5.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-large"},
++				{"x": 29.0, "z": 0.0, "w": 5.0, "d": 5.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large"},
 +				{"x": 29.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.5, "kind": "slide", "model": "plattformer/platform-large", "range": 1.0, "speed": 0.8},
 +				{"x": 33.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-medium", "checkpoint": true},
 +				{"x": 36.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "lift", "model": "plattformer/platform-medium", "range": 1.0, "speed": 0.8},
@@ -64,14 +64,52 @@ index 2057604..f7c9020 100644
  			],
  			"coins": [
  				{"x": 1.5, "z": 0.0, "y": 1.5},
+@@ -63,7 +63,7 @@
+ 				{"x": 64.0, "z": 0.0, "y": 4.0}
+ 			],
+ 			"enemies": [
+-				{"index": 7, "type": "sturmwolke", "patrol_range": 3.0, "speed": 2.0}
++				{"index": 7, "type": "sturmwolke", "patrol_range": 1.5, "speed": 2.0}
+ 			],
+ 			"pickups": [
+ 				{"index": 11, "type": "wind_gust", "respawn": 20.0}
+@@ -81,9 +81,9 @@
+ 			"platforms": [
+ 				{"x": 0.0, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+ 				{"x": 3.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "static", "model": "plattformer/platform"},
+-				{"x": 6.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform", "range": 2.0, "speed": 1.8},
+-				{"x": 9.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 13.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "lift", "model": "plattformer/platform", "range": 2.5, "speed": 1.2},
++				{"x": 6.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform-medium", "range": 2.0, "speed": 1.8},
++				{"x": 9.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.0, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
++				{"x": 13.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.5, "kind": "lift", "model": "plattformer/platform-large", "range": 1.5, "speed": 1.0},
+ 				{"x": 16.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "rotating", "model": "plattformer/platform-medium", "speed": 0.5},
+ 				{"x": 20.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+ 				{"x": 24.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-falling"},
+@@ -131,9 +131,9 @@
+ 				{"x": 78.0, "z": 0.0, "y": 4.0}
+ 			],
+ 			"enemies": [
+-				{"index": 5, "type": "sturmwolke", "patrol_range": 4.0, "speed": 2.5},
+-				{"index": 13, "type": "sturmwolke", "patrol_range": 3.5, "speed": 2.2},
+-				{"index": 19, "type": "sturmwolke", "patrol_range": 4.0, "speed": 2.8}
++				{"index": 5, "type": "sturmwolke", "patrol_range": 1.0, "speed": 2.5},
++				{"index": 13, "type": "sturmwolke", "patrol_range": 1.0, "speed": 2.2},
++				{"index": 19, "type": "sturmwolke", "patrol_range": 1.0, "speed": 2.8}
+ 			],
+ 			"pickups": [
+ 				{"index": 8, "type": "shield", "respawn": 20.0},
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index cee1f4d..c0ef9b4 100644
+index cee1f4d..a0913f1 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -2,6 +2,18 @@ extends RefCounted
+@@ -1,7 +1,19 @@
+-extends RefCounted
  class_name Bot
  
- static func act(sim) -> void:
+-static func act(sim) -> void:
++# Bot-KI fuer Wolken-Springer: Pfadfolge, Spruenge, Gegner-Ausweichen, Blitz-Meiden, Boss-Kampf
++static func act(sim):
 +	print("BOT act: stage=", sim.stage, " status=", sim.status, " pos=", sim.player_pos, " standing=", sim.standing)
 +	for ev in sim.events:
 +		if ev.t == "stage_complete" and ev.stage == sim.stage:
@@ -97,7 +135,7 @@ index cee1f4d..c0ef9b4 100644
  	# Predict target position for moving platforms
  	var next_pf = stage_cfg.platforms[next_idx]
  	var time_to_reach = dist / max(0.1, sim.cfg["player_speed"] * sim.cfg["sprint_factor"])
-@@ -41,19 +56,17 @@ static func act(sim) -> void:
+@@ -41,19 +56,18 @@ static func act(sim) -> void:
  		target_pos.x = next_pf.x + sin(predicted_offset) * r
  		target_pos.y = next_pf.z + cos(predicted_offset) * r
  	
@@ -112,6 +150,7 @@ index cee1f4d..c0ef9b4 100644
  	var should_jump = false
  	var at_edge = false
  	var wait_for_lift = false
++	var move_handled = false
  	
  	if sim.on_ground and sim.standing >= 0:
 +		# Face target (only on ground)
@@ -123,21 +162,88 @@ index cee1f4d..c0ef9b4 100644
  		var pf = stage_cfg.platforms[sim.standing]
  		var pp = sim.platform_pos(sim.standing)
  		var hw = pf.w * 0.5
-@@ -93,11 +106,22 @@ static func act(sim) -> void:
+@@ -79,25 +93,84 @@ static func act(sim) -> void:
+ 			var current_lift_y = sim.platform_y(sim.standing)
+ 			var height_diff = abs(current_lift_y - target_y)
+ 			if height_diff < 0.6:
+-				if at_edge:
++				# Lift at correct height - move to correct edge and jump
++				var edge_dir = 1.0 if next_pf.x > pf.x else -1.0
++				var at_correct_edge = (edge_dir > 0 and current_pos.x > pp.x) or (edge_dir < 0 and current_pos.x < pp.x)
++				if at_correct_edge:
+ 					should_jump = true
+-			else:
+-				wait_for_lift = true
+-				if at_edge:
+ 					sim.move_input = Vector2.ZERO
+ 				else:
+-					var edge_dir = 1.0 if next_pf.x > current_pos.x else -1.0
++					# Move toward correct edge
+ 					var move_dir_lift = Vector2(edge_dir, 0.0)
+ 					var dot_f = move_dir_lift.dot(forward)
+ 					var dot_r = move_dir_lift.dot(right)
  					sim.move_input = Vector2(dot_r, dot_f)
- 				sim.sprint = true
- 	
-+		# SLIDE PLATFORM: counteract movement to stay centered
++					sim.sprint = true
++				move_handled = true
++			else:
++				# Lift not at correct height - wait at center (don't go to edge)
++				wait_for_lift = true
++				var to_center = (pp - current_pos).normalized()
++				if to_center.length() > 0.1:
++					var dot_f = to_center.dot(forward)
++					var dot_r = to_center.dot(right)
++					sim.move_input = Vector2(dot_r * 0.3, dot_f * 0.3)
++				else:
++					sim.move_input = Vector2.ZERO
++				sim.sprint = false
++				move_handled = true
++	
++		# SLIDE PLATFORM: match platform velocity to stay on it, move toward edge when platform moves toward next
 +		if pf.kind == "slide" and sim.on_ground:
 +			var slide_speed = pf.get("speed", 1.0)
 +			var offset = sim.platform_offsets[sim.standing]
-+			var to_center = (pp - current_pos).normalized()
-+			var counteract = Vector2.ZERO
-+			if to_center.length() > 0.01:
-+				counteract = to_center * min(slide_speed * 1.0, to_center.length())
-+			sim.move_input = counteract
-+			sim.sprint = false
-+	
++			var move_range = pf.get("range", 2.0)
++			
++			# Check if platform is moving toward the next platform
++			var platform_moving_toward_next = false
++			if slide_speed > 0 and next_pf.x > pf.x:
++				platform_moving_toward_next = true
++			elif slide_speed < 0 and next_pf.x < pf.x:
++				platform_moving_toward_next = true
++			
++			# Convert platform world velocity to local move_input to stay on platform
++			# Platform moves along X axis (pf.x direction)
++			var platform_vel_world = Vector2(slide_speed, 0.0)
++			var platform_vel_f = platform_vel_world.dot(forward)
++			var platform_vel_r = platform_vel_world.dot(right)
++			var match_input = Vector2(platform_vel_r / sim.cfg["player_speed"], platform_vel_f / sim.cfg["player_speed"])
++			
++			# If platform brings us close to next, move to edge and jump
++			var next_pp = sim.platform_pos(next_idx)
++			var next_hw = next_pf.w * 0.5
++			var curr_hw = pf.w * 0.5
++			var gap = abs(next_pp.x - pp.x) - (next_hw + curr_hw)
++			
++			if gap < 1.5 and platform_moving_toward_next and at_edge:
++				should_jump = true
++				sim.move_input = Vector2.ZERO
++				move_handled = true
++			elif not at_edge and platform_moving_toward_next:
++				# Move toward forward edge while matching platform velocity
++				var edge_dir = 1.0 if next_pf.x > pf.x else -1.0
++				var move_dir_lift = Vector2(edge_dir, 0.0)
++				var dot_f = move_dir_lift.dot(forward)
++				var dot_r = move_dir_lift.dot(right)
++				var edge_input = Vector2(dot_r * 0.5, dot_f * 0.5)
++				sim.move_input = match_input + edge_input
+ 				sim.sprint = true
++				move_handled = true
++			else:
++				# Just match platform velocity to stay on it
++				sim.move_input = match_input
++				sim.sprint = false
++				move_handled = true
+ 	
  	var current_platform_y = sim.platform_y(sim.standing) if sim.standing >= 0 else sim.player_y - 0.5
  	var max_jump_rise = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
  	var max_reachable_y = current_platform_y + 0.5 + max_jump_rise
@@ -147,7 +253,36 @@ index cee1f4d..c0ef9b4 100644
  	
  	# Jump if target is higher and reachable
  	if dist < 4.0 and target_y > current_platform_y + 0.3 and (not target_is_lift or lift_reachable):
-@@ -128,7 +152,13 @@ static func act(sim) -> void:
+@@ -117,7 +190,27 @@ static func act(sim) -> void:
+ 		var curr_pp = sim.platform_pos(sim.standing)
+ 		var curr_hw = curr_pf.w * 0.5
+ 		var gap = abs(next_pp.x - curr_pp.x) - (next_hw + curr_hw)
+-		if gap > 0.15 or dist < 2.5:
++		
++		# If next platform is slide, wait for it to come close
++		if next_pf.kind == "slide":
++			var slide_speed = next_pf.get("speed", 1.0)
++			var move_range = next_pf.get("range", 2.0)
++			var next_offset = sim.platform_offsets[next_idx]
++			# Predict when slide will be closest
++			var min_gap = abs(next_pf.x - curr_pp.x) - (next_hw + curr_hw) - move_range
++			if min_gap > 0.5:
++				# Even at closest, gap is too large - jump anyway if close enough
++				if gap < 1.5:
++					should_jump = true
++			else:
++				# Wait for slide to approach
++				if gap < 1.0:
++					should_jump = true
++				else:
++					wait_for_lift = true
++					sim.move_input = Vector2.ZERO
++					move_handled = true
++		elif gap > 0.15 or dist < 2.5:
+ 			should_jump = true
+ 	
+ 	# Proactive jump when approaching edge
+@@ -128,7 +221,16 @@ static func act(sim) -> void:
  		var dist_to_edge_x = hw - abs(current_pos.x - pp.x)
  		var dist_to_edge_z = hw - abs(current_pos.y - pp.y)
  		var min_dist_to_edge = min(dist_to_edge_x, dist_to_edge_z)
@@ -158,11 +293,14 @@ index cee1f4d..c0ef9b4 100644
 +			var mjr = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
 +			var mry = cp_y + 0.5 + mjr
 +			allow_proactive = target_y + 0.5 <= mry
-+		if min_dist_to_edge < 1.2 and dist < 3.5 and allow_proactive:
++		# Only proactive jump when moving toward next platform
++		var to_next = (target_pos - current_pos).normalized()
++		var moving_toward_next = to_next.dot(forward) > 0.3
++		if min_dist_to_edge < 1.2 and dist < 3.5 and allow_proactive and moving_toward_next:
  			should_jump = true
  	
  	# COIN COLLECTION
-@@ -140,7 +170,7 @@ static func act(sim) -> void:
+@@ -140,7 +242,7 @@ static func act(sim) -> void:
  		var coin = stage_cfg.coins[i]
  		var coin_pos = Vector2(coin.x, coin.z)
  		var coin_dist = current_pos.distance_to(coin_pos)
@@ -171,7 +309,7 @@ index cee1f4d..c0ef9b4 100644
  			best_coin_dist = coin_dist
  			best_coin_dir = (coin_pos - current_pos).normalized()
  	
-@@ -208,7 +238,7 @@ static func act(sim) -> void:
+@@ -208,7 +310,7 @@ static func act(sim) -> void:
  	
  	# Apply movement - deterministic slowdown
  	if wait_for_lift and at_edge:
@@ -180,7 +318,12 @@ index cee1f4d..c0ef9b4 100644
  		sim.sprint = false
  	elif sim.on_ground and sim.standing >= 0 and stage_cfg.platforms[sim.standing].kind == "lift" and at_edge:
  		sim.move_input = Vector2.ZERO
-@@ -228,21 +258,19 @@ static func act(sim) -> void:
+@@ -224,27 +326,45 @@ static func act(sim) -> void:
+ 		var max_reachable_y2 = current_platform_y2 + 0.5 + max_jump_rise2
+ 		if gap > 0.15 and target_y <= max_reachable_y2:
+ 			should_jump = true
+-	else:
++	elif not move_handled:
  		# Deterministic sprint decision based on position hash
  		var pos_hash = int(current_pos.x * 100 + current_pos.y * 100) % 10
  		var use_sprint = (sim.time_left > stage_cfg.time_limit * 0.3) and (pos_hash > 2)
@@ -200,17 +343,52 @@ index cee1f4d..c0ef9b4 100644
 +				if coin_dot_f > 0.1:
 +					sim.move_input = Vector2(coin_dot_r * 0.7, max(0.6, coin_dot_f))
  		sim.sprint = use_sprint
- 	
- 	if should_jump and sim.coyote_timer > 0.0:
- 		sim.jump_request = true
+-	
+-	if should_jump and sim.coyote_timer > 0.0:
+-		sim.jump_request = true
 -	
 -	# Stage progression for test
 -	if sim.status == "won" and sim.stage < 3:
 -		sim.stage += 1
 -		sim._load_stage(sim.stage)
++ 
++ 	# Safety: prevent walking off platform edges when not jumping
++ 	if sim.on_ground and sim.standing >= 0 and at_edge and not should_jump:
++ 		var pf = stage_cfg.platforms[sim.standing]
++ 		var pp = sim.platform_pos(sim.standing)
++ 		var hw = pf.w * 0.5
++ 		var hd = pf.d * 0.5
++ 		var edge_margin = 0.5
++ 		var at_forward_edge = false
++ 		if forward.x > 0.3 and current_pos.x > pp.x + hw - edge_margin:
++ 			at_forward_edge = true
++ 		elif forward.x < -0.3 and current_pos.x < pp.x - hw + edge_margin:
++ 			at_forward_edge = true
++ 		elif forward.y > 0.3 and current_pos.y > pp.y + hd - edge_margin:
++ 			at_forward_edge = true
++ 		elif forward.y < -0.3 and current_pos.y < pp.y - hd + edge_margin:
++ 			at_forward_edge = true
++ 		if at_forward_edge:
++ 			sim.move_input = Vector2.ZERO
++ 			sim.sprint = false
++ 	
++ 	if should_jump and sim.coyote_timer > 0.0:
++ 		sim.jump_request = true
  
- static func _enemy_ahead(sim) -> bool:
+-static func _enemy_ahead(sim) -> bool:
++static func _enemy_ahead(sim):
  	var current_pos = sim.player_pos
+ 	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
+ 	for e in sim.enemies:
+@@ -257,7 +377,7 @@ static func _enemy_ahead(sim) -> bool:
+ 			return true
+ 	return false
+ 
+-static func _get_nearest_enemy(sim) -> Dictionary:
++static func _get_nearest_enemy(sim):
+ 	var current_pos = sim.player_pos
+ 	var nearest = null
+ 	var nearest_dist = 100.0
 diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
 index 60339a2..11b4159 100644
 --- a/games/spiel-6-plattformer/scripts/sim.gd
