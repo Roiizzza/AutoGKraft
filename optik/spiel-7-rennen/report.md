@@ -4,34 +4,37 @@
 
 FEHLER:
 - keine
+
 IDEEN:
-- Buttons mit dezentem Schatten oder Glanz versehen, um sie interaktiver wirken zu lassen
-- Titel "Wüsten-Rally" in sandfarben oder mit Wüsten-Textur hinterlegen, um das Thema zu unterstreichen
+- Der Hintergrund ist einfarbig dunkel; ein subtiles Wüsten-Motiv oder Farbverlauf würde das Thema stärker unterstreichen.
+- Die Buttons "Beenden" und "Einstellungen" wirken farblich zu ähnlich; eine differenziertere Gestaltung könnte die visuelle Hierarchie verbessern.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Unlesbarer Text "Boost!" auf hellem Himmelgrund (Bildmitte)
-- Schwebende weiße Würfel im Himmel, wirken wie fehlende 3D-Modelle (oben links und rechts)
-- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich)
+- Einfarbiger, leerer Himmel (oberer Bildbereich).
+- "Boost!" Text schlecht lesbar aufgrund geringem Kontrast zum hellen Hintergrund (Bildmitte).
+- Schwebende weiße Quader wirken wie Platzhalter oder fehlende 3D-Modelle (Himmel, oberer Bereich).
 
 IDEEN:
-- Den "Boost!"-Text mit schwarzem Schatten oder Umrandung versehen für bessere Lesbarkeit
-- Den Himmel mit einem einfachen Farbverlauf oder wenigen Wolken gestalten, statt einfarbig zu lassen
+- "Boost!"-Text mit Schatten oder dunklem Hintergrund hinterlegen für bessere Lesbarkeit.
+- Himmel mit einfachem Farbverlauf oder dezenten Wolken gestalten statt einfarbig.
 
 ## Pausenmenue
 
 FEHLER:
-- Hintergrund sehr dunkel (zentraler Bildbereich hinter den Menübuttons)
+- keine
 IDEEN:
-- Halbtransparentes dunkles Overlay über den Hintergrund legen, um die Buttons besser hervorzuheben
-- Buttons mit einem leichten Schatten oder 3D-Effekt versehen für mehr räumliche Trennung
+- Ein dunkles, halbtransparentes Overlay über dem Hintergrund hinzufügen, um die Menü-Buttons stärker hervorzuheben.
+- Zu den Button-Beschriftungen passende Icons (z. B. Pfeil für "Weiter") hinzufügen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkler Hintergrund (insbesondere untere Bildhälfte und Seitenränder), Spielszene kaum erkennbar.
+- Schwebende graue Blöcke im oberen Bildbereich (links und rechts)
+- Einfarbiger, sehr dunkler Himmel
+- Gesamtszene stark unterbelichtet / zu dunkel
 
 IDEEN:
-- Hintergrund heller gestalten oder einen semi-transparenten Überlagerungseffekt hinzufügen, um UI-Elemente besser abzuheben.
-- Button "Neu starten" optisch betonen (z. B. durch Schatten oder Umrandung).
+- Wüstenhimmel mit Farbverlauf oder Sonne statt einfarbigem Dunkelgrau
+- Hintergrund heller oder kontrastreicher gestalten für bessere Lesbarkeit
