@@ -4,30 +4,32 @@
 
 FEHLER:
 - keine
+
 IDEEN:
-- Dezentes Wolkenmuster im Hintergrund statt einfarbigem Dunkelgrau
-- Etwas mehr Abstand zwischen der Statistik-Liste und den Buttons
+- Hintergrund mit dezentem Wolken-Muster oder Farbverlauf statt einfarbigem Dunkel
+- Buttons mit leichtem Schatten oder Glanz-Effekt für bessere visuelle Trennung
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Der riesige braune Block in der Bildmitte verdeckt das Spielgeschehen und die Spielfigur komplett (Bildmitte).
+- Links unten ist ein schwarzer, leerer Streifen im Hintergrund sichtbar (untere linke Ecke).
+- Oben links endet der blaue Fortschrittsbalken abrupt mitten im Bild (obere linke Ecke).
+- Keine Spielfigur im laufenden Spiel sichtbar (Bildmitte, verdeckt).
 
 IDEEN:
-- UI-Texte oben links (z. B. "Leben: 3") mit einem dunklen Hintergrund hinterlegen, um die Lesbarkeit gegen den hellen Himmel zu verbessern
-- Kameraabstand zum grossen braunen Block in der Bildmitte erhoehen, damit mehr vom Spielumfeld sichtbar ist
+- Den braunen Block halbtransparent oder kleiner gestalten, damit die Spielfigur und der Hintergrund sichtbar bleiben.
+- Den schwarzen Streifen links unten entfernen oder den Hintergrund dort vervollständigen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger, leerer Himmel ohne Wolken (ganzer Hintergrund).
-- Fehlende Anzeige: Spielfigur (Windgeist) nicht sichtbar.
-- Schwebende Dinge: Kleine weiße Quadrate in der Luft ohne sichtbare Halterung.
-- Abgeschnitten: Gelbe Plattform läuft am rechten Bildrand aus dem Bild.
+- Leerer oder einfarbiger Himmel (oberer Bildbereich): Der Himmel ist komplett einfarbig grau-blau ohne Wolken oder Details.
+- Schwebende Dinge (Bildmitte/rechter Bereich): Kleine weiße Quadrate schweben ohne sichtbare Verankerung in der Luft.
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten für mehr Stimmung.
-- Spielfigur (Windgeist) in die Spielszene einfügen.
+- Himmel mit Wolken-Grafik oder Farbverlauf aufwerten.
+- UI-Texte und Fortschrittsbalken mit halbtransparentem Hintergrund unterlegen.
 
 ## Pausenmenue
 
@@ -35,14 +37,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht aufhellen, um den Kontrast zu den farbigen Buttons zu erhöhen
-- Buttons mit einem dezenten Schatten oder Rahmen versehen, um mehr Tiefe und Interaktivität zu signalisieren
+- Textfarbe beim Button "Neu starten" auf Weiß ändern für besseren Kontrast.
+- Titel "Pause" mit einem leichten Schatten oder Umrandung hervorheben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Hintergrund sehr dunkel, Spielkulisse kaum erkennbar (zu dunkel)
+- keine
 
 IDEEN:
-- Hintergrund leicht aufhellen oder Kontrast erhöhen
-- Titel "Verloren" mit leichter Umrandung besser abheben
+- Hintergrund hinter dem Textblock leicht aufhellen oder abdunkeln für besseren Kontrast
+- Kleine Icons (z. B. Pfeil, Karte, Haus) neben den Button-Texten hinzufügen
