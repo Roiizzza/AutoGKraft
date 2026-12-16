@@ -507,69 +507,14 @@ index b5a07cb..4479b66 100644
 +script = ExtResource("1")
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index cee1f4d..79d4d47 100644
+index cee1f4d..32a7ba4 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,271 +1,167 @@
+@@ -1,271 +1,217 @@
  extends RefCounted
--class_name Bot
-+## Vollständige KI für Wolken-Springer: alle 3 Stages, Gegner ausweichen, Blitze meiden, Boss besiegen.
-+
-+
-+static func _gap(sim, i: int) -> float:
-+	var plat: Dictionary = sim._stage_cfg["platforms"][i]
-+	var c: Vector3 = sim.platform_pos(i)
-+	var dx := maxf(absf(sim.player_pos.x - c.x) - float(plat["w"]) / 2.0, 0.0)
-+	var dz := maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
-+	return Vector2(dx, dz).length()
-+
-+
-+static func _enemy_ahead(sim, ahead_dist: float = 3.0) -> Dictionary:
-+	var to_next := Vector2.ZERO
-+	var target_idx := min(sim.last_standing + 1, sim._stage_cfg["platforms"].size() - 1)
-+	var target_pos := sim.platform_pos(target_idx)
-+	to_next = Vector2(target_pos.x, target_pos.z) - sim.player_pos
-+	if to_next.length() < 0.1:
-+		return {}
-+	var dir := to_next.normalized()
-+	var check_pos := sim.player_pos + dir * ahead_dist
-+	for e in sim._enemies:
-+		if not e["alive"]:
-+			continue
-+		var d := Vector2(check_pos.x - e["pos"].x, check_pos.y - e["pos"].y)
-+		if d.length() < e["radius"] + float(sim.cfg["player_radius"]) + 1.0:
-+			return e
-+	return {}
-+
-+
-+static func _can_jump_on_boss(sim) -> bool:
-+	if sim._boss_hp <= 0:
-+		return false
-+	var boss_data: Dictionary = sim._stage_cfg["boss"]
-+	var to_boss := Vector2(sim._boss_pos.x - sim.player_pos.x, sim._boss_pos.y - sim.player_pos.y)
-+	var dist := to_boss.length()
-+	return dist < 4.0 and sim.player_y > sim._boss_y - 1.0 and sim.vy <= 0.0
-+
-+
-+static func _strafe_from_boss(sim) -> Vector2:
-+	var to_boss := Vector2(sim._boss_pos.x - sim.player_pos.x, sim._boss_pos.y - sim.player_pos.y)
-+	if to_boss.length() < 0.1:
-+		return Vector2(1, 0)
-+	var perp := Vector2(-to_boss.y, to_boss.x).normalized()
-+	var test_pos := sim.player_pos + perp * 3.0
-+	if sim.supported_at(test_pos):
-+		return perp
-+	return -perp
-+
-+
-+static func _lightning_danger(sim) -> Vector2:
-+	var warn := sim.get_lightning_warn()
-+	if warn.y > -50.0:
-+		return Vector2(warn.x, warn.z)
-+	return Vector2.ZERO
-+
+ class_name Bot
  
- static func act(sim) -> void:
+-static func act(sim) -> void:
 -	var stage_cfg = sim.stage_cfg
 -	var current_pos = sim.player_pos
 -	var current_idx = sim.standing if sim.standing >= 0 else sim.last_standing
@@ -629,47 +574,7 @@ index cee1f4d..79d4d47 100644
 -		var edge_margin = 0.5
 -		if abs(current_pos.x - pp.x) > hw - edge_margin or abs(current_pos.y - pp.y) > hd - edge_margin:
 -			at_edge = true
-+	sim.sprint = true
-+	var plats: Array = sim._stage_cfg["platforms"]
-+	var current: int = sim.last_standing
-+	var target_index := min(current + 1, plats.size() - 1)
-+	var goal_mode := current >= plats.size() - 1
-+	var target: Vector3 = sim.platform_pos(target_index)
-+	var aim := Vector2(target.x, target.z)
-+	if goal_mode:
-+		var goal: Dictionary = sim._stage_cfg["goal"]
-+		aim = Vector2(float(goal["x"]), float(goal["z"]))
-+	
-+	var to: Vector2 = aim - sim.player_pos
-+	if to.length() < 0.2:
-+		sim.move = Vector2.ZERO
-+		return
-+	
-+	sim.yaw = atan2(-to.x, -to.y)
-+	sim.move = Vector2(0, 1)
-+	
-+	if not sim.on_ground or goal_mode:
-+		return
-+	
-+	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
-+	if not sim.supported_at(ahead):
-+		var dy: float = target.y - sim.player_y
-+		var gap := _gap(sim, target_index)
-+		if gap <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
-+			sim.jump_request = true
-+		else:
-+			sim.move = Vector2.ZERO
-+		return
-+	
-+	var enemy := _enemy_ahead(sim, 4.0)
-+	if enemy:
-+		var to_enemy := Vector2(enemy["pos"].x - sim.player_pos.x, enemy["pos"].y - sim.player_pos.y)
-+		var perp := Vector2(-to_enemy.y, to_enemy.x).normalized()
-+		var test_right := sim.player_pos + perp * 3.0
-+		var test_left := sim.player_pos - perp * 3.0
-+		var right_clear := sim.supported_at(test_right)
-+		var left_clear := sim.supported_at(test_left)
- 		
+-		
 -		# FALLING PLATFORM: jump immediately
 -		if pf.kind == "falling" and sim.platform_states[sim.standing] == 1:
 -			should_jump = true
@@ -681,12 +586,7 @@ index cee1f4d..79d4d47 100644
 -				right = Vector2(cos(sim.yaw), -sin(sim.yaw))
 -			sim.move_input = Vector2(0, 1)
 -			sim.sprint = true
-+		if sim.player_y > enemy["y"] + enemy["radius"] * 0.5 and sim.vy <= 0.0:
-+			var gap := Vector2(enemy["pos"].x - sim.player_pos.x, enemy["pos"].y - sim.player_pos.y).length()
-+			if gap < 3.0:
-+				sim.jump_request = true
-+				return
- 		
+-		
 -		# LIFT PLATFORM
 -		if pf.kind == "lift":
 -			var current_lift_y = sim.platform_y(sim.standing)
@@ -694,19 +594,7 @@ index cee1f4d..79d4d47 100644
 -			if height_diff < 0.6:
 -				if at_edge:
 -					should_jump = true
-+		if right_clear and not left_clear:
-+			sim.move = Vector2(1, 0.5)
-+			sim.yaw = atan2(-perp.x, -perp.y)
-+			return
-+		elif left_clear and not right_clear:
-+			sim.move = Vector2(-1, 0.5)
-+			sim.yaw = atan2(perp.x, perp.y)
-+			return
-+		elif right_clear or left_clear:
-+			if randf() < 0.5:
-+				sim.move = Vector2(1, 0.5)
-+				sim.yaw = atan2(-perp.x, -perp.y)
- 			else:
+-			else:
 -				wait_for_lift = true
 -				if at_edge:
 -					sim.move_input = Vector2.ZERO
@@ -717,52 +605,7 @@ index cee1f4d..79d4d47 100644
 -					var dot_r = move_dir_lift.dot(right)
 -					sim.move_input = Vector2(dot_r, dot_f)
 -				sim.sprint = true
-+				sim.move = Vector2(-1, 0.5)
-+				sim.yaw = atan2(perp.x, perp.y)
-+			return
-+		else:
-+			sim.move = Vector2.ZERO
-+			return
-+	
-+	var lightning_pos := _lightning_danger(sim)
-+	if lightning_pos != Vector2.ZERO:
-+		var d := Vector2(sim.player_pos.x - lightning_pos.x, sim.player_pos.y - lightning_pos.y)
-+		if d.length() < 3.5:
-+			var away := -d.normalized()
-+			var safe_pos := sim.player_pos + away * 4.0
-+			if sim.supported_at(safe_pos):
-+				sim.move = Vector2(0, 0)
-+				sim.yaw = atan2(-away.x, -away.y)
-+				return
-+	
-+	if sim._boss_hp > 0:
-+		if sim._boss_phase == 1 or sim._boss_phase == 2:
-+			if _can_jump_on_boss(sim):
-+				sim.jump_request = true
-+				return
-+			var to_boss := Vector2(sim._boss_pos.x - sim.player_pos.x, sim._boss_pos.y - sim.player_pos.y)
-+			if to_boss.length() < 5.0:
-+				var strafe := _strafe_from_boss(sim)
-+				sim.move = Vector2(strafe.x * 0.5, strafe.y * 0.5)
-+				sim.yaw = atan2(-strafe.x, -strafe.y)
-+				return
-+		elif sim._boss_phase == 3:
-+			var strafe := _strafe_from_boss(sim)
-+			sim.move = Vector2(strafe.x, strafe.y)
-+			sim.yaw = atan2(-strafe.x, -strafe.y)
-+			
-+			var lightning_pos := _lightning_danger(sim)
-+			if lightning_pos != Vector2.ZERO:
-+				var d := Vector2(sim.player_pos.x - lightning_pos.x, sim.player_pos.y - lightning_pos.y)
-+				if d.length() < 3.0:
-+					var away := -d.normalized()
-+					sim.move = Vector2(away.x, away.y)
-+					sim.yaw = atan2(-away.x, -away.y)
-+			return
-+	
-+	if sim._wind_gust_timer > 0.0:
-+		sim.sprint = true
- 	
+-	
 -	var current_platform_y = sim.platform_y(sim.standing) if sim.standing >= 0 else sim.player_y - 0.5
 -	var max_jump_rise = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
 -	var max_reachable_y = current_platform_y + 0.5 + max_jump_rise
@@ -907,13 +750,64 @@ index cee1f4d..79d4d47 100644
 -		sim.sprint = use_sprint
 -	
 -	if should_jump and sim.coyote_timer > 0.0:
--		sim.jump_request = true
--	
++static func act(sim: Sim) -> void:
++	if sim.status != "playing":
++		return
++	
++	var stage: int = sim.stage
++	var platforms: Array = sim._stage_cfg["platforms"]
++	var target_idx: int = _get_target_platform(sim)
++	
++	if target_idx < 0 or target_idx >= platforms.size():
++		sim.move = Vector2.ZERO
++		return
++	
++	var target_pos: Vector3 = sim.platform_pos(target_idx)
++	var to_target: Vector2 = Vector2(target_pos.x - sim.player_pos.x, target_pos.z - sim.player_pos.y)
++	var dist: float = to_target.length()
++	
++	# Check if we should jump to next platform
++	var should_jump: bool = _should_jump(sim, target_idx, target_pos, dist)
++	
++	# Check for enemies ahead
++	var enemy_avoid: Vector2 = _enemy_avoidance(sim)
++	
++	# Check for lightning warning
++	var lightning_avoid: Vector2 = _lightning_avoidance(sim)
++	
++	# Boss handling for stage 3
++	var boss_action: Vector2 = Vector2.ZERO
++	if stage == 3 and sim._boss_hp > 0:
++		boss_action = _boss_behavior(sim, target_pos, dist)
++	
++	# Combine movement
++	var move_dir: Vector2 = Vector2.ZERO
++	if enemy_avoid.length() > 0:
++		move_dir = enemy_avoid
++	elif lightning_avoid.length() > 0:
++		move_dir = lightning_avoid
++	elif boss_action.length() > 0:
++		move_dir = boss_action
++	elif dist > 0.5:
++		move_dir = to_target.normalized()
++	
++	# Apply sprint on longer distances
++	sim.sprint = dist > 8.0
++	
++	# Move
++	sim.move = move_dir.limit_length(1.0)
++	
++	# Jump
++	if should_jump:
+ 		sim.jump_request = true
+ 	
 -	# Stage progression for test
- 	if sim.status == "won" and sim.stage < 3:
+-	if sim.status == "won" and sim.stage < 3:
++	# Handle stage completion
++	if sim.status == "won" and stage < 3:
  		sim.stage += 1
--		sim._load_stage(sim.stage)
--
+ 		sim._load_stage(sim.stage)
+ 
 -static func _enemy_ahead(sim) -> bool:
 -	var current_pos = sim.player_pos
 -	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
@@ -924,9 +818,67 @@ index cee1f4d..79d4d47 100644
 -		var dot = to_enemy.dot(forward)
 -		var dist = current_pos.distance_to(e.pos)
 -		if dot > 0.35 and dist < 6.5:
--			return true
--	return false
--
++static func _get_target_platform(sim: Sim) -> int:
++	# Find the next platform ahead of player
++	var best_idx: int = -1
++	var best_dist: float = INF
++	var platforms: Array = sim._stage_cfg["platforms"]
++	
++	for i in range(platforms.size()):
++		var p_pos: Vector3 = sim.platform_pos(i)
++		var d: Vector2 = Vector2(p_pos.x - sim.player_pos.x, p_pos.z - sim.player_pos.y)
++		var dist: float = d.length()
++		
++		# Platform should be ahead (negative z = forward in this coordinate system)
++		# and not too far
++		if dist < best_dist and dist > 1.0 and dist < 30.0:
++			# Check if platform is reachable (similar height or higher)
++			var height_diff: float = p_pos.y - sim.player_y
++			if height_diff <= 2.0:
++				best_dist = dist
++				best_idx = i
++	
++	# Fallback: current standing platform or next in sequence
++	if best_idx == -1:
++		if sim.standing >= 0:
++			best_idx = sim.standing + 1
++		else:
++			best_idx = 0
++	
++	return clamp(best_idx, 0, platforms.size() - 1)
++
++static func _should_jump(sim: Sim, target_idx: int, target_pos: Vector3, dist: float) -> bool:
++	if not sim.on_ground:
++		return false
++	
++	# Check if we're at the edge of current platform and need to jump to next
++	if sim.standing >= 0 and target_idx > sim.standing:
++		var current_plat: Dictionary = sim._stage_cfg["platforms"][sim.standing]
++		var current_pos: Vector3 = sim.platform_pos(sim.standing)
++		
++		# Distance to edge of current platform in direction of target
++		var to_target: Vector2 = Vector2(target_pos.x - current_pos.x, target_pos.z - current_pos.z)
++		if to_target.length() > 0:
++			var dir: Vector2 = to_target.normalized()
++			var edge_dist: float = _distance_to_edge(sim, sim.standing, dir)
++			
++			# Jump if close to edge and target is ahead
++			if edge_dist < 1.5 and dist < 5.0:
++				return true
++	
++	# Jump if target is significantly higher
++	var height_diff: float = target_pos.y - sim.player_y
++	if height_diff > 0.8 and dist < 3.0:
++		return true
++	
++	# Jump if gap ahead (no platform under player in move direction)
++	if sim.move.length() > 0.1:
++		var ahead_pos: Vector2 = sim.player_pos + sim.move.normalized() * 2.0
++		if not sim.supported_at(ahead_pos):
+ 			return true
++	
+ 	return false
+ 
 -static func _get_nearest_enemy(sim) -> Dictionary:
 -	var current_pos = sim.player_pos
 -	var nearest = null
@@ -940,10 +892,106 @@ index cee1f4d..79d4d47 100644
 -			nearest = e
 -	return nearest
 \ No newline at end of file
-+		sim._load_stage(sim.stage)
++static func _distance_to_edge(sim: Sim, plat_idx: int, dir: Vector2) -> float:
++	var plat: Dictionary = sim._stage_cfg["platforms"][plat_idx]
++	var pos: Vector3 = sim.platform_pos(plat_idx)
++	var half_w: float = float(plat["w"]) / 2.0
++	var half_d: float = float(plat["d"]) / 2.0
++	
++	# Project direction to find edge intersection
++	var tx: float = 0.0
++	var tz: float = 0.0
++	if abs(dir.x) > 0.001:
++		tx = (half_w * sign(dir.x)) / dir.x
++	if abs(dir.y) > 0.001:
++		tz = (half_d * sign(dir.y)) / dir.y
++	
++	var t: float = INF
++	if tx > 0:
++		t = min(t, tx)
++	if tz > 0:
++		t = min(t, tz)
++	
++	return max(0.0, t - 0.3)
++
++static func _enemy_avoidance(sim: Sim) -> Vector2:
++	var avoid: Vector2 = Vector2.ZERO
++	var enemies: Array = sim.get_enemy_data()
++	
++	for e in enemies:
++		var d: Vector2 = Vector2(sim.player_pos.x - e["pos"].x, sim.player_pos.y - e["pos"].y)
++		var dist: float = d.length()
++		var threat_range: float = e["radius"] + float(sim.cfg["player_radius"]) + 2.0
++		
++		if dist < threat_range and dist > 0.01:
++			# Move away from enemy
++			var away: Vector2 = d.normalized() * (threat_range - dist) * 2.0
++			avoid += away
++			
++			# If enemy is directly in path, try to jump over
++			if sim.on_ground and dist < 1.5 and sim.player_y <= e["pos"].y + e["radius"]:
++				sim.jump_request = true
++	
++	return avoid.limit_length(1.0)
++
++static func _lightning_avoidance(sim: Sim) -> Vector2:
++	if not sim._lightning_warning:
++		return Vector2.ZERO
++	
++	var warn_pos: Vector2 = sim._lightning_warn_pos
++	var d: Vector2 = Vector2(sim.player_pos.x - warn_pos.x, sim.player_pos.y - warn_pos.y)
++	var dist: float = d.length()
++	
++	if dist < 4.0 and dist > 0.01:
++		return d.normalized() * 1.5
++	
++	return Vector2.ZERO
++
++static func _boss_behavior(sim: Sim, target_pos: Vector3, dist: float) -> Vector2:
++	var boss_pos: Vector2 = Vector2(sim._boss_pos.x, sim._boss_pos.y)
++	var to_boss: Vector2 = Vector2(boss_pos.x - sim.player_pos.x, boss_pos.y - sim.player_pos.y)
++	var boss_dist: float = to_boss.length()
++	
++	var action: Vector2 = Vector2.ZERO
++	
++	if sim._boss_phase == 1:
++		# Phase 1: Jump on boss head
++		if boss_dist < 3.0 and sim.on_ground:
++			if sim.player_y > sim._boss_y - 1.0:
++				sim.jump_request = true
++		elif boss_dist > 3.0:
++			action = to_boss.normalized()
++	
++	elif sim._boss_phase == 2:
++		# Phase 2: Circle and jump on head, avoid wind gust
++		if boss_dist < 5.0:
++			# Strafe around
++			var perp: Vector2 = Vector2(-to_boss.y, to_boss.x).normalized()
++			action = perp * 0.8
++			if sim.on_ground and sim.player_y > sim._boss_y - 1.0:
++				sim.jump_request = true
++		else:
++			action = to_boss.normalized()
++	
++	elif sim._boss_phase == 3:
++		# Phase 3: Strafe to avoid lightning barrage
++		if boss_dist < 6.0:
++			var perp: Vector2 = Vector2(-to_boss.y, to_boss.x).normalized()
++			# Randomize strafe direction
++			if hash(int(sim.time * 100)) % 2 == 0:
++				perp = -perp
++			action = perp * 1.2
++		else:
++			action = to_boss.normalized() * 0.5
++	
++	# Use wind gust pickup if active
++	if sim._wind_gust_timer > 0.0 and sim.on_ground and boss_dist < 4.0:
++		sim.jump_request = true
++	
++	return action.limit_length(1.0)
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
-index 536e11c..d7ce076 100644
+index 536e11c..788b8ee 100644
 --- a/games/spiel-6-plattformer/scripts/main.gd
 +++ b/games/spiel-6-plattformer/scripts/main.gd
 @@ -1,616 +1,674 @@
@@ -1633,9 +1681,9 @@ index 536e11c..d7ce076 100644
 +				var snd: String = jump_sounds[randi() % jump_sounds.size()]
 +				Sfx.play(self, snd, -4.0)
 +				if sim._tutorial_step > 0 and sim._tutorial_step < 4:
-+					var plat_idx := sim._tutorial_step - 1
++					var plat_idx: int = sim._tutorial_step - 1
 +					if plat_idx < sim._stage_cfg["platforms"].size():
-+						var p := sim.platform_pos(plat_idx)
++						var p: Vector3 = sim.platform_pos(plat_idx)
 +						Fx3d.tracer(self, p + Vector3(0, 1, 0), feet + Vector3(0, 0.5, 0), Color("#88ccff"))
  			"land":
 -				Sfx.play(self, "plat_land", -6)
@@ -1783,7 +1831,7 @@ index 536e11c..d7ce076 100644
 +			"boss_defeated":
 +				Fx3d.explosion(self, e["pos"] + Vector3(0, 2, 0), Color("#ffd23d"))
 +				Fx3d.ring(self, e["pos"] + Vector3(0, 1, 0), Color("#ffd23d"), 4.0)
-+	sim.events.clear()
++		sim.events.clear()
 +
 +
 +func _show_pickup_icon(slot: int, symbol: String, color: Color) -> void:
@@ -1805,7 +1853,7 @@ index 536e11c..d7ce076 100644
 +func _show_tutorial_arrow(platform_idx: int) -> void:
 +	if platform_idx >= sim._stage_cfg["platforms"].size():
  		return
-+	var p := sim.platform_pos(platform_idx)
++	var p: Vector3 = sim.platform_pos(platform_idx)
 +	Fx3d.tracer(self, p + Vector3(0, 2, 0), p + Vector3(0, 0.5, 0), Color("#88ccff"))
 +
 +
@@ -1834,11 +1882,11 @@ index 536e11c..d7ce076 100644
 +			else:
 +				_coin_multimesh.multimesh.set_instance_transform(i, Transform3D.IDENTITY.translated(Vector3(0, -100, 0)))
 +	
-+	var enemy_data := sim.get_enemy_data()
++	var enemy_data: Array[Dictionary] = sim.get_enemy_data()
 +	_enemy_multimesh.visible = enemy_data.size() > 0
 +	for i in 10:
 +		if i < enemy_data.size():
-+			var ed := enemy_data[i]
++			var ed: Dictionary = enemy_data[i]
 +			var t := Transform3D.IDENTITY
 +			t.origin = ed["pos"]
 +			t.basis = Basis(Vector3(0, 1, 0), _clock * 2.0)
@@ -1847,7 +1895,7 @@ index 536e11c..d7ce076 100644
 +		else:
 +			_enemy_multimesh.multimesh.set_instance_transform(i, Transform3D.IDENTITY.translated(Vector3(0, -100, 0)))
 +	
-+	var boss_data := sim.get_boss_data()
++	var boss_data: Dictionary = sim.get_boss_data()
 +	if boss_data:
 +		if not _boss_node or not _boss_node.is_inside_tree():
 +			_boss_node = Models.make("custom/bosswolke", 1.2)
@@ -2062,7 +2110,7 @@ index 536e11c..d7ce076 100644
 +	hud.set_text("stage", "Etappe %d / 3: %s" % [sim.stage, _stage_names[sim.stage - 1]])
 +	
 +	if _boss_hp_bar:
-+		var boss_data := sim.get_boss_data()
++		var boss_data: Dictionary = sim.get_boss_data()
 +		_boss_hp_bar.visible = boss_data.size() > 0
 +
 +
@@ -2178,10 +2226,10 @@ index 536e11c..d7ce076 100644
 +			_wind_loop.playing = false
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
-index 60339a2..4efa4cd 100644
+index 60339a2..66a0df1 100644
 --- a/games/spiel-6-plattformer/scripts/sim.gd
 +++ b/games/spiel-6-plattformer/scripts/sim.gd
-@@ -1,540 +1,616 @@
+@@ -1,540 +1,622 @@
 +extends RefCounted
 +## Spiellogik: Wolken-Springer. 3 Stages mit Plattformen, Gegnern, Pickups, Boss, Blitzen, Tutorial.
 +## Vertrag: Sim.new(cfg), step(delta), score, status ("playing"|"won"|"lost"), deterministisch.
@@ -2263,6 +2311,7 @@ index 60339a2..4efa4cd 100644
 +var _lightning_warn_pos: Vector2 = Vector2.ZERO
 +var _lightning_warning := false
 +var _lightning_warn_timer := 0.0
++var _lightning_strikes: Array[Dictionary] = []
 +var _boss: Dictionary = {}
 +var _boss_hp := 0
 +var _boss_phase := 1
@@ -2437,6 +2486,7 @@ index 60339a2..4efa4cd 100644
 +	_lightning_warn_pos = Vector2.ZERO
 +	_lightning_warning = false
 +	_lightning_warn_timer = 0.0
++	_lightning_strikes.clear()
 +	
 +	var boss_data: Dictionary = _stage_cfg.get("boss", {})
 +	if boss_data:
@@ -2784,6 +2834,18 @@ index 60339a2..4efa4cd 100644
 +		if top > -INF and absf(top - player_y) < 0.6:
 +			return true
 +	return false
++
++
++func _collect() -> void:
++	for i in _stage_cfg["coins"].size():
++		if coins_taken[i]:
++			continue
++		var c: Dictionary = _stage_cfg["coins"][i]
++		var d := Vector3(player_pos.x - float(c["x"]), player_y + 0.5 - float(c["y"]), player_pos.y - float(c["z"]))
++		if d.length() < 1.1:
++			coins_taken[i] = true
++			score += 1
++			events.append({"t": "coin", "i": i})
  
 -func _respawn() -> void:
 -	var cp_idx = checkpoint
@@ -2807,9 +2869,10 @@ index 60339a2..4efa4cd 100644
 -				var pf = stage_cfg.platforms[e.platform_index]
 -				e.pos = Vector2(pf.x, pf.z)
 -				e.dir = 1.0
-+func _collect() -> void:
-+	for i in _stage_cfg["coins"].size():
-+		if coins_taken[i]:
++func _update_enemies(delta: float) -> void:
++	for i in _enemies.size():
++		var e: Dictionary = _enemies[i]
++		if not e["alive"]:
  			continue
 -		var pf = stage_cfg.platforms[e.platform_index]
 -		var pp = platform_pos(e.platform_index)
@@ -2817,19 +2880,6 @@ index 60339a2..4efa4cd 100644
 -		if abs(e.pos.x - pp.x) > e.patrol_range:
 -			e.dir *= -1.0
 -			e.pos.x = pp.x + e.dir * e.patrol_range
-+		var c: Dictionary = _stage_cfg["coins"][i]
-+		var d := Vector3(player_pos.x - float(c["x"]), player_y + 0.5 - float(c["y"]), player_pos.y - float(c["z"]))
-+		if d.length() < 1.1:
-+			coins_taken[i] = true
-+			score += 1
-+			events.append({"t": "coin", "i": i})
-+
-+
-+func _update_enemies(delta: float) -> void:
-+	for i in _enemies.size():
-+		var e: Dictionary = _enemies[i]
-+		if not e["alive"]:
-+			continue
 +		var start: Vector2 = e["start"]
 +		var range_val: float = e["patrol_range"]
 +		e["pos"].x += e["dir"] * e["speed"] * delta
@@ -2855,7 +2905,7 @@ index 60339a2..4efa4cd 100644
 -				e.respawn_timer = 20.0
 +		var d := Vector2(player_pos.x - e["pos"].x, player_pos.y - e["pos"].y)
 +		var dist := d.length()
-+		var combined_radius := float(cfg["player_radius"]) + e["radius"]
++		var combined_radius: float = float(cfg["player_radius"]) + float(e["radius"])
 +		if dist < combined_radius:
 +			if player_y > e["y"] + e["radius"] * 0.5 and vy <= 0.0:
 +				e["alive"] = false
@@ -3013,6 +3063,26 @@ index 60339a2..4efa4cd 100644
 +					status = "lost"
 +				else:
 +					_respawn()
++		elif _shield_active:
++			_shield_active = false
++			events.append({"t": "shield_block"})
++	
++	# Process pending boss lightning strikes
++	for i in range(_lightning_strikes.size() - 1, -1, -1):
++		var strike := _lightning_strikes[i]
++		strike["timer"] -= delta
++		if strike["timer"] <= 0.0:
++			_lightning_strikes.remove_at(i)
++			var strike_pos: Vector2 = strike["pos"]
++			events.append({"t": "lightning_strike", "pos": Vector3(strike_pos.x, 10.0, strike_pos.y)})
++			var d := Vector2(player_pos.x - strike_pos.x, player_pos.y - strike_pos.y)
++			if d.length() < 2.5 and not _shield_active:
++				lives -= 1
++				events.append({"t": "hit"})
++				if lives <= 0:
++					status = "lost"
++				else:
++					_respawn()
 +			elif _shield_active:
 +				_shield_active = false
 +				events.append({"t": "shield_block"})
@@ -3158,7 +3228,7 @@ index 60339a2..4efa4cd 100644
 +				var angle_off := rng.randf_range(-0.5, 0.5)
 +				var strike_pos := _boss_pos + to_player.normalized() * 4.0 + Vector2(cos(angle_off), sin(angle_off)) * 3.0
 +				events.append({"t": "lightning_warn", "pos": Vector3(strike_pos.x, _boss_y, strike_pos.y)})
-+				call_deferred("_delayed_lightning", strike_pos)
++				_lightning_strikes.append({"pos": strike_pos, "timer": 0.5})
 +	
 +	_boss_pos += _boss_vel * delta
 +	
@@ -3181,22 +3251,6 @@ index 60339a2..4efa4cd 100644
 +			if _boss_hp <= 0:
 +				events.append({"t": "boss_defeated"})
 +				score += 10
-+
-+
-+func _delayed_lightning(strike_pos: Vector2) -> void:
-+	await get_tree().create_timer(0.5).timeout
-+	events.append({"t": "lightning_strike", "pos": Vector3(strike_pos.x, 10.0, strike_pos.y)})
-+	var d := Vector2(player_pos.x - strike_pos.x, player_pos.y - strike_pos.y)
-+	if d.length() < 2.5 and not _shield_active:
-+		lives -= 1
-+		events.append({"t": "hit"})
-+		if lives <= 0:
-+			status = "lost"
-+		else:
-+			_respawn()
-+	elif _shield_active:
-+		_shield_active = false
-+		events.append({"t": "shield_block"})
 +
  
  func _update_tutorial() -> void:
