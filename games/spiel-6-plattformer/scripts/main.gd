@@ -34,6 +34,7 @@ var daily_date: String = ""
 var trail_color: Color = Color(0.5, 0.8, 1.0)
 var yaw: float = 0.0
 var prev_status: String = "playing"
+var trail_timer: float = 0.0
 
 func _ready() -> void:
 	rig = Rig.new()
@@ -404,6 +405,15 @@ func _update_visuals(delta: float) -> void:
 		return
 	
 	rig.update(Vector2(sim.player_pos.x, sim.player_pos.y), sim.yaw, delta, sim.player_y)
+	
+	if daily_coins >= 50 and sim.on_ground and sim.move_input.length() > 0.1:
+		trail_timer += delta
+		if trail_timer >= 0.15:
+			trail_timer = 0.0
+			var hero = rig.hero()
+			if hero:
+				var feet_pos = hero.global_position - Vector3(0, 0.5, 0)
+				Fx3d.tracer(self, feet_pos, feet_pos + Vector3(0, 1.5, 0), trail_color)
 	
 	for i in range(sim.stage_cfg.platforms.size()):
 		if i < stage_nodes.size() and stage_nodes[i]:
