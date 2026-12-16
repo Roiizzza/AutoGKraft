@@ -414,6 +414,11 @@ func _play_events() -> void:
 				Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 10, ev.pos.y), Color(1, 0.3, 0.3))
 				Sfx.play(self, "blaster", -10)
 				_flash_screen(Color(1, 0.2, 0.2), 0.2)
+			"boss_lightning_warn":
+				var from_pos = Vector3(ev.from.x, sim.platform_y(sim.stage_cfg.boss.spawn_platform) + 2.0, ev.from.y)
+				var to_pos = Vector3(ev.to.x, sim.platform_y(sim.stage_cfg.boss.spawn_platform) + 2.0, ev.to.y)
+				Fx3d.tracer(self, from_pos, to_pos, Color(1, 0.2, 0.2))
+				Sfx.play(self, "blaster", -8)
 			"lightning_strike":
 				if sim.boss and not sim.boss.defeated and sim.boss.phase == 3:
 					Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 12, ev.pos.y), Color(1, 0.3, 0.3))

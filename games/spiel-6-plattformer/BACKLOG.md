@@ -125,4 +125,6 @@
 - [x] **Fallende Plattform Risse**: `falling` Plattform zeigt wachsende Risse (Decal/Textur) waehrend `fall_delay`, via `Models.tint` Rot-Anteil steigern. `main.gd:_update_visuals` Plattform-Update.
   - **Dateien**: `scripts/main.gd`
   - **Erledigt**: `testen` läuft durch, fallende Plattformen werden während `fall_delay` rot getönt (steigend).
-- [ ] **Boss Phase 3 Blitz-Telegraph**: Vor jedem Boss-Blitz `Fx3d.tracer` von Boss zu Zielposition (0,5 s), wie Umgebungs-Blitze. `sim.gd` `boss_lightning_warn` Event + `main.gd` Handler.
+- [x] **Boss Phase 3 Blitz-Telegraph**: Vor jedem Boss-Blitz `Fx3d.tracer` von Boss zu Zielposition (0,5 s), wie Umgebungs-Blitze. `sim.gd` `boss_lightning_warn` Event + `main.gd` Handler.
+  - **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
+  - **Erledigt**: `testen` läuft durch, Boss Phase 3 Blitze haben Warn-Tracer vom Boss zur Zielposition.

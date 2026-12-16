@@ -563,6 +563,7 @@ func _update_boss(delta: float) -> void:
 						var strike_pos = player_pos + Vector2(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
 						boss_lightning_warn_pos = strike_pos
 						boss_lightning_warn_timer = 0.5
+						events.append({"t": "boss_lightning_warn", "from": boss.pos, "to": strike_pos})
 						events.append({"t": "lightning_warn", "pos": strike_pos})
 						boss.attack_timer = 0.8
 	var _dist = boss.pos.distance_to(player_pos)
