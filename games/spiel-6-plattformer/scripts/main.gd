@@ -536,8 +536,13 @@ func _update_visuals(delta: float) -> void:
 			if pf.kind == "falling" and sim.platform_states[i] == 1:
 				var shake = sin(clock * 20.0) * 0.05
 				stage_nodes[i].position = Vector3(pp.x + shake, py, pp.y)
+				var fall_progress = clampf(sim.platform_offsets[i] / sim.cfg.fall_delay, 0.0, 1.0)
+				var red_amount = lerpf(0.6, 1.0, fall_progress)
+				Models.tint(stage_nodes[i], Color(red_amount, 0.6 * (1.0 - fall_progress), 0.4 * (1.0 - fall_progress)))
 			else:
 				stage_nodes[i].position = Vector3(pp.x, py, pp.y)
+				if pf.kind == "falling":
+					Models.tint(stage_nodes[i], Color(0.8, 0.6, 0.4))
 	
 	for i in range(coin_nodes.size()):
 		if coin_nodes[i]:
