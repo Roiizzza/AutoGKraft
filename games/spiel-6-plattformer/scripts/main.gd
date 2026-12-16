@@ -40,22 +40,22 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	_setup_hud()
+	
 	_load_save_data()
 	_show_start()
 
 func _setup_hud() -> void:
-	hud.add_bar("time", Rect2(24, 24, 400, 18), Color("#44aaff"))
-	hud.add_text("coins", Vector2(24, 50), 22)
+	hud.add_bar("time", Rect2(48, 24, 380, 18), Color("#44aaff"))
+	hud.add_text("coins", Vector2(48, 50), 22)
 	hud.set_text("coins", "0/12")
-	hud.add_text("lives", Vector2(24, 78), 22)
+	hud.add_text("lives", Vector2(48, 78), 22)
 	hud.set_text("lives", "Leben: 3")
-	hud.add_text("stage", Vector2(24, 106), 20)
+	hud.add_text("stage", Vector2(48, 106), 20)
 	hud.set_text("stage", "Etappe 1/3")
 	hud.add_pause(Callable(self, "_show_pause"))
-	hud.add_hint("Stick: laufen | Tippen: springen | Wischen: Kamera", 15.0)
 	
 	for i in range(3):
-		hud.add_text("pickup_icon_%d" % i, Vector2(100 + i * 40, 78), 22)
+		hud.add_text("pickup_icon_%d" % i, Vector2(120 + i * 40, 78), 22)
 		hud.set_text("pickup_icon_%d" % i, "")
 
 func _load_save_data() -> void:
@@ -167,7 +167,8 @@ func _load_stage(stage: int) -> void:
 	var stage_cfg = sim.stage_cfg
 	World.build(self, stage_cfg.world_tag, {
 		"fog_density": stage_cfg.fog_density,
-		"ambient": stage_cfg.ambient
+		"ambient": stage_cfg.ambient,
+		"sun_energy": 1.4
 	})
 	
 	_build_level(stage_cfg)
@@ -187,6 +188,18 @@ func _build_level(cfg: Dictionary) -> void:
 			max_z = max(max_z, abs(pf.z) + pf.d * 0.5)
 	var arena_half = max(max_x, max_z) + 10.0
 	Level.build(self, {"walls": walls, "arena_half": arena_half, "wall_height": 5.0})
+	
+	var cloud_seed = sim.stage * 1000 + 42
+	var rng = RandomNumberGenerator.new()
+	rng.seed = cloud_seed
+	var clouds = []
+	for i in range(15):
+		var cx = rng.randi_range(-int(arena_half), int(arena_half))
+		var cz = rng.randi_range(-int(arena_half), int(arena_half))
+		var cy = rng.randi_range(8, 18)
+		var scale = rng.randi_range(3, 8) * 0.1
+		clouds.append({"model": "plattformer/cloud", "x": cx, "y": cy, "z": cz, "scale": Vector3(scale, scale * 0.6, scale)})
+	Level.props(self, clouds)
 	
 	for i in range(cfg.platforms.size()):
 		var pf = cfg.platforms[i]
@@ -253,6 +266,8 @@ func _build_level(cfg: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	
+	hud.visible = not menu_open
 	
 	if menu_open:
 		return
@@ -340,7 +355,6 @@ func _play_events() -> void:
 					var colors = {2: Color(1, 0.6, 0), 3: Color(1, 0.2, 0.2)}
 					if ev.phase in colors:
 						Models.tint(boss_node, colors[ev.phase])
-				rig.distance = 5.0 if ev.phase == 3 else 6.5
 			"lightning_warn":
 				Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 10, ev.pos.y), Color(1, 0.3, 0.3))
 				Sfx.play(self, "blaster", -10)
