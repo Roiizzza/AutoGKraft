@@ -28,13 +28,16 @@ var _car: Node3D
 var _rival_nodes: Array[Node3D] = []
 var _clock := 0.0
 var _smoke_t := 0.0
+var _motor_t := 0.0
+var _hud_visible := true
 
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
 	sim = Sim.new(config)
-	World.build(self, "tag", {"fog_density": 0.002})
-	Level.ground(self, 400.0, Color("#5b8a3c"))
+	World.build(self, "tag", {"fog_density": 0.002, "sun_energy": 1.3, "ambient": 0.5})
+	Level.ground(self, 400.0, Color("#c9b896"))
+	_add_clouds()
 	Track.build(self, sim.centerline, float(config["road_width"]))
 	Track.trees(self, sim.centerline, float(config["road_width"]) / 2.0 + 4.0, "stadt/grass-trees-tall", 3.5, 5, 3)
 	var finish := Models.make_sized("rennen/track-finish", Vector3(float(config["road_width"]) + 3.0, 6.0, 5.0))
@@ -69,16 +72,32 @@ func _ready() -> void:
 	_show_start()
 
 
+func _add_clouds() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 20:
+		var cloud := Models.make("shooter/cloud", rng.randf_range(8.0, 15.0))
+		cloud.position = Vector3(rng.randf_range(-180.0, 180.0), rng.randf_range(25.0, 45.0), rng.randf_range(-180.0, 180.0))
+		cloud.rotation.y = deg_to_rad(rng.randf_range(0.0, 360.0))
+		add_child(cloud)
+
 func _show_start() -> void:
-	menu = Ui.info_screen(self, "Turbo-Runde", ["W/S: Gas und Bremse    A/D: lenken",
+	_set_hud_visible(false)
+	menu = Ui.info_screen(self, "Wüsten-Rally", ["W/S: Gas und Bremse    A/D: lenken",
 		"Fahre %d Runden, bevor die Zeit abl\u00e4uft." % int(config["laps"]),
-		"Gelbe Boost-Felder geben kurz Schub.", "Neben der Stra\u00dfe wirst du langsam."], "Start", _start)
+		"Gelbe Boost-Felder geben kurz Schub.", "Neben der Stra\u00dfe wirst du langsamer."], "Start", _start)
 	var best: float = Save.read("best_time", 0.0)
 	if best > 0.0:
 		Ui.label(menu, "Bestzeit: %.1f s" % best, Vector2.ZERO, 26)
 
 
+func _set_hud_visible(visible: bool) -> void:
+	_hud_visible = visible
+	if hud != null:
+		hud.visible = visible
+
 func _show_end(title: String) -> void:
+	_set_hud_visible(false)
 	menu = Ui.screen(self, title)
 	Ui.label(menu, "Runden: %d   Zeit: %.1f s   Platz %d" % [sim.score, sim.time, sim.place], Vector2.ZERO, 26)
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
@@ -87,12 +106,14 @@ func _show_end(title: String) -> void:
 func _start() -> void:
 	_close_menu()
 	sim = Sim.new(config)
+	_set_hud_visible(true)
 	hud.toast("Los!")
 
 
 func _pause() -> void:
 	if menu != null:
 		return
+	_set_hud_visible(false)
 	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
@@ -102,6 +123,7 @@ func _close_menu() -> void:
 	if menu != null:
 		menu.get_meta("screen").queue_free()
 		menu = null
+	_set_hud_visible(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -123,6 +145,7 @@ func _process(delta: float) -> void:
 				_pause()
 		sim.step(dt)
 		_play_events()
+		_motor_sound(dt)
 		if sim.status != "playing":
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
 			if sim.status == "won" and (float(Save.read("best_time", 0.0)) == 0.0 or sim.time < float(Save.read("best_time", 0.0))):
@@ -139,11 +162,18 @@ func _play_events() -> void:
 				hud.toast("Runde %d / %d" % [e["n"], int(config["laps"])])
 				Sfx.play(self, "confirm")
 			"boost":
-				cam.shake(0.15)
+				cam.shake(0.18)
 				Sfx.play(self, "powerup")
 				hud.toast("Boost!", 0.8)
+				Fx3d.burst(self, _car.position + Vector3(0, 0.5, 0), Color("#ffb13d"), 8)
 	sim.events.clear()
 
+
+func _motor_sound(dt: float) -> void:
+	_motor_t -= dt
+	if sim.speed > 10.0 and _motor_t <= 0.0:
+		_motor_t = 0.3
+		Sfx.play(self, "blaster_repeater", -10.0)
 
 func _update_view(dt: float) -> void:
 	_car.position = Vector3(sim.player_pos.x, 0.0, sim.player_pos.y)
