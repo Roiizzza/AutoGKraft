@@ -13,19 +13,19 @@
 - [x] **Main: Streckenwahl-Bildschirm** – `Ui.screen` Grid 3 Knöpfe (Bild + Name + Beschreibung), "Zurück". `_start(track_index)` → `sim = Sim.new(config, track_index)`, `World.build` passend (Tag/Abend/Tag+Nebel). *Erledigt, wenn Streckenwahl nach Startmenü, 3 Tracks spielbar, Optik pro Track stimmt.*
 
 ### Upgrade-System
-- [ ] **Sim: Upgrades Save & Stats** – `sim.gd`: `upgrades` Dict (reifen/motor/federung 0/1), `_init()` liest `Save.read("upgrades", {...})`, modifiziert: Reifen `offroad_factor` +0.15 (max 0.7), Motor `max_speed` ×1.15 + `boost_speed` ×1.15, Federung `turn_rate` ×1.2 + `drag` ×0.9. *Erledigt, wenn Upgrades persistieren, Wirkung nächstes Rennen messbar (Offroad 0.3→0.45, Speed +15 %).*
-- [ ] **Main: Upgrade-Bildschirm nach Sieg** – `Ui.screen`: 3 Karten (Name, Kosten Siege, Effekt), "Kaufen" (grün wenn `wins >= cost`), "Später". Kauf → `Save.store("upgrades", ...)`, `Save.store("wins", wins-1)`. *Erledigt, wenn Bildschirm nach Sieg erscheint, Kauf funktioniert, Wirkung messbar.*
+- [x] **Sim: Upgrades Save & Stats** – `sim.gd`: `upgrades` Dict (reifen/motor/federung 0/1), `_init()` liest `Save.read("upgrades", {...})`, modifiziert: Reifen `offroad_factor` +0.15 (max 0.7), Motor `max_speed` ×1.15 + `boost_speed` ×1.15, Federung `turn_rate` ×1.2 + `drag` ×0.9. *Erledigt, wenn Upgrades persistieren, Wirkung nächstes Rennen messbar (Offroad 0.3→0.45, Speed +15 %).*
+- [x] **Main: Upgrade-Bildschirm nach Sieg** – `Ui.screen`: 3 Karten (Name, Kosten Siege, Effekt), "Kaufen" (grün wenn `wins >= cost`), "Später". Kauf → `Save.store("upgrades", ...)`, `Save.store("wins", wins-1)`. *Erledigt, wenn Bildschirm nach Sieg erscheint, Kauf funktioniert, Wirkung messbar.*
 
 ### FORMA-Modelle (6 Dateien, `data/models/*.forma`)
-- [ ] **kaktus.forma** – 3 Varianten (1.5/2.5/3.5 m), Material `rinde` + `stacheln`, `bevel`. *Erledigt, wenn `Models.make("custom/kaktus", 2.5)` sichtbar, keine FORMA-Fehler.*
-- [ ] **palme.forma** – Stamm `cyl(0.3, 3.5)` + 6 Fächer `extrude2d` radial, Material `stamm` + `wedel`, 4 m. *Erledigt, wenn in Oase per MultiMesh.*
-- [ ] **felsbogen.forma** – `tube` Bogen 6 m Spannweite, 3 m hoch, `bevel`, Material `fels`. *Erledigt, wenn in Canyon 2× pro Runde.*
-- [ ] **ruine.forma** – `box` Grundmauer + `cut` Fenster + `add` Säulen, 3 m. *Erledigt, wenn 6× pro Track per MultiMesh.*
-- [ ] **duenenrampe.forma** – `box(8, 0.5, 3)` `rot(-15,0,0)`, `bevel`, Material `sand`. *Erledigt, wenn Oase 2×, Auto hebt visuell ab.*
-- [ ] **fass.forma** – `cyl(0.5, 1.0)` gelb-orange `emissive=(1,0.6,0)` `emissive_strength=0.8`, Deckel `cyl(0.55, 0.1)`. *Erledigt, wenn Boost-Fässer Modell nutzen, pinker Würfel weg.*
+- [x] **kaktus.forma** – 3 Varianten (1.5/2.5/3.5 m), Material `rinde` + `stacheln`, `bevel`. *Erledigt, wenn `Models.make("custom/kaktus", 2.5)` sichtbar, keine FORMA-Fehler.*
+- [x] **palme.forma** – Stamm `cyl(0.3, 3.5)` + 6 Fächer `extrude2d` radial, Material `stamm` + `wedel`, 4 m. *Erledigt, wenn in Oase per MultiMesh.*
+- [x] **felsbogen.forma** – `tube` Bogen 6 m Spannweite, 3 m hoch, `bevel`, Material `fels`. *Erledigt, wenn in Canyon 2× pro Runde.*
+- [x] **ruine.forma** – `box` Grundmauer + `cut` Fenster + `add` Säulen, 3 m. *Erledigt, wenn 6× pro Track per MultiMesh.*
+- [x] **duenenrampe.forma** – `box(8, 0.5, 3)` `rot(-15,0,0)`, `bevel`, Material `sand`. *Erledigt, wenn Oase 2×, Auto hebt visuell ab.*
+- [x] **fass.forma** – `cyl(0.5, 1.0)` gelb-orange `emissive=(1,0.6,0)` `emissive_strength=0.8`, Deckel `cyl(0.55, 0.1)`. *Erledigt, wenn Boost-Fässer Modell nutzen, pinker Würfel weg.*
 
 ### Welt & Deko
-- [ ] **Welt: Track-spezifisch + Deko MultiMesh** – Track 0: `"tag"` `#d9c49e` + Kaktus 80×. Track 1: `"abend"` `#b8a07a` + Felsbogen 4× + Ruine 6×. Track 2: `"tag"` + `fog_density=0.002` `#c9b896` + Palme 30× + Rampe 2× + Ruine 6×. Seed 7. `sun_energy` ≤ 1.4. *Erledigt, wenn 3 Tracks optisch distinct, Drawcalls < 1200, Tris < 900k, Nodes < 3500.*
+- [x] **Welt: Track-spezifisch + Deko MultiMesh** – Track 0: `"tag"` `#d9c49e` + Kaktus 80×. Track 1: `"abend"` `#b8a07a` + Felsbogen 4× + Ruine 6×. Track 2: `"tag"` + `fog_density=0.002` `#c9b896` + Palme 30× + Rampe 2× + Ruine 6×. Seed 7. `sun_energy` ≤ 1.4. *Erledigt, wenn 3 Tracks optisch distinct, Drawcalls < 1200, Tris < 900k, Nodes < 3500.*
 
 ## Etappe 3: Menüs, HUD, Sound, Feinschliff
 

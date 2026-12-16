@@ -139,67 +139,171 @@ func _add_track_deco() -> void:
 	rng.seed = 7
 	var n := sim.centerline.size()
 	var road_w := float(_track_cfg["road_width"])
+	
+	var kaktus_mesh := Models.make("custom/kaktus", 2.5)
+	var palme_mesh := Models.make("custom/palme", 4.0)
+	var felsbogen_mesh := Models.make("custom/felsbogen", 3.0)
+	var ruine_mesh := Models.make("custom/ruine", 3.0)
+	var rampe_mesh := Models.make("custom/duenenrampe", 0.5)
+	
+	var kaktus_multimesh := MultiMesh.new()
+	var palme_multimesh := MultiMesh.new()
+	var felsbogen_multimesh := MultiMesh.new()
+	var ruine_multimesh := MultiMesh.new()
+	var rampe_multimesh := MultiMesh.new()
+	
+	for mm in [kaktus_multimesh, palme_multimesh, felsbogen_multimesh, ruine_multimesh, rampe_multimesh]:
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+	
 	match _track_cfg["name"]:
 		"Dünen-Meer":
-			for i in range(0, n, 8):
-				if rng.randf() < 0.7:
-					continue
+			var kaktus_positions: Array[Transform3D] = []
+			for i in range(0, n, max(1, int(n / 80))):
 				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
 				var normal := Vector2(-t.y, t.x)
 				for side in [-1.0, 1.0]:
-					if rng.randf() < 0.5:
+					if kaktus_positions.size() >= 80:
+						break
+					if rng.randf() < 0.3:
 						continue
-					var p: Vector2 = sim.centerline[i] + normal * side * (road_w / 2.0 + 4.0 + rng.randf_range(0.0, 8.0))
-					var kaktus := Models.make("custom/kaktus", rng.randf_range(1.5, 3.5))
-					kaktus.position = Vector3(p.x, 0.0, p.y)
-					kaktus.rotation_degrees.y = rng.randf_range(0, 360)
-					add_child(kaktus)
+					var p: Vector2 = sim.centerline[i] + normal * side * (road_w / 2.0 + 4.0 + rng.randf_range(0.0, 12.0))
+					var tr := Transform3D.IDENTITY
+					tr.basis = Basis(Vector3.UP, rng.randf_range(0, TAU))
+					tr.origin = Vector3(p.x, 0.0, p.y)
+					var scale := rng.randf_range(0.6, 1.4)
+					tr.basis = tr.basis.scaled(Vector3(scale, scale, scale))
+					kaktus_positions.append(tr)
+				if kaktus_positions.size() >= 80:
+					break
+			kaktus_multimesh.mesh = kaktus_mesh.get_child(0).get_child(0).mesh.duplicate() if kaktus_mesh.get_child(0).get_child(0) is MeshInstance3D else BoxMesh.new()
+			if kaktus_mesh.get_child(0).get_child(0) is MeshInstance3D:
+				kaktus_multimesh.mesh = (kaktus_mesh.get_child(0).get_child(0) as MeshInstance3D).mesh
+				kaktus_multimesh.mesh.surface_set_material(0, (kaktus_mesh.get_child(0).get_child(0) as MeshInstance3D).material_override)
+			kaktus_multimesh.instance_count = kaktus_positions.size()
+			for idx in range(kaktus_positions.size()):
+				kaktus_multimesh.set_instance_transform(idx, kaktus_positions[idx])
+			var kaktus_mi := MultiMeshInstance3D.new()
+			kaktus_mi.multimesh = kaktus_multimesh
+			add_child(kaktus_mi)
+			
 		"Canyon":
-			for i in range(0, n, 32):
-				if i + 16 < n:
-					var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
-					var normal := Vector2(-t.y, t.x)
-					var p := sim.centerline[i] + normal * 1.0 * (road_w / 2.0 + 6.0)
-					var bogen := Models.make("custom/felsbogen", 3.0)
-					bogen.position = Vector3(p.x, 0.0, p.y)
-					bogen.rotation.y = Sim._yaw_of(t)
-					add_child(bogen)
-			for i in range(0, n, 48):
+			var felsbogen_positions: Array[Transform3D] = []
+			var ruine_positions_canyon: Array[Transform3D] = []
+			for i in range(0, n, max(1, int(n / 4))):
+				if felsbogen_positions.size() >= 4:
+					break
+				if i + 16 >= n:
+					continue
+				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
+				var normal := Vector2(-t.y, t.x)
+				var p := sim.centerline[i] + normal * 1.0 * (road_w / 2.0 + 6.0)
+				var tr := Transform3D.IDENTITY
+				tr.basis = Basis(Vector3.UP, Sim._yaw_of(t))
+				tr.origin = Vector3(p.x, 0.0, p.y)
+				felsbogen_positions.append(tr)
+			for i in range(0, n, max(1, int(n / 6))):
+				if ruine_positions_canyon.size() >= 6:
+					break
 				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
 				var normal := Vector2(-t.y, t.x)
 				var p: Vector2 = sim.centerline[i] + normal * 1.0 * (road_w / 2.0 + 10.0)
-				var ruine := Models.make("custom/ruine", 3.0)
-				ruine.position = Vector3(p.x, 0.0, p.y)
-				ruine.rotation_degrees.y = rng.randf_range(0, 360)
-				add_child(ruine)
+				var tr := Transform3D.IDENTITY
+				tr.basis = Basis(Vector3.UP, rng.randf_range(0, TAU))
+				tr.origin = Vector3(p.x, 0.0, p.y)
+				ruine_positions_canyon.append(tr)
+			
+			felsbogen_multimesh.mesh = felsbogen_mesh.get_child(0).get_child(0).mesh.duplicate() if felsbogen_mesh.get_child(0).get_child(0) is MeshInstance3D else BoxMesh.new()
+			if felsbogen_mesh.get_child(0).get_child(0) is MeshInstance3D:
+				felsbogen_multimesh.mesh = (felsbogen_mesh.get_child(0).get_child(0) as MeshInstance3D).mesh
+				felsbogen_multimesh.mesh.surface_set_material(0, (felsbogen_mesh.get_child(0).get_child(0) as MeshInstance3D).material_override)
+			felsbogen_multimesh.instance_count = felsbogen_positions.size()
+			for idx in range(felsbogen_positions.size()):
+				felsbogen_multimesh.set_instance_transform(idx, felsbogen_positions[idx])
+			var felsbogen_mi := MultiMeshInstance3D.new()
+			felsbogen_mi.multimesh = felsbogen_multimesh
+			add_child(felsbogen_mi)
+			
+			ruine_multimesh.mesh = ruine_mesh.get_child(0).get_child(0).mesh.duplicate() if ruine_mesh.get_child(0).get_child(0) is MeshInstance3D else BoxMesh.new()
+			if ruine_mesh.get_child(0).get_child(0) is MeshInstance3D:
+				ruine_multimesh.mesh = (ruine_mesh.get_child(0).get_child(0) as MeshInstance3D).mesh
+				ruine_multimesh.mesh.surface_set_material(0, (ruine_mesh.get_child(0).get_child(0) as MeshInstance3D).material_override)
+			ruine_multimesh.instance_count = ruine_positions_canyon.size()
+			for idx in range(ruine_positions_canyon.size()):
+				ruine_multimesh.set_instance_transform(idx, ruine_positions_canyon[idx])
+			var ruine_mi := MultiMeshInstance3D.new()
+			ruine_mi.multimesh = ruine_multimesh
+			add_child(ruine_mi)
+			
 		"Oase":
-			for i in range(0, n, 12):
-				if rng.randf() < 0.6:
+			var palme_positions: Array[Transform3D] = []
+			for i in range(0, n, max(1, int(n / 30))):
+				if palme_positions.size() >= 30:
+					break
+				if rng.randf() < 0.4:
 					continue
 				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
 				var normal := Vector2(-t.y, t.x)
 				for side in [-1.0, 1.0]:
-					var p: Vector2 = sim.centerline[i] + normal * side * (road_w / 2.0 + 5.0 + rng.randf_range(0.0, 6.0))
-					var palme := Models.make("custom/palme", 4.0)
-					palme.position = Vector3(p.x, 0.0, p.y)
-					palme.rotation_degrees.y = rng.randf_range(0, 360)
-					add_child(palme)
+					if palme_positions.size() >= 30:
+						break
+					var p: Vector2 = sim.centerline[i] + normal * side * (road_w / 2.0 + 5.0 + rng.randf_range(0.0, 8.0))
+					var tr := Transform3D.IDENTITY
+					tr.basis = Basis(Vector3.UP, rng.randf_range(0, TAU))
+					tr.origin = Vector3(p.x, 0.0, p.y)
+					palme_positions.append(tr)
+				if palme_positions.size() >= 30:
+					break
+			
+			var rampe_positions: Array[Transform3D] = []
 			for jump_idx in _track_cfg["jumps"]:
 				if jump_idx < n:
 					var t := (sim.centerline[(jump_idx + 1) % n] - sim.centerline[jump_idx]).normalized()
 					var p := sim.centerline[jump_idx]
-					var rampe := Models.make("custom/duenenrampe", 0.5)
-					rampe.position = Vector3(p.x, 0.0, p.y)
-					rampe.rotation.y = Sim._yaw_of(t)
-					add_child(rampe)
-			for i in range(0, n, 48):
+					var tr := Transform3D.IDENTITY
+					tr.basis = Basis(Vector3.UP, Sim._yaw_of(t))
+					tr.origin = Vector3(p.x, 0.0, p.y)
+					rampe_positions.append(tr)
+			
+			var ruine_positions_oase: Array[Transform3D] = []
+			for i in range(0, n, max(1, int(n / 6))):
+				if ruine_positions_oase.size() >= 6:
+					break
 				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
 				var normal := Vector2(-t.y, t.x)
 				var p := sim.centerline[i] + normal * 1.0 * (road_w / 2.0 + 12.0)
-				var ruine := Models.make("custom/ruine", 3.0)
-				ruine.position = Vector3(p.x, 0.0, p.y)
-				ruine.rotation_degrees.y = rng.randf_range(0, 360)
-				add_child(ruine)
+				var tr := Transform3D.IDENTITY
+				tr.basis = Basis(Vector3.UP, rng.randf_range(0, TAU))
+				tr.origin = Vector3(p.x, 0.0, p.y)
+				ruine_positions_oase.append(tr)
+			
+			palme_multimesh.mesh = palme_mesh.get_child(0).get_child(0).mesh.duplicate() if palme_mesh.get_child(0).get_child(0) is MeshInstance3D else BoxMesh.new()
+			if palme_mesh.get_child(0).get_child(0) is MeshInstance3D:
+				palme_multimesh.mesh = (palme_mesh.get_child(0).get_child(0) as MeshInstance3D).mesh
+				palme_multimesh.mesh.surface_set_material(0, (palme_mesh.get_child(0).get_child(0) as MeshInstance3D).material_override)
+			palme_multimesh.instance_count = palme_positions.size()
+			for idx in range(palme_positions.size()):
+				palme_multimesh.set_instance_transform(idx, palme_positions[idx])
+			var palme_mi := MultiMeshInstance3D.new()
+			palme_mi.multimesh = palme_multimesh
+			add_child(palme_mi)
+			
+			rampe_multimesh.mesh = rampe_mesh.get_child(0).get_child(0).mesh.duplicate() if rampe_mesh.get_child(0).get_child(0) is MeshInstance3D else BoxMesh.new()
+			if rampe_mesh.get_child(0).get_child(0) is MeshInstance3D:
+				rampe_multimesh.mesh = (rampe_mesh.get_child(0).get_child(0) as MeshInstance3D).mesh
+				rampe_multimesh.mesh.surface_set_material(0, (rampe_mesh.get_child(0).get_child(0) as MeshInstance3D).material_override)
+			rampe_multimesh.instance_count = rampe_positions.size()
+			for idx in range(rampe_positions.size()):
+				rampe_multimesh.set_instance_transform(idx, rampe_positions[idx])
+			var rampe_mi := MultiMeshInstance3D.new()
+			rampe_mi.multimesh = rampe_multimesh
+			add_child(rampe_mi)
+			
+			ruine_multimesh.instance_count = ruine_positions_oase.size()
+			for idx in range(ruine_positions_oase.size()):
+				ruine_multimesh.set_instance_transform(idx, ruine_positions_oase[idx])
+			var ruine_mi2 := MultiMeshInstance3D.new()
+			ruine_mi2.multimesh = ruine_multimesh
+			add_child(ruine_mi2)
 
 func _add_boost_barrels() -> void:
 	var rng := RandomNumberGenerator.new()

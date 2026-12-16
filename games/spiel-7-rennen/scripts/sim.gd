@@ -142,7 +142,6 @@ func _wind_gusts(delta: float) -> void:
 		return
 	wind_gust_timer -= delta
 	if wind_active:
-		wind_gust_timer -= delta
 		if wind_gust_timer <= 0.0:
 			wind_active = false
 			wind_force = Vector2.ZERO
