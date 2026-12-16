@@ -21,6 +21,7 @@ var boss_phase: int = 0
 var boss_phase_t: float = 0.0
 var wind_gust_timer: float = 0.0
 var shield_active: bool = false
+var shield_timer: float = 0.0
 var lightning_warn_pos: Vector2 = Vector2.ZERO
 var lightning_warn_timer: float = 0.0
 var lightning_strike_timer: float = 0.0
@@ -72,6 +73,7 @@ func _load_stage(stage_idx: int) -> void:
 	boss_phase_t = 0.0
 	wind_gust_timer = 0.0
 	shield_active = false
+	shield_timer = 0.0
 	lightning_warn_pos = Vector2.ZERO
 	lightning_warn_timer = 0.0
 	lightning_strike_timer = 0.0
@@ -305,6 +307,10 @@ func _move_player(delta: float) -> void:
 		jump_cooldown -= delta
 	if wind_gust_timer > 0.0:
 		wind_gust_timer -= delta
+	if shield_timer > 0.0:
+		shield_timer -= delta
+		if shield_timer <= 0.0:
+			shield_active = false
 	if player_y < cfg.kill_y:
 		_die()
 
@@ -386,6 +392,7 @@ func _check_pickups() -> void:
 					events.append({"t": "pickup", "type": "wind_gust"})
 				"shield":
 					shield_active = true
+					shield_timer = 10.0
 					events.append({"t": "pickup", "type": "shield"})
 				"time_bonus":
 					time_left += 30.0
@@ -455,6 +462,7 @@ func _update_lightning(delta: float) -> void:
 		if dist < 2.5:
 			if shield_active:
 				shield_active = false
+				shield_timer = 0.0
 				events.append({"t": "shield_block"})
 			else:
 				events.append({"t": "hit"})
@@ -526,6 +534,7 @@ func _update_boss(delta: float) -> void:
 						if dist < 2.0:
 							if shield_active:
 								shield_active = false
+								shield_timer = 0.0
 								events.append({"t": "shield_block"})
 							else:
 								events.append({"t": "hit"})

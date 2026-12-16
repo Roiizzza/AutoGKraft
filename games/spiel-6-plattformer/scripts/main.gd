@@ -60,6 +60,11 @@ func _setup_hud() -> void:
 	for i in range(3):
 		hud.add_text("pickup_icon_%d" % i, Vector2(120 + i * 40, 78), 22)
 		hud.set_text("pickup_icon_%d" % i, "")
+	
+	hud.add_bar("pickup_wind", Rect2(120, 106, 100, 10), Color("#ffff00"))
+	hud.set_bar("pickup_wind", 0.0)
+	hud.add_bar("pickup_shield", Rect2(230, 106, 100, 10), Color("#0088ff"))
+	hud.set_bar("pickup_shield", 0.0)
 
 func _load_save_data() -> void:
 	unlocked_stages = Save.read("unlocked", 1)
@@ -534,6 +539,9 @@ func _update_hud() -> void:
 	hud.set_text("coins", "%d/%d" % [coins_collected, sim.stage_cfg.coins_needed])
 	hud.set_text("lives", "Leben: %d" % sim.lives)
 	hud.set_bar("time", sim.time_left / sim.stage_cfg.time_limit)
+	
+	hud.set_bar("pickup_wind", sim.wind_gust_timer / 5.0)
+	hud.set_bar("pickup_shield", sim.shield_timer / 10.0)
 
 func _update_hud_stage() -> void:
 	if not sim:
