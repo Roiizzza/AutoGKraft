@@ -3,33 +3,34 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- "ueber" statt "ueber" (fehlender Umlaut) im Beschreibungstext unter dem Titel.
 
 IDEEN:
-- Dezentes Wolkenmuster oder Farbverlauf im Hintergrund hinzufügen
-- Zeilenabstand zwischen den Textblocken erhoehen
+- Dezentes Wolken- oder Insel-Muster im Hintergrund für mehr Stimmung.
+- Leichter Schatten oder Verlauf auf den Buttons für bessere Tiefe.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Anzeigen, die das Spielgeschehen verdecken: Eine riesige braune Wand nimmt fast den gesamten Bildschirm ein und verdeckt den Spielbereich (Ort: Bildmitte).
-- Leerer oder einfarbiger Himmel: Der Himmel ist einfarbig hellblau ohne Wolken oder Inseln (Ort: oberer Bildrand links und rechts).
-- Abgeschnittener UI-Balken: Der blaue Fortschrittsbalken oben links ist am linken Bildrand abgeschnitten.
-- Fehlende Anzeige: Keine Spielfigur oder spielbare Fläche ist aufgrund der verdeckenden Wand sichtbar (Ort: Bildmitte).
+- Einfarbiger, leerer Himmel ohne Wolken oder Details (Hintergrund links und oben).
+- Große braune Struktur verdeckt fast die gesamte Sicht und die Spielfigur (Bildmitte).
+- Technische UI-Texte ("0/12", "Leben: 3", "Etappe 1/3") schweben unverankert im Bildraum (oben links).
 
 IDEEN:
-- Kamera-Kollision oder Wand-Transparenz implementieren, damit die Sicht nicht komplett blockiert wird.
-- Den einfarbigen Himmel mit einfachen Wolken oder einem Farbverlauf aufwerten, passend zum Spielthema.
+- Wolken in den Himmel einfügen, um zum Spielthema zu passen.
+- Die zentrale braune Struktur verkleinern oder halbtransparente machen, um die Sicht freizugeben.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Leerer/einfarbiger Himmel (Hintergrund)
-- Fehlende Anzeige der Spielfigur (keine Figur im Spielbild sichtbar)
+- Einfarbiger, leerer Himmel ohne Wolken (oberer Bildbereich)
+- Spielerfigur (Windgeist) nicht sichtbar (zentraler Bildbereich)
+- Plattform schwebt isoliert ohne sichtbare Verbindung (rechter Bildbereich)
+- Technische Texte wie "0/12" und "Etappe 1/3" (obere linke Ecke)
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten
-- Spielfigur (Windgeist) sichtbar in die Szene einbinden
+- Himmel mit Wolken-Textur oder Farbverlauf gestalten
+- Spielerfigur oder sichtbaren Schatten auf der Plattform hinzufügen
 
 ## Pausenmenue
 
@@ -37,8 +38,8 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht aufhellen oder mit sanftem Farbverlauf versehen, um Monotonie zu vermeiden
-- Buttons mit dezentem Schatten oder abgerundeten Ecken versehen für mehr Tiefe
+- Buttons mit passenden Icons versehen (z. B. Zahnrad bei Einstellungen)
+- Hintergrund leicht aufhellen oder dezenten Farbverlauf hinzufügen für bessere Lesbarkeit
 
 ## Spielende (verloren)
 
@@ -46,5 +47,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund mit dezenten Wolken- oder Insel-Silhouetten auflockern
-- Buttons mit leichtem Glow oder Schatten vom dunklen Hintergrund abheben
+- Hintergrund mit dezenten Wolken-Details versehen, da er derzeit fast einfarbig und sehr dunkel wirkt.
+- Zwischen den drei Buttons mehr Abstand lassen für bessere Touch-Bedienung.
