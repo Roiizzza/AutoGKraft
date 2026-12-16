@@ -425,6 +425,12 @@ func _update_visuals(delta: float) -> void:
 	
 	rig.update(Vector2(sim.player_pos.x, sim.player_pos.y), sim.yaw, delta, sim.player_y)
 	
+	if sim.coyote_timer > 0.0 and sim.coyote_timer < 0.15 and not sim.on_ground:
+		var hero = rig.hero()
+		if hero:
+			var feet_pos = hero.global_position - Vector3(0, 0.5, 0)
+			Fx3d.ring(self, feet_pos, Color(1.0, 0.8, 0.2), 0.6)
+	
 	if daily_coins >= 50 and sim.on_ground and sim.move_input.length() > 0.1:
 		trail_timer += delta
 		if trail_timer >= 0.15:
