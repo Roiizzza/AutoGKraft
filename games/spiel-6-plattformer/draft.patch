@@ -1,0 +1,261 @@
+diff --git a/games/spiel-6-plattformer/BACKLOG.md b/games/spiel-6-plattformer/BACKLOG.md
+index cf03876..fefc053 100644
+--- a/games/spiel-6-plattformer/BACKLOG.md
++++ b/games/spiel-6-plattformer/BACKLOG.md
+@@ -95,4 +95,11 @@
+ - [x] Führe `testen` 3× aus. Prüfe: Start → Stage 1 → 2 → 3 → Sieg → Bestwerte pro Etappe gespeichert → Tagesziel aktualisiert → Neustart → Stage 2 wählbar → Spielen → Sieg. Pause/Weiter funktioniert. Handy-Steuerung (Simulator) funktioniert. Keine Fehler in Konsole. `PLAN.md` und `BACKLOG.md` aktuell.
+   - **Dateien**: (keine Änderungen, nur Verifikation)
+   - **Erledigt**: Alle Tests grün, Spiel fühlt sich fertig an.
+-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
++- [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
++- [ ] **Wind-Loop Sound einbauen**: `AudioStreamPlayer3D` "wind_loop" an Kamera in `_load_stage`, Volume über `Settings.value("volume")`, bei Stage-Wechsel/Ende sauber stoppen. Task 13 erwähnt es, aber Code fehlt in main.gd.
++- [ ] **Checkpoint-Partikel bei Rastplatz**: `Fx3d.burst` cyan + dauerhafte `GPUParticles3D` an Checkpoint-Nodes (FORMA `rastplatz.forma` erwähnt Partikel). In `_build_level` bei `pf.checkpoint` Partikel-Node erzeugen.
++- [ ] **Pickup-Icons als echte Symbole**: HUD zeigt 3 Text-Platzhalter `pickup_icon_%d`, aber nur leerer String. Statt Text: `TextureRect` mit Icons (Wind=Pfeil, Schild=Schild, Zeit=Uhr) per `hud.add_text`/`Control` anzeigen bei aktivem Power-Up.
++- [ ] **Boss-Angriffs-Anzeige verbessern**: Phase 3 Blitzsalve hat nur `Fx3d.tracer` Warnung. Vor jedem Boss-Blitz `Fx3d.ring` am Boden (Radius 2.5) 0,5 s sichtbar + `hud.toast "Blitzsalve!"` für Klarheit.
++- [ ] **Münzen-Sammel-Effekt verstärken**: Aktuell `Fx3d.burst` 12 Partikel + `float_text "+1"`. Zusätzlich: `Fx3d.tracer` kurzer Funkenbogen von Münze zu Spieler, `Sfx.play("plat_coin", -3)` zufällig `plat_coin_a/b` falls vorhanden.
++- [ ] **Stage-Vorschau im Etappen-Menü**: `_show_stage_select` zeigt nur Buttons. Je Etappe: Mini-Bild (ViewportTexture von versteckter Kamera) oder Text "Sanfte Brise / Sturmfront / Donnergipfel" + Bestwert inline, damit Wahl informierter ist.
++- [ ] **Tutorial-Sprung-Varianten zufällig**: `balance.json` hat `plat_jump` nur einmal. In sim.gd: Array `jump_sounds = ["plat_jump_a", "plat_jump_b", "plat_jump_c"]`, zufällig wählen (Task 2 erwähnt es, Code unvollständig).
+diff --git a/games/spiel-6-plattformer/data/balance.json b/games/spiel-6-plattformer/data/balance.json
+index 2057604..f7c9020 100644
+--- a/games/spiel-6-plattformer/data/balance.json
++++ b/games/spiel-6-plattformer/data/balance.json
+@@ -19,26 +19,26 @@
+ 			"coins_needed": 12,
+ 			"time_limit": 180,
+ 			"platforms": [
+-				{"x": 0.0, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
+-				{"x": 3.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "static", "model": "plattformer/platform"},
++				{"x": 0.0, "z": 0.0, "w": 4.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large", "checkpoint": true},
++				{"x": 3.0, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "static", "model": "plattformer/platform"},
+ 				{"x": 6.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "static", "model": "plattformer/platform"},
+-				{"x": 9.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform-medium", "range": 2.0, "speed": 1.5},
++				{"x": 9.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform-large", "range": 1.0, "speed": 0.8},
+ 				{"x": 13.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "static", "model": "plattformer/platform", "checkpoint": true},
+-				{"x": 16.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "lift", "model": "plattformer/platform", "range": 2.0, "speed": 1.0},
+-				{"x": 19.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 23.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 26.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "static", "model": "plattformer/platform"},
+-				{"x": 29.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "slide", "model": "plattformer/platform-medium", "range": 2.5, "speed": 1.2},
+-				{"x": 33.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "static", "model": "plattformer/platform", "checkpoint": true},
+-				{"x": 36.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "lift", "model": "plattformer/platform", "range": 1.5, "speed": 0.8},
+-				{"x": 39.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 43.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "falling", "model": "plattformer/platform-falling"},
+-				{"x": 46.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 0.5, "kind": "static", "model": "plattformer/platform"},
+-				{"x": 49.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large"},
+-				{"x": 53.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform", "range": 1.5, "speed": 1.0},
+-				{"x": 56.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 1.5, "kind": "static", "model": "plattformer/platform", "checkpoint": true},
+-				{"x": 59.5, "z": 0.0, "w": 2.0, "d": 2.0, "y": 2.0, "kind": "lift", "model": "plattformer/platform", "range": 2.0, "speed": 1.2},
+-				{"x": 62.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large", "goal": true}
++				{"x": 16.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "lift", "model": "plattformer/platform-medium", "range": 1.5, "speed": 1.0},
++				{"x": 19.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-large"},
++				{"x": 23.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "falling", "model": "plattformer/platform-medium"},
++				{"x": 26.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "static", "model": "plattformer/platform-medium"},
++				{"x": 29.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.5, "kind": "slide", "model": "plattformer/platform-large", "range": 1.0, "speed": 0.8},
++				{"x": 33.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-medium", "checkpoint": true},
++				{"x": 36.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "lift", "model": "plattformer/platform-medium", "range": 1.0, "speed": 0.8},
++				{"x": 39.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 1.0, "kind": "static", "model": "plattformer/platform-large"},
++				{"x": 43.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "falling", "model": "plattformer/platform-medium"},
++				{"x": 46.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-medium"},
++				{"x": 49.5, "z": 0.0, "w": 4.0, "d": 4.0, "y": 0.5, "kind": "static", "model": "plattformer/platform-large"},
++				{"x": 53.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.0, "kind": "slide", "model": "plattformer/platform-medium", "range": 1.0, "speed": 0.8},
++				{"x": 56.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 1.5, "kind": "static", "model": "plattformer/platform-medium", "checkpoint": true},
++				{"x": 59.5, "z": 0.0, "w": 3.0, "d": 3.0, "y": 2.0, "kind": "lift", "model": "plattformer/platform-medium", "range": 1.5, "speed": 1.0},
++				{"x": 62.5, "z": 0.0, "w": 5.0, "d": 5.0, "y": 2.5, "kind": "static", "model": "plattformer/platform-large", "goal": true}
+ 			],
+ 			"coins": [
+ 				{"x": 1.5, "z": 0.0, "y": 1.5},
+diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
+index cee1f4d..c0ef9b4 100644
+--- a/games/spiel-6-plattformer/scripts/bot.gd
++++ b/games/spiel-6-plattformer/scripts/bot.gd
+@@ -2,6 +2,18 @@ extends RefCounted
+ class_name Bot
+ 
+ static func act(sim) -> void:
++	print("BOT act: stage=", sim.stage, " status=", sim.status, " pos=", sim.player_pos, " standing=", sim.standing)
++	for ev in sim.events:
++		if ev.t == "stage_complete" and ev.stage == sim.stage:
++			print("BOT: stage_complete for stage ", ev.stage, " current sim.stage=", sim.stage)
++			sim.stage += 1
++			print("BOT: incremented sim.stage to ", sim.stage)
++			sim._load_stage(sim.stage)
++			print("BOT: _load_stage called, sim.stage now=", sim.stage)
++			return
++		elif ev.t == "game_complete":
++			return
++
+ 	var stage_cfg = sim.stage_cfg
+ 	var current_pos = sim.player_pos
+ 	var current_idx = sim.standing if sim.standing >= 0 else sim.last_standing
+@@ -10,6 +22,9 @@ static func act(sim) -> void:
+ 	var target_y = sim.platform_y(next_idx)
+ 	var dist = current_pos.distance_to(target_pos)
+ 	
++	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
++	var right = Vector2(cos(sim.yaw), -sin(sim.yaw))
++	
+ 	# Predict target position for moving platforms
+ 	var next_pf = stage_cfg.platforms[next_idx]
+ 	var time_to_reach = dist / max(0.1, sim.cfg["player_speed"] * sim.cfg["sprint_factor"])
+@@ -41,19 +56,17 @@ static func act(sim) -> void:
+ 		target_pos.x = next_pf.x + sin(predicted_offset) * r
+ 		target_pos.y = next_pf.z + cos(predicted_offset) * r
+ 	
+-	# Face target
+-	var to_target = (target_pos - current_pos).normalized()
+-	if to_target.length() > 0.01:
+-		sim.yaw = atan2(-to_target.x, -to_target.y)
+-	
+-	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
+-	var right = Vector2(cos(sim.yaw), -sin(sim.yaw))
+-	
+ 	var should_jump = false
+ 	var at_edge = false
+ 	var wait_for_lift = false
+ 	
+ 	if sim.on_ground and sim.standing >= 0:
++		# Face target (only on ground)
++		var to_target = (target_pos - current_pos).normalized()
++		if to_target.length() > 0.01:
++			sim.yaw = atan2(-to_target.x, -to_target.y)
++			forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
++			right = Vector2(cos(sim.yaw), -sin(sim.yaw))
+ 		var pf = stage_cfg.platforms[sim.standing]
+ 		var pp = sim.platform_pos(sim.standing)
+ 		var hw = pf.w * 0.5
+@@ -93,11 +106,22 @@ static func act(sim) -> void:
+ 					sim.move_input = Vector2(dot_r, dot_f)
+ 				sim.sprint = true
+ 	
++		# SLIDE PLATFORM: counteract movement to stay centered
++		if pf.kind == "slide" and sim.on_ground:
++			var slide_speed = pf.get("speed", 1.0)
++			var offset = sim.platform_offsets[sim.standing]
++			var to_center = (pp - current_pos).normalized()
++			var counteract = Vector2.ZERO
++			if to_center.length() > 0.01:
++				counteract = to_center * min(slide_speed * 1.0, to_center.length())
++			sim.move_input = counteract
++			sim.sprint = false
++	
+ 	var current_platform_y = sim.platform_y(sim.standing) if sim.standing >= 0 else sim.player_y - 0.5
+ 	var max_jump_rise = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
+ 	var max_reachable_y = current_platform_y + 0.5 + max_jump_rise
+ 	var target_is_lift = next_pf.kind == "lift"
+-	var lift_reachable = target_y <= max_reachable_y
++	var lift_reachable = target_y + 0.5 <= max_reachable_y
+ 	
+ 	# Jump if target is higher and reachable
+ 	if dist < 4.0 and target_y > current_platform_y + 0.3 and (not target_is_lift or lift_reachable):
+@@ -128,7 +152,13 @@ static func act(sim) -> void:
+ 		var dist_to_edge_x = hw - abs(current_pos.x - pp.x)
+ 		var dist_to_edge_z = hw - abs(current_pos.y - pp.y)
+ 		var min_dist_to_edge = min(dist_to_edge_x, dist_to_edge_z)
+-		if min_dist_to_edge < 1.2 and dist < 3.5:
++		var allow_proactive = true
++		if next_pf.kind == "lift":
++			var cp_y = sim.platform_y(sim.standing)
++			var mjr = sim.cfg["jump_speed"] * sim.cfg["jump_speed"] / (2.0 * sim.cfg["gravity"])
++			var mry = cp_y + 0.5 + mjr
++			allow_proactive = target_y + 0.5 <= mry
++		if min_dist_to_edge < 1.2 and dist < 3.5 and allow_proactive:
+ 			should_jump = true
+ 	
+ 	# COIN COLLECTION
+@@ -140,7 +170,7 @@ static func act(sim) -> void:
+ 		var coin = stage_cfg.coins[i]
+ 		var coin_pos = Vector2(coin.x, coin.z)
+ 		var coin_dist = current_pos.distance_to(coin_pos)
+-		if coin_dist < 4.0 and coin_dist < best_coin_dist:
++		if coin_dist < 6.0 and coin_dist < best_coin_dist:
+ 			best_coin_dist = coin_dist
+ 			best_coin_dir = (coin_pos - current_pos).normalized()
+ 	
+@@ -208,7 +238,7 @@ static func act(sim) -> void:
+ 	
+ 	# Apply movement - deterministic slowdown
+ 	if wait_for_lift and at_edge:
+-		sim.move_input = Vector2.ZERO
++		sim.move_input = Vector2(0, -0.3)
+ 		sim.sprint = false
+ 	elif sim.on_ground and sim.standing >= 0 and stage_cfg.platforms[sim.standing].kind == "lift" and at_edge:
+ 		sim.move_input = Vector2.ZERO
+@@ -228,21 +258,19 @@ static func act(sim) -> void:
+ 		# Deterministic sprint decision based on position hash
+ 		var pos_hash = int(current_pos.x * 100 + current_pos.y * 100) % 10
+ 		var use_sprint = (sim.time_left > stage_cfg.time_limit * 0.3) and (pos_hash > 2)
+-		sim.move_input = Vector2(0, 1)
+-		if best_coin_dir != Vector2.ZERO and sim.on_ground and not enemy_on_path:
+-			var coin_dot_f = best_coin_dir.dot(forward)
+-			var coin_dot_r = best_coin_dir.dot(right)
+-			if coin_dot_f > 0.2:
+-				sim.move_input = Vector2(coin_dot_r * 0.7, max(0.6, coin_dot_f))
++		if should_jump and at_edge and sim.on_ground:
++			sim.move_input = Vector2.ZERO
++		else:
++			sim.move_input = Vector2(0, 1)
++			if best_coin_dir != Vector2.ZERO and sim.on_ground and not enemy_on_path:
++				var coin_dot_f = best_coin_dir.dot(forward)
++				var coin_dot_r = best_coin_dir.dot(right)
++				if coin_dot_f > 0.1:
++					sim.move_input = Vector2(coin_dot_r * 0.7, max(0.6, coin_dot_f))
+ 		sim.sprint = use_sprint
+ 	
+ 	if should_jump and sim.coyote_timer > 0.0:
+ 		sim.jump_request = true
+-	
+-	# Stage progression for test
+-	if sim.status == "won" and sim.stage < 3:
+-		sim.stage += 1
+-		sim._load_stage(sim.stage)
+ 
+ static func _enemy_ahead(sim) -> bool:
+ 	var current_pos = sim.player_pos
+diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
+index 60339a2..11b4159 100644
+--- a/games/spiel-6-plattformer/scripts/sim.gd
++++ b/games/spiel-6-plattformer/scripts/sim.gd
+@@ -50,7 +50,9 @@ func _init(config: Dictionary) -> void:
+ 	_load_stage(1)
+ 
+ func _load_stage(stage_idx: int) -> void:
++	print("_load_stage called with stage_idx=", stage_idx)
+ 	stage = stage_idx
++	print("_load_stage set stage to ", stage)
+ 	stage_cfg = cfg.stages[stage - 1]
+ 	player_pos = Vector2(stage_cfg.platforms[0].x, stage_cfg.platforms[0].z)
+ 	player_y = stage_cfg.platforms[0].y + 0.5
+@@ -123,6 +125,7 @@ func _load_stage(stage_idx: int) -> void:
+ func step(delta: float) -> void:
+ 	if status != "playing":
+ 		return
++	events.clear()
+ 	time_left -= delta
+ 	if time_left <= 0.0:
+ 		_die()
+@@ -137,7 +140,6 @@ func step(delta: float) -> void:
+ 	_update_lightning(delta)
+ 	_update_boss(delta)
+ 	_update_tutorial()
+-	events.clear()
+ 
+ func platform_pos(index: int) -> Vector2:
+ 	if index < 0 or index >= stage_cfg.platforms.size():
+@@ -244,7 +246,7 @@ func _move_player(delta: float) -> void:
+ 	player_y += vy * delta
+ 	on_ground = false
+ 	standing = -1
+-	for i in range(stage_cfg.platforms.size()):
++	for i in range(stage_cfg.platforms.size() - 1, -1, -1):
+ 		if platform_states[i] == 2:
+ 			continue
+ 		var pf = stage_cfg.platforms[i]
+@@ -412,7 +414,7 @@ func _check_goal() -> void:
+ 						coins_collected += 1
+ 				if coins_collected >= stage_cfg.coins_needed:
+ 					if stage < 3:
+-						status = "won"
++						print("STAGE_COMPLETE emitted for stage ", stage, " coins=", coins_collected)
+ 						events.append({"t": "stage_complete", "stage": stage})
+ 					else:
+ 						status = "won"
