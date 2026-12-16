@@ -110,4 +110,13 @@
 - [x] **Sprint-Visuelles Feedback**: Während `sim.sprint && sim.on_ground`: `Fx3d.ring` alle 0,3 s an Füßen (Radius 0,8, Farbe `trail_color`, alpha 0,3).
 - [x] **Kristall-Magnet (Quality of Life)**: In `_update_visuals`: Münzen im Radius 2,5 m werden pro Frame 15 % zum Spieler gezogen (horizontal), erleichtert Einsammeln auf bewegten Plattformen.
 
-- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [ ] **Coyote-Time-Visualisierung**: Letzten 0,1 s vor Sprungende Fuss-Scheinwerfer (Ring) anzeigen, damit Spieler "letzten Moment" spueren. `main.gd:_update_visuals` prueft `sim.coyote_timer < 0.15 && sim.coyote_timer > 0`.
+- [ ] **Pickup-Dauer im HUD**: Icons fuer Windschub/Schild zeigen verbleibende Zeit (Balken oder Zahl) neben dem Icon. `hud.add_bar` fuer `pickup_wind`/`pickup_shield` mit Timer-Update in `_update_hud`.
+- [ ] **Perfekte Landung Bonus**: Landet Spieler innerhalb 0,1 s nach Sprunghohepunkt (vy ~ 0) auf Plattform -> `Fx3d.burst` weiss/gold, `hud.toast "Perfekt!"`, +1 Kristall (Event `perfect_land` in `sim.gd`).
+- [ ] **Checkpoint-Aktivierung sichtbarer**: Beim Erreichen `Fx3d.burst` cyan (bereits) + `rig.kick(0.1)` + Kamera zoomt kurz `rig.distance 6.5->5.5->6.5` (0,3 s). `sim.gd` Event `checkpoint_reached`.
+- [ ] **Blitz-Warnung Bildschirm-Flash**: Bei `lightning_warn` ganzes Bild kurz rot aufblitzen (`World` Override `exposure` oder CanvasModulate), nicht nur Tracer. `main.gd:_play_events` Case `lightning_warn`.
+- [ ] **Camera Look-Ahead**: Bei Sprint & Geschwindigkeit > 4 leichtes Kamera-Vorausschauen in Blickrichtung (`rig.look_ahead = move_dir * 2.0`). `main.gd:_update_visuals`.
+- [ ] **Fallende Plattform Risse**: `falling` Plattform zeigt wachsende Risse (Decal/Textur) waehrend `fall_delay`, via `Models.tint` Rot-Anteil steigern. `main.gd:_update_visuals` Plattform-Update.
+- [ ] **Boss Phase 3 Blitz-Telegraph**: Vor jedem Boss-Blitz `Fx3d.tracer` von Boss zu Zielposition (0,5 s), wie Umgebungs-Blitze. `sim.gd` `boss_lightning_warn` Event + `main.gd` Handler.
