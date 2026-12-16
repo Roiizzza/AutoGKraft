@@ -474,7 +474,22 @@ func _update_visuals(delta: float) -> void:
 	if not sim:
 		return
 	
-	rig.update(Vector2(sim.player_pos.x, sim.player_pos.y), sim.yaw, delta, sim.player_y)
+	var move_dir = Vector2.ZERO
+	if sim.move_input.length() > 0.1:
+		var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
+		var right = Vector2(cos(sim.yaw), -sin(sim.yaw))
+		move_dir = (forward * sim.move_input.y + right * sim.move_input.x).normalized()
+	
+	var speed = sim.cfg.player_speed
+	if sim.sprint:
+		speed *= sim.cfg.sprint_factor
+	
+	var look_ahead_offset = Vector2.ZERO
+	if sim.sprint and speed > 4.0 and move_dir != Vector2.ZERO:
+		look_ahead_offset = move_dir * 2.0
+	
+	var cam_pos = Vector2(sim.player_pos.x + look_ahead_offset.x, sim.player_pos.y + look_ahead_offset.y)
+	rig.update(cam_pos, sim.yaw, delta, sim.player_y)
 	
 	if sim.coyote_timer > 0.0 and sim.coyote_timer < 0.15 and not sim.on_ground:
 		var hero = rig.hero()

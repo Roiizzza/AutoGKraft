@@ -121,6 +121,6 @@
   - **Dateien**: `scripts/sim.gd` (Event), `scripts/main.gd` (Handler mit rig.kick, Tween-Zoom, Sound, Toast)
   - **Erledigt**: `testen` läuft durch, Checkpoint-Event wird gefeuert, visuelle Rückmeldung sichtbar.
 - [x] **Blitz-Warnung Bildschirm-Flash**: Bei `lightning_warn` ganzes Bild kurz rot aufblitzen (`ColorRect` Overlay via `_flash_screen`), nicht nur Tracer. `main.gd:_play_events` Case `lightning_warn` + `_setup_screen_flash` + `_flash_screen`.
-- [ ] **Camera Look-Ahead**: Bei Sprint & Geschwindigkeit > 4 leichtes Kamera-Vorausschauen in Blickrichtung (`rig.look_ahead = move_dir * 2.0`). `main.gd:_update_visuals`.
+- [x] **Camera Look-Ahead**: Bei Sprint & Geschwindigkeit > 4 leichtes Kamera-Vorausschauen in Blickrichtung (Offset in `rig.update`). `main.gd:_update_visuals`.
 - [ ] **Fallende Plattform Risse**: `falling` Plattform zeigt wachsende Risse (Decal/Textur) waehrend `fall_delay`, via `Models.tint` Rot-Anteil steigern. `main.gd:_update_visuals` Plattform-Update.
 - [ ] **Boss Phase 3 Blitz-Telegraph**: Vor jedem Boss-Blitz `Fx3d.tracer` von Boss zu Zielposition (0,5 s), wie Umgebungs-Blitze. `sim.gd` `boss_lightning_warn` Event + `main.gd` Handler.
