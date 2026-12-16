@@ -145,6 +145,7 @@ func step(delta: float) -> void:
 	_update_lightning(delta)
 	_update_boss(delta)
 	_update_tutorial()
+	_update_checkpoint()
 	events.clear()
 
 func platform_pos(index: int) -> Vector2:
@@ -579,3 +580,9 @@ func _update_tutorial() -> void:
 	if tutorial_jumps_done >= 3:
 		tutorial_step = 3
 		events.append({"t": "tutorial_done", "step": 3})
+
+func _update_checkpoint() -> void:
+	if on_ground and standing >= 0:
+		var pf = stage_cfg.platforms[standing]
+		if pf.get("checkpoint", false):
+			events.append({"t": "checkpoint_reached", "index": standing})

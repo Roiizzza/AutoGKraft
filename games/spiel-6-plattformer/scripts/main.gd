@@ -355,6 +355,14 @@ func _play_events() -> void:
 				rig.shake(0.1)
 			"respawn":
 				hud.toast("Respawn!", 1.5)
+			"checkpoint_reached":
+				Sfx.play(self, "powerup", -3)
+				var hero = rig.hero()
+				if hero:
+					Fx3d.burst(self, hero.global_position, Color(0.2, 0.8, 1.0), 20)
+					hud.toast("Rastplatz erreicht!", 2.0)
+				rig.kick(0.1)
+				_checkpoint_zoom()
 			"enemy_defeated":
 				Sfx.play(self, "enemy_hurt", -3)
 				var idx = ev.index if ev.index is int else -1
@@ -546,6 +554,16 @@ func _increase_boss_emissive() -> void:
 					var new_mat = surf_mat.duplicate()
 					new_mat.emissive_energy = 1.0
 					mi.set_surface_override_material(i, new_mat)
+
+func _checkpoint_zoom() -> void:
+	if not rig or not rig._arm:
+		return
+	var original_length = rig._arm.spring_length
+	var target_length = original_length * 0.85
+	var tween = create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(rig._arm, "spring_length", target_length, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(rig._arm, "spring_length", original_length, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _update_hud() -> void:
 	if not sim:
