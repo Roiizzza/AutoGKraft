@@ -95,3 +95,4 @@
 - [x] Führe `testen` 3× aus. Prüfe: Start → Stage 1 → 2 → 3 → Sieg → Bestwerte pro Etappe gespeichert → Tagesziel aktualisiert → Neustart → Stage 2 wählbar → Spielen → Sieg. Pause/Weiter funktioniert. Handy-Steuerung (Simulator) funktioniert. Keine Fehler in Konsole. `PLAN.md` und `BACKLOG.md` aktuell.
   - **Dateien**: (keine Änderungen, nur Verifikation)
   - **Erledigt**: Alle Tests grün, Spiel fühlt sich fertig an.
+- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
