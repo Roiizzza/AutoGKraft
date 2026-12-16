@@ -3,52 +3,53 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: Technische Debug-Texte ("0/12", "Leben: 3", "Etappe 1/3", "Kamera") sichtbar.
-- Oben rechts: Pause-Button (||) auf dem Startbildschirm platziert.
-- Mitte: Tippfehler "ueber" statt "über" im Beschreibungstext.
+- (technische Debug-Texte wie "0/12", "Leben: 3", "Etappe 1/3" und "... Kamera" links oben im Bild)
+- (Pause-Button mit zwei senkrechten Strichen rechts oben, unpassend auf einem Startbildschirm)
 
 IDEEN:
-- Hintergrund mit dezentem Wolkenmuster oder Farbverlauf auflockern.
-- Buttons mit Schatten oder Hover-Effekt hervorheben.
+- (Hintergrund mit sanftem Farbverlauf oder dezenten Wolken statt einfarbigem Dunkelgrau)
+- (Buttons mit leichterem Schatten oder Verlauf für mehr optische Tiefe)
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben links: Text neben dem blauen Fortschrittsbalken ist abgeschnitten und unlesbar ("...hen: Kamera").
-- Mitte: Eine grosse braune Wand blockiert fast die gesamte Sicht (Kamera scheint in einem Objekt zu stecken).
-- Spielfigur (Windgeist) ist im Bild nicht sichtbar.
+- Oben links: Fortschrittsbalken und Text sind am linken Bildrand abgeschnitten.
+- Oben links: Unlesbarer technischer Text ("...then: Kamera") ist sichtbar.
+- Links oben: Der Himmel ist einfarbig blau.
+- Rechte Seite: Gelbe Plattform und blaue Blöcke sind am Bildrand abgeschnitten.
 
 IDEEN:
-- Kamera-Position anpassen, damit keine Wand das Spielgeschehen verdeckt.
-- UI-Text oben links verkleinern oder umpositionieren, damit nichts abgeschnitten wird.
+- UI-Elemente vom Bildrand wegrücken für bessere Lesbarkeit.
+- Der braunen Wand mehr Textur oder Oberflächendetails hinzufügen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Oben links: Text ist durch blauen Balken überlappt und unlesbar.
-- Oberer Bereich: Einfarbiger, leerer Himmel/Hintergrund.
-- Oben links: Technischer Text "then Kamera" sichtbar.
-
+- (Oben links) Überlappender und abgeschnittener Text (Debug-Info "then Kamera" und darüberliegender Text).
+- (Oberer Bereich) Einfarbiger, leerer Himmel ohne Wolken oder Details.
+- (Rechte Bildseite) Schwebende Plattform ohne sichtbare Verankerung oder Umgebung.
+- (Untere Bildmitte) Große, texturlose dunkle Fläche im Vordergrund.
 IDEEN:
-- Plattformen mit Texturen versehen statt einfarbiger Blöcke.
-- UI-Text oben links korrigieren und Debug-Text entfernen.
+- (Himmel) Wolken oder einen Farbverlauf hinzufügen für mehr Atmosphäre.
+- (Plattform) Texturen oder Kanten hinzufügen, damit die Insel weniger wie ein einfacher Block wirkt.
 
 ## Pausenmenue
 
 FEHLER:
-- Technische Debug-Texte (z. B. "...from Camera", "0/12", "Leben: 3", "Etappe 1/6") oben links im Bild sichtbar.
+- Technische Debug-Texte oben links ("0/12", "Leben: 3", "Etappe 1/6", "from Camera") sind im Menü sichtbar.
+- Oben rechts ist ein zweiter Pause-Button sichtbar, obwohl das Spiel bereits pausiert ist.
 
 IDEEN:
-- Debug-Infos oben links entfernen oder ausblenden.
-- Ein dunkles, halbtransparentes Overlay über den Spielhintergrund legen, um den Kontrast des Menüs zu erhöhen.
+- Hintergrund stärker abdunkeln oder unscharf stellen, um den Fokus auf das Menü zu lenken.
+- Buttons mit leichtem Schatten oder Rahmen versehen, um mehr Tiefe und Interaktivität zu erzeugen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Technischer Debug-Text (z. B. „...thern: Kamera“, „0/12“) sichtbar, oben links.
-- Pause-Button im Game-Over-Bildschirm sichtbar, oben rechts.
-- Hintergrund sehr dunkel und detailsarm, gesamte Bildfläche.
+- Unlesbarer Text (hellgrau auf dunklem Grund) oben links ("0/12", "Leben: 3", "Etappe 1/6").
+- Technischer Text/Overlay im oberen blauen Streifen ("...therm: Kamera").
+- Zu dunkler Hintergrundbereich, der Details kaum erkennen lässt.
 
 IDEEN:
-- Debug-Texte oben links entfernen.
-- Pause-Button im Verlustbildschirm ausblenden.
+- Textfarbe oben links auf Weiß ändern für besseren Kontrast.
+- Den blauen Streifen mit technischem Text am oberen Rand entfernen.
