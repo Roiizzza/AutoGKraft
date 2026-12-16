@@ -43,6 +43,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	_setup_hud()
+	_setup_screen_flash()
 	
 	_load_save_data()
 	_show_start()
@@ -65,6 +66,24 @@ func _setup_hud() -> void:
 	hud.set_bar("pickup_wind", 0.0)
 	hud.add_bar("pickup_shield", Rect2(230, 106, 100, 10), Color("#0088ff"))
 	hud.set_bar("pickup_shield", 0.0)
+
+func _setup_screen_flash() -> void:
+	var flash = ColorRect.new()
+	flash.color = Color(1, 0, 0, 0)
+	flash.anchors_preset = Control.PRESET_FULL_RECT
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.z_index = 1000
+	add_child(flash)
+	set_meta("screen_flash", flash)
+
+func _flash_screen(color: Color, duration: float = 0.1) -> void:
+	var flash = get_meta("screen_flash")
+	if not flash:
+		return
+	var tween = create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(flash, "color", Color(color.r, color.g, color.b, 0.4), duration * 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(flash, "color", Color(color.r, color.g, color.b, 0.0), duration * 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _load_save_data() -> void:
 	unlocked_stages = Save.read("unlocked", 1)
@@ -394,6 +413,7 @@ func _play_events() -> void:
 			"lightning_warn":
 				Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 10, ev.pos.y), Color(1, 0.3, 0.3))
 				Sfx.play(self, "blaster", -10)
+				_flash_screen(Color(1, 0.2, 0.2), 0.2)
 			"lightning_strike":
 				if sim.boss and not sim.boss.defeated and sim.boss.phase == 3:
 					Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 12, ev.pos.y), Color(1, 0.3, 0.3))
