@@ -495,13 +495,14 @@ index 7487463..2e74c70 100644
 +]) | mat(color=(1.0,0.9,0.3), roughness=0.1, metallic=0.8, emissive=(1.0,0.95,0.4), emissive_strength=0.5) | move(0,0,0.4)
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/bot.gd b/games/spiel-6-plattformer/scripts/bot.gd
-index 1e6f2cb..402ca13 100644
+index 1e6f2cb..01b5de7 100644
 --- a/games/spiel-6-plattformer/scripts/bot.gd
 +++ b/games/spiel-6-plattformer/scripts/bot.gd
-@@ -1,136 +1,223 @@
--extends RefCounted
+@@ -1,136 +1,301 @@
+ extends RefCounted
 -## Spielt wie ein guter Spieler: folgt Plattform-Pfad aller Stages, springt an Kanten, weicht Gegnern aus, meidet Blitze, besiegt Boss.
--
++class_name Bot
+ 
 -static func _gap(sim, from_index: int, to_index: int) -> float:
 -	var plats: Array = sim._stage_cfg["platforms"]
 -	var from_plat: Dictionary = plats[from_index]
@@ -511,68 +512,64 @@ index 1e6f2cb..402ca13 100644
 -	var dx := maxf(absf(from_pos.x - to_pos.x) - (float(from_plat["w"]) + float(to_plat["w"])) / 2.0, 0.0)
 -	var dz := maxf(absf(from_pos.z - to_pos.z) - (float(from_plat["d"]) + float(to_plat["d"])) / 2.0, 0.0)
 -	return Vector2(dx, dz).length()
-+class_name Bot
- 
 +static func act(sim) -> void:
 +	var stage_cfg = sim.stage_cfg
 +	var current_pos = sim.player_pos
 +	
 +	# Target next platform after current/last standing platform
-+	var current_idx = sim.standing if sim.standing >= 0 else sim.last_standing
++	var current_idx
++	if sim.standing >= 0:
++		current_idx = sim.standing
++	else:
++		current_idx = sim.last_standing
 +	var next_idx = min(current_idx + 1, stage_cfg.platforms.size() - 1)
 +	var target_pos = sim.platform_pos(next_idx)
 +	var target_y = sim.platform_y(next_idx)
 +	var dist = current_pos.distance_to(target_pos)
 +	
++	# Set yaw to face target platform
++	var to_target = (target_pos - current_pos).normalized()
++	if to_target.length() > 0.01:
++		sim.yaw = atan2(-to_target.x, -to_target.y)
++	
 +	# Predict moving platform position for slide platforms
 +	var next_pf = stage_cfg.platforms[next_idx]
 +	if next_pf.kind == "slide":
-+		var range = next_pf.get("range", 2.0)
++		var move_range = next_pf.get("range", 2.0)
 +		var speed = next_pf.get("speed", 1.0)
 +		var offset = sim.platform_offsets[next_idx]
 +		var time_to_reach = dist / (sim.cfg.player_speed * sim.cfg.sprint_factor)
 +		var predicted_offset = offset + speed * time_to_reach
-+		if predicted_offset > range:
-+			predicted_offset = range - (predicted_offset - range)
-+		elif predicted_offset < -range:
-+			predicted_offset = -range - (predicted_offset + range)
++		if predicted_offset > move_range:
++			predicted_offset = move_range - (predicted_offset - move_range)
++		elif predicted_offset < -move_range:
++			predicted_offset = -move_range - (predicted_offset + move_range)
 +		target_pos.x = next_pf.x + predicted_offset
-+	# Predict lift platform vertical position
 +	elif next_pf.kind == "lift":
-+		var range = next_pf.get("range", 2.0)
++		var move_range = next_pf.get("range", 2.0)
 +		var speed = next_pf.get("speed", 1.0)
 +		var offset = sim.platform_offsets[next_idx]
 +		var time_to_reach = dist / (sim.cfg.player_speed * sim.cfg.sprint_factor)
 +		var predicted_offset = offset + speed * time_to_reach
-+		if predicted_offset > range:
-+			predicted_offset = range - (predicted_offset - range)
++		if predicted_offset > move_range:
++			predicted_offset = move_range - (predicted_offset - move_range)
 +		elif predicted_offset < 0.0:
 +			predicted_offset = -predicted_offset
 +		target_y = next_pf.y + predicted_offset
 +	
-+	# Move toward target (always forward in +x for this level)
-+	var move_dir = Vector2.ZERO
-+	if target_pos.x > current_pos.x:
-+		move_dir.x = 1.0
-+	elif target_pos.x < current_pos.x:
-+		move_dir.x = -1.0
-+	if target_pos.y > current_pos.y:
-+		move_dir.y = 1.0
-+	elif target_pos.y < current_pos.y:
-+		move_dir.y = -1.0
-+	
 +	var forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
 +	var right = Vector2(cos(sim.yaw), -sin(sim.yaw))
-+	var dot_forward = move_dir.dot(forward)
-+	var dot_right = move_dir.dot(right)
 +	
 +	# Jump logic
 +	var should_jump = false
 +	var at_edge = false
-+	var on_falling = false
 +	var on_lift = false
 +	var lift_wait = false
 +	var wait_for_lift = false
++	
++	# DEBUG for lift platform
++	if sim.standing == 5:
++		print("BOT LIFT: pos=(%.1f,%.1f) target=(%.1f,%.1f) lift_y=%.1f target_y=%.1f diff=%.1f on_ground=%s" % [current_pos.x, current_pos.y, target_pos.x, target_pos.y, sim.platform_y(sim.standing), target_y, abs(sim.platform_y(sim.standing) - target_y), sim.on_ground])
 +	
 +	if sim.on_ground and sim.standing >= 0:
 +		var pf = stage_cfg.platforms[sim.standing]
@@ -582,32 +579,65 @@ index 1e6f2cb..402ca13 100644
 +		var edge_margin = 0.4
 +		if abs(current_pos.x - pp.x) > hw - edge_margin or abs(current_pos.y - pp.y) > hd - edge_margin:
 +			at_edge = true
-+		# Check if on falling platform that's about to fall
++		
++		# FALLING PLATFORM: jump off immediately towards next platform
 +		if pf.kind == "falling" and sim.platform_states[sim.standing] == 1:
-+			on_falling = true
 +			should_jump = true
-+		# Check if on lift platform - move to edge and jump
++			# Move towards next platform while on falling platform
++			var next_pf2 = stage_cfg.platforms[next_idx]
++			var next_pp = sim.platform_pos(next_idx)
++			var to_next = (next_pp - current_pos).normalized()
++			if to_next.length() > 0.01:
++				sim.yaw = atan2(-to_next.x, -to_next.y)
++				forward = Vector2(-sin(sim.yaw), -cos(sim.yaw))
++				right = Vector2(cos(sim.yaw), -sin(sim.yaw))
++			sim.move_input = Vector2(0, 1)
++			sim.sprint = true
++		
++		# LIFT PLATFORM: wait for good height, then jump
 +		if pf.kind == "lift":
 +			on_lift = true
-+			lift_wait = true
-+			# Jump when at edge of lift (can reach next platform from any lift height)
-+			if at_edge:
-+				should_jump = true
++			var current_lift_y = sim.platform_y(sim.standing)
++			var height_diff = abs(current_lift_y - target_y)
++			# Wait for lift to be close to target height
++			if height_diff < 1.0:
 +				lift_wait = false
++				if at_edge:
++					should_jump = true
++			else:
++				lift_wait = true
++				# Move to edge while waiting
++				if at_edge:
++					sim.move_input = Vector2.ZERO
++				else:
++					var edge_dir
++					if next_pf.x > current_pos.x:
++						edge_dir = 1.0
++					else:
++						edge_dir = -1.0
++					var move_dir_lift = Vector2(edge_dir, 0.0)
++					var dot_f = move_dir_lift.dot(forward)
++					var dot_r = move_dir_lift.dot(right)
++					sim.move_input = Vector2(dot_r, dot_f)
++				sim.sprint = true
 +	
-+	# Jump if target is higher
-+	var current_platform_y = sim.platform_y(sim.standing) if sim.standing >= 0 else sim.player_y - 0.5
++	var current_platform_y
++	if sim.standing >= 0:
++		current_platform_y = sim.platform_y(sim.standing)
++	else:
++		current_platform_y = sim.player_y - 0.5
 +	var max_jump_rise = sim.cfg.jump_speed * sim.cfg.jump_speed / (2.0 * sim.cfg.gravity)
 +	var max_reachable_y = current_platform_y + 0.5 + max_jump_rise
 +	var target_is_lift = next_pf.kind == "lift"
 +	var lift_reachable = target_y <= max_reachable_y
 +	if dist < 3.0 and target_y > current_platform_y + 0.3 and (not target_is_lift or lift_reachable):
 +		should_jump = true
-+	# Wait at edge for lift to become reachable
 +	if target_is_lift and not lift_reachable and at_edge:
 +		wait_for_lift = true
-+	# Jump at edge if there's a gap to next platform
-+	elif at_edge and sim.on_ground and next_idx < stage_cfg.platforms.size():
++	elif target_is_lift and lift_reachable and at_edge and sim.on_ground:
++		should_jump = true
++		wait_for_lift = false
++	elif at_edge and sim.on_ground and next_idx < stage_cfg.platforms.size() and not target_is_lift:
 +		var next_pp = sim.platform_pos(next_idx)
 +		var next_hw = next_pf.w * 0.5
 +		var curr_pf = stage_cfg.platforms[sim.standing]
@@ -617,39 +647,76 @@ index 1e6f2cb..402ca13 100644
 +		if gap > 0.3 or dist < 2.0:
 +			should_jump = true
 +	
-+	# Wait at edge for lift to become reachable
++	# COIN COLLECTION: move towards nearby coins
++	var best_coin_dir = Vector2.ZERO
++	var best_coin_dist = 100.0
++	for i in range(stage_cfg.coins.size()):
++		if sim.coins_taken[i]:
++			continue
++		var coin = stage_cfg.coins[i]
++		var coin_pos = Vector2(coin.x, coin.z)
++		var coin_dist = current_pos.distance_to(coin_pos)
++		if coin_dist < 3.0 and coin_dist < best_coin_dist:
++			best_coin_dist = coin_dist
++			best_coin_dir = (coin_pos - current_pos).normalized()
++	
 +	if wait_for_lift and at_edge:
 +		sim.move_input = Vector2.ZERO
 +		sim.sprint = false
-+	# On lift: move toward edge in direction of next platform, stop at edge, jump when height matches
-+	elif on_lift and lift_wait:
-+		var edge_dir = 1.0 if next_pf.x > current_pos.x else -1.0
++	elif sim.on_ground and sim.standing >= 0 and stage_cfg.platforms[sim.standing].kind == "lift" and at_edge:
++		# Stay at edge of lift platform, don't walk off
++		sim.move_input = Vector2.ZERO
++		sim.sprint = false
++		# Jump if target is horizontally reachable (gap exists and vertically reachable)
 +		var pf = stage_cfg.platforms[sim.standing]
-+		var pp = sim.platform_pos(sim.standing)
-+		var hw = pf.w * 0.5
-+		var at_lift_edge = (edge_dir > 0 and current_pos.x >= pp.x + hw - 0.3) or (edge_dir < 0 and current_pos.x <= pp.x - hw + 0.3)
-+		if at_lift_edge:
-+			sim.move_input = Vector2.ZERO
-+		else:
-+			var move_dir_lift = Vector2(edge_dir, 0.0)
-+			var dot_f = move_dir_lift.dot(forward)
-+			var dot_r = move_dir_lift.dot(right)
-+			sim.move_input = Vector2(dot_r, dot_f)
-+		sim.sprint = true
++		var curr_pp = sim.platform_pos(sim.standing)
++		var curr_hw = pf.w * 0.5
++		var next_pp = sim.platform_pos(next_idx)
++		var next_hw = next_pf.w * 0.5
++		var gap = abs(next_pp.x - curr_pp.x) - (next_hw + curr_hw)
++		var current_platform_y = sim.platform_y(sim.standing)
++		var max_jump_rise = sim.cfg.jump_speed * sim.cfg.jump_speed / (2.0 * sim.cfg.gravity)
++		var max_reachable_y = current_platform_y + 0.5 + max_jump_rise
++		if gap > 0.3 and target_y <= max_reachable_y:
++			should_jump = true
 +	else:
-+		sim.move_input = Vector2(dot_right, dot_forward)
++		# Default: move forward, but steer towards coins if nearby
++		sim.move_input = Vector2(0, 1)
++		if best_coin_dir != Vector2.ZERO and sim.on_ground:
++			var coin_dot_f = best_coin_dir.dot(forward)
++			var coin_dot_r = best_coin_dir.dot(right)
++			if coin_dot_f > 0.3:  # Coin is somewhat forward
++				sim.move_input = Vector2(coin_dot_r * 0.5, max(0.5, coin_dot_f))
 +		sim.sprint = true
 +	
-+	# Enemy handling: jump over if on target platform, otherwise wait
-+	if _enemy_on_platform(sim, next_idx):
-+		if sim.on_ground and dist < 4.0:
-+			should_jump = true
++	# ENEMY HANDLING: jump on enemies from above
++	if sim.on_ground and sim.standing >= 0:
++		for e in sim.enemies:
++			if e.defeated:
++				continue
++			# Enemy on current platform
++			if e.platform_index == sim.standing:
++				var enemy_dist = current_pos.distance_to(e.pos)
++				var enemy_platform_y = sim.platform_y(e.platform_index)
++				var enemy_height = enemy_platform_y + 1.0
++				# If enemy is ahead and we can jump on it
++				var to_enemy = (e.pos - current_pos).normalized()
++				var dot = to_enemy.dot(forward)
++				if dot > 0.3 and enemy_dist < 4.0:
++					# Jump to land on enemy
++					should_jump = true
++			# Enemy on next platform
++			elif e.platform_index == next_idx:
++				var enemy_dist = current_pos.distance_to(e.pos)
++				if enemy_dist < 5.0:
++					should_jump = true
++	
++	# Enemy ahead in path
 +	elif _enemy_ahead(sim):
 +		var enemy = _get_nearest_enemy(sim)
 +		if enemy and sim.on_ground:
-+			# Try to jump over enemy
 +			var enemy_dist = current_pos.distance_to(enemy.pos)
-+			if enemy_dist < 3.0:
++			if enemy_dist < 4.0:
 +				should_jump = true
 +	
 +	# Lightning avoidance
@@ -679,14 +746,23 @@ index 1e6f2cb..402ca13 100644
 +	if sim.wind_gust_timer > 0.0 and sim.on_ground and dist > 2.0:
 +		should_jump = true
 +	
++	# Emergency jump if falling and platform below
++	if not sim.on_ground and sim.vy < 0.0:
++		var next_pf2 = stage_cfg.platforms[next_idx]
++		var next_pp = sim.platform_pos(next_idx)
++		var next_py = sim.platform_y(next_idx)
++		var horizontal_dist = current_pos.distance_to(next_pp)
++		if horizontal_dist < 2.0 and sim.player_y > next_py + 0.5:
++			should_jump = true
++	
 +	if should_jump and sim.coyote_timer > 0.0:
 +		sim.jump_request = true
 +	
-+	# Stage progression
++	# Stage progression (handled by main.gd in actual game, but kept for completeness)
 +	if sim.status == "won" and sim.stage < 3:
 +		sim.stage += 1
 +		sim._load_stage(sim.stage)
-+
+ 
 +static func _enemy_on_platform(sim, platform_idx: int) -> bool:
 +	for e in sim.enemies:
 +		if e.defeated:
@@ -850,6 +926,17 @@ index 1e6f2cb..402ca13 100644
 +	var away = (current_pos - boss_pos).normalized()
 +	var perp = Vector2(-away.y, away.x)
 +	sim.move_input = perp
+\ No newline at end of file
+diff --git a/games/spiel-6-plattformer/scripts/bot_test.gd b/games/spiel-6-plattformer/scripts/bot_test.gd
+new file mode 100644
+index 0000000..2cd78be
+--- /dev/null
++++ b/games/spiel-6-plattformer/scripts/bot_test.gd
+@@ -0,0 +1,4 @@
++class_name BotTest
++
++static func act(sim) -> void:
++	pass
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/main.gd b/games/spiel-6-plattformer/scripts/main.gd
 index 5ef1594..e2b394f 100644
@@ -1921,7 +2008,7 @@ index 5ef1594..e2b394f 100644
 +			_show_pause()
 \ No newline at end of file
 diff --git a/games/spiel-6-plattformer/scripts/sim.gd b/games/spiel-6-plattformer/scripts/sim.gd
-index b23f7fd..ff0c8cb 100644
+index b23f7fd..60339a2 100644
 --- a/games/spiel-6-plattformer/scripts/sim.gd
 +++ b/games/spiel-6-plattformer/scripts/sim.gd
 @@ -1,520 +1,540 @@
@@ -2021,7 +2108,8 @@ index b23f7fd..ff0c8cb 100644
 +var rng: RandomNumberGenerator
  
  func _init(config: Dictionary) -> void:
- 	cfg = config
+-	cfg = config
++	cfg = config.duplicate(true)
 +	rng = RandomNumberGenerator.new()
 +	rng.seed = seed
  	_load_stage(1)
@@ -2662,15 +2750,15 @@ index b23f7fd..ff0c8cb 100644
 +		var dist = player_pos.distance_to(e.pos)
 +		var combined_radius = cfg.player_radius + 0.6
 +		if dist <= combined_radius:
-+			if vy < 0.0 and player_y > e.pos.y + 1.0:
++			var enemy_platform_y = platform_y(e.platform_index)
++			var enemy_height = enemy_platform_y + 1.0
++			if vy < 0.0 and player_y > enemy_height:
 +				e.defeated = true
 +				e.respawn_timer = 20.0
  				score += 1
 -				events.append({"t": "enemy_defeated", "pos": Vector2(epos.x, epos.z)})
 -				return
 +				events.append({"t": "enemy_defeated", "pos": e.pos})
-+				if not coins_taken[stage_cfg.coins.size()]:
-+					pass
  			else:
 -				if _shield_active:
 -					_shield_active = false
