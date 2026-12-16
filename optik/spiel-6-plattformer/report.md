@@ -6,36 +6,38 @@ FEHLER:
 - keine
 
 IDEEN:
-- Dezenten Wolken-Hintergrund oder Farbverlauf statt einfarbigem Dunkelgrau für mehr Atmosphäre
-- Zeilenabstand im Textblock erhöhen für bessere Lesbarkeit
+- Hintergrund mit dezenten Wolken-Silhouetten auflockern (aktuell einfarbig dunkel)
+- Abstand zwischen den Textzeilen im Info-Block erhoehen fuer bessere Lesbarkeit
 
 ## Laufendes Spiel
 
 FEHLER:
-- Leerer oder einfarbiger Himmel (Hintergrund oben links und rechts)
-- Der grosse braune Block verdeckt das Spielgeschehen fast vollständig (Bildmitte)
-- Keine Spielfigur sichtbar (Bildmitte/hinter dem Block)
-
+- Ein grosser brauner Block in der Bildmitte verdeckt fast das gesamte Spielgeschehen und die Spielfigur.
+- Der Hintergrund ist einfarbig blau/grau und leer, ohne Wolken oder Details.
 IDEEN:
-- Textur oder Details auf den braunen Block geben, damit er wie eine schwebende Insel wirkt
-- Eine sichtbare Spielfigur (Windgeist) in die Szene einfügen
+- Den zentralen Block kleiner oder weiter entfernt platzieren, um mehr Sicht auf das Spiel zu geben.
+- Einfache Wolken-Grafiken oder einen Farbverlauf im Hintergrund hinzufügen.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- leerer oder einfarbiger Himmel: Der Himmel ist eine große, einfarbige graue Fläche ohne Wolken oder Details (Ort: oberer Bildbereich).
-- fehlende Anzeige: Die Spielfigur (Windgeist) ist nicht sichtbar (Ort: Bildmitte).
+- Einfarbiger, leerer Himmel (obere Bildhälfte)
+- Keine Spielfigur sichtbar (zentraler Bereich, fehlende Anzeige)
+- Plattform am rechten Bildrand abgeschnitten
+- Kleine weiße Quadrate in der Luft wirken wie untexturierte Platzhalter (mittig oben)
+
 IDEEN:
-- Wolken oder einen Farbverlauf in den Himmel einbauen.
-- Die Plattformen mit Texturen oder Details versehen, damit sie weniger wie einfache Klötze wirken.
+- Himmel mit Wolken oder Farbverlauf versehen
+- Plattformen mit detaillierteren Texturen und Kanten gestalten
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Ein halbtransparentes dunkles Overlay über dem Hintergrund hinzufügen, um den Kontrast der Menütexte zu verbessern.
-- Kleine Icons (z. B. Pfeil, Neustart-Symbol) neben den Button-Texten einfügen.
+- Buttons mit leichtem Schatten oder Verlauf versehen, um mehr Tiefe und Kontrast zum dunklen Hintergrund zu erzeugen
+- Titel "Pause" thematisch gestalten (z. B. wolkenartige Schrift), passend zum Spielstil "Wolken-Springer"
 
 ## Spielende (verloren)
 
@@ -43,5 +45,5 @@ FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund leicht aufhellen oder mit dezentem Wolkenmuster versehen für mehr Tiefe
-- Buttons mit sanftem Schatten oder Glanz-Effekt versehen, um sie interaktiver wirken zu lassen
+- Dezenter Schatten oder Glow für die Buttons, um sie vom dunklen Hintergrund besser abzuheben
+- Etwas mehr Zwischenraum oder eine Trennlinie zwischen den Statistik-Zeilen und den Buttons
