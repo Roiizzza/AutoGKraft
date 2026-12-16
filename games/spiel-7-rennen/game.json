@@ -1,4 +1,14 @@
 {
-  "title": "Spiel 7",
-  "description": "Neues Spiel, wird gerade entwickelt."
+  "title": "Wüsten-Rally",
+  "description": "Arcade-Offroad-Rennen durch drei Wüstenstrecken mit Sandstürmen, Upgrades und Bestzeiten-Jagd.",
+  "version": "1.0.0",
+  "author": "AutoGKraft",
+  "entry": "scripts/main.gd",
+  "resolution": [1280, 720],
+  "orientation": "landscape",
+  "input": ["keyboard", "mouse", "touch"],
+  "genres": ["racing", "arcade"],
+  "tracks": 3,
+  "upgrades": 3,
+  "rivals_per_track": 3
 }
