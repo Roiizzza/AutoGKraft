@@ -29,7 +29,7 @@
 
 ## Etappe 3: Menüs, HUD, Sound, Feinschliff
 
-- [ ] **Startmenü: Bestzeiten + Upgrade-Symbole** – `Ui.info_screen`: 3 Zeilen "Dünen-Meer: 54.321 s" (aus `Save.read("best_time_track_0")`), Upgrade-Reihe "Reifen ✓ Motor ○ Federung ○" (aus `Save.read("upgrades")`). *Erledigt, wenn Daten korrekt, aktualisiert nach Rennen.*
+- [x] **Startmenü: Bestzeiten + Upgrade-Symbole** – `Ui.info_screen`: 3 Zeilen "Dünen-Meer: 54.321 s" (aus `Save.read("best_time_track_0")`), Upgrade-Reihe "Reifen ✓ Motor X Federung X" (aus `Save.read("upgrades")`). *Erledigt, wenn Daten korrekt, aktualisiert nach Rennen.*
 - [ ] **Sieg/Verlust: Volle Statistik & Navigation** – Runden, Zeit (ms), Platz, Boosts genutzt, Offroad-% (`sim.offroad_time/sim.time*100`, 1 Dezimal). Sieg: "Nächstes Rennen"/"Upgrade"/"Menü". Verlust: "Neu versuchen"/"Menü". Knappes Scheitern (≤ 3 s): Toast "Nur 2.1 s fehlten!" + `pluck`. *Erledigt, wenn Werte stimmen, Navigation fehlerfrei, Nah-Treffer feedbackt.*
 - [ ] **Hinweise erste 30 s (Hud.add_hint)** – 0–5 s "Lenke mit dem Stick", 5–10 s "Gas ist automatisch", 10–15 s "Boost: Leertaste / Tap rechts", 15–20 s "Vermeide Sand am Rand", 20–30 s "Sandsturm ab Runde 2". *Erledigt, wenn nacheinander, nach 30 s keine mehr.*
 - [ ] **Pause nutzt Kit-Einstellungen** – Kein eigenes Einstellungen-Menü. Pause-Knopf "Einstellungen" öffnet `Ui.settings_dialog()` (Kit: Lautstärke, Empfindlichkeit, FOV, Grafikstufe, Kamerawackeln). Werte wirken sofort via `Settings.value()`. *Erledigt, wenn Regler im Dialog sofort im Spiel hör-/spürbar ändern.*

@@ -34,10 +34,10 @@ var _track_index: int = 0
 var _track_cfg: Dictionary
 var _hint_index: int = 0
 var _hints: Array = [
-	"Lenke mit dem Stick (links) oder A/D",
-	"Gas ist automatisch (W / Stick hoch)",
-	"Boost: Leertaste / Tap rechts",
-	"Vermeide Sand am Rand der Strecke",
+	"Lenke mit dem Stick oder A/D",
+	"Gas gibt das Auto automatisch",
+	"Boost: Leertaste / Tippe rechts",
+	"Vermeide den Sand am Streckenrand",
 	"Sandsturm ab Runde 2: Gegenlenken!"
 ]
 var _storm_active: bool = false
@@ -53,10 +53,11 @@ func _ready() -> void:
 func _add_clouds() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	for i in 20:
-		var cloud := Models.make("shooter/cloud", rng.randf_range(8.0, 15.0))
-		cloud.position = Vector3(rng.randf_range(-180.0, 180.0), rng.randf_range(25.0, 45.0), rng.randf_range(-180.0, 180.0))
+	for i in 12:
+		var cloud := Models.make("plattformer/cloud", rng.randf_range(6.0, 10.0))
+		cloud.position = Vector3(rng.randf_range(-200.0, 200.0), rng.randf_range(35.0, 55.0), rng.randf_range(-200.0, 200.0))
 		cloud.rotation.y = deg_to_rad(rng.randf_range(0.0, 360.0))
+		cloud.rotation.x = deg_to_rad(rng.randf_range(-15.0, 15.0))
 		add_child(cloud)
 
 func _show_track_select() -> void:
@@ -355,23 +356,18 @@ func _start_race() -> void:
 func _show_start() -> void:
 	_set_hud_visible(false)
 	var upgrades: Dictionary = Save.read("upgrades", {"reifen": 0, "motor": 0, "federung": 0})
-	var best_times: Array = []
+	var track_names: Array = ["Dünen-Meer", "Canyon", "Oase"]
+	var lines: Array = []
 	for i in 3:
 		var t: float = float(Save.read("best_time_track_%d" % i, 0.0))
 		if t > 0.0:
-			best_times.append("%.1f s" % t)
+			lines.append("%s: %.1f s" % [track_names[i], t])
 		else:
-			best_times.append("--")
-	var upgrade_line: String = "Reifen %s  Motor %s  Federung %s" % [
-		"OK" if upgrades["reifen"] == 1 else "--",
-		"OK" if upgrades["motor"] == 1 else "--",
-		"OK" if upgrades["federung"] == 1 else "--"
-	]
-	var lines: Array = [
-		"W/S: Gas/Bremse  A/D: Lenken  3 Runden",
-		"Boost gibt Schub, Sand bremst.  Best: " + ", ".join(best_times),
-		upgrade_line
-	]
+			lines.append("%s: --" % track_names[i])
+	var upgrade_symbols: Array = []
+	for key in ["reifen", "motor", "federung"]:
+		upgrade_symbols.append("✓" if upgrades[key] == 1 else "X")
+	lines.append("Upgrades: Reifen %s  Motor %s  Federung %s" % upgrade_symbols)
 	menu = Ui.info_screen(self, "Wüsten-Rally", lines, "Start", _start_track_0)
 	Ui.menu_button(menu, "Streckenwahl", "blue").pressed.connect(_show_track_select)
 	Ui.menu_button(menu, "Beenden", "grey").pressed.connect(_quit_game)
@@ -390,6 +386,10 @@ func _set_hud_visible(visible: bool) -> void:
 
 func _show_end(title: String) -> void:
 	_set_hud_visible(false)
+	for n in _rival_nodes:
+		n.visible = false
+	if _car != null:
+		_car.visible = false
 	menu = Ui.screen(self, title)
 	var offroad_pct: float = 0.0
 	if sim.time > 0.0:
@@ -488,6 +488,10 @@ func _close_menu() -> void:
 		menu.get_meta("screen").queue_free()
 		menu = null
 	_set_hud_visible(true)
+	if _car != null:
+		_car.visible = true
+	for n in _rival_nodes:
+		n.visible = true
 
 func _open_settings() -> void:
 	var Menu = preload("res://kit/menu.gd")
@@ -569,8 +573,7 @@ func _play_events() -> void:
 			"boost":
 				cam.shake(0.18)
 				Sfx.play(self, "powerup")
-				hud.toast("Boost!", 0.8)
-				Fx3d.burst(self, _car.position + Vector3(0, 0.5, 0), Color("#ffb13d"), 8)
+				Fx3d.burst(self, _car.position + Vector3(0, 0.5, 0), Color("#ffb13d"), 12)
 	sim.events.clear()
 
 
