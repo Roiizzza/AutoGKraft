@@ -1,0 +1,11 @@
+# ruine.forma - Box Grundmauer + cut Fenster + Säulen, 3 m
+grundmauer = box(4.0, 2.5, 4.0) | mat("fels", color=(0.42,0.42,0.42), roughness=0.9) | bevel(all, 0.03) | move(0,0,1.25) | cut(box(1.2, 1.5, 0.6), at=(-1.0,0.75,1.7)) | cut(box(1.2, 1.5, 0.6), at=(1.0,0.75,1.7)) | cut(box(1.2, 1.5, 0.6), at=(-1.0,0.75,-1.7)) | cut(box(1.2, 1.5, 0.6), at=(1.0,0.75,-1.7))
+
+# Säulen (Zylinder auf Boden gestellt)
+saeule1 = cyl(0.3, 2.5, segs=8) | mat("fels", color=(0.38,0.38,0.38), roughness=0.9) | bevel(all, 0.02) | move(-1.7, 1.7, 1.25)
+saeule2 = cyl(0.3, 2.5, segs=8) | mat("fels", color=(0.38,0.38,0.38), roughness=0.9) | bevel(all, 0.02) | move(1.7, 1.7, 1.25)
+saeule3 = cyl(0.3, 2.5, segs=8) | mat("fels", color=(0.38,0.38,0.38), roughness=0.9) | bevel(all, 0.02) | move(-1.7, -1.7, 1.25)
+saeule4 = cyl(0.3, 2.5, segs=8) | mat("fels", color=(0.38,0.38,0.38), roughness=0.9) | bevel(all, 0.02) | move(1.7, -1.7, 1.25)
+
+# Mauer-Details (Risse)
+riss1 = box(0.1, 2.0, 0.1) | mat("fels", color=(0.25,0.25,0.25), roughness=0.9) | move(0.0, 0.0, 1.0)

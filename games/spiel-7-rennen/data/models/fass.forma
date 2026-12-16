@@ -1,0 +1,9 @@
+# fass.forma - Zylinder gelb-orange emissive, Deckel
+korpus = cyl(0.5, 1.0, segs=16) | mat("fass_korpus", color=(1.0,0.6,0.0), roughness=0.3, metallic=0.2, emissive=(1.0,0.6,0.0), emissive_strength=0.8) | move(0,0,0.5) | bevel(all, 0.03)
+
+deckel = cyl(0.55, 0.1, segs=16) | mat("fass_deckel", color=(0.8,0.47,0.0), roughness=0.4, metallic=0.3) | move(0,0,1.05) | bevel(all, 0.02)
+
+# Ringe am Fass
+ring_oben = cyl(0.52, 0.05, segs=16) | mat("fass_deckel", color=(0.6,0.35,0.0), roughness=0.4, metallic=0.3) | move(0,0,0.95) | bevel(all, 0.02)
+ring_unten = cyl(0.52, 0.05, segs=16) | mat("fass_deckel", color=(0.6,0.35,0.0), roughness=0.4, metallic=0.3) | move(0,0,0.15) | bevel(all, 0.02)
+ring_mitte = cyl(0.52, 0.05, segs=16) | mat("fass_deckel", color=(0.6,0.35,0.0), roughness=0.4, metallic=0.3) | move(0,0,0.55) | bevel(all, 0.02)

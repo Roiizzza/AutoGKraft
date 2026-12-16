@@ -1,0 +1,14 @@
+# kaktus.forma - 3 Varianten, Material rinde + stacheln, bevel
+stamm_klein = cyl(0.15, 1.5, segs=12) | mat("rinde", color=(0.29,0.21,0.16), roughness=0.9) | bevel(all, 0.02) | move(0,0,0.75)
+stamm_mittel = cyl(0.2, 2.5, segs=12) | mat("rinde", color=(0.29,0.21,0.16), roughness=0.9) | bevel(all, 0.03) | move(0,0,1.25)
+stamm_gross = cyl(0.25, 3.5, segs=12) | mat("rinde", color=(0.29,0.21,0.16), roughness=0.9) | bevel(all, 0.04) | move(0,0,1.75)
+
+# Stacheln (Arme) - radial verteilt
+stachel1 = cyl(0.03, 0.8, segs=6) | mat("stacheln", color=(0.17,0.17,0.17), roughness=0.8, metallic=0.1) | rot(45,0,0) | move(0.15,0,1.0) | bevel(all, 0.01)
+stachel2 = cyl(0.03, 0.8, segs=6) | mat("stacheln", color=(0.17,0.17,0.17), roughness=0.8, metallic=0.1) | rot(45,0,120) | move(0.15,0,1.0) | bevel(all, 0.01)
+stachel3 = cyl(0.03, 0.8, segs=6) | mat("stacheln", color=(0.17,0.17,0.17), roughness=0.8, metallic=0.1) | rot(45,0,240) | move(0.15,0,1.0) | bevel(all, 0.01)
+
+# Variante 2 Arme
+stachel4 = cyl(0.03, 0.6, segs=6) | mat("stacheln", color=(0.17,0.17,0.17), roughness=0.8, metallic=0.1) | rot(-45,0,60) | move(0.2,0,1.8) | bevel(all, 0.01)
+stachel5 = cyl(0.03, 0.6, segs=6) | mat("stacheln", color=(0.17,0.17,0.17), roughness=0.8, metallic=0.1) | rot(-45,0,180) | move(0.2,0,1.8) | bevel(all, 0.01)
+stachel6 = cyl(0.03, 0.6, segs=6) | mat("stacheln", color=(0.17,0.17,0.17), roughness=0.8, metallic=0.1) | rot(-45,0,300) | move(0.2,0,1.8) | bevel(all, 0.01)

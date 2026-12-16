@@ -32,6 +32,17 @@ var _motor_t := 0.0
 var _hud_visible := true
 var _track_index: int = 0
 var _track_cfg: Dictionary
+var _hint_index: int = 0
+var _hints: Array = [
+	"Lenke mit dem Stick (links) oder A/D",
+	"Gas ist automatisch (W / Stick hoch)",
+	"Boost: Leertaste / Tap rechts",
+	"Vermeide Sand am Rand der Strecke",
+	"Sandsturm ab Runde 2: Gegenlenken!"
+]
+var _storm_active: bool = false
+var _storm_timer: float = 0.0
+var _storm_particles_t: float = 0.0
 
 
 func _ready() -> void:
@@ -52,11 +63,43 @@ func _show_track_select() -> void:
 	_set_hud_visible(false)
 	menu = Ui.screen(self, "Strecke wählen")
 	var tracks: Array = config["tracks"]
+	var track_infos: Array = [
+		{"desc": "Weite Dünen, weicher Sand. Viele Offroad-Zonen, lange Geraden für Boost.", "length": "~900 m"},
+		{"desc": "Enge Felswände, harter Boden. Scharfe Kurven, Windböen in Engpässen.", "length": "~750 m"},
+		{"desc": "Palmen, Wasser, fester Sand. Wechselnd fester/loser Sand, Sprungschanzen.", "length": "~800 m"}
+	]
 	for i in tracks.size():
 		var t: Dictionary = tracks[i]
-		var btn = Ui.menu_button(menu, "%s (%d Runden, %d s)" % [t["name"], int(t["laps"]), int(t["time_limit"])], "blue")
+		var info: Dictionary = track_infos[i]
+		var card := HBoxContainer.new()
+		card.add_theme_constant_override("separation", 16)
+		card.custom_minimum_size = Vector2(500, 120)
+		menu.add_child(card)
+		
+		var vbox := VBoxContainer.new()
+		vbox.add_theme_constant_override("separation", 4)
+		vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_child(vbox)
+		
+		var name_label := Ui.label(vbox, t["name"], Vector2.ZERO, 32)
+		name_label.add_theme_color_override("font_color", Color("#ffd86b"))
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		
+		var desc_label := Ui.label(vbox, info["desc"], Vector2.ZERO, 20)
+		desc_label.add_theme_color_override("font_color", Color("#b8c8d8"))
+		desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_label.custom_minimum_size.x = 320
+		
+		var stats_label := Ui.label(vbox, "Länge: %s   %d Runden   Zeitlimit: %d s" % [info["length"], int(t["laps"]), int(t["time_limit"])], Vector2.ZERO, 18)
+		stats_label.add_theme_color_override("font_color", Color("#98a8b8"))
+		stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		
+		var btn := Ui.button(card, "Wählen", Rect2(0, 0, 120, 60), "blue")
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var idx: int = i
 		btn.pressed.connect(_on_track_selected.bind(idx))
+	
 	Ui.menu_button(menu, "Zurück", "grey").pressed.connect(_show_start)
 
 func _on_track_selected(track_index: int) -> void:
@@ -84,10 +127,93 @@ func _build_track() -> void:
 	_add_clouds()
 	Track.build(self, sim.centerline, float(_track_cfg["road_width"]))
 	Track.trees(self, sim.centerline, float(_track_cfg["road_width"]) / 2.0 + 4.0, "stadt/grass-trees-tall", 3.5, 5, 3)
+	_add_track_deco()
+	_add_boost_barrels()
 	var finish := Models.make_sized("rennen/track-finish", Vector3(float(_track_cfg["road_width"]) + 3.0, 6.0, 5.0))
 	finish.position = Vector3(sim.centerline[0].x, 0.0, sim.centerline[0].y)
 	finish.rotation.y = Sim._yaw_of(sim.tangents[0])
 	add_child(finish)
+
+func _add_track_deco() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var n := sim.centerline.size()
+	var road_w := float(_track_cfg["road_width"])
+	match _track_cfg["name"]:
+		"Dünen-Meer":
+			for i in range(0, n, 8):
+				if rng.randf() < 0.7:
+					continue
+				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
+				var normal := Vector2(-t.y, t.x)
+				for side in [-1.0, 1.0]:
+					if rng.randf() < 0.5:
+						continue
+					var p: Vector2 = sim.centerline[i] + normal * side * (road_w / 2.0 + 4.0 + rng.randf_range(0.0, 8.0))
+					var kaktus := Models.make("custom/kaktus", rng.randf_range(1.5, 3.5))
+					kaktus.position = Vector3(p.x, 0.0, p.y)
+					kaktus.rotation_degrees.y = rng.randf_range(0, 360)
+					add_child(kaktus)
+		"Canyon":
+			for i in range(0, n, 32):
+				if i + 16 < n:
+					var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
+					var normal := Vector2(-t.y, t.x)
+					var p := sim.centerline[i] + normal * 1.0 * (road_w / 2.0 + 6.0)
+					var bogen := Models.make("custom/felsbogen", 3.0)
+					bogen.position = Vector3(p.x, 0.0, p.y)
+					bogen.rotation.y = Sim._yaw_of(t)
+					add_child(bogen)
+			for i in range(0, n, 48):
+				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
+				var normal := Vector2(-t.y, t.x)
+				var p: Vector2 = sim.centerline[i] + normal * 1.0 * (road_w / 2.0 + 10.0)
+				var ruine := Models.make("custom/ruine", 3.0)
+				ruine.position = Vector3(p.x, 0.0, p.y)
+				ruine.rotation_degrees.y = rng.randf_range(0, 360)
+				add_child(ruine)
+		"Oase":
+			for i in range(0, n, 12):
+				if rng.randf() < 0.6:
+					continue
+				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
+				var normal := Vector2(-t.y, t.x)
+				for side in [-1.0, 1.0]:
+					var p: Vector2 = sim.centerline[i] + normal * side * (road_w / 2.0 + 5.0 + rng.randf_range(0.0, 6.0))
+					var palme := Models.make("custom/palme", 4.0)
+					palme.position = Vector3(p.x, 0.0, p.y)
+					palme.rotation_degrees.y = rng.randf_range(0, 360)
+					add_child(palme)
+			for jump_idx in _track_cfg["jumps"]:
+				if jump_idx < n:
+					var t := (sim.centerline[(jump_idx + 1) % n] - sim.centerline[jump_idx]).normalized()
+					var p := sim.centerline[jump_idx]
+					var rampe := Models.make("custom/duenenrampe", 0.5)
+					rampe.position = Vector3(p.x, 0.0, p.y)
+					rampe.rotation.y = Sim._yaw_of(t)
+					add_child(rampe)
+			for i in range(0, n, 48):
+				var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
+				var normal := Vector2(-t.y, t.x)
+				var p := sim.centerline[i] + normal * 1.0 * (road_w / 2.0 + 12.0)
+				var ruine := Models.make("custom/ruine", 3.0)
+				ruine.position = Vector3(p.x, 0.0, p.y)
+				ruine.rotation_degrees.y = rng.randf_range(0, 360)
+				add_child(ruine)
+
+func _add_boost_barrels() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for b in _track_cfg["boosts"]:
+		var bi: int = b
+		if bi < sim.centerline.size():
+			var t := sim.tangents[bi]
+			var normal := Vector2(-t.y, t.x)
+			var p := sim.centerline[bi] + normal * 2.5
+			var fass := Models.make("custom/fass", 1.0)
+			fass.position = Vector3(p.x, 0.0, p.y)
+			fass.rotation_degrees.y = rng.randf_range(0, 360)
+			add_child(fass)
 
 func _start_race() -> void:
 	for n in _rival_nodes:
@@ -124,9 +250,25 @@ func _start_race() -> void:
 
 func _show_start() -> void:
 	_set_hud_visible(false)
-	menu = Ui.info_screen(self, "Wüsten-Rally", ["W/S: Gas und Bremse    A/D: lenken",
-		"Fahre 3 Runden, bevor die Zeit abl\u00e4uft.",
-		"Gelbe Boost-Felder geben kurz Schub.", "Neben der Straße wirst du langsamer."], "Start", _start_track_0)
+	var upgrades: Dictionary = Save.read("upgrades", {"reifen": 0, "motor": 0, "federung": 0})
+	var best_times: Array = []
+	for i in 3:
+		var t: float = float(Save.read("best_time_track_%d" % i, 0.0))
+		if t > 0.0:
+			best_times.append("%.1f s" % t)
+		else:
+			best_times.append("--")
+	var upgrade_line: String = "Reifen %s  Motor %s  Federung %s" % [
+		"OK" if upgrades["reifen"] == 1 else "--",
+		"OK" if upgrades["motor"] == 1 else "--",
+		"OK" if upgrades["federung"] == 1 else "--"
+	]
+	var lines: Array = [
+		"W/S: Gas/Bremse  A/D: Lenken  3 Runden",
+		"Boost gibt Schub, Sand bremst.  Best: " + ", ".join(best_times),
+		upgrade_line
+	]
+	menu = Ui.info_screen(self, "Wüsten-Rally", lines, "Start", _start_track_0)
 	Ui.menu_button(menu, "Streckenwahl", "blue").pressed.connect(_show_track_select)
 	Ui.menu_button(menu, "Beenden", "grey").pressed.connect(_quit_game)
 
@@ -145,13 +287,23 @@ func _set_hud_visible(visible: bool) -> void:
 func _show_end(title: String) -> void:
 	_set_hud_visible(false)
 	menu = Ui.screen(self, title)
-	Ui.label(menu, "Runden: %d   Zeit: %.1f s   Platz %d" % [sim.score, sim.time, sim.place], Vector2.ZERO, 26)
+	var offroad_pct: float = 0.0
+	if sim.time > 0.0:
+		offroad_pct = sim.offroad_time / sim.time * 100.0
+	var time_ms: int = int(sim.time * 1000)
+	Ui.label(menu, "Runden: %d   Zeit: %d ms   Platz %d" % [sim.score, time_ms, sim.place], Vector2.ZERO, 26)
+	Ui.label(menu, "Boosts genutzt: %d   Offroad: %.1f%%" % [sim.boosts_used, offroad_pct], Vector2.ZERO, 22)
 	if sim.status == "won":
 		Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
 		if _track_index < config["tracks"].size() - 1:
 			Ui.menu_button(menu, "Nächstes Rennen", "blue").pressed.connect(_next_track)
+		Ui.menu_button(menu, "Upgrades", "yellow").pressed.connect(_show_upgrades)
 		Ui.menu_button(menu, "Menü", "gray").pressed.connect(_show_track_select)
 	else:
+		var time_limit: float = float(_track_cfg["time_limit"])
+		if time_limit - sim.time <= 3.0:
+			hud.toast("Nur %.1f s fehlten!" % (time_limit - sim.time), 2.0)
+			Sfx.play(self, "pluck")
 		Ui.menu_button(menu, "Neu versuchen", "green").pressed.connect(_start)
 		Ui.menu_button(menu, "Menü", "gray").pressed.connect(_show_track_select)
 
@@ -159,6 +311,58 @@ func _next_track() -> void:
 	_close_menu()
 	_on_track_selected(_track_index + 1)
 
+func _show_upgrades() -> void:
+	_close_menu()
+	var upgrades: Dictionary = Save.read("upgrades", {"reifen": 0, "motor": 0, "federung": 0})
+	var wins: int = int(Save.read("wins", 0))
+	menu = Ui.screen(self, "Upgrades (Siege: %d)" % wins)
+	var items: Array = [
+		{"name": "Bessere Reifen", "cost": 1, "effect": "Offroad-Faktor +0.15 (max 0.7)", "key": "reifen"},
+		{"name": "Stärkerer Motor", "cost": 2, "effect": "Max-Speed +15%, Boost +15%", "key": "motor"},
+		{"name": "Sport-Federung", "cost": 3, "effect": "Lenkrate +20%, Luftwiderstand -10%", "key": "federung"}
+	]
+	for item in items:
+		var card := HBoxContainer.new()
+		card.add_theme_constant_override("separation", 16)
+		card.custom_minimum_size = Vector2(500, 80)
+		menu.add_child(card)
+		
+		var vbox := VBoxContainer.new()
+		vbox.add_theme_constant_override("separation", 2)
+		vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_child(vbox)
+		
+		var name_label := Ui.label(vbox, item["name"], Vector2.ZERO, 28)
+		name_label.add_theme_color_override("font_color", Color("#ffd86b"))
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		
+		var effect_label := Ui.label(vbox, item["effect"], Vector2.ZERO, 18)
+		effect_label.add_theme_color_override("font_color", Color("#b8c8d8"))
+		effect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		
+		var cost_label := Ui.label(vbox, "Kosten: %d Sieg(e)" % item["cost"], Vector2.ZERO, 18)
+		cost_label.add_theme_color_override("font_color", Color("#98a8b8"))
+		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		
+		var can_buy: bool = upgrades[item["key"]] == 0 and wins >= item["cost"]
+		var btn_text: String = "Gekauft" if upgrades[item["key"]] == 1 else ("Kaufen (%d)" % item["cost"])
+		var btn := Ui.button(card, btn_text, Rect2(0, 0, 140, 60), "green" if can_buy else "grey")
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		btn.disabled = not can_buy
+		var key: String = item["key"]
+		var cost: int = item["cost"]
+		btn.pressed.connect(func(): _buy_upgrade(key, cost))
+	
+	Ui.menu_button(menu, "Später", "grey").pressed.connect(_show_track_select)
+
+func _buy_upgrade(key: String, cost: int) -> void:
+	var upgrades: Dictionary = Save.read("upgrades", {"reifen": 0, "motor": 0, "federung": 0})
+	var wins: int = int(Save.read("wins", 0))
+	if upgrades[key] == 0 and wins >= cost:
+		upgrades[key] = 1
+		Save.store("upgrades", upgrades)
+		Save.store("wins", wins - cost)
+		_show_upgrades()
 
 func _start() -> void:
 	_close_menu()
@@ -169,10 +373,10 @@ func _pause() -> void:
 	if menu != null:
 		return
 	_set_hud_visible(false)
-	menu = Ui.screen(self, "Pause")
+	menu = Ui.screen(self, "Pausiert")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
-	Ui.menu_button(menu, "Aufgeben", "red").pressed.connect(_show_track_select)
+	Ui.menu_button(menu, "Einstellungen", "grey").pressed.connect(_open_settings)
 
 
 func _close_menu() -> void:
@@ -180,6 +384,10 @@ func _close_menu() -> void:
 		menu.get_meta("screen").queue_free()
 		menu = null
 	_set_hud_visible(true)
+
+func _open_settings() -> void:
+	var Menu = preload("res://kit/menu.gd")
+	Menu.settings_screen(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -202,6 +410,8 @@ func _process(delta: float) -> void:
 		sim.step(dt)
 		_play_events()
 		_motor_sound(dt)
+		_update_hints(dt)
+		_update_sandstorm(dt)
 		if sim.status != "playing":
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
 			if sim.status == "won":
@@ -209,11 +419,41 @@ func _process(delta: float) -> void:
 				var best: float = float(Save.read(best_key, 0.0))
 				if best == 0.0 or sim.time < best:
 					Save.store(best_key, snappedf(sim.time, 0.1))
+				var wins: int = int(Save.read("wins", 0))
+				Save.store("wins", wins + 1)
 			_show_end("Ziel!" if sim.status == "won" else "Zeit abgelaufen")
 	if input != null:
 		input.end_frame()
 	if sim != null:
 		_update_view(dt)
+
+func _update_hints(dt: float) -> void:
+	if sim.time < 30.0 and _hint_index < _hints.size():
+		var hint_time: float = _hint_index * 7.5
+		if sim.time >= hint_time:
+			hud.add_hint(_hints[_hint_index])
+			_hint_index += 1
+	elif sim.time >= 30.0:
+		hud.add_hint("")
+
+func _update_sandstorm(dt: float) -> void:
+	var sandstorm_wave: int = int(_track_cfg["sandstorm_wave"])
+	if sandstorm_wave > 0 and sim.score >= sandstorm_wave - 1 and not _storm_active:
+		_storm_active = true
+		_storm_timer = 30.0
+		hud.toast("Sandsturm! Gegenlenken!", 3.0)
+		Sfx.play(self, "blaster", -20.0)
+	if _storm_active:
+		_storm_timer -= dt
+		_storm_particles_t -= dt
+		if _storm_particles_t <= 0.0:
+			_storm_particles_t = 0.05
+			var rng := RandomNumberGenerator.new()
+			rng.seed = int(_clock * 1000)
+			var pos := _car.position + Vector3(rng.randf_range(-10.0, 10.0), rng.randf_range(0.5, 3.0), rng.randf_range(-10.0, 10.0))
+			Fx3d.burst(self, pos, Color("#d9c49e"), 3)
+		if _storm_timer <= 0.0:
+			_storm_active = false
 
 
 func _play_events() -> void:

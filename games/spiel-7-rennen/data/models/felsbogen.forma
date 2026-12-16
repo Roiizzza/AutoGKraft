@@ -1,0 +1,13 @@
+# felsbogen.forma - Tube Bogen 6 m Spannweite, 3 m hoch, bevel, Material fels
+bogen = tube([(-3.0,0,0), (-2.0,1.0,0), (0.0,3.0,0), (2.0,1.0,0), (3.0,0,0)], r=1.2) | mat("fels", color=(0.48,0.48,0.48), roughness=0.95) | bevel(all, 0.05)
+
+# Stützpfeiler links
+pfeiler_links = cyl(0.8, 3.0, segs=12) | mat("fels", color=(0.48,0.48,0.48), roughness=0.95) | move(-3.0,0,1.5) | bevel(all, 0.05)
+
+# Stützpfeiler rechts
+pfeiler_rechts = cyl(0.8, 3.0, segs=12) | mat("fels", color=(0.48,0.48,0.48), roughness=0.95) | move(3.0,0,1.5) | bevel(all, 0.05)
+
+# Fels-Details oben
+detail1 = sphere(0.6) | mat("fels", color=(0.42,0.42,0.42), roughness=0.95) | scale(1.0,0.7,1.0) | move(-2.0,0,3.5)
+detail2 = sphere(0.5) | mat("fels", color=(0.42,0.42,0.42), roughness=0.95) | scale(1.0,0.7,1.0) | move(2.0,0,3.5)
+detail3 = sphere(0.4) | mat("fels", color=(0.42,0.42,0.42), roughness=0.95) | scale(1.0,0.7,1.0) | move(0.0,0,3.8)

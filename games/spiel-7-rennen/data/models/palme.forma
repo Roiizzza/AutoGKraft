@@ -1,0 +1,16 @@
+# palme.forma - Stamm + 6 Fächer radial, Material stamm + wedel, 4 m
+stamm = cyl(0.3, 3.5, segs=12) | mat("stamm", color=(0.36,0.30,0.21), roughness=0.85) | move(0,0,1.75)
+
+# 6 Fächer radial verteilt
+wedel1 = extrude2d([(0,0),(1.2,0.3),(2.5,0),(1.2,-0.3)], 0, 0.05) | mat("wedel", color=(0.17,0.35,0.15), roughness=0.9) | rot(-20,0,0) | move(0,0,4.0)
+wedel2 = extrude2d([(0,0),(1.2,0.3),(2.5,0),(1.2,-0.3)], 0, 0.05) | mat("wedel", color=(0.17,0.35,0.15), roughness=0.9) | rot(-20,0,60) | move(0,0,4.0)
+wedel3 = extrude2d([(0,0),(1.2,0.3),(2.5,0),(1.2,-0.3)], 0, 0.05) | mat("wedel", color=(0.17,0.35,0.15), roughness=0.9) | rot(-20,0,120) | move(0,0,4.0)
+wedel4 = extrude2d([(0,0),(1.2,0.3),(2.5,0),(1.2,-0.3)], 0, 0.05) | mat("wedel", color=(0.17,0.35,0.15), roughness=0.9) | rot(-20,0,180) | move(0,0,4.0)
+wedel5 = extrude2d([(0,0),(1.2,0.3),(2.5,0),(1.2,-0.3)], 0, 0.05) | mat("wedel", color=(0.17,0.35,0.15), roughness=0.9) | rot(-20,0,240) | move(0,0,4.0)
+wedel6 = extrude2d([(0,0),(1.2,0.3),(2.5,0),(1.2,-0.3)], 0, 0.05) | mat("wedel", color=(0.17,0.35,0.15), roughness=0.9) | rot(-20,0,300) | move(0,0,4.0)
+
+# Stamm-Textur-Details
+ring1 = cyl(0.32, 0.02, segs=12) | mat("stamm", color=(0.30,0.25,0.18), roughness=0.85) | move(0,0,0.5)
+ring2 = cyl(0.31, 0.02, segs=12) | mat("stamm", color=(0.30,0.25,0.18), roughness=0.85) | move(0,0,1.5)
+ring3 = cyl(0.30, 0.02, segs=12) | mat("stamm", color=(0.30,0.25,0.18), roughness=0.85) | move(0,0,2.5)
+ring4 = cyl(0.29, 0.02, segs=12) | mat("stamm", color=(0.30,0.25,0.18), roughness=0.85) | move(0,0,3.3)

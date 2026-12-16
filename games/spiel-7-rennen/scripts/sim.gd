@@ -6,6 +6,8 @@ extends RefCounted
 ## yaw = Fahrtrichtung (yaw 0 schaut nach -z), player_pos = Auto (x, z), speed in m/s.
 ## events: lap, boost, finish, offtrack (main.gd leert sie).
 
+const Save = preload("res://kit/save.gd")
+
 var cfg: Dictionary
 var track_index: int = 0
 var status := "playing"
@@ -33,12 +35,28 @@ var wind_force := Vector2.ZERO
 var jump_timer := 0.0
 var jump_active := false
 var jump_offset_y := 0.0
+var upgrades: Dictionary = {"reifen": 0, "motor": 0, "federung": 0}
+var offroad_time: float = 0.0
+var boosts_used: int = 0
 
 
 func _init(config: Dictionary, track_index: int = 0) -> void:
 	var tracks: Array = config["tracks"]
 	self.track_index = track_index
-	cfg = tracks[track_index]
+	cfg = tracks[track_index].duplicate()
+	
+	var save_upgrades: Dictionary = Save.read("upgrades", {"reifen": 0, "motor": 0, "federung": 0})
+	upgrades = save_upgrades
+	
+	if upgrades["reifen"] == 1:
+		cfg["offroad_factor"] = min(float(cfg["offroad_factor"]) + 0.15, 0.7)
+	if upgrades["motor"] == 1:
+		cfg["max_speed"] = float(cfg["max_speed"]) * 1.15
+		cfg["boost_speed"] = float(cfg["boost_speed"]) * 1.15
+	if upgrades["federung"] == 1:
+		cfg["turn_rate"] = float(cfg["turn_rate"]) * 1.2
+		cfg["drag"] = float(cfg["drag"]) * 0.9
+	
 	_build_track()
 	player_pos = centerline[0] + _normal(0) * 1.5
 	yaw = _yaw_of(tangents[0])
@@ -56,6 +74,8 @@ func _init(config: Dictionary, track_index: int = 0) -> void:
 	jump_timer = 0.0
 	jump_active = false
 	jump_offset_y = 0.0
+	offroad_time = 0.0
+	boosts_used = 0
 
 
 static func _yaw_of(t: Vector2) -> float:
@@ -168,6 +188,7 @@ func _drive(delta: float) -> void:
 	offroad = lateral_offset() > float(cfg["road_width"]) / 2.0 + 0.5
 	if offroad:
 		top *= float(cfg["offroad_factor"])
+		offroad_time += delta
 	if boost_left > 0.0:
 		boost_left -= delta
 		top = float(cfg["boost_speed"])
@@ -216,6 +237,7 @@ func _track_progress() -> void:
 		if absi(progress - bi) <= 1 and boost_left <= 0.0 and not boosts_taken[b]:
 			boosts_taken[b] = true
 			boost_left = float(cfg["boost_time"])
+			boosts_used += 1
 			events.append({"t": "boost"})
 	# Boost-Felder sind nach einer Runde wieder frei.
 	if before > n - 12 and progress < 12:
