@@ -3,36 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- Text links oben ("0 km/h", "Runde 1 / 3", "Platz 1 / 4") ist zu dunkel und kaum lesbar.
-- Text unten links ("W: Gas, S: Bremse A/D: lenken Esc: Pause") ist zu dunkel und kaum lesbar.
-
+- keine
 IDEEN:
-- Einen semi-transparenten dunklen Hintergrund hinter den zentralen Texten und Buttons einfügen, um den Kontrast zu erhöhen.
-- Die Ingame-HUD-Elemente links und unten im Startmenü ausblenden oder abdunkeln.
+- Buttons mit dezentem Schatten oder Glanz versehen, um sie interaktiver wirken zu lassen
+- Titel "Wüsten-Rally" in sandfarben oder mit Wüsten-Textur hinterlegen, um das Thema zu unterstreichen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich)
+- Unlesbarer Text "Boost!" auf hellem Himmelgrund (Bildmitte)
+- Schwebende weiße Würfel im Himmel, wirken wie fehlende 3D-Modelle (oben links und rechts)
+- Einfarbiger, leerer Himmel ohne Wolken oder Details (oberer Bildbereich)
+
 IDEEN:
-- Wolken oder Sandsturm-Partikel im Himmel hinzufügen
-- Schatten von Auto und Bäumen auf der Fahrbahn hinzufügen
+- Den "Boost!"-Text mit schwarzem Schatten oder Umrandung versehen für bessere Lesbarkeit
+- Den Himmel mit einem einfachen Farbverlauf oder wenigen Wolken gestalten, statt einfarbig zu lassen
 
 ## Pausenmenue
 
 FEHLER:
-- keine
-
+- Hintergrund sehr dunkel (zentraler Bildbereich hinter den Menübuttons)
 IDEEN:
-- Button-Design vereinheitlichen (Einstellungen-Button weicht farblich ab)
-- Hintergrund leicht aufhellen für bessere Lesbarkeit
+- Halbtransparentes dunkles Overlay über den Hintergrund legen, um die Buttons besser hervorzuheben
+- Buttons mit einem leichten Schatten oder 3D-Effekt versehen für mehr räumliche Trennung
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: Hintergrund, Straße, Fahrzeug und Bäume sind sehr dunkel und kaum erkennbar (untere Bildhälfte und Seiten).
-- Unlesbar: Die Steuerungshinweise unten links sind aufgrund von Größe und Kontrast kaum lesbar.
+- Zu dunkler Hintergrund (insbesondere untere Bildhälfte und Seitenränder), Spielszene kaum erkennbar.
 
 IDEEN:
-- Hintergrund heller oder kontrastreicher gestalten.
-- Steuerungstexte unten links vergrößern oder heller machen.
+- Hintergrund heller gestalten oder einen semi-transparenten Überlagerungseffekt hinzufügen, um UI-Elemente besser abzuheben.
+- Button "Neu starten" optisch betonen (z. B. durch Schatten oder Umrandung).
