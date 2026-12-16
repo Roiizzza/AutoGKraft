@@ -25,6 +25,7 @@ var rivals: Array[Dictionary] = []
 var place := 1
 var events: Array[Dictionary] = []
 var boosts_taken: Array[bool] = []
+var paused := false
 
 
 func _init(config: Dictionary) -> void:
@@ -86,7 +87,7 @@ func lateral_offset() -> float:
 
 
 func step(delta: float) -> void:
-	if status != "playing":
+	if status != "playing" or paused:
 		return
 	time += delta
 	_drive(delta)

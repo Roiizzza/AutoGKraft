@@ -71,8 +71,8 @@ func _ready() -> void:
 
 func _show_start() -> void:
 	menu = Ui.info_screen(self, "Turbo-Runde", ["W/S: Gas und Bremse    A/D: lenken",
-		"Fahre %d Runden, bevor die Zeit abläuft." % int(config["laps"]),
-		"Gelbe Boost-Felder geben kurz Schub.", "Neben der Straße wirst du langsam."], "Start", _start)
+		"Fahre %d Runden, bevor die Zeit abl\u00e4uft." % int(config["laps"]),
+		"Gelbe Boost-Felder geben kurz Schub.", "Neben der Stra\u00dfe wirst du langsam."], "Start", _start)
 	var best: float = Save.read("best_time", 0.0)
 	if best > 0.0:
 		Ui.label(menu, "Bestzeit: %.1f s" % best, Vector2.ZERO, 26)

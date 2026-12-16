@@ -9,13 +9,13 @@
   "brake": 28.0,
   "drag": 0.35,
   "turn_rate": 1.9,
-  "offroad_factor": 0.45,
+  "offroad_factor": 0.3,
   "boost_speed": 40.0,
   "boost_time": 1.2,
   "boosts": [14, 50, 84, 110],
   "rivals": [
-    {"speed": 0.82, "lane": -2.5, "color": "rennen/vehicle-truck-green"},
-    {"speed": 0.9, "lane": 2.5, "color": "rennen/vehicle-truck-purple"},
-    {"speed": 0.95, "lane": 0.0, "color": "rennen/vehicle-motorcycle"}
+    {"speed": 0.85, "lane": -2.5, "color": "rennen/vehicle-truck-green"},
+    {"speed": 0.85, "lane": 2.5, "color": "rennen/vehicle-truck-purple"},
+    {"speed": 0.85, "lane": 0.0, "color": "rennen/vehicle-motorcycle"}
   ]
 }
