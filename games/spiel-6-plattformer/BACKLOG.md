@@ -109,3 +109,5 @@
 - [x] **Sturmwolke-Tod mit Effekt**: `Fx3d.burst` grau/weiß (15 Partikel), `Actors.flash` rot, `queue_free()` nach 0,3 s, Node aus Array entfernt. Respawn erstellt neuen Node.
 - [x] **Sprint-Visuelles Feedback**: Während `sim.sprint && sim.on_ground`: `Fx3d.ring` alle 0,3 s an Füßen (Radius 0,8, Farbe `trail_color`, alpha 0,3).
 - [x] **Kristall-Magnet (Quality of Life)**: In `_update_visuals`: Münzen im Radius 2,5 m werden pro Frame 15 % zum Spieler gezogen (horizontal), erleichtert Einsammeln auf bewegten Plattformen.
+
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
