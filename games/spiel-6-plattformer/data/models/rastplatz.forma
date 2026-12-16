@@ -1,2 +1,2 @@
-ring = torus(0.8, 0.1) | mat(color=(0.2,0.8,1.0), roughness=0.2, metallic=0.5, emissive=(0.2,0.8,1.0), emissive_strength=0.4) | move(0,0,0.1)
-pillar = cyl(0.15, 0.5) | mat(color=(0.2,0.6,0.8), roughness=0.3, metallic=0.2) | move(0,0,-0.15)
+ring = torus(0.8, 0.1) | mat(color=(0.2,0.8,1.0), roughness=0.2, metallic=0.5, emissive=(0.2,0.8,1.0), emissive_strength=0.4) | move(0,0,0.1) | bevel(all, 0.05)
+pillar = cyl(0.15, 0.5) | mat(color=(0.2,0.6,0.8), roughness=0.3, metallic=0.2) | move(0,0,-0.15) | bevel(all, 0.05)

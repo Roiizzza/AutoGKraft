@@ -101,7 +101,7 @@
 
 - [x] **Wind-Loop-Sound einbauen**: `AudioStreamPlayer3D` als Kind der Kamera (rig) mit `walking.ogg` als Loop, Lautstärke `Settings.value("master") * -10 dB`, spielt während des Spiels (nicht in Menüs). Implementiert in `main.gd:_setup_wind_loop()` / `_stop_wind_loop()`.
 - [x] **Trail-Effekt für tägliche Belohnung**: `trail_color` wird gespeichert aber nur einmal beim Start genutzt. Während des Laufens `Fx3d.tracer` alle 0,15 s an Füßen mit `trail_color`, nur wenn `daily_coins >= 50` (Belohnung freigeschaltet).
-- [ ] **FORMA-Modelle mit `bevel` aufwerten**: Alle 5 `.forma`-Dateien (`windgeist`, `sturmwolke`, `bosswolke`, `windkristall`, `rastplatz`) bekommen `| bevel(all, 0.05)` am Ende jedes Teils für abgerundete Kanten (FORMA.md: "macht Modelle sofort wertiger").
+- [x] **FORMA-Modelle mit `bevel` aufwerten**: Alle 5 `.forma`-Dateien (`windgeist`, `sturmwolke`, `bosswolke`, `windkristall`, `rastplatz`) bekommen `| bevel(all, 0.05)` am Ende jedes Teils für abgerundete Kanten (FORMA.md: "macht Modelle sofort wertiger"). `windkristall` nutzt `0.02` wegen kleiner Geometrie.
 - [ ] **Boss-Phasen visuell stärker**: Phase 1→2: `Fx3d.burst` orange + `rig.shake(0.15)`. Phase 2→3: `Fx3d.burst` rot + `rig.shake(0.2)` + Boss `emissive_strength` 0,5→1,0. Blitze Phase 3: `Fx3d.tracer` vor jedem Schlag.
 - [ ] **Screen-Shake bei Boss-Angriffen**: Phase 1 (Rammen): `rig.shake(0.1)` pro Ladung. Phase 2 (Windstoß): `rig.shake(0.15)` bei Gust. Bisher nur bei Blitzen.
 - [ ] **Sturmwolke-Tod mit Effekt**: Statt nur `visible = false`: `Fx3d.burst` grau/weiß (15 Partikel), `Models.tint` kurz rot via `Actors.flash`, dann `queue_free()` nach 0,3 s, Node aus Array entfernen.
