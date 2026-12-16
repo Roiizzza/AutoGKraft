@@ -24,6 +24,8 @@ var shield_active: bool = false
 var lightning_warn_pos: Vector2 = Vector2.ZERO
 var lightning_warn_timer: float = 0.0
 var lightning_strike_timer: float = 0.0
+var boss_lightning_warn_pos: Vector2 = Vector2.ZERO
+var boss_lightning_warn_timer: float = 0.0
 var tutorial_step: int = 0
 var tutorial_jumps_done: int = 0
 var time_left: float = 0.0
@@ -73,6 +75,8 @@ func _load_stage(stage_idx: int) -> void:
 	lightning_warn_pos = Vector2.ZERO
 	lightning_warn_timer = 0.0
 	lightning_strike_timer = 0.0
+	boss_lightning_warn_pos = Vector2.ZERO
+	boss_lightning_warn_timer = 0.0
 	tutorial_step = 0
 	tutorial_jumps_done = 0
 	time_left = stage_cfg.time_limit
@@ -355,7 +359,7 @@ func _check_enemies() -> void:
 				e.defeated = true
 				e.respawn_timer = 20.0
 				score += 1
-				events.append({"t": "enemy_defeated", "pos": e.pos})
+				events.append({"t": "enemy_defeated", "pos": e.pos, "index": enemies.find(e)})
 			else:
 				if shield_active:
 					shield_active = false
@@ -464,6 +468,7 @@ func _update_boss(delta: float) -> void:
 	var bp = stage_cfg.boss
 	var spawn_pf = stage_cfg.platforms[bp.spawn_platform]
 	var spawn_pos = platform_pos(bp.spawn_platform)
+	var boss_base_y = platform_y(bp.spawn_platform)
 	boss.pos = spawn_pos
 	boss.phase_t += delta
 	match boss.phase:
@@ -478,6 +483,7 @@ func _update_boss(delta: float) -> void:
 				if boss.attack_timer <= 0.0:
 					boss.state = "recover"
 					boss.attack_timer = 1.5
+					events.append({"t": "boss_charge_impact"})
 			elif boss.state == "recover":
 				boss.attack_timer -= delta
 				if boss.attack_timer <= 0.0:
@@ -511,21 +517,31 @@ func _update_boss(delta: float) -> void:
 				events.append({"t": "phase_change", "phase": 3})
 		3:
 			if boss.state == "barrage":
-				boss.attack_timer -= delta
-				if boss.attack_timer <= 0.0:
-					var strike_pos = player_pos + Vector2(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
-					events.append({"t": "lightning_strike", "pos": strike_pos})
-					var dist = player_pos.distance_to(strike_pos)
-					if dist < 2.0:
-						if shield_active:
-							shield_active = false
-							events.append({"t": "shield_block"})
-						else:
-							events.append({"t": "hit"})
-							_die()
-					boss.attack_timer = 0.3
+				if boss_lightning_warn_timer > 0.0:
+					boss_lightning_warn_timer -= delta
+					if boss_lightning_warn_timer <= 0.0:
+						var strike_pos = boss_lightning_warn_pos
+						events.append({"t": "lightning_strike", "pos": strike_pos})
+						var dist = player_pos.distance_to(strike_pos)
+						if dist < 2.0:
+							if shield_active:
+								shield_active = false
+								events.append({"t": "shield_block"})
+							else:
+								events.append({"t": "hit"})
+								_die()
+						boss.attack_timer = 0.3
+				else:
+					boss.attack_timer -= delta
+					if boss.attack_timer <= 0.0:
+						var strike_pos = player_pos + Vector2(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
+						boss_lightning_warn_pos = strike_pos
+						boss_lightning_warn_timer = 0.5
+						events.append({"t": "lightning_warn", "pos": strike_pos})
+						boss.attack_timer = 0.8
 	var _dist = boss.pos.distance_to(player_pos)
-	if vy < 0.0 and player_y > boss.pos.y + 2.0 and boss.phase <= 2:
+	var boss_top_y = boss_base_y + bp.height
+	if vy < 0.0 and player_y > boss_top_y and boss.phase <= 2:
 		boss.hp -= 10
 		events.append({"t": "boss_hit"})
 		if boss.hp <= 0:

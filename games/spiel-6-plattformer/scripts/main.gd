@@ -352,7 +352,16 @@ func _play_events() -> void:
 				hud.toast("Respawn!", 1.5)
 			"enemy_defeated":
 				Sfx.play(self, "enemy_hurt", -3)
-				Fx3d.burst(self, Vector3(ev.pos.x, 1.0, ev.pos.y), Color(1, 1, 1), 15)
+				var idx = ev.index if ev.index is int else -1
+				var enemy_node = enemy_nodes[idx] if idx >= 0 and idx < enemy_nodes.size() else null
+				if enemy_node:
+					Fx3d.burst(self, enemy_node.global_position, Color(0.7, 0.7, 0.8), 15)
+					Actors.flash(enemy_node)
+					get_tree().create_timer(0.3).timeout.connect(func(): 
+						if enemy_node.is_inside_tree():
+							enemy_node.queue_free()
+						enemy_nodes[idx] = null
+					)
 			"boss_hit":
 				Sfx.play(self, "hit", -3)
 				if boss_node:
@@ -368,6 +377,7 @@ func _play_events() -> void:
 						Fx3d.burst(self, boss_node.global_position, Color(1, 0.2, 0.2), 25)
 						rig.shake(0.2)
 						Models.tint(boss_node, Color(1, 0.0, 0.0))
+						_increase_boss_emissive()
 			"lightning_warn":
 				Fx3d.tracer(self, Vector3(ev.pos.x, 0, ev.pos.y), Vector3(ev.pos.x, 10, ev.pos.y), Color(1, 0.3, 0.3))
 				Sfx.play(self, "blaster", -10)
@@ -406,6 +416,8 @@ func _play_events() -> void:
 			"boss_gust":
 				Sfx.play(self, "enemy_attack", -3)
 				rig.shake(0.15)
+			"boss_charge_impact":
+				rig.shake(0.1)
 
 func _update_visuals(delta: float) -> void:
 	if not sim:
@@ -421,6 +433,28 @@ func _update_visuals(delta: float) -> void:
 			if hero:
 				var feet_pos = hero.global_position - Vector3(0, 0.5, 0)
 				Fx3d.tracer(self, feet_pos, feet_pos + Vector3(0, 1.5, 0), trail_color)
+	
+	if sim.sprint and sim.on_ground and sim.move_input.length() > 0.1:
+		trail_timer += delta
+		if trail_timer >= 0.3:
+			trail_timer = 0.0
+			var hero = rig.hero()
+			if hero:
+				var feet_pos = hero.global_position - Vector3(0, 0.5, 0)
+				Fx3d.ring(self, feet_pos, trail_color, 0.8)
+	
+	for i in range(coin_nodes.size()):
+		if coin_nodes[i]:
+			var coin_pos = coin_nodes[i].global_position
+			var hero = rig.hero()
+			if hero:
+				var dist = hero.global_position.distance_to(coin_pos)
+				if dist < 2.5:
+					var dir = (hero.global_position - coin_pos).normalized()
+					coin_nodes[i].position.x += dir.x * 0.15 * delta * 60.0
+					coin_nodes[i].position.z += dir.z * 0.15 * delta * 60.0
+			coin_nodes[i].rotation.y = clock * 3.0
+			coin_nodes[i].position.y = sim.stage_cfg.coins[i].y + sin(clock * 2.0 + i) * 0.1
 	
 	for i in range(sim.stage_cfg.platforms.size()):
 		if i < stage_nodes.size() and stage_nodes[i]:
@@ -439,12 +473,21 @@ func _update_visuals(delta: float) -> void:
 			coin_nodes[i].position.y = sim.stage_cfg.coins[i].y + sin(clock * 2.0 + i) * 0.1
 	
 	for i in range(enemy_nodes.size()):
-		if enemy_nodes[i] and i < sim.enemies.size():
+		if i < sim.enemies.size():
 			var e = sim.enemies[i]
 			if not e.defeated:
+				if not enemy_nodes[i]:
+					var pf = sim.stage_cfg.platforms[e.platform_index]
+					var pp = sim.platform_pos(e.platform_index)
+					var py = sim.platform_y(e.platform_index)
+					var node = Models.make("custom/sturmwolke", 1.0)
+					node.position = Vector3(pp.x, py + 1.0, pp.y)
+					add_child(node)
+					enemy_nodes[i] = node
 				enemy_nodes[i].position = Vector3(e.pos.x, sim.platform_y(e.platform_index) + 1.0, e.pos.y)
 				enemy_nodes[i].rotation.y = atan2(e.pos.x - sim.player_pos.x, e.pos.y - sim.player_pos.y)
-			else:
+				enemy_nodes[i].visible = true
+			elif enemy_nodes[i]:
 				enemy_nodes[i].visible = false
 	
 	for i in range(pickup_nodes.size()):
@@ -458,6 +501,22 @@ func _update_visuals(delta: float) -> void:
 		boss_node.position = Vector3(sim.boss.pos.x, sim.platform_y(sim.stage_cfg.boss.spawn_platform) + 2.0, sim.boss.pos.y)
 		boss_node.rotation.y = clock * 0.5
 		hud.set_bar("boss", sim.boss.hp / sim.boss.max_hp)
+
+func _increase_boss_emissive() -> void:
+	if not boss_node:
+		return
+	var mesh_instances = boss_node.find_children("*", "MeshInstance3D", true, false)
+	for mi in mesh_instances:
+		for i in range(mi.get_surface_count()):
+			var mat = mi.get_surface_override_material(i)
+			if mat and mat is StandardMaterial3D:
+				mat.emissive_energy = 1.0
+			elif mi.mesh and mi.mesh.get_surface_count() > i:
+				var surf_mat = mi.mesh.surface_get_material(i)
+				if surf_mat and surf_mat is StandardMaterial3D:
+					var new_mat = surf_mat.duplicate()
+					new_mat.emissive_energy = 1.0
+					mi.set_surface_override_material(i, new_mat)
 
 func _update_hud() -> void:
 	if not sim:
