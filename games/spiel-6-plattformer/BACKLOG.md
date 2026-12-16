@@ -114,7 +114,9 @@
 
 - [x] **Coyote-Time-Visualisierung**: Letzten 0,1 s vor Sprungende Fuss-Scheinwerfer (Ring) anzeigen, damit Spieler "letzten Moment" spueren. `main.gd:_update_visuals` prueft `sim.coyote_timer < 0.15 && sim.coyote_timer > 0`.
 - [x] **Pickup-Dauer im HUD**: Icons fuer Windschub/Schild zeigen verbleibende Zeit (Balken oder Zahl) neben dem Icon. `hud.add_bar` fuer `pickup_wind`/`pickup_shield` mit Timer-Update in `_update_hud`.
-- [ ] **Perfekte Landung Bonus**: Landet Spieler innerhalb 0,1 s nach Sprunghohepunkt (vy ~ 0) auf Plattform -> `Fx3d.burst` weiss/gold, `hud.toast "Perfekt!"`, +1 Kristall (Event `perfect_land` in `sim.gd`).
+- [x] **Perfekte Landung Bonus**: Landet Spieler innerhalb 0,1 s nach Sprunghohepunkt (vy ~ 0) auf Plattform -> `Fx3d.burst` weiss/gold, `hud.toast "Perfekt!"`, +1 Kristall (Event `perfect_land` in `sim.gd`).
+  - **Dateien**: `scripts/sim.gd` (apex_timer, was_in_air, perfect_land Event), `scripts/main.gd` (Handler mit Burst, Toast, Bonus-Kristall)
+  - **Erledigt**: `testen` läuft durch, perfekte Landungen werden belohnt.
 - [ ] **Checkpoint-Aktivierung sichtbarer**: Beim Erreichen `Fx3d.burst` cyan (bereits) + `rig.kick(0.1)` + Kamera zoomt kurz `rig.distance 6.5->5.5->6.5` (0,3 s). `sim.gd` Event `checkpoint_reached`.
 - [ ] **Blitz-Warnung Bildschirm-Flash**: Bei `lightning_warn` ganzes Bild kurz rot aufblitzen (`World` Override `exposure` oder CanvasModulate), nicht nur Tracer. `main.gd:_play_events` Case `lightning_warn`.
 - [ ] **Camera Look-Ahead**: Bei Sprint & Geschwindigkeit > 4 leichtes Kamera-Vorausschauen in Blickrichtung (`rig.look_ahead = move_dir * 2.0`). `main.gd:_update_visuals`.

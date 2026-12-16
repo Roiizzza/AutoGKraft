@@ -418,6 +418,24 @@ func _play_events() -> void:
 				var hero = rig.hero()
 				if hero:
 					Fx3d.ring(self, hero.global_position, Color(0, 0.5, 1), 2.0)
+			"perfect_land":
+				Sfx.play(self, "powerup", -2)
+				var hero = rig.hero()
+				if hero:
+					Fx3d.burst(self, hero.global_position, Color(1.0, 0.9, 0.3), 20)
+					Fx3d.float_text(self, hero.global_position + Vector3(0, 1.5, 0), "Perfekt!", Color(1, 0.9, 0.3))
+					hud.toast("Perfekt!", 1.0)
+				if sim and sim.stage_cfg.coins.size() > 0:
+					var bonus_added = false
+					for i in range(sim.coins_taken.size()):
+						if not sim.coins_taken[i]:
+							sim.coins_taken[i] = true
+							sim.score += 1
+							sim.events.append({"t": "coin", "index": i})
+							bonus_added = true
+							break
+					if not bonus_added:
+						sim.score += 1
 			"boss_gust":
 				Sfx.play(self, "enemy_attack", -3)
 				rig.shake(0.15)

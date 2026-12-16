@@ -39,6 +39,8 @@ var sprint: bool = false
 var jump_request: bool = false
 var coyote_timer: float = 0.0
 var jump_cooldown: float = 0.0
+var apex_timer: float = -1.0
+var was_in_air: bool = false
 
 var events: Array[Dictionary] = []
 var status: String = "playing"
@@ -248,6 +250,13 @@ func _move_player(delta: float) -> void:
 	player_pos += move_dir * speed * delta
 	vy -= cfg.gravity * delta
 	player_y += vy * delta
+	
+	# Track jump apex (vy crosses from positive to zero/negative)
+	if not on_ground and vy > 0.0:
+		was_in_air = true
+	if was_in_air and vy <= 0.0 and apex_timer < 0.0:
+		apex_timer = 0.0
+	
 	on_ground = false
 	standing = -1
 	for i in range(stage_cfg.platforms.size()):
@@ -271,6 +280,9 @@ func _move_player(delta: float) -> void:
 				standing = i
 				if not was_on_ground:
 					events.append({"t": "land"})
+					# Check for perfect landing (within 0.1s of apex)
+					if apex_timer >= 0.0 and apex_timer <= 0.1:
+						events.append({"t": "perfect_land"})
 				break
 	# Fallback: if was on ground and still over same platform, keep grounded
 	if not on_ground and was_on_ground and last_standing >= 0:
@@ -287,8 +299,12 @@ func _move_player(delta: float) -> void:
 	if on_ground:
 		coyote_timer = cfg.coyote_time
 		last_standing = standing
+		apex_timer = -1.0
+		was_in_air = false
 	else:
 		coyote_timer -= delta
+		if apex_timer >= 0.0:
+			apex_timer += delta
 	if jump_request and jump_cooldown <= 0.0:
 		if on_ground or coyote_timer > 0.0:
 			var jv = cfg.jump_speed
