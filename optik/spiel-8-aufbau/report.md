@@ -3,38 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- Text links oben (Geld, Einwohner, Zeit, Schwierigkeit) ist auf dem dunklen Hintergrund kaum lesbar.
 
 IDEEN:
-- Kontrast des Status-Textes links oben (Geld, Einwohner, Zeit) erhöhen für bessere Lesbarkeit.
-- Abstand zwischen den Buttons "Spielen" und "Schwierigkeit" vergrößern.
+- Kontrast des Textes links oben erhöhen (z. B. weiße Schrift oder semi-transparenter Hintergrund hinter den Infos).
 
 ## Laufendes Spiel
 
 FEHLER:
-- einfarbiger Himmel/Hintergrund (rechte Bildseite und oberer Bereich)
+- keine
 
 IDEEN:
-- Gitterlinien auf dem Baugrund einblenden für bessere Platzorientierung
-- Schatten unter den Gebäuden verstärken für mehr Tiefenwirkung
+- Den Tutorial-Text "Schritt 1/3..." auf einen leicht transparenten Hintergrund setzen, um den Kontrast zum dunklen Untergrund zu verbessern.
+- Das Gebäude-Info-Panel etwas transparenter gestalten, damit mehr von der Spielwelt dahinter sichtbar bleibt.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: Spielinfos (Gold, Einwohner, Zeit, Schwierigkeitsgrad) sind zu dunkel und kaum lesbar.
-- Unten: Text "Tutorial überspringen" ist zu dunkel und kaum lesbar.
-- Oben rechts: UI-Element (Button/Rand) ist am Bildrand abgeschnitten.
+- Unten in der Mitte ist der Text "Tutorial überspringen" sehr dunkel und kaum lesbar.
+- Rechts ist ein Textfragment ("...er eine Straße") abgeschnitten sichtbar.
+- Oben links sind die Spiel-Infos (Geld, Einwohner, Zeit) sehr dunkel und schlecht kontrastiert.
 
 IDEEN:
-- Kontrast der Hintergrundtexte erhöhen (z. B. weiße Schrift).
-- "Tutorial überspringen" als helleren Button gestalten.
+- Den Text "Tutorial überspringen" heller gestalten oder einen Hintergrund geben.
+- Den Hintergrund hinter dem Menü abdunkeln, damit Spiel-Elemente nicht durchscheinen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Links oben: Texte ("Schwierigkeitsgrad: Normal", "Zeit: 594 s") sind unlesbar und überlappen mit Hintergrundtext ("Tutorial...").
-- Hintergrund: Zu dunkel, Spielwelt kaum sichtbar.
+- zu dunkel; ganzer Hintergrund/Bereich hinter dem Menü
+- überlappender Text; oberer Bereich links und rechts der Buttons (z. B. "Tutorial a...", "e weiter.")
 
 IDEEN:
-- Hintergrund im Game-over-Menü abdunkeln oder ausblenden.
-- Kontrast der Statistiken links oben durch hellere Schrift oder Hintergrund verbessern.
+- halbtransparentes dunkles Overlay über den Spielbereich legen
+- Buttons mit Schlagschatten oder hellerem Rand versehen
