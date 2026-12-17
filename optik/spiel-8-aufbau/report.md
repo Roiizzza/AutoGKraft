@@ -3,40 +3,41 @@
 ## Startbildschirm
 
 FEHLER:
-- (unlesbar, zu dunkel; obere linke Ecke: HUD-Texte Geld, Einwohner, Zeit, Schwierigkeit)
-- (unlesbar, zu dunkel; obere rechte Ecke: Pause-Button)
+- UI-Text oben links (Geld, Einwohner, Zeit, Schwierigkeit) ist zu dunkel und kaum lesbar.
+- Pause-Symbol oben rechts ist kaum sichtbar wegen zu dunkler Gestaltung.
 
 IDEEN:
-- HUD-Texte links oben in Weiß mit Outline für besseren Kontrast.
-- Pause-Button rechts oben heller oder mit Rahmen versehen.
+- Einen semi-transparenten Hintergrund hinter den UI-Texten oben links einfügen.
+- Den Pause-Button oben rechts kontrastreicher gestalten (z. B. heller Rahmen oder Symbol).
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Überlappend: Das Tutorial-Fenster "Schritt 1/3" überlagert das Spielraster und die linken Steuerungsknöpfe (Mitte/Links).
+- Abgeschnitten: Der rechte Pfeil-Button neben "Schwierigkeitsgrad: Normal" ist am linken Bildrand abgeschnitten (Links).
+- Zu dunkel: Die Hintergrundflächen in den Ecken sind fast schwarz und kaum unterscheidbar (Ecken).
 
 IDEEN:
-- Tutorial-Hintergrund transparenter gestalten, um mehr vom Spielbrett zu sehen.
-- Text "Tutorial überspringen" mit Outline oder dunklem Hintergrund für bessere Lesbarkeit auf hellem Grund.
+- Tutorial-Fenster halbtransparenter gestalten, damit das Spiel darunter erkennbar bleibt.
+- Kontrast der dunklen Hintergrundflächen erhöhen für bessere Lesbarkeit der UI.
 
 ## Pausenmenue
 
 FEHLER:
-- (unlesbarer Text / zu dunkel; obere linke Ecke: Die HUD-Texte "Geld 111", "Einwohner 15 / 80", "Zeit 585 s" und "Schwierigkeit: Normal" sind dunkelgrau auf sehr dunklem Hintergrund kaum lesbar)
-- (abgeschnitten; obere linke Ecke: Der obere graue Fortschrittsbalken ist am linken Bildrand abgeschnitten)
-- (Redundanz; obere rechte Ecke: Ein weiterer Pause-Button mit "||" ist sichtbar, obwohl das Spiel bereits im Pausenmenü ist)
+- Text oben links (Geld, Einwohner, Zeit, Schwierigkeitsgrad) ist dunkelgrau auf schwarzem Hintergrund kaum lesbar (obere linke Ecke).
 
 IDEEN:
-- (HUD-Texte links oben weiß mit Outline hinterlegen, um den Kontrast zu verbessern)
-- (Den oberen rechten Pause-Button im Pausenmenü ausblenden)
+- Text oben links in Weiß oder mit semi-transparentem Hintergrund hinterlegen.
+- Spielhintergrund im Pausenmenü zusätzlich abdunkeln, um Kontrast zu den Menü-Elementen zu erhöhen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- HUD-Texte links oben ("Geld 112", "Einwohner", "Zeit 534 s", "Schwierigkeit") sind dunkelgrau auf schwarzem Hintergrund kaum lesbar (unlesbar).
-- Zeitanzeige im HUD zeigt "534 s", Endbildschirm zeigt "Spielzeit: 15 s" (widersprüchliche Zeitangaben).
-- Gesamthintergrund des Endbildschirms ist sehr dunkel (zu dunkel).
+- (falsche oder technische Texte) "Verbrauchte Zeit: 15 s" und "Verbleibende Zeit: 584 s" widersprechen der Meldung "Zeit abgelaufen".
+- (fehlende Anzeige / logischer Fehler) Bei abgelaufener Zeit sollte die verbleibende Zeit 0 sein.
+- (Pause-Button sichtbar) Oben rechts ist ein Pauseknopf im Game-Over-Bildschirm zu sehen.
+- (unlesbarer Text auf hellem/dunklem Grund) Die Spielstatistiken oben links (Geld, Einwohner, Zeit, Schwierigkeit) haben geringen Kontrast zum dunklen Hintergrund.
 
 IDEEN:
-- HUD-Texte links oben weiß mit Outline darstellen für bessere Lesbarkeit.
-- Hintergrund des Endbildschirms leicht aufhellen oder Abdunklung reduzieren.
+- Einheitlicheres, dunkleres Hintergrund-Overlay für bessere Lesbarkeit der Statistiken.
+- Verbleibende Zeit bei Spielende auf 0 setzen oder ausblenden, um Verwirrung zu vermeiden.
