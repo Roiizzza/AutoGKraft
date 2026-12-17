@@ -126,6 +126,14 @@ func _build_toolbar() -> void:
 		b.add_theme_font_size_override("font_size", 18)
 		if key == "undo":
 			b.pressed.connect(_do_undo)
+		elif key == "abriss":
+			b.pressed.connect(func(): 
+				if _difficulty == "kein_abriss":
+					Sfx.play(self, "error", -8.0)
+					hud.toast("Abriss deaktiviert", 0.6)
+				else:
+					selected = key
+					_refresh_tools())
 		else:
 			b.pressed.connect(func(): 
 				selected = key
@@ -136,7 +144,10 @@ func _build_toolbar() -> void:
 
 func _refresh_tools() -> void:
 	for key: String in _tool_buttons:
-		_tool_buttons[key].modulate = Color(1.25, 1.25, 0.9) if key == selected else Color(0.8, 0.8, 0.8)
+		var base_color: Color = Color(1.25, 1.25, 0.9) if key == selected else Color(0.8, 0.8, 0.8)
+		if key == "abriss" and _difficulty == "kein_abriss":
+			base_color = Color(0.4, 0.4, 0.4)
+		_tool_buttons[key].modulate = base_color
 
 func _build_view_buttons() -> void:
 	var defs: Array = [["<", -0.3, 0.0, 0.0], [">", 0.3, 0.0, 0.0], ["+", 0.0, 0.0, 0.85], ["-", 0.0, 0.0, 1.18]]
@@ -228,18 +239,20 @@ func _show_start() -> void:
 	var best_hard: float = Save.read("best_time_hard", 0.0)
 	var best_speedrun: float = Save.read("best_time_speedrun", 0.0)
 	var best_sparfuchs: float = Save.read("best_time_sparfuchs", 0.0)
+	var best_kein_abriss: float = Save.read("best_time_kein_abriss", 0.0)
 	var lines := [
 		"Baue Straßen, Häuser, Läden und Türme.",
 		"Gebäude brauchen eine Straße direkt daneben.",
 		"Läden brauchen Einwohner. Parks und Brunnen machen Häuser besser.",
 		"Erreiche %d Einwohner vor Ablauf der Zeit." % int(config["pop_goal"]),
 		"",
-		"Bestzeiten:  Einfach: %s   Normal: %s   Schwer: %s   Speedrun: %s   Sparfuchs: %s" % [
+		"Bestzeiten:  Einfach: %s   Normal: %s   Schwer: %s   Speedrun: %s   Sparfuchs: %s   Kein Abriss: %s" % [
 			"%d s" % int(best_easy) if best_easy > 0 else "--",
 			"%d s" % int(best_normal) if best_normal > 0 else "--",
 			"%d s" % int(best_hard) if best_hard > 0 else "--",
 			"%d s" % int(best_speedrun) if best_speedrun > 0 else "--",
-			"%d s" % int(best_sparfuchs) if best_sparfuchs > 0 else "--"
+			"%d s" % int(best_sparfuchs) if best_sparfuchs > 0 else "--",
+			"%d s" % int(best_kein_abriss) if best_kein_abriss > 0 else "--"
 		]
 	]
 	menu = Ui.info_screen(self, "Mini-Stadt", lines, "Spielen", _start_game)
@@ -254,10 +267,11 @@ func _show_difficulty() -> void:
 		["Normal", "Startgeld 300, Ziel 80 Ew., 600 s, Läden ab 8 Ew., Einkommen normal"],
 		["Schwer", "Startgeld 200, Ziel 100 Ew., 450 s, Läden ab 10 Ew., Einkommen -15%"],
 		["Speedrun", "Startgeld 300, Ziel 80 Ew., 180 s, Läden ab 8 Ew., eigene Bestzeit"],
-		["Sparfuchs", "Startgeld 100, Ziel 80 Ew., 600 s, Läden ab 8 Ew., eigene Bestzeit"]
+		["Sparfuchs", "Startgeld 100, Ziel 80 Ew., 600 s, Läden ab 8 Ew., eigene Bestzeit"],
+		["Kein Abriss", "Startgeld 300, Ziel 80 Ew., 600 s, Läden ab 8 Ew., kein Abriss, eigene Bestzeit"]
 	]
-	for i: int in range(5):
-		var key: String = ["easy", "normal", "hard", "speedrun", "sparfuchs"][i]
+	for i: int in range(6):
+		var key: String = ["easy", "normal", "hard", "speedrun", "sparfuchs", "kein_abriss"][i]
 		var btn := Ui.menu_button(menu, diffs[i][0], "green" if key == _difficulty else "blue")
 		btn.pressed.connect(func(): _set_difficulty(key))
 		Ui.label(menu, diffs[i][1], Vector2.ZERO, 20)
@@ -441,6 +455,8 @@ func _show_end(title: String) -> void:
 				diff_name = "Speedrun"
 			elif _difficulty == "sparfuchs":
 				diff_name = "Sparfuchs"
+			elif _difficulty == "kein_abriss":
+				diff_name = "Kein Abriss"
 			Ui.label(menu, "Bestzeit (%s): %d s" % [diff_name, int(best)], Vector2.ZERO, 22)
 		_victory_effects()
 	elif sim.status == "lost":
@@ -802,7 +818,7 @@ func _update_cursor() -> void:
 	if _cursor.visible:
 		_cursor.position = _world(_cursor_cell) + Vector3(0, 0.08, 0)
 		var free := sim.type_at(_cursor_cell) == ""
-		var ok := (selected == "abriss" and not free) or (selected != "abriss" and free and sim.money >= sim.cost_of(selected))
+		var ok := (selected == "abriss" and not free and _difficulty != "kein_abriss") or (selected != "abriss" and free and sim.money >= sim.cost_of(selected))
 		(_cursor.material_override as StandardMaterial3D).albedo_color = Color(0.3, 1.0, 0.3, 0.45) if ok else Color(1.0, 0.3, 0.3, 0.45)
 
 func _update_hud() -> void:
@@ -810,5 +826,5 @@ func _update_hud() -> void:
 	hud.set_text("money", "Geld %d  (+%.1f/s)" % [int(sim.money), sim.income])
 	hud.set_text("pop", "Einwohner %d / %d" % [sim.score, int(config["pop_goal"])])
 	hud.set_text("time", "Zeit %d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time)))
-	var diff_names := {"easy": "Einfach", "normal": "Normal", "hard": "Schwer", "speedrun": "Speedrun", "sparfuchs": "Sparfuchs"}
+	var diff_names := {"easy": "Einfach", "normal": "Normal", "hard": "Schwer", "speedrun": "Speedrun", "sparfuchs": "Sparfuchs", "kein_abriss": "Kein Abriss"}
 	hud.set_text("difficulty", "Schwierigkeit: %s" % diff_names[_difficulty])

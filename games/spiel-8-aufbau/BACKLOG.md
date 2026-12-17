@@ -35,7 +35,7 @@
 
 - [x] **Sparfuchs-Modus** – Zusätzlicher Modus „Sparfuchs“: Startgeld 100, Ziel 80 Ew., 600 s, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, spielbar, Bestzeit separat.
 
-- [ ] **Kein-Abriss-Modus** – Zusätzlicher Modus „Kein Abriss“: Remove-Button deaktiviert, Ziel 80 Ew., 600 s, eigene Bestzeit. **Abnahme**: Remove geht nicht, Modus wählbar, Bestzeit separat.
+- [x] **Kein-Abriss-Modus** – Zusätzlicher Modus „Kein Abriss“: Remove-Button deaktiviert, Ziel 80 Ew., 600 s, eigene Bestzeit. **Abnahme**: Remove geht nicht, Modus wählbar, Bestzeit separat.
 
 - [ ] **Tageszeit-Wechsel (optisch)** – Alle 60 s Ingame-Wechsel Tag/Nacht (Lichtrichtung, Farbe, Schatten). Kein Gameplay-Einfluss. `World.build` Update in `main.gd`. **Abnahme**: Licht wandert sichtbar, keine Performance-Einbuße.
 

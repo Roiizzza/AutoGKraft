@@ -79,6 +79,9 @@ func place(c: Vector2i, type: String) -> bool:
 func remove(c: Vector2i) -> bool:
 	if status != "playing" or not inside(c) or grid[c.x][c.y] == "":
 		return false
+	if difficulty == "kein_abriss":
+		events.append({"t": "deny", "cell": c})
+		return false
 	var prev_money := money
 	var removed_type: String = grid[c.x][c.y]
 	money += cost_of(removed_type) * float(cfg["refund"])
