@@ -33,6 +33,12 @@ var _car: Node3D
 var _rival_nodes: Array[Node3D] = []
 var _clock := 0.0
 var _smoke_t := 0.0
+var _countdown_label: Label
+var _countdown_time := 0.0
+var _countdown_active := false
+var _engine_sound_t := 0.0
+var _hints_shown: Array[bool] = []
+var _hint_timer := 0.0
 
 
 func _ready() -> void:
@@ -211,7 +217,61 @@ func _start_race() -> void:
 	_close_menu()
 	_clear_race()
 	_build_race()
-	hud.toast("Los!")
+	_start_countdown()
+
+
+func _start_countdown() -> void:
+	sim.countdown_time = 3.0
+	_countdown_active = true
+	_hints_shown = []
+	_hint_timer = 0.0
+	_countdown_label = Ui.label(hud, "3", Vector2(0, -100), 120)
+	_countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_countdown_label.set_anchors_preset(Control.PRESET_CENTER)
+	_countdown_label.position = Vector2(640, 360)
+	Sfx.play(self, "confirm", -6.0)
+
+
+func _update_countdown(dt: float) -> void:
+	if not _countdown_active:
+		return
+	var num: int = int(ceil(sim.countdown_time))
+	if num > 0:
+		_countdown_label.text = str(num)
+	else:
+		_countdown_label.text = "LOS!"
+		_countdown_label.add_theme_font_size_override("font_size", 100)
+	if sim.countdown_time <= 0.0:
+		_countdown_active = false
+		_countdown_label.queue_free()
+		_countdown_label = null
+		hud.toast("Los!")
+		Sfx.play(self, "powerup", -3.0)
+
+
+func _update_engine_sound(dt: float) -> void:
+	if sim.move.y > 0.0 and sim.speed > 10.0:
+		_engine_sound_t -= dt
+		if _engine_sound_t <= 0.0:
+			_engine_sound_t = 0.3
+			Sfx.play(self, "blaster_repeater", -12.0)
+
+
+func _update_hints(dt: float) -> void:
+	_hint_timer += dt
+	var hints := [
+		"Lenken: A/D oder linker Stick",
+		"Gas ist automatisch",
+		"Leertaste oder rechter Stick: Boost",
+		"Sand meiden: langsamer!",
+		"Achtung: Sandsturm ab Runde 2"
+	]
+	for i in hints.size():
+		if i >= _hints_shown.size():
+			_hints_shown.append(false)
+		if not _hints_shown[i] and _hint_timer >= float(i + 1) * 5.0:
+			_hints_shown[i] = true
+			hud.toast(hints[i], 3.0)
 
 
 func _show_end(title: String) -> void:
@@ -245,21 +305,32 @@ func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 	_clock += dt
 	if menu == null:
-		if not autoplay:
-			input.poll()
-			sim.move = Vector2(input.move.x, input.move.y)
-			if input.pause_pressed:
-				_pause()
-		sim.step(dt)
-		_play_events()
-		if sim.status != "playing":
-			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
-			var best_key := "best_time_%d_%d" % [selected_track, selected_vehicle]
-			if sim.status == "won" and (float(Save.read(best_key, 0.0)) == 0.0 or sim.time < float(Save.read(best_key, 0.0))):
-				Save.store(best_key, snappedf(sim.time, 0.1))
-			_show_end("Ziel!" if sim.status == "won" else "Zeit abgelaufen")
-		input.end_frame()
-		_update_view(dt)
+		if _countdown_active:
+			_update_countdown(dt)
+			sim.step(dt)
+			if sim.status != "playing":
+				_countdown_active = false
+				if _countdown_label != null:
+					_countdown_label.queue_free()
+					_countdown_label = null
+		else:
+			if not autoplay:
+				input.poll()
+				sim.move = Vector2(input.move.x, input.move.y)
+				if input.pause_pressed:
+					_pause()
+			sim.step(dt)
+			_play_events()
+			if sim.status != "playing":
+				Sfx.play(self, "confirm" if sim.status == "won" else "lose")
+				var best_key := "best_time_%d_%d" % [selected_track, selected_vehicle]
+				if sim.status == "won" and (float(Save.read(best_key, 0.0)) == 0.0 or sim.time < float(Save.read(best_key, 0.0))):
+					Save.store(best_key, snappedf(sim.time, 0.1))
+				_show_end("Ziel!" if sim.status == "won" else "Zeit abgelaufen")
+			input.end_frame()
+			_update_view(dt)
+			_update_engine_sound(dt)
+			_update_hints(dt)
 	elif input != null:
 		input.end_frame()
 

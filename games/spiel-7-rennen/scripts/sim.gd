@@ -25,6 +25,7 @@ var rivals: Array[Dictionary] = []
 var place := 1
 var events: Array[Dictionary] = []
 var boosts_taken: Array[bool] = []
+var countdown_time := 0.0
 
 
 func _init(config: Dictionary) -> void:
@@ -87,6 +88,9 @@ func lateral_offset() -> float:
 
 func step(delta: float) -> void:
 	if status != "playing":
+		return
+	if countdown_time > 0.0:
+		countdown_time -= delta
 		return
 	time += delta
 	_drive(delta)
