@@ -2,7 +2,7 @@
 
 ## Etappe 1: Spielbarer Kern (EINE Aufgabe → Spiel läuft komplett)
 
-- [ ] **Spielbarer Kern: Sim + Bot + Darstellung + erste Minute spielbar** – 
+- [x] **Spielbarer Kern: Sim + Bot + Darstellung + erste Minute spielbar** – 
   `data/balance.json`: grid 12, cell 2.0, money 300, pop_goal 80, time_limit 600, refund 0.5, order (road, house, shop, tower, park, fountain), types mit Kosten, Modell, pop/income, needs_road, jobs_pop, bonus, difficulties (easy/normal/hard), tutorial_steps.
   `scripts/sim.gd`: State (grid, money, income, score, time, status, version, events, cfg), `place`, `remove`, `step`, `_recompute` (Straßen-Check, Park/Brunnen-Bonus, Laden-Skalierung, income_mult, Meilenstein alle 10 Ew.), Events (build, remove, deny, milestone). Sieg: score>=pop_goal. Niederlage: time>=time_limit. Deterministisch.
   `scripts/bot.gd`: `plan(sim)`: Hauptstraße horizontal Mitte (Zeile 6), abwechselnd Häuser (oben) + Läden/Türme (unten). `act(sim)`: ersten freien Schritt wenn Geld reicht. Nutzt cfg.jobs_pop, cfg.pop_goal.

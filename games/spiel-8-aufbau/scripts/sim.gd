@@ -17,6 +17,7 @@ var grid: Array = [] # grid[x][z] = Typ oder ""
 var version := 0 # steigt bei jeder Aenderung (main.gd baut dann neu)
 var events: Array[Dictionary] = []
 var _milestone := 0
+var difficulty: String = "normal"
 
 
 func _init(config: Dictionary) -> void:
@@ -28,7 +29,17 @@ func _init(config: Dictionary) -> void:
 		for z in n:
 			column.append("")
 		grid.append(column)
+	difficulty = config.get("difficulty", "normal")
+	_apply_difficulty(config["difficulties"][difficulty])
 	_recompute()
+
+
+func _apply_difficulty(diff_cfg: Dictionary) -> void:
+	cfg["money"] = float(diff_cfg["money"])
+	cfg["pop_goal"] = int(diff_cfg["pop_goal"])
+	cfg["time_limit"] = float(diff_cfg["time_limit"])
+	cfg["types"]["shop"]["jobs_pop"] = int(diff_cfg["jobs_pop"])
+	cfg["income_mult"] = float(diff_cfg["income_mult"])
 
 
 func size() -> int:
@@ -121,7 +132,7 @@ func _recompute() -> void:
 		var need := float(shops) * float(cfg["types"]["shop"]["jobs_pop"])
 		shop_income = per_shop * float(shops) * minf(1.0, pop / need)
 	score = int(pop)
-	income = home_income + shop_income
+	income = (home_income + shop_income) * float(cfg.get("income_mult", 1.0))
 
 
 func step(delta: float) -> void:

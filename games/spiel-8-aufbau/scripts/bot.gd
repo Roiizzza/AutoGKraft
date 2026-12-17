@@ -9,6 +9,8 @@ static func plan(sim) -> Array:
 	var steps: Array = []
 	for c in range(1, n - 1):
 		steps.append([Vector2i(c, row), "road"])
+	var jobs_pop: int = int(sim.cfg["types"]["shop"].get("jobs_pop", 8))
+	var pop_goal: int = int(sim.cfg["pop_goal"])
 	var mix := ["house", "house", "house", "shop", "house", "tower", "house", "shop", "house", "tower",
 		"house", "shop", "house", "tower", "house", "shop", "house", "tower", "shop", "tower"]
 	var homes := 0
@@ -17,7 +19,10 @@ static func plan(sim) -> Array:
 		if kind == "house":
 			steps.append([Vector2i(1 + homes, row - 1), "house"])
 			homes += 1
-		else:
+		elif kind == "shop" and jobs_pop <= pop_goal:
+			steps.append([Vector2i(1 + other, row + 1), kind])
+			other += 1
+		elif kind == "tower":
 			steps.append([Vector2i(1 + other, row + 1), kind])
 			other += 1
 	return steps

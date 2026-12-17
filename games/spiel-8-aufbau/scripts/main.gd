@@ -28,10 +28,18 @@ var _built_version := -1
 var _rotating := false
 var _clock := 0.0
 var _last_pop_toast := 0
-
+var _difficulty := "normal"
+var _tutorial_step := 0
+var _tutorial_active := false
+var _tutorial_highlight: Node3D
+var _tutorial_arrow: Node3D
+var _tutorial_label: Label
+var _tutorial_skip_btn: Button
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
+	_difficulty = Save.read("difficulty", "normal")
+	_apply_difficulty_config(_difficulty)
 	sim = Sim.new(config)
 	World.build(self, "tag", {"fog_density": 0.0015})
 	_build_ground()
@@ -49,18 +57,26 @@ func _ready() -> void:
 	hud.add_text("money", Vector2(24, 54), 30)
 	hud.add_text("pop", Vector2(24, 94), 26)
 	hud.add_text("time", Vector2(24, 128), 22)
+	hud.add_text("difficulty", Vector2(24, 158), 20)
 	hud.add_pause(_pause)
-	hud.add_hint("Linksklick: bauen   Rechte Maustaste ziehen: drehen   Mausrad: zoomen   WASD: verschieben", 614.0)
 	_build_toolbar()
 	_build_view_buttons()
 	_show_start()
 
+func _apply_difficulty_config(diff: String) -> void:
+	var diff_cfg: Dictionary = config["difficulties"][diff]
+	config["money"] = float(diff_cfg["money"])
+	config["pop_goal"] = int(diff_cfg["pop_goal"])
+	config["time_limit"] = float(diff_cfg["time_limit"])
+	config["types"]["shop"]["jobs_pop"] = int(diff_cfg["jobs_pop"])
+	config["income_mult"] = float(diff_cfg["income_mult"])
+	_difficulty = diff
+	Save.store("difficulty", diff)
 
 func _world(c: Vector2i) -> Vector3:
 	var cell := float(config["cell"])
 	var half := sim.size() * cell / 2.0
 	return Vector3(c.x * cell - half + cell / 2.0, 0.0, c.y * cell - half + cell / 2.0)
-
 
 func _build_ground() -> void:
 	var cell := float(config["cell"])
@@ -80,7 +96,6 @@ func _build_ground() -> void:
 	base.position = Vector3(0, -0.12, 0)
 	add_child(base)
 
-
 func _build_cursor() -> void:
 	_cursor = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -94,7 +109,6 @@ func _build_cursor() -> void:
 	_cursor.visible = false
 	add_child(_cursor)
 
-
 func _build_toolbar() -> void:
 	var names: Array = config["order"] + ["abriss"]
 	var x := 24.0
@@ -102,21 +116,19 @@ func _build_toolbar() -> void:
 		var label := "Abriss" if key == "abriss" else "%s %d" % [config["types"][key]["name"], int(config["types"][key]["cost"])]
 		var b := Ui.button(hud, label, Rect2(x, 648, 170, 56), "blue" if key != "abriss" else "red")
 		b.add_theme_font_size_override("font_size", 22)
-		b.pressed.connect(func():
+		b.pressed.connect(func(): 
 			selected = key
 			_refresh_tools())
 		_tool_buttons[key] = b
 		x += 178.0
 	_refresh_tools()
 
-
 func _refresh_tools() -> void:
 	for key: String in _tool_buttons:
 		_tool_buttons[key].modulate = Color(1.25, 1.25, 0.9) if key == selected else Color(0.8, 0.8, 0.8)
 
-
 func _build_view_buttons() -> void:
-	var defs := [["<", -0.3, 0.0, 0.0], [">", 0.3, 0.0, 0.0], ["+", 0.0, 0.0, 0.85], ["-", 0.0, 0.0, 1.18]]
+	var defs: Array = [["<", -0.3, 0.0, 0.0], [">", 0.3, 0.0, 0.0], ["+", 0.0, 0.0, 0.85], ["-", 0.0, 0.0, 1.18]]
 	var x := 24.0
 	for d in defs:
 		var b := Ui.button(hud, d[0], Rect2(x, 170, 56, 56), "grey")
@@ -126,45 +138,158 @@ func _build_view_buttons() -> void:
 				cam.zoom_by(d[3]))
 		x += 62.0
 
-
 func _show_start() -> void:
-	menu = Ui.info_screen(self, "Mini-Stadt", ["Baue Straßen, Häuser, Läden und Türme.",
-		"Gebäude brauchen eine Straße direkt daneben.", "Läden brauchen Einwohner. Parks und Brunnen machen Häuser besser.",
-		"Erreiche %d Einwohner vor Ablauf der Zeit." % int(config["pop_goal"])], "Start", _start)
-	var best: float = Save.read("best_time", 0.0)
-	if best > 0.0:
-		Ui.label(menu, "Bestzeit: %d s" % int(best), Vector2.ZERO, 26)
+	var best_easy: float = Save.read("best_time_easy", 0.0)
+	var best_normal: float = Save.read("best_time_normal", 0.0)
+	var best_hard: float = Save.read("best_time_hard", 0.0)
+	var lines := [
+		"Baue Straßen, Häuser, Läden und Türme.",
+		"Gebäude brauchen eine Straße direkt daneben.",
+		"Läden brauchen Einwohner. Parks und Brunnen machen Häuser besser.",
+		"Erreiche %d Einwohner vor Ablauf der Zeit." % int(config["pop_goal"]),
+		"",
+		"Bestzeiten:  Einfach: %s   Normal: %s   Schwer: %s" % [
+			"%d s" % int(best_easy) if best_easy > 0 else "--",
+			"%d s" % int(best_normal) if best_normal > 0 else "--",
+			"%d s" % int(best_hard) if best_hard > 0 else "--"
+		]
+	]
+	menu = Ui.info_screen(self, "Mini-Stadt", lines, "Spielen", _start_game)
+	var diff_btn := Ui.menu_button(menu, "Schwierigkeit", "blue")
+	diff_btn.pressed.connect(_show_difficulty)
 
+func _show_difficulty() -> void:
+	_close_menu()
+	menu = Ui.screen(self, "Schwierigkeit wählen")
+	var diffs := [
+		["Einfach", "Startgeld 400, Ziel 60 Ew., 900 s, Läden ab 6 Ew., Einkommen +25%"],
+		["Normal", "Startgeld 300, Ziel 80 Ew., 600 s, Läden ab 8 Ew., Einkommen normal"],
+		["Schwer", "Startgeld 200, Ziel 100 Ew., 450 s, Läden ab 10 Ew., Einkommen -15%"]
+	]
+	for i: int in range(3):
+		var key: String = ["easy", "normal", "hard"][i]
+		var btn := Ui.menu_button(menu, diffs[i][0], "green" if key == _difficulty else "blue")
+		btn.pressed.connect(func(): _set_difficulty(key))
+		Ui.label(menu, diffs[i][1], Vector2.ZERO, 20)
+	Ui.menu_button(menu, "Zurück", "grey").pressed.connect(_show_start)
 
-func _show_end(title: String) -> void:
-	menu = Ui.screen(self, title)
-	Ui.label(menu, "Einwohner: %d   Zeit: %d s" % [sim.score, int(sim.time)], Vector2.ZERO, 28)
-	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
+func _set_difficulty(key: String) -> void:
+	_apply_difficulty_config(key)
+	_close_menu()
+	_show_start()
 
-
-func _start() -> void:
+func _start_game() -> void:
 	_close_menu()
 	sim = Sim.new(config)
 	_built_version = -1
 	_last_pop_toast = 0
-	hud.toast("Baue los!")
+	_tutorial_step = 0
+	_tutorial_active = Save.read("tutorial_done", false) == false
+	if _tutorial_active:
+		_start_tutorial()
+	else:
+		hud.toast("Baue los!")
 
+func _start_tutorial() -> void:
+	_tutorial_step = 0
+	_show_tutorial_step()
+
+func _show_tutorial_step() -> void:
+	if _tutorial_step >= config["tutorial_steps"].size():
+		_end_tutorial()
+		return
+	var step: Dictionary = config["tutorial_steps"][_tutorial_step]
+	var cell: Vector2i = Vector2i(step["cell"][0], step["cell"][1])
+	var tool: String = step["tool"]
+	var text: String = step["text"]
+	selected = tool
+	_refresh_tools()
+	
+	if _tutorial_highlight != null:
+		_tutorial_highlight.queue_free()
+	_tutorial_highlight = MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(float(config["cell"]) * 1.1, float(config["cell"]) * 1.1)
+	_tutorial_highlight.mesh = plane
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 1.0, 0.3, 0.5)
+	_tutorial_highlight.material_override = mat
+	_tutorial_highlight.position = _world(cell) + Vector3(0, 0.1, 0)
+	_tutorial_highlight.rotation_degrees.x = -90
+	add_child(_tutorial_highlight)
+	
+	if _tutorial_label != null:
+		_tutorial_label.queue_free()
+	_tutorial_label = Label.new()
+	_tutorial_label.text = text
+	_tutorial_label.add_theme_font_size_override("font_size", 28)
+	_tutorial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tutorial_label.add_theme_color_override("font_color", Color("#ffffcc"))
+	_tutorial_label.add_theme_color_override("font_outline_color", Color("#000000"))
+	_tutorial_label.add_theme_constant_override("outline_size", 2)
+	_tutorial_label.custom_minimum_size = Vector2(800, 80)
+	hud.add_child(_tutorial_label)
+	_tutorial_label.global_position = Vector2(640, 180)
+	
+	if _tutorial_skip_btn == null:
+		_tutorial_skip_btn = Ui.button(hud, "Tutorial überspringen", Rect2(470, 580, 340, 56), "grey")
+		_tutorial_skip_btn.add_theme_font_size_override("font_size", 22)
+		_tutorial_skip_btn.pressed.connect(_skip_tutorial)
+
+func _skip_tutorial() -> void:
+	_end_tutorial()
+	Save.store("tutorial_done", true)
+
+func _end_tutorial() -> void:
+	_tutorial_active = false
+	if _tutorial_highlight != null:
+		_tutorial_highlight.queue_free()
+		_tutorial_highlight = null
+	if _tutorial_label != null:
+		_tutorial_label.queue_free()
+		_tutorial_label = null
+	if _tutorial_skip_btn != null:
+		_tutorial_skip_btn.queue_free()
+		_tutorial_skip_btn = null
+	Save.store("tutorial_done", true)
+	hud.toast("Tutorial abgeschlossen! Baue weiter.")
+
+func _show_end(title: String) -> void:
+	menu = Ui.screen(self, title)
+	var stats := "Einwohner: %d   Zeit: %d s" % [sim.score, int(sim.time)]
+	Ui.label(menu, stats, Vector2.ZERO, 28)
+	var best_key: String = "best_time_%s" % _difficulty
+	var best: float = Save.read(best_key, 0.0)
+	if sim.status == "won":
+		if best == 0.0 or sim.time < best:
+			Ui.label(menu, "Neue Bestzeit: %d s!" % int(sim.time), Vector2.ZERO, 26)
+			Save.store(best_key, snappedf(sim.time, 1.0))
+		else:
+			Ui.label(menu, "Bestzeit (%s): %d s" % [_difficulty.capitalize(), int(best)], Vector2.ZERO, 22)
+	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_game)
+	Ui.menu_button(menu, "Startmenü", "blue").pressed.connect(_show_start)
 
 func _pause() -> void:
 	if menu != null:
 		return
 	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
-	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
+	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
+	Ui.menu_button(menu, "Aufgeben", "red").pressed.connect(_give_up)
 
+func _give_up() -> void:
+	_close_menu()
+	sim.status = "lost"
+	sim.time = float(config["time_limit"])
+	_show_end("Aufgegeben")
 
 func _close_menu() -> void:
 	if menu != null:
 		menu.get_meta("screen").queue_free()
 		menu = null
 
-
-## Zelle unter der Maus: Strahl von der Kamera auf die Bodenebene.
 func _cell_under(pos: Vector2) -> Vector2i:
 	var from: Vector3 = cam.camera.project_ray_origin(pos)
 	var dir: Vector3 = cam.camera.project_ray_normal(pos)
@@ -178,7 +303,6 @@ func _cell_under(pos: Vector2) -> Vector2i:
 	var half := sim.size() * cell / 2.0
 	var c := Vector2i(int(floor((hit.x + half) / cell)), int(floor((hit.z + half) / cell)))
 	return c if sim.inside(c) else Vector2i(-1, -1)
-
 
 func _unhandled_input(event: InputEvent) -> void:
 	if menu != null:
@@ -199,15 +323,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_pause()
 
-
 func _act_on(c: Vector2i) -> void:
 	if not sim.inside(c):
 		return
+	if _tutorial_active and _tutorial_step < config["tutorial_steps"].size():
+		var expected: Dictionary = config["tutorial_steps"][_tutorial_step]
+		var exp_cell: Vector2i = Vector2i(expected["cell"][0], expected["cell"][1])
+		var exp_tool: String = expected["tool"]
+		if c == exp_cell and selected == exp_tool:
+			if selected == "abriss":
+				sim.remove(c)
+			else:
+				sim.place(c, selected)
+			_tutorial_step += 1
+			_show_tutorial_step()
+			return
 	if selected == "abriss":
 		sim.remove(c)
 	else:
 		sim.place(c, selected)
-
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
@@ -219,15 +353,12 @@ func _process(delta: float) -> void:
 		_play_events()
 		if sim.status != "playing":
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
-			if sim.status == "won" and (float(Save.read("best_time", 0.0)) == 0.0 or sim.time < float(Save.read("best_time", 0.0))):
-				Save.store("best_time", snappedf(sim.time, 1.0))
 			_show_end("Stadt geschafft!" if sim.status == "won" else "Zeit abgelaufen")
 	if _built_version != sim.version:
 		_rebuild_city()
 	cam.follow(Vector3.ZERO, 0.0, dt)
 	_update_cursor()
 	_update_hud()
-
 
 func _pan(dt: float) -> void:
 	var v := Vector3.ZERO
@@ -237,15 +368,47 @@ func _pan(dt: float) -> void:
 		var turn := Basis(Vector3.UP, cam.orbit_yaw)
 		cam.pan(turn * v.normalized() * 12.0 * dt)
 
-
 func _play_events() -> void:
 	for e: Dictionary in sim.events:
 		match e["t"]:
 			"build":
 				var p := _world(e["cell"])
-				Fx3d.ring(self, p + Vector3(0, 0.05, 0), Color("#ffffff"), 1.6)
-				Fx3d.burst(self, p + Vector3(0, 0.6, 0), Color("#ffd86b"), 10)
-				Sfx.play(self, "city_placement-a" if e["type"] != "road" else "city_placement-b", -4.0)
+				var type_name: String = e["type"]
+				var ring_color: Color
+				var burst_color: Color
+				var sfx_name: String
+				match type_name:
+					"road":
+						ring_color = Color("#ffffff")
+						burst_color = Color("#ffd86b")
+						sfx_name = "city_placement-b"
+					"house":
+						ring_color = Color("#58c46a")
+						burst_color = Color("#58c46a")
+						sfx_name = "city_placement-b"
+					"shop":
+						ring_color = Color("#4a90d9")
+						burst_color = Color("#4a90d9")
+						sfx_name = "city_placement-b"
+					"tower":
+						ring_color = Color("#ffd700")
+						burst_color = Color("#ffd700")
+						sfx_name = "city_placement-b"
+					"park", "fountain":
+						ring_color = Color("#00ffff")
+						burst_color = Color("#58c46a")
+						sfx_name = "city_placement-a"
+					_:
+						ring_color = Color("#ffffff")
+						burst_color = Color("#ffd86b")
+						sfx_name = "city_placement-a"
+				Fx3d.ring(self, p + Vector3(0, 0.05, 0), ring_color, 1.6)
+				Fx3d.burst(self, p + Vector3(0, 0.6, 0), burst_color, 10)
+				Sfx.play(self, sfx_name, -4.0)
+				if type_name in ["house", "tower"]:
+					Fx3d.float_text(self, p + Vector3(0, 2.0, 0), "+%d Ew." % int(config["types"][type_name]["pop"]), Color("#58c46a"))
+				elif type_name == "shop":
+					Fx3d.float_text(self, p + Vector3(0, 2.0, 0), "+%.1f $/s" % config["types"]["shop"]["income"], Color("#4a90d9"))
 			"remove":
 				Fx3d.burst(self, _world(e["cell"]) + Vector3(0, 0.6, 0), Color("#c9c9c9"), 12)
 				Sfx.play(self, "city_removal-a", -4.0)
@@ -255,10 +418,9 @@ func _play_events() -> void:
 			"milestone":
 				hud.toast("%d Einwohner!" % e["pop"])
 				Sfx.play(self, "powerup")
+				Fx3d.ring(self, _world(Vector2i(sim.size() / 2, sim.size() / 2)) + Vector3(0, 0.05, 0), Color("#58c46a"), 3.0)
 	sim.events.clear()
 
-
-## Bei jeder Aenderung die Stadt neu aufbauen; Strassen drehen sich nach ihren Nachbarn.
 func _rebuild_city() -> void:
 	_built_version = sim.version
 	for child in _city.get_children():
@@ -282,7 +444,6 @@ func _rebuild_city() -> void:
 			node.position = _world(c)
 			_city.add_child(node)
 
-
 func _road_tile(c: Vector2i) -> Node3D:
 	var n: bool = sim.type_at(c + Vector2i(0, -1)) == "road"
 	var e: bool = sim.type_at(c + Vector2i(1, 0)) == "road"
@@ -290,7 +451,7 @@ func _road_tile(c: Vector2i) -> Node3D:
 	var w: bool = sim.type_at(c + Vector2i(-1, 0)) == "road"
 	var count := int(n) + int(e) + int(s) + int(w)
 	var model := "stadt/road-straight"
-	var turns := 0 # Vierteldrehungen
+	var turns := 0
 	if count == 4:
 		model = "stadt/road-intersection"
 	elif count == 3:
@@ -312,18 +473,18 @@ func _road_tile(c: Vector2i) -> Node3D:
 	node.rotation_degrees.y = turns * 90.0
 	return node
 
-
 func _update_cursor() -> void:
-	_cursor.visible = menu == null and sim.inside(_cursor_cell)
+	_cursor.visible = menu == null and sim.inside(_cursor_cell) and not _tutorial_active
 	if _cursor.visible:
 		_cursor.position = _world(_cursor_cell) + Vector3(0, 0.08, 0)
 		var free := sim.type_at(_cursor_cell) == ""
 		var ok := (selected == "abriss" and not free) or (selected != "abriss" and free and sim.money >= sim.cost_of(selected))
 		(_cursor.material_override as StandardMaterial3D).albedo_color = Color(0.3, 1.0, 0.3, 0.45) if ok else Color(1.0, 0.3, 0.3, 0.45)
 
-
 func _update_hud() -> void:
 	hud.set_bar("pop", float(sim.score) / float(config["pop_goal"]))
 	hud.set_text("money", "Geld %d  (+%.1f/s)" % [int(sim.money), sim.income])
 	hud.set_text("pop", "Einwohner %d / %d" % [sim.score, int(config["pop_goal"])])
 	hud.set_text("time", "Zeit %d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time)))
+	var diff_names := {"easy": "Einfach", "normal": "Normal", "hard": "Schwer"}
+	hud.set_text("difficulty", "Schwierigkeit: %s" % diff_names[_difficulty])
