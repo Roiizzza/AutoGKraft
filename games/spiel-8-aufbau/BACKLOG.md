@@ -43,4 +43,4 @@
 
 - [x] **Bot-Strategie: Booster-Optimierer** – 4. Bot-Strategie: Setzt Parks/Brunnen optimal (neben max. Häusern). Test: gewinnt Normal in < 100 s. **Abnahme**: Strategie wählbar, Test grün.
 
-- [ ] **Bestzeiten-Export** – Knopf im Startmenü: Bestzeiten als Text kopieren (Format: „Easy: 142s, Normal: 168s, Hard: 210s, Speedrun: 155s…“). **Abnahme**: Text in Zwischenablage, Format korrekt.
+- [x] **Bestzeiten-Export** – Knopf im Startmenü: Bestzeiten als Text kopieren (Format: „Easy: 142s, Normal: 168s, Hard: 210s, Speedrun: 155s…“). **Abnahme**: Text in Zwischenablage, Format korrekt.

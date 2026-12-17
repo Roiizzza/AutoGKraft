@@ -298,23 +298,20 @@ func _show_start() -> void:
 	menu = Ui.screen(self, "Mini-Stadt")
 	var lines := [
 		"Baue Straßen, Häuser, Läden und Türme.",
-		"Gebäude brauchen eine Straße daneben. Läden brauchen Einwohner.",
-		"Parks und Brunnen machen Häuser besser.",
-		"Erreiche %d Einwohner vor Ablauf der Zeit." % int(config["pop_goal"]),
-		"",
-		"Bestzeiten:  Einfach: %s  Normal: %s  Schwer: %s" % [
-			"%d s" % int(best_easy) if best_easy > 0 else "--",
-			"%d s" % int(best_normal) if best_normal > 0 else "--",
-			"%d s" % int(best_hard) if best_hard > 0 else "--"
-		],
-		"  Speedrun: %s  Sparfuchs: %s  Kein Abriss: %s" % [
-			"%d s" % int(best_speedrun) if best_speedrun > 0 else "--",
-			"%d s" % int(best_sparfuchs) if best_sparfuchs > 0 else "--",
-			"%d s" % int(best_kein_abriss) if best_kein_abriss > 0 else "--"
+		"Gebäude brauchen Straße. Läden brauchen Einwohner.",
+		"Parks/Brunnen werten Häuser auf.",
+		"Ziel: %d Einwohner vor Zeitablauf." % int(config["pop_goal"]),
+		"Bestzeiten: E:%s N:%s S:%s | SR:%s SF:%s KA:%s" % [
+			"%ds" % int(best_easy) if best_easy > 0 else "--",
+			"%ds" % int(best_normal) if best_normal > 0 else "--",
+			"%ds" % int(best_hard) if best_hard > 0 else "--",
+			"%ds" % int(best_speedrun) if best_speedrun > 0 else "--",
+			"%ds" % int(best_sparfuchs) if best_sparfuchs > 0 else "--",
+			"%ds" % int(best_kein_abriss) if best_kein_abriss > 0 else "--"
 		]
 	]
 	for line: String in lines:
-		var l := Ui.label(menu, line, Vector2.ZERO, 22)
+		var l := Ui.label(menu, line, Vector2.ZERO, 20)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 500
@@ -322,6 +319,7 @@ func _show_start() -> void:
 	Ui.menu_button(menu, "Schwierigkeit", "blue").pressed.connect(_show_difficulty)
 	var bot_strat: String = Save.read("bot_strategy", "standard")
 	Ui.menu_button(menu, "Bot-Strategie: %s" % bot_strat.capitalize(), "yellow").pressed.connect(_show_bot_strategy)
+	Ui.menu_button(menu, "Bestzeiten kopieren", "yellow").pressed.connect(_copy_best_times)
 
 func _show_difficulty() -> void:
 	_close_menu()
@@ -371,6 +369,34 @@ func _set_bot_strategy(key: String) -> void:
 	Save.store("bot_strategy", key)
 	_close_menu()
 	_show_start()
+
+
+func _copy_best_times() -> void:
+	var best_easy: float = Save.read("best_time_easy", 0.0)
+	var best_normal: float = Save.read("best_time_normal", 0.0)
+	var best_hard: float = Save.read("best_time_hard", 0.0)
+	var best_speedrun: float = Save.read("best_time_speedrun", 0.0)
+	var best_sparfuchs: float = Save.read("best_time_sparfuchs", 0.0)
+	var best_kein_abriss: float = Save.read("best_time_kein_abriss", 0.0)
+	
+	var parts: Array[String] = []
+	if best_easy > 0:
+		parts.append("Easy: %ds" % int(best_easy))
+	if best_normal > 0:
+		parts.append("Normal: %ds" % int(best_normal))
+	if best_hard > 0:
+		parts.append("Hard: %ds" % int(best_hard))
+	if best_speedrun > 0:
+		parts.append("Speedrun: %ds" % int(best_speedrun))
+	if best_sparfuchs > 0:
+		parts.append("Sparfuchs: %ds" % int(best_sparfuchs))
+	if best_kein_abriss > 0:
+		parts.append("Kein Abriss: %ds" % int(best_kein_abriss))
+	
+	var text: String = ", ".join(parts) if parts.size() > 0 else "Keine Bestzeiten vorhanden"
+	DisplayServer.clipboard_set(text)
+	hud.toast("Bestzeiten kopiert: %s" % text, 2.0)
+	Sfx.play(self, "confirm", -6.0)
 
 func _start_game() -> void:
 	_close_menu()
