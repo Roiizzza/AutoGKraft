@@ -3,39 +3,40 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links ist der Text "Geld 300 (+0.0/s)" am oberen Bildrand abgeschnitten.
-- Unten in der Leiste sind Texte wie "Laden 120", "Wohnturm 220" und "Park 40" teilweise abgeschnitten.
-- Die Steuerbuttons "< > + -" links sind zu dunkel und kaum lesbar.
+- Unten: Die Leiste mit den Baustein-Buttons (Strasse, Haus, Laden...) ist am unteren Bildrand abgeschnitten.
+- Oben links: Vier dunkle, leere Kaestchen unter dem Text "Schwierigkeitsgrad: Normal" (fehlende Inhalte/Icons).
+- Oben links: Der Text "Geld 300 (+0.0/s)" ist auf dunklem Grund schlecht lesbar.
 
 IDEEN:
-- Kontrast der dunklen Steuerbuttons links erhöhen.
-- Untere Leiste anpassen, damit alle Bezeichnungen vollständig sichtbar sind.
+- Kontrast im oberen Info-Bereich erhoehen.
+- Die leeren Kaestchen oben links mit passenden Icons fuellen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Unlesbarer Text oben links unter der Zeitanzeige.
+- keine
 
 IDEEN:
-- Gitterlinien auf dem Baugrund einblenden.
-- Tutorial-Text mit Schatten hinterlegen.
+- Tutorial-Text mit halbtransparentem Hintergrund hinterlegen für besseren Kontrast zum grünen Grund
+- Bau-Buttons am unteren Rand mit kleinen Icons ergänzen für schnellere Erkennung
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Button "Tutorial überspringen" farblich hervorheben, da er aktuell grau und wenig auffällig ist.
-- Hintergrund im Pausenmenü stärker abdunkeln, um den Fokus auf die Menübuttons zu lenken.
+- Die Buttons mit einem dezenten Schatten oder Glanz versehen, um sie besser vom dunklen Hintergrund abzuheben.
+- Den Abstand zwischen den Menü-Buttons leicht vergrößern, für eine aufgeräumtere Optik.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben links: Texte wie "Geld 112" und "Einwohner 15 / 80" sind auf dunklem Grund kaum lesbar.
-- Mitte: Anzeige "Zeit: 15 s" widerspricht der Meldung "Zeit abgelaufen" und der Uhr oben links.
-- Rechts: Tutorial-Text "... 1/3 Bau hier eine Straße" ist im Hintergrund sichtbar und am Rand abgeschnitten.
-- Links: Steuerungspfeile (< > + -) sind im dunklen Bereich kaum erkennbar.
+- Text "Schwierigkeitsgrad: Normal" links ist abgeschnitten.
+- Anzeige "Verbleibende Zeit: 584 s" widerspricht der Meldung "Zeit abgelaufen".
+- Hintergrund ist sehr dunkel, Details kaum erkennbar.
+- Text im Hintergrund rechts ist unlesbar.
 
 IDEEN:
-- Hintergrund hinter den Buttons stärker abdunkeln für besseren Kontrast.
-- Statistik oben links mit hellerem Hintergrund oder Textschatten versehen.
+- Kontrast des dunklen Hintergrunds für bessere Lesbarkeit anpassen.
+- Widersprüchliche Zeitanzeige im Game-Over-Bildschirm entfernen oder korrigieren.
