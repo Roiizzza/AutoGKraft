@@ -19,9 +19,9 @@
 
 ## Etappe 3: Schwierigkeit & Release
 
-- [ ] **Schwierigkeit in sim.gd & balance.json** – `data/balance.json`: `difficulties` mit easy/normal/hard (money, pop_goal, time_limit, jobs_pop, income_mult). `scripts/sim.gd`: `cfg` übernimmt Werte, `_recompute` wendet `income_mult` an, Bot nutzt `cfg.jobs_pop`/`cfg.pop_goal`. **Abnahme**: 3 Modi spielbar, Bot gewinnt Easy < 90 s, Normal 66 s, Hard < 120 s. Bestzeiten pro Modus gespeichert/angezeigt.
+- [x] **Schwierigkeit in sim.gd & balance.json** – `data/balance.json`: `difficulties` mit easy/normal/hard (money, pop_goal, time_limit, jobs_pop, income_mult). `scripts/sim.gd`: `cfg` übernimmt Werte, `_recompute` wendet `income_mult` an, Bot nutzt `cfg.jobs_pop`/`cfg.pop_goal`. **Abnahme**: 3 Modi spielbar, Bot gewinnt Easy < 90 s, Normal 66 s, Hard < 120 s. Bestzeiten pro Modus gespeichert/angezeigt.
 
-- [ ] **End-to-End: Bot gewinnt alle Modi, Tests grün** – `testen` aufrufen. Unit-Tests: Determinismus, Bot Normal ≥ 20 s, Passiv verliert. Manuell: Bot Easy/Hard < 120 s. Alle Aufgaben bis hier [x]. **Abnahme**: Release-klar für Pflichtumfang.
+- [x] **End-to-End: Bot gewinnt alle Modi, Tests grün** – `testen` aufrufen. Unit-Tests: Determinismus, Bot Normal ≥ 20 s, Passiv verliert. Manuell: Bot Easy/Hard < 120 s. Alle Aufgaben bis hier [x]. **Abnahme**: Release-klar für Pflichtumfang.
 
 ## Etappe 4: Optionale Erweiterungen (sinnvoll, max 30 offene Tasks gesamt)
 
