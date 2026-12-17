@@ -28,6 +28,7 @@ var _built_version := -1
 var _rotating := false
 var _clock := 0.0
 var _last_pop_toast := 0
+var _float_text_timer := 0.0
 var _difficulty := "normal"
 var _tutorial_step := 0
 var _tutorial_active := false
@@ -425,6 +426,7 @@ func _act_on(c: Vector2i) -> void:
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 	_clock += dt
+	_float_text_timer += dt
 	if menu == null:
 		if not autoplay:
 			_pan(dt)
@@ -433,6 +435,9 @@ func _process(delta: float) -> void:
 		if sim.status != "playing":
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
 			_show_end("Stadt geschafft!" if sim.status == "won" else "Zeit abgelaufen")
+		if _float_text_timer >= 2.0:
+			_emit_building_float_texts()
+			_float_text_timer = 0.0
 	if _built_version != sim.version:
 		_rebuild_city()
 	cam.follow(Vector3.ZERO, 0.0, dt)
@@ -505,7 +510,10 @@ func _play_events() -> void:
 				if float_text_str != "":
 					Fx3d.float_text(self, p + Vector3(0, 2.0, 0), float_text_str, float_text_color)
 			"remove":
-				Fx3d.burst(self, _world(e["cell"]) + Vector3(0, 0.6, 0), Color("#c9c9c9"), 12)
+				var p := _world(e["cell"]) + Vector3(0, 0.6, 0)
+				for i in range(5):
+					var offset := Vector3(randf_range(-0.5, 0.5), randf_range(0.0, 0.8), randf_range(-0.5, 0.5))
+					Fx3d.burst(self, p + offset, Color("#888888"), 4)
 				Fx3d.float_text(self, _world(e["cell"]) + Vector3(0, 2.0, 0), "Abriss", Color("#c9c9c9"))
 				Sfx.play(self, "city_removal-a", -4.0)
 			"deny":
@@ -516,6 +524,54 @@ func _play_events() -> void:
 				Sfx.play(self, "powerup")
 				_milestone_effect()
 	sim.events.clear()
+
+func _emit_building_float_texts() -> void:
+	for x in sim.size():
+		for z in sim.size():
+			var c := Vector2i(x, z)
+			var type := sim.type_at(c)
+			if type == "":
+				continue
+			var def: Dictionary = config["types"][type]
+			var active: bool = true
+			if def.get("needs_road", false) and not sim.has_road_next_to(c):
+				active = false
+			if not active:
+				continue
+			var p := _world(c) + Vector3(0, 2.0, 0)
+			var bonus: float = _get_bonus(c)
+			if def.has("pop") and def.has("income"):
+				var pop_val: float = float(def["pop"]) * (1.0 + bonus)
+				var inc_val: float = float(def["income"]) * (1.0 + bonus)
+				Fx3d.float_text(self, p, "+%d Ew.  +%.1f $/s" % [int(pop_val), inc_val], Color("#58c46a"))
+			elif type == "shop":
+				var shops := 0
+				var pop := 0.0
+				for xx in sim.size():
+					for zz in sim.size():
+						var cc := Vector2i(xx, zz)
+						var tt := sim.type_at(cc)
+						if tt == "shop" and sim.has_road_next_to(cc):
+							shops += 1
+						elif tt in ["house", "tower"] and sim.has_road_next_to(cc):
+							var ddef: Dictionary = config["types"][tt]
+							pop += float(ddef["pop"]) * (1.0 + _get_bonus(cc))
+				if shops > 0:
+					var per_shop: float = float(config["types"]["shop"]["income"])
+					var need := float(shops) * float(config["types"]["shop"]["jobs_pop"])
+					var shop_income := per_shop * float(shops) * minf(1.0, pop / need)
+					if shop_income > 0:
+						Fx3d.float_text(self, p, "+%.1f $/s" % shop_income, Color("#4a90d9"))
+
+func _get_bonus(c: Vector2i) -> float:
+	var b := 0.0
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n: Vector2i = c + d
+		if sim.inside(n):
+			var t: String = sim.type_at(n)
+			if t != "" and config["types"][t].has("bonus"):
+				b += float(config["types"][t]["bonus"])
+	return b
 
 func _rebuild_city() -> void:
 	_built_version = sim.version

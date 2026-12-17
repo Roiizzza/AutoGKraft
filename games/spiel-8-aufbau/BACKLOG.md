@@ -25,7 +25,7 @@
 
 ## Etappe 4: Optionale Erweiterungen (sinnvoll, max 30 offene Tasks gesamt)
 
-- [ ] **Partikel-Verbesserungen** – `Fx3d.float_text` für +Ew./+$/s über Gebäude alle 2 s (laufend, nicht nur beim Bau). Rauch bei Abriss. **Abnahme**: Laufende Float-Texte sichtbar, Abriss hat Rauch.
+- [x] **Partikel-Verbesserungen** – `Fx3d.float_text` für +Ew./+$/s über Gebäude alle 2 s (laufend, nicht nur beim Bau). Rauch bei Abriss. **Abnahme**: Laufende Float-Texte sichtbar, Abriss hat Rauch.
 
 - [ ] **Undo-Button (letzter Bau rückgängig)** – Letzte `place`/`remove` in `sim.gd` History-Stack (1 Schritt). Undo-Knopf in Werkzeugleiste (neben Abriss). **Abnahme**: 1 Schritt rückgängig, Geld/Einwohner korrekt, Knopf daumenfreundlich.
 
