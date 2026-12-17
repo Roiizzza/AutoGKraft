@@ -3,40 +3,40 @@
 ## Startbildschirm
 
 FEHLER:
-- Text oben links ("Geld 300...", "Einwohner...") kaum lesbar wegen geringem Kontrast zum dunklen Hintergrund; Ort: oben links
+- Text oben links (Geld, Einwohner, Zeit, Schwierigkeit) ist zu dunkel und kaum lesbar. Ort: Oben links.
+- Textzeile "Bestzeiten: E:-- N:-- S:-- | SR:-- SF:-- KA:--" enthält technische Platzhalter/Abkürzungen. Ort: Mitte unter dem Zieltext.
 
 IDEEN:
-- Kontrast des Textes im oberen linken Bereich erhöhen
-- Semi-transparenten Hintergrund hinter den Menü-Elementen hinzufügen
+- Kontrast des Textes oben links erhöhen (hellere Schrift oder dunklerer Hintergrund).
+- Bestzeiten-Anzeige leerer gestalten oder Schwierigkeitsnamen statt Buchstaben verwenden.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Text "Schritt 1/3: Baue hier eine Straße" verdeckt das Spielgeschehen (rechts Mitte).
-- Gebäude-Info Panel zeigt nur Bindestriche "-" statt Werte (links Mitte).
+- Fortschrittsbalken oben links ist am Bildrand abgeschnitten.
+- Gelber Pfeil schwebt über der Straße ohne Bodenkontakt.
+
 IDEEN:
-- Tutorial-Text halbtransparent machen oder an den Bildschirmrand verschieben.
-- Kontrast des Geländes durch Schatten oder Farbabstufungen erhöhen.
+- Schatten unter dem gelben Pfeil hinzufügen.
+- Text "Tutorial überspringen" dunkler oder mit Hintergrund hinterlegen für bessere Lesbarkeit.
 
 ## Pausenmenue
 
 FEHLER:
-- Unten: Text "Tutorial überspringen" ist zu dunkel und kaum lesbar.
-- Oben links: HUD-Infos ("Geld", "Einwohner") sind zu dunkel und schlecht lesbar.
-- Oben rechts: Pause-Button ist am Bildrand abgeschnitten.
-- Rechts: Teilweise sichtbarer Hintergrundtext ("...er eine Stra...") ist unlesbar und überlappt das Menü.
+- Text "Tutorial überspringen" ist kaum lesbar (zu geringer Kontrast)
+- Button oben rechts ist abgeschnitten
 
 IDEEN:
-- Halbtransparenter Dunkelfilter hinter dem Menü für besseren Kontrast.
-- Text "Tutorial überspringen" heller gestalten oder mit Hintergrund hinterlegen.
+- Kontrast für "Tutorial überspringen" erhöhen
+- Hintergrund-UI im Pausenmenü ausblenden
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: Hintergrund fast schwarz, Spielinhalte kaum erkennbar (zentraler Bereich).
-- Unlesbarer Text: Statusanzeigen oben links (Geld, Einwohner, Zeit, Schwierigkeit) aufgrund geringem Kontrast kaum lesbar (oben links).
-- Überlappung: Schwacher Text hinter den Buttons ("Tutorial...", "...weiter.") sichtbar (Mitte).
+- zu dunkel (Hintergrund fast schwarz, Spielwelt kaum erkennbar)
+- unlesbarer Text (obere linke Ecke, graue Statistiken auf schwarzem Grund)
+- überlappender Text (hinter den Buttons, z. B. "Tutorial a... e weiter.")
 
 IDEEN:
-- Kontrast der Statustexte oben links erhöhen (z. B. weiße Schrift).
-- Halbtransparentes Overlay über dem Hintergrund für besseren Fokus auf den Dialog.
+- Hintergrund leicht aufhellen oder Abdunklung anpassen für besseren Kontrast
+- Hintergrund-Text (Tutorial-Reste) im Game-Over-Screen ausblenden
