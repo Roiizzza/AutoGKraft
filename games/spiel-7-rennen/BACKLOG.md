@@ -35,3 +35,5 @@
 - [x] Upgrade-System funktional machen: Motor/Reifen/Federung Level beeinflussen max_speed/accel/turn_rate/offroad_factor
 - [x] Eigenes Motor-Gerausch loadabhaengig (Intervall und Lautstaerke abhaengig von Gas/Last)
 - [x] Staubwolken hinter Reifen bei starkem Lenken/Drift (seitliche G-Kraft > Schwelle)
+
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
