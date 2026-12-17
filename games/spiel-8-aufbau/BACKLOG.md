@@ -44,4 +44,15 @@
 - [x] **Bot-Strategie: Booster-Optimierer** – 4. Bot-Strategie: Setzt Parks/Brunnen optimal (neben max. Häusern). Test: gewinnt Normal in < 100 s. **Abnahme**: Strategie wählbar, Test grün.
 
 - [x] **Bestzeiten-Export** – Knopf im Startmenü: Bestzeiten als Text kopieren (Format: „Easy: 142s, Normal: 168s, Hard: 210s, Speedrun: 155s…“). **Abnahme**: Text in Zwischenablage, Format korrekt.
-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+## Etappe 5: Feinschliff & Polish (nach Review)
+
+- [ ] **Visuelles Feedback: Einnahmen-Float-Text nur bei aktiven Gebäuden** – Aktuell zeigt `_emit_building_float_texts` Einkommen für alle Gebäude alle 2 s, auch für Läden ohne genug Einwohner (0 $/s). Nur bei positivem Einkommen anzeigen. **Abnahme**: Keine "0.0 $/s" oder "+0 Ew." Texte mehr.
+- [ ] **Straßen-Modelle: Auch road-split-lightposts nutzen** – `balance.json` listet `road-straight-lightposts` aber `_road_tile` nutzt es nicht. Bei 4-Nachbar-Kreuzungen oder 3-Nachbar-T-Kreuzungen zufällig `road-split-lightposts` oder `road-intersection` mit Laternen wählen. **Abnahme**: Nachts sichtbare Laternen an Hauptstraßen.
+- [ ] **HUD: Einkommensrate farbig bei Änderung** – Wenn `income` steigt (grün), fällt (rot), kurz farbig markieren (1 s). Hilft Spielern, Effekte von Parks/Brunnen/Läden sofort zu sehen. **Abnahme**: HUD-Geldzeile blinkt grün/rot bei Einkommensänderung.
+- [ ] **Tutorial: Visuelles Highlight für Werkzeugleisten-Knöpfe** – Schritt 3 zeigt Pfeil auf Zelle (6,4), aber Laden-Knopf wird nicht hervorgehoben. Knopf in Werkzeugleiste kurz aufleuchten lassen (Modulate-Tween). **Abnahme**: Neuling findet Laden-Knopf ohne Suchen.
+- [ ] **Siegesbildschirm: Strategie-Statistik anzeigen** – Anzahl Häuser/Läden/Türme/Parks/Brunnen, gesamte Straßenlänge, Endgeld. Gibt Spieler Vergleichswerte für nächste Runde. **Abnahme**: Stats im Sieg-Screen, Layout lesbar.
+- [ ] **Kamera: Sanfterer Orbit-Start** – Beim Spielstart springt Kamera sofort auf Position. 0.5 s Tween von höherer Distanz (35) auf 22, Pitch von 1.1 auf 0.95. **Abnahme**: Kein harter Kamerasprung beim Start.
+- [ ] **Sound: Unterschiedliche Placement-Sounds für Haus vs. Turm** – Beide nutzen `city_placement-b`. Turm bekommt `powerup` (höher, "größer") oder `city_placement-a` + `city_placement-b` nacheinander. **Abnahme**: Turm klingt distinctiver als Haus.
+- [ ] **Balance: Sparfuchs-Modus Bot-Test** – `tests/run_tests.gd` prüft nur Normal. Zusatz-Test: Bot schafft Sparfuchs (100 Startgeld) in < 300 s. Falls nicht: `jobs_pop` in Sparfuchs auf 6 senken oder Startgeld auf 150. **Abnahme**: Test grün für alle 6 Modi.
