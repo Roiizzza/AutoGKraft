@@ -3,21 +3,21 @@
 ## Startbildschirm
 
 FEHLER:
-- Technischer Platzhalter-Text "Upgrades: Reifen X Motor X Federung X" statt nutzerfreundlicher Anzeige (Mitte, oberhalb des Start-Buttons)
+- keine
 
 IDEEN:
-- Wüsten-Hintergrundgrafik (Sand, Dünen) statt einfarbigem Dunkel hinterlegen
-- Bei Upgrades Icons oder Zahlen statt der "X"-Platzhalter verwenden
+- Hintergrund mit Wüsten-Motiv oder Textur statt einfarbigem Dunkelgrau für mehr Stimmung.
+- Ausgewählte Buttons (z. B. "Dünen-Oval") durch Rahmen oder Symbol deutlicher als aktiv kennzeichnen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Schwebende graue Quadrate im Himmel (oben links)
-- Einfarbiger, leerer Himmel ohne Wolken oder Details
+- leerer oder einfarbiger Himmel (obere Bildhälfte, neblig und ohne Details)
+- geringer Kontrast der Statusanzeige oben links (schwarzer Text auf hellem Grund)
 
 IDEEN:
-- Wolken oder Sandsturm-Effekte in den Himmel einbauen
-- Schwebende Blöcke entfernen oder durch Wüsten-Objekte (Felsen, Kakteen) ersetzen
+- Himmel mit Farbverlauf oder leichten Wolken gestalten
+- Schatten unter dem Fahrzeug verstärken für bessere Bodenhaftung
 
 ## Pausenmenue
 
@@ -25,16 +25,14 @@ FEHLER:
 - keine
 
 IDEEN:
-- Halbtransparentes dunkles Overlay hinter dem Menü für besseren Kontrast zum Hintergrund
-- Leichter Schatten oder 3D-Effekt auf den Buttons für mehr optische Tiefe
+- Steuerungstexte unten links kontrastreicher gestalten (aktuell kaum lesbar)
+- Titel "Pause" optisch hervorheben (z. B. durch Schatten oder Verlauf)
 
 ## Spielende (verloren)
 
 FEHLER:
-- Hintergrund ist sehr dunkel (unterbelichtet), Strecken- und Baumdetails sind kaum erkennbar
-- Der Text "Menü" im Hintergrund ist kaum lesbar (geringer Kontrast)
-- "Zeit: 15099 ms" ist ein technisches Zeitformat statt einer lesbaren Uhrzeit
+- keine
 
 IDEEN:
-- Helligkeit und Kontrast des Hintergrunds erhöhen
-- Zeitanzeige in ein lesbares Format (z. B. Minuten:Sekunden) umwandeln
+- Hintergrund leicht aufhellen oder unscharf stellen, damit die zentralen Buttons besser hervorstechen.
+- Spiel-UI im Hintergrund (z. B. Geschwindigkeitsanzeige links oben) ausblenden, da das Spiel beendet ist.
