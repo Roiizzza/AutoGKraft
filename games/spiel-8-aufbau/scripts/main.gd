@@ -257,6 +257,47 @@ func _end_tutorial() -> void:
 	Save.store("tutorial_done", true)
 	hud.toast("Tutorial abgeschlossen! Baue weiter.")
 
+func _milestone_effect() -> void:
+	var center := _world(Vector2i(sim.size() / 2, sim.size() / 2))
+	var m := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.45
+	torus.outer_radius = 0.5
+	m.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color("#58c46a")
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.material_override = mat
+	m.position = center + Vector3(0, 0.05, 0)
+	m.scale = Vector3.ONE * 0.2
+	add_child(m)
+	var tween := m.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(m, "scale", Vector3.ONE * 6.0, 1.0)
+	tween.tween_property(mat, "albedo_color:a", 0.0, 1.0)
+	tween.chain().tween_callback(m.queue_free)
+
+
+func _victory_effects() -> void:
+	var center := _world(Vector2i(sim.size() / 2, sim.size() / 2))
+	for i in range(6):
+		var tween := create_tween()
+		tween.set_parallel(true)
+		tween.tween_interval(i * 0.33)
+		tween.tween_callback(func(): Fx3d.burst(self, center + Vector3(randf_range(-3.0, 3.0), 2.0, randf_range(-3.0, 3.0)), Color("#ffd700"), 30))
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_interval(0.0)
+	tween.tween_callback(func(): Fx3d.ring(self, center + Vector3(0, 0.05, 0), Color("#ffd700"), 4.0))
+
+
+func _defeat_effects() -> void:
+	var center := _world(Vector2i(sim.size() / 2, sim.size() / 2))
+	Fx3d.ring(self, center + Vector3(0, 0.05, 0), Color("#ff3333"), 4.0)
+	Fx3d.burst(self, center + Vector3(0, 1.0, 0), Color("#ff3333"), 20)
+
+
 func _show_end(title: String) -> void:
 	menu = Ui.screen(self, title)
 	var stats := "Einwohner: %d   Zeit: %d s" % [sim.score, int(sim.time)]
@@ -269,6 +310,9 @@ func _show_end(title: String) -> void:
 			Save.store(best_key, snappedf(sim.time, 1.0))
 		else:
 			Ui.label(menu, "Bestzeit (%s): %d s" % [_difficulty.capitalize(), int(best)], Vector2.ZERO, 22)
+		_victory_effects()
+	elif sim.status == "lost":
+		_defeat_effects()
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_game)
 	Ui.menu_button(menu, "Startmenü", "blue").pressed.connect(_show_start)
 
@@ -436,7 +480,7 @@ func _play_events() -> void:
 			"milestone":
 				hud.toast("%d Einwohner!" % e["pop"])
 				Sfx.play(self, "powerup")
-				Fx3d.ring(self, _world(Vector2i(sim.size() / 2, sim.size() / 2)) + Vector3(0, 0.05, 0), Color("#58c46a"), 3.0)
+				_milestone_effect()
 	sim.events.clear()
 
 func _rebuild_city() -> void:
