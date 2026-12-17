@@ -22,7 +22,7 @@
 - [x] Countdown 3-2-1 vor Rennstart anzeigen (gross zentriert, 1 s pro Zahl)
 - [x] Motor-Sound-Loop (blaster_repeater gedämpft) bei Gas > 0 und Speed > 10 alle 0,3 s
 - [x] Hints in den ersten 30 s nacheinander anzeigen: Lenken, Gas automatisch, Boost, Sand meiden, Sandsturm
-- [ ] Sandsturm ab Runde 2: Fog-Dichte erhöhen, seitlicher Wind, Partikel, Toast "Sandsturm! Gegenlenken!"
+- [x] Sandsturm ab Runde 2: Fog-Dichte erhöhen, seitlicher Wind, Partikel, Toast "Sandsturm! Gegenlenken!"
 - [ ] Rivalen-Verhalten differenzieren: Raser (risikiert Offroad), Techniker (ideale Linie), Blocker (seitlich schieben)
 - [ ] Startmenü: Bestzeiten aller 3 Strecken + Upgrade-Symbole (Reifen/Motor/Federung) anzeigen
 - [ ] Sieg/Verlust-Bildschirm: volle Statistik (Boosts genutzt, Offroad-%, Bestzeit-Vergleich)

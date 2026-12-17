@@ -39,6 +39,9 @@ var _countdown_active := false
 var _engine_sound_t := 0.0
 var _hints_shown: Array[bool] = []
 var _hint_timer := 0.0
+var _sandstorm_particles_t := 0.0
+var _sandstorm_shake_t := 0.0
+var _base_fog := 0.006
 
 
 func _ready() -> void:
@@ -141,37 +144,67 @@ func _add_desert_decor() -> void:
 func _show_start() -> void:
 	var column := Ui.screen(self, "Wüsten-Rennen")
 	
+	# ScrollContainer für mobile Bildschirme
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", column.get_meta("wide", false) and 14 or 24)
+	scroll.add_child(content)
+	
 	# Streckenauswahl
-	Ui.label(column, "Strecke:", Vector2.ZERO, 28)
+	Ui.label(content, "Strecke:", Vector2.ZERO, 20)
 	var track_col := VBoxContainer.new()
-	column.add_child(track_col)
+	track_col.add_theme_constant_override("separation", 2)
+	content.add_child(track_col)
 	for i in tracks.size():
 		var t: Dictionary = tracks[i]
-		var btn := Ui.menu_button(track_col, t["name"], "blue" if i == selected_track else "grey")
-		btn.add_theme_font_size_override("font_size", 22)
+		var best_time: float = 0.0
+		for v_idx in vehicles.size():
+			var bt: float = float(Save.read("best_time_%d_%d" % [i, v_idx], 0.0))
+			if bt > 0.0 and (best_time == 0.0 or bt < best_time):
+				best_time = bt
+		var track_text: String = str(t["name"])
+		if best_time > 0.0:
+			track_text += "  (%.1f s)" % best_time
+		var btn := Ui.menu_button(track_col, track_text, "blue" if i == selected_track else "grey")
+		btn.add_theme_font_size_override("font_size", 16)
 		btn.custom_minimum_size = Vector2(500, 60)
 		var idx := i
 		btn.pressed.connect(func(): _select_track(idx))
 	
 	# Fahrzeugauswahl
-	Ui.label(column, "Fahrzeug:", Vector2.ZERO, 28)
+	Ui.label(content, "Fahrzeug:", Vector2.ZERO, 20)
 	var vehicle_col := VBoxContainer.new()
-	column.add_child(vehicle_col)
+	vehicle_col.add_theme_constant_override("separation", 2)
+	content.add_child(vehicle_col)
 	for i in vehicles.size():
 		var v: Dictionary = vehicles[i]
-		var btn := Ui.menu_button(vehicle_col, v["name"], "blue" if i == selected_vehicle else "grey")
-		btn.add_theme_font_size_override("font_size", 22)
+		var best_time: float = float(Save.read("best_time_%d_%d" % [selected_track, i], 0.0))
+		var vehicle_text: String = str(v["name"])
+		if best_time > 0.0:
+			vehicle_text += "  (%.1f s)" % best_time
+		var btn := Ui.menu_button(vehicle_col, vehicle_text, "blue" if i == selected_vehicle else "grey")
+		btn.add_theme_font_size_override("font_size", 16)
 		btn.custom_minimum_size = Vector2(500, 60)
 		var idx := i
 		btn.pressed.connect(func(): _select_vehicle(idx))
 	
-	# Start-Knopf
-	Ui.menu_button(column, "Start", "green").pressed.connect(_start_race)
+	# Upgrade-Symbole anzeigen
+	_show_upgrades(content)
 	
-	# Bestzeit anzeigen
+	# Start-Knopf
+	var start_btn := Ui.menu_button(content, "Start", "green")
+	start_btn.custom_minimum_size = Vector2(500, 60)
+	start_btn.add_theme_font_size_override("font_size", 20)
+	start_btn.pressed.connect(_start_race)
+	
+	# Bestzeit für aktuelle Auswahl
 	var best: float = Save.read("best_time_%d_%d" % [selected_track, selected_vehicle], 0.0)
 	if best > 0.0:
-		Ui.label(column, "Bestzeit: %.1f s" % best, Vector2.ZERO, 26)
+		Ui.label(content, "Bestzeit: %.1f s" % best, Vector2.ZERO, 20)
 	
 	menu = column
 
@@ -184,6 +217,39 @@ func _select_track(idx: int) -> void:
 func _select_vehicle(idx: int) -> void:
 	selected_vehicle = idx
 	_show_start()
+
+
+func _show_upgrades(column: VBoxContainer) -> void:
+	var upgrade_data: Dictionary = Save.read("upgrades", {"engine": 0, "tires": 0, "suspension": 0})
+	var icons: Dictionary = {"engine": "[M]", "tires": "[R]", "suspension": "[F]"}
+	var names: Dictionary = {"engine": "Motor", "tires": "Reifen", "suspension": "Federung"}
+	
+	Ui.label(column, "Upgrades:", Vector2.ZERO, 20)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	column.add_child(row)
+	
+	for key in ["engine", "tires", "suspension"]:
+		var level: int = upgrade_data.get(key, 0)
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 1)
+		row.add_child(box)
+		
+		var icon_label := Ui.label(box, icons[key], Vector2.ZERO, 20)
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		
+		var name_label := Ui.label(box, names[key], Vector2.ZERO, 18)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.add_theme_color_override("font_color", Color("#cccccc"))
+		
+		var level_text := ""
+		for j in range(3):
+			level_text += "[*]" if j < level else "[ ]"
+			if j < 2:
+				level_text += " "
+		var level_label := Ui.label(box, level_text, Vector2.ZERO, 18)
+		level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		level_label.add_theme_color_override("font_color", Color("#ffb13d") if level > 0 else Color("#666666"))
 
 
 func _clear_race() -> void:
@@ -277,6 +343,29 @@ func _update_hints(dt: float) -> void:
 func _show_end(title: String) -> void:
 	menu = Ui.screen(self, title)
 	Ui.label(menu, "Runden: %d   Zeit: %.1f s   Platz %d" % [sim.score, sim.time, sim.place], Vector2.ZERO, 26)
+	
+	# Volle Statistik
+	var boosts_used := sim.boosts_used
+	var offroad_pct := 0.0
+	if sim.total_frames > 0:
+		offroad_pct = float(sim.offroad_frames) / float(sim.total_frames) * 100.0
+	
+	var best_key := "best_time_%d_%d" % [selected_track, selected_vehicle]
+	var best_time: float = Save.read(best_key, 0.0)
+	var diff_text := ""
+	if best_time > 0.0:
+		var diff := sim.time - best_time
+		if diff < 0:
+			diff_text = "NEUE BESTZEIT! (%.1f s schneller)" % abs(diff)
+		else:
+			diff_text = "Bestzeit: %.1f s  (+%.1f s)" % [best_time, diff]
+	else:
+		diff_text = "Erste Bestzeit!"
+	
+	Ui.label(menu, "Boosts genutzt: %d" % boosts_used, Vector2.ZERO, 22)
+	Ui.label(menu, "Offroad-Anteil: %.1f%%" % offroad_pct, Vector2.ZERO, 22)
+	Ui.label(menu, diff_text, Vector2.ZERO, 22)
+	
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_race)
 	Ui.menu_button(menu, "Strecke wählen", "yellow").pressed.connect(_show_start)
 
@@ -345,6 +434,12 @@ func _play_events() -> void:
 				cam.shake(0.15)
 				Sfx.play(self, "powerup")
 				hud.toast("Boost!", 0.8)
+			"sandstorm_start":
+				World.build(self, "nebel", {"fog_density": e["fog"], "fog_color": Color("#d9c49e")})
+				hud.toast("Sandsturm! Gegenlenken!", 3.0)
+				Sfx.play(self, "blaster", -20.0)
+			"sandstorm_end":
+				World.build(self, "wueste", {"fog_density": _base_fog})
 	sim.events.clear()
 
 
@@ -362,6 +457,19 @@ func _update_view(dt: float) -> void:
 	if (sim.offroad and sim.speed > 5.0 or sim.boost_left > 0.0) and _smoke_t <= 0.0:
 		_smoke_t = 0.08
 		Fx3d.burst(self, _car.position + Vector3(0, 0.3, 0), Color("#d4b88a") if sim.offroad else Color("#ffb13d"), 5)
+	# Sandsturm-Effekte: Partikel und Kamera-Shake
+	if sim.sandstorm_active:
+		_sandstorm_particles_t -= dt
+		if _sandstorm_particles_t <= 0.0:
+			_sandstorm_particles_t = 0.05
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(_clock * 1000)
+			var pos := _car.position + Vector3(rng.randf_range(-8.0, 8.0), rng.randf_range(0.5, 3.0), rng.randf_range(-8.0, 8.0))
+			Fx3d.burst(self, pos, Color("#e8d4b8"), 3)
+		_sandstorm_shake_t -= dt
+		if _sandstorm_shake_t <= 0.0:
+			_sandstorm_shake_t = 0.1
+			cam.shake(0.02)
 	hud.set_bar("boost", sim.boost_left / float(config["boost_time"]))
 	hud.set_text("speed", "%d km/h" % int(absf(sim.speed) * 3.6))
 	hud.set_text("lap", "Runde %d / %d" % [mini(sim.score + 1, int(config["laps"])), int(config["laps"])])

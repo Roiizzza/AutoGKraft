@@ -14,9 +14,9 @@
   "boost_time": 1.2,
   "boosts": [14, 50, 84, 110],
   "rivals": [
-    {"speed": 0.82, "lane": -2.5, "color": "rennen/vehicle-truck-green"},
-    {"speed": 0.9, "lane": 2.5, "color": "rennen/vehicle-truck-purple"},
-    {"speed": 0.95, "lane": 0.0, "color": "rennen/vehicle-motorcycle"}
+    {"speed": 0.82, "lane": -2.5, "color": "rennen/vehicle-truck-green", "type": "technician"},
+    {"speed": 0.9, "lane": 2.5, "color": "rennen/vehicle-truck-purple", "type": "raser"},
+    {"speed": 0.95, "lane": 0.0, "color": "rennen/vehicle-motorcycle", "type": "blocker"}
   ],
   "tracks": [
     {
@@ -35,10 +35,13 @@
       "boost_speed": 40.0,
       "boost_time": 1.2,
       "boosts": [14, 50, 84, 110],
+      "sandstorm_wave": 2,
+      "sandstorm_fog": 0.015,
+      "sandstorm_wind": 8.0,
       "rivals": [
-        {"speed": 0.82, "lane": -2.5, "color": "rennen/vehicle-truck-green"},
-        {"speed": 0.9, "lane": 2.5, "color": "rennen/vehicle-truck-purple"},
-        {"speed": 0.95, "lane": 0.0, "color": "rennen/vehicle-motorcycle"}
+        {"speed": 0.82, "lane": -2.5, "color": "rennen/vehicle-truck-green", "type": "technician"},
+        {"speed": 0.9, "lane": 2.5, "color": "rennen/vehicle-truck-purple", "type": "raser"},
+        {"speed": 0.95, "lane": 0.0, "color": "rennen/vehicle-motorcycle", "type": "blocker"}
       ]
     },
     {
@@ -57,6 +60,9 @@
       "boost_speed": 38.0,
       "boost_time": 1.0,
       "boosts": [18, 55, 92, 128],
+      "sandstorm_wave": 0,
+      "sandstorm_fog": 0.0,
+      "sandstorm_wind": 0.0,
       "rivals": [
         {"speed": 0.85, "lane": -2.0, "color": "rennen/vehicle-truck-green"},
         {"speed": 0.92, "lane": 2.0, "color": "rennen/vehicle-truck-purple"},
@@ -79,6 +85,9 @@
       "boost_speed": 42.0,
       "boost_time": 1.5,
       "boosts": [12, 42, 72, 102, 132],
+      "sandstorm_wave": 2,
+      "sandstorm_fog": 0.012,
+      "sandstorm_wind": 10.0,
       "rivals": [
         {"speed": 0.88, "lane": -1.5, "color": "rennen/vehicle-truck-green"},
         {"speed": 0.95, "lane": 1.5, "color": "rennen/vehicle-truck-purple"},

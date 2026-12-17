@@ -8,6 +8,9 @@ static func act(sim) -> void:
 	var n: int = sim.centerline.size()
 	var look := 5 + int(clampf(sim.speed / 5.0, 0.0, 6.0))
 	var target: Vector2 = sim.centerline[(sim.progress + look) % n]
+	# Sandsturm-Wind kompensieren: Zielpunkt gegen den Wind verschieben
+	if sim.sandstorm_active:
+		target += sim.sandstorm_wind * 0.3
 	var to: Vector2 = target - sim.player_pos
 	var want := atan2(-to.x, -to.y)
 	var diff := wrapf(want - sim.yaw, -PI, PI)

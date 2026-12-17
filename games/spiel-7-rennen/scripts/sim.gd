@@ -25,7 +25,13 @@ var rivals: Array[Dictionary] = []
 var place := 1
 var events: Array[Dictionary] = []
 var boosts_taken: Array[bool] = []
+var boosts_used := 0
+var offroad_frames := 0
+var total_frames := 0
 var countdown_time := 0.0
+var sandstorm_active := false
+var sandstorm_wind := Vector2.ZERO
+var _sandstorm_triggered := false
 
 
 func _init(config: Dictionary) -> void:
@@ -40,6 +46,12 @@ func _init(config: Dictionary) -> void:
 		rivals.append({"idx": 0.0, "speed": float(r["speed"]), "lane": float(r["lane"]),
 			"pos": centerline[0] + _normal(0) * float(r["lane"]) + tangents[0] * (-6.0 - 4.0 * index), "yaw": yaw, "lap": 0})
 		index += 1
+	_sandstorm_triggered = false
+	sandstorm_active = false
+	sandstorm_wind = Vector2.ZERO
+	boosts_used = 0
+	offroad_frames = 0
+	total_frames = 0
 
 
 static func _yaw_of(t: Vector2) -> float:
@@ -93,6 +105,7 @@ func step(delta: float) -> void:
 		countdown_time -= delta
 		return
 	time += delta
+	_update_sandstorm()
 	_drive(delta)
 	_track_progress()
 	_rivals(delta)
@@ -105,7 +118,9 @@ func _drive(delta: float) -> void:
 	var steer := clampf(move.x, -1.0, 1.0)
 	var top := float(cfg["max_speed"])
 	offroad = lateral_offset() > float(cfg["road_width"]) / 2.0 + 0.5
+	total_frames += 1
 	if offroad:
+		offroad_frames += 1
 		top *= float(cfg["offroad_factor"])
 	if boost_left > 0.0:
 		boost_left -= delta
@@ -122,6 +137,9 @@ func _drive(delta: float) -> void:
 	var grip := clampf(absf(speed) / 8.0, 0.0, 1.0)
 	yaw -= steer * float(cfg["turn_rate"]) * grip * signf(speed) * delta * (1.0 - clampf(speed / 90.0, 0.0, 0.4))
 	player_pos += forward() * speed * delta
+	# Sandsturm-Wind anwenden
+	if sandstorm_active:
+		player_pos += sandstorm_wind * delta
 
 
 func _track_progress() -> void:
@@ -151,6 +169,7 @@ func _track_progress() -> void:
 		if absi(progress - bi) <= 1 and boost_left <= 0.0 and not boosts_taken[b]:
 			boosts_taken[b] = true
 			boost_left = float(cfg["boost_time"])
+			boosts_used += 1
 			events.append({"t": "boost"})
 	# Boost-Felder sind nach einer Runde wieder frei.
 	if before > n - 12 and progress < 12:
@@ -158,19 +177,72 @@ func _track_progress() -> void:
 			boosts_taken[b] = false
 
 
+func _update_sandstorm() -> void:
+	var wave := int(cfg.get("sandstorm_wave", 0))
+	var fog := float(cfg.get("sandstorm_fog", 0.0))
+	var wind_strength := float(cfg.get("sandstorm_wind", 0.0))
+	if wave == 0 or fog <= 0.0 or wind_strength <= 0.0:
+		sandstorm_active = false
+		sandstorm_wind = Vector2.ZERO
+		return
+	if score >= wave and not _sandstorm_triggered:
+		_sandstorm_triggered = true
+		sandstorm_active = true
+		var wind_dir := Vector2(1.0, 0.0).rotated(randf_range(-PI / 4.0, PI / 4.0))
+		sandstorm_wind = wind_dir * wind_strength
+		events.append({"t": "sandstorm_start", "fog": fog, "wind": wind_strength})
+	elif score < wave and _sandstorm_triggered:
+		_sandstorm_triggered = false
+		sandstorm_active = false
+		sandstorm_wind = Vector2.ZERO
+		events.append({"t": "sandstorm_end"})
+
+
 func _rivals(delta: float) -> void:
 	var n := centerline.size()
 	var ahead := 0
 	for r in rivals:
-		r["idx"] = float(r["idx"]) + float(r["speed"]) * float(cfg["max_speed"]) * delta / 5.5
+		var rival_type: String = r.get("type", "technician")
+		var base_speed: float = float(r["speed"])
+		var effective_speed: float = base_speed
+		
+		if rival_type == "raser":
+			# Raser: fährt schneller, riskiert Offroad für Abkürzungen
+			effective_speed = base_speed * 1.15
+			# Neigt dazu, enger an Kurven zu fahren (manchmal Offroad)
+			var target_lane := float(r["lane"]) + randf_range(-1.0, 1.0) * 0.3
+			r["lane"] = lerpf(float(r["lane"]), target_lane, delta * 2.0)
+		elif rival_type == "technician":
+			# Techniker: ideale Linie, konstant schnell, selten Offroad
+			effective_speed = base_speed * 1.05
+			r["lane"] = lerpf(float(r["lane"]), 0.0, delta * 1.5)  # strebt Mittellinie an
+		elif rival_type == "blocker":
+			# Blocker: versucht seitlich zu schieben, fährt defensiv
+			effective_speed = base_speed * 0.95
+			# Bewegt sich zum Spieler hin, um zu blocken
+			var player_lateral := lateral_offset_to_player(r)
+			if abs(player_lateral) < 8.0:
+				r["lane"] = lerpf(float(r["lane"]), player_lateral * 0.5, delta * 3.0)
+		
+		r["idx"] = float(r["idx"]) + effective_speed * float(cfg["max_speed"]) * delta / 5.5
 		if r["idx"] >= n:
 			r["idx"] -= n
 			r["lap"] += 1
 		var i := int(r["idx"])
 		r["pos"] = centerline[i] + _normal(i) * float(r["lane"])
 		r["yaw"] = _yaw_of(tangents[i])
+		if sandstorm_active:
+			r["pos"] += sandstorm_wind * delta * 0.7
 		var rival_total: float = float(r["lap"]) * n + float(r["idx"])
 		var my_total := float(score) * n + float(progress)
 		if rival_total > my_total + 1.0:
 			ahead += 1
 	place = 1 + ahead
+
+
+func lateral_offset_to_player(r: Dictionary) -> float:
+	var n := centerline.size()
+	var i := int(r["idx"]) % n
+	var rival_pos := centerline[i] + _normal(i) * float(r["lane"])
+	var player_lateral := (player_pos - rival_pos).dot(_normal(i))
+	return player_lateral
