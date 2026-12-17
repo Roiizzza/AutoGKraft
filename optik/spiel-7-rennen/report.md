@@ -3,37 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
+- zu dunkel (fast ganzer Bildschirm)
+- fehlende Anzeige (keine Buttons, Menüs oder Spielgrafiken sichtbar)
 
 IDEEN:
-- Hintergrund mit einer subtilen Wüsten-Textur oder Silhouette auflockern statt einfarbigem Dunkelblau.
-- Aktive Auswahl (blaue Buttons) durch einen Rahmen oder Glanz-Effekt stärker hervorheben.
+- Wüsten-Hintergrund einfügen
+- Start-Button unter den Titel setzen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Widersprüchliche Rundenanzeige: Oben links steht "Runde 2 / 3", in der Bildmitte "Runde 1 / 3" (oben links und Bildmitte).
-- Einfarbiger Himmel: Der obere Bildbereich ist komplett einfarbig beige ohne Details (oberer Bildrand).
+- Widerspruch bei Rundenanzeige: Oben links steht "Runde 2 / 3", in der Bildmitte "Runde 1 / 3" (Ort: oben links und Bildmitte)
+- Einfarbiger, leerer Himmel ohne Details (Ort: oberer Bildbereich)
+
 IDEEN:
-- Zentrale Rundenanzeige entfernen oder mit der Anzeige oben links synchronisieren.
-- Himmel mit Farbverlauf oder Wüsten-Textur aufwerten.
+- Schatten unter dem Auto hinzufügen für besseren Bodenkontakt
+- Kontrast der roten Bordsteine zur Fahrbahn erhöhen
 
 ## Pausenmenue
 
 FEHLER:
-- Schwach durchscheinender Text hinter dem gelben Button "Neu starten" (UI-Überlappung, Bildmitte)
-
+- keine
 IDEEN:
-- Hintergrund stärker abdunkeln, um die Menü-Buttons besser hervorzuheben
-- Dezente Schatten oder Umrandungen zu den Buttons hinzufügen für mehr Tiefe
+- Hintergrund deutlich abdunkeln (Dimmen), damit das Menue besser kontrastiert
+- Buttons mit einem dezenten Schatten oder Farbverlauf versehen, um sie hoeherwertiger wirken zu lassen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: Der gesamte Hintergrund und die Rennstrecke sind stark abgedunkelt.
-- Widersprüchliche Texte: Links oben steht "Runde 2 / 3", in der Mitte aber "Runden: 1".
-- Unlesbar: Die Steuerungshinweise unten links ("W: Gas...") sind sehr klein und schwer lesbar.
+- Widerspruch bei Rundenanzeige: Links oben steht "Runde 2 / 3", in der Mitte "Runden: 1" (Ort: links oben und Bildmitte)
+- Spiel-HUD (Geschwindigkeit, Tastenbelegung) ist während des Endbildschirms noch sichtbar (Ort: links oben, unten links)
 
 IDEEN:
-- Hintergrund heller gestalten oder Kontrast erhöhen.
-- Rundenzahlen an allen Stellen angleichen.
+- HUD-Elemente (Geschwindigkeit, Runde, Tasten) im Endbildschirm ausblenden
+- Hintergrund stärker abdunkeln oder unscharf stellen für besseren Kontrast der Buttons
