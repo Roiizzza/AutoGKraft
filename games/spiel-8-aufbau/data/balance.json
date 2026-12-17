@@ -19,7 +19,7 @@
     "normal": {"money": 300, "pop_goal": 80, "time_limit": 600, "jobs_pop": 8, "income_mult": 1.0},
     "hard": {"money": 200, "pop_goal": 100, "time_limit": 450, "jobs_pop": 10, "income_mult": 0.85},
     "speedrun": {"money": 300, "pop_goal": 80, "time_limit": 180, "jobs_pop": 8, "income_mult": 1.0},
-    "sparfuchs": {"money": 100, "pop_goal": 80, "time_limit": 600, "jobs_pop": 8, "income_mult": 1.0},
+    "sparfuchs": {"money": 150, "pop_goal": 80, "time_limit": 600, "jobs_pop": 6, "income_mult": 1.0},
     "kein_abriss": {"money": 300, "pop_goal": 80, "time_limit": 600, "jobs_pop": 8, "income_mult": 1.0}
   },
   "tutorial_steps": [

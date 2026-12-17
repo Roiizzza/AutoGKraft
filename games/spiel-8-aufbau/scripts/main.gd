@@ -47,6 +47,7 @@ var _selected_building: Vector2i = Vector2i(-1, -1)
 var _info_labels: Dictionary = {}
 var _grid_lines: Node3D
 var _show_grid: bool = false
+var _tutorial_highlighted_btn: Button = null
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
@@ -445,6 +446,13 @@ func _start_game() -> void:
 	_prev_income = sim.income
 	_income_flash_timer = 0.0
 	World.build(self, "tag", {"fog_density": 0.0015})
+	
+	cam.distance = 35.0
+	cam.orbit_pitch = 1.1
+	var tween: Tween = cam.create_tween()
+	tween.tween_property(cam, "distance", 22.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(cam, "orbit_pitch", 0.95, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	
 	_tutorial_active = Save.read("tutorial_done", false) == false
 	if _tutorial_active:
 		_start_tutorial()
@@ -465,6 +473,9 @@ func _show_tutorial_step() -> void:
 	var text: String = step["text"]
 	selected = tool
 	_refresh_tools()
+	
+	if tool != "" and _tool_buttons.has(tool):
+		_highlight_tutorial_button(tool)
 	
 	if _tutorial_highlight != null:
 		_tutorial_highlight.queue_free()
@@ -532,6 +543,7 @@ func _skip_tutorial() -> void:
 
 func _end_tutorial(show_toast: bool = true) -> void:
 	_tutorial_active = false
+	_stop_tutorial_button_highlight()
 	if _tutorial_highlight != null:
 		_tutorial_highlight.queue_free()
 		_tutorial_highlight = null
@@ -575,6 +587,25 @@ func _make_tutorial_arrow(target_pos: Vector3) -> Node3D:
 	tween.tween_property(arrow_mesh, "position:y", 2.5, 0.8)
 	arrow.position = target_pos + Vector3(0, 0.1, 0)
 	return arrow
+
+
+func _highlight_tutorial_button(tool: String) -> void:
+	if not _tool_buttons.has(tool):
+		return
+	_stop_tutorial_button_highlight()
+	var btn: Button = _tool_buttons[tool]
+	var tween := btn.create_tween()
+	tween.set_loops()
+	tween.set_parallel(true)
+	tween.tween_property(btn, "modulate", Color(1.0, 1.0, 0.5, 1.0), 0.5)
+	tween.tween_property(btn, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.5)
+	_tutorial_highlighted_btn = btn
+
+
+func _stop_tutorial_button_highlight() -> void:
+	if _tutorial_highlighted_btn != null and is_instance_valid(_tutorial_highlighted_btn):
+		_tutorial_highlighted_btn.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		_tutorial_highlighted_btn = null
 
 
 func _milestone_effect() -> void:
@@ -635,6 +666,22 @@ func _show_end(title: String) -> void:
 	stats_label.add_theme_color_override("font_color", Color("#ffffff"))
 	stats_label.add_theme_color_override("font_outline_color", Color("#000000"))
 	stats_label.add_theme_constant_override("outline_size", 1)
+	
+	if sim.status == "won":
+		var strategy_stats := _calculate_strategy_stats()
+		var detail_stats := "Häuser: %d  Läden: %d  Türme: %d  Parks: %d  Brunnen: %d\nStraßenlänge: %d  Endgeld: %d" % [
+			strategy_stats.houses, strategy_stats.shops, strategy_stats.towers,
+			strategy_stats.parks, strategy_stats.fountains,
+			strategy_stats.road_length, int(sim.money)
+		]
+		var detail_label := Ui.label(menu, detail_stats, Vector2.ZERO, 20)
+		detail_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		detail_label.custom_minimum_size.x = 500
+		detail_label.add_theme_color_override("font_color", Color("#ffffcc"))
+		detail_label.add_theme_color_override("font_outline_color", Color("#000000"))
+		detail_label.add_theme_constant_override("outline_size", 1)
+	
 	var best_key: String = "best_time_%s" % _difficulty
 	var best: float = Save.read(best_key, 0.0)
 	if sim.status == "won":
@@ -655,6 +702,27 @@ func _show_end(title: String) -> void:
 		_defeat_effects()
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_game)
 	Ui.menu_button(menu, "Startmenü", "blue").pressed.connect(_show_start)
+
+
+func _calculate_strategy_stats() -> Dictionary:
+	var result := {"houses": 0, "shops": 0, "towers": 0, "parks": 0, "fountains": 0, "road_length": 0}
+	for x in sim.size():
+		for z in sim.size():
+			var t: String = sim.type_at(Vector2i(x, z))
+			match t:
+				"house":
+					result.houses += 1
+				"shop":
+					result.shops += 1
+				"tower":
+					result.towers += 1
+				"park":
+					result.parks += 1
+				"fountain":
+					result.fountains += 1
+				"road":
+					result.road_length += 1
+	return result
 
 func _pause() -> void:
 	if menu != null:
@@ -902,7 +970,7 @@ func _play_events() -> void:
 					"tower":
 						ring_color = Color("#ffd700")
 						burst_color = Color("#ffd700")
-						sfx_name = "city_placement-b"
+						sfx_name = "powerup"
 						float_text_str = "+%d Ew." % int(config["types"]["tower"]["pop"])
 						float_text_color = Color("#ffd700")
 					"park":
