@@ -3,37 +3,40 @@
 ## Startbildschirm
 
 FEHLER:
-- Text links oben (Geld, Einwohner, Zeit) ist dunkel und schwer lesbar (Ort: oben links).
-- Fünf dunkle Kästchen unter den Statistiken sind leer oder nicht erkennbar (Ort: oben links).
-- Button-Leiste am unteren Rand (Straße, Haus, Laden...) ist abgeschnitten (Ort: unten).
+- Statustexte links oben ("Geld 300", "Einwohner 0 / 80") sind dunkel und schlecht kontrastiert (obere linke Ecke).
+- Vier dunkle, leere Kästchen unter der Statusleiste haben keinen Inhalt (linke Seite).
+- Buttons in der unteren Leiste (z. B. "Straße 10", "Undo") sind am Bildrand abgeschnitten (unterer Rand).
+
 IDEEN:
-- Kontrast der Hintergrundinformationen links oben erhöhen.
-- Untere Button-Leiste vollständig sichtbar machen.
+- Kontrast der Statusanzeigen links oben verbessern.
+- Leere Kästchen entfernen oder mit Icons füllen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Einfarbiger Hintergrund (oberer Bildbereich)
+- keine
 
 IDEEN:
-- Kontrast des Tutorial-Textes erhoehen (Mitte rechts)
-- Schatten der Gebaeude praegener gestalten (Spielwelt)
+- Kontrast des Tutorial-Textes "Schritt 1/3" zum grünen Hintergrund verbessern (z. B. durch Schatten oder Hintergrundbox)
+- Dezentes 12x12-Gitter auf der Grundfläche einblenden, um die Platzierung zu erleichtern
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Button "Tutorial überspringen" ist zu dunkel und kaum lesbar (Ort: untere Bildmitte).
+- Untere Leiste mit Gebäudekosten (Straße, Haus, Laden...) ist aufgrund geringen Kontrasts kaum lesbar (Ort: unterer Bildrand).
+
 IDEEN:
-- Hintergrund stärker abdunkeln, um das Pausenmenü besser hervorzuheben
-- Button "Tutorial überspringen" unten optisch betonen (aktuell kaum sichtbar)
+- Button "Tutorial überspringen" mit hellerem Hintergrund oder weißem Text hervorheben.
+- Untere Infoleiste mit halbtransparentem Hintergrund hinterlegen für bessere Lesbarkeit.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Falscher Text in der Mitte: "Zeit abgelaufen" wird angezeigt, daneben steht aber "Verbleibende Zeit: 584 s".
-- Unlesbarer Text oben links: "Schwierigkeitsgrad: Normal" ist auf dunklem Grund kaum erkennbar.
-- Leere Kaestchen oben links: Vier dunkle Quadrate unter den Statusinfos haben keinen Inhalt.
+- Technischer Text: "Verbleibende Zeit: 584 s" obwohl "Zeit abgelaufen" angezeigt wird (zentrale Anzeige).
+- Überlappender, kaum lesbarer Text im Hintergrund hinter dem grünen Button (Mitte).
+- Leere dunkle Kästchen links oben unter der Zeitanzeige.
 
 IDEEN:
-- Kontrast der UI-Texte oben links erhoehen.
-- Restzeit-Anzeige beim Spielende ausblenden oder auf 0 setzen.
+- Hintergrund bei Spielende stärker abdunkeln für bessere Lesbarkeit der Buttons.
+- Verbleibende Zeit bei "Zeit abgelaufen" ausblenden oder auf 0s setzen.
