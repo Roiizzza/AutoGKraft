@@ -3,39 +3,38 @@
 ## Startbildschirm
 
 FEHLER:
-- (Upgrades: Reifen X Motor X Federung X – technische Texte/Platzhalter statt Werte oder Icons)
-- (Dünen-Meer/Canyon/Oase: -- – fehlende Anzeige von Bestzeiten oder Platzhalter)
+- Technischer Platzhalter-Text "Upgrades: Reifen X Motor X Federung X" statt nutzerfreundlicher Anzeige (Mitte, oberhalb des Start-Buttons)
 
 IDEEN:
-- (Hintergrund mit Wüsten-Textur oder Farbverlauf statt einfarbigem Dunkelblau gestalten)
-- (Buttons im Wüsten-Design, z. B. Sandfarben oder Textur, statt generischer Farbflächen)
+- Wüsten-Hintergrundgrafik (Sand, Dünen) statt einfarbigem Dunkel hinterlegen
+- Bei Upgrades Icons oder Zahlen statt der "X"-Platzhalter verwenden
 
 ## Laufendes Spiel
 
 FEHLER:
-- Schwebende graue Quadrate in der Luft links oben.
-- Einfarbiger, leerer Himmel ohne Wolken im oberen Bereich.
+- Schwebende graue Quadrate im Himmel (oben links)
+- Einfarbiger, leerer Himmel ohne Wolken oder Details
 
 IDEEN:
-- Wolken oder Sandsturm-Effekte in den Himmel einfügen.
-- Schwebende graue Quadrate entfernen oder durch Wüstenobjekte ersetzen.
+- Wolken oder Sandsturm-Effekte in den Himmel einbauen
+- Schwebende Blöcke entfernen oder durch Wüsten-Objekte (Felsen, Kakteen) ersetzen
 
 ## Pausenmenue
 
 FEHLER:
-- Hintergrund im unteren Bereich zu dunkel (Straße kaum sichtbar).
-- Schwebende graue Blöcke im oberen Bereich (Himmel).
+- keine
 
 IDEEN:
-- Hintergrund leicht aufhellen für besseren Kontrast.
-- Buttons mit dezentem Schatten oder Rahmen versehen.
+- Halbtransparentes dunkles Overlay hinter dem Menü für besseren Kontrast zum Hintergrund
+- Leichter Schatten oder 3D-Effekt auf den Buttons für mehr optische Tiefe
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Menü" in der Bildmitte ist kaum lesbar (geringer Kontrast)
-- Gesamte Szene ist sehr dunkel
+- Hintergrund ist sehr dunkel (unterbelichtet), Strecken- und Baumdetails sind kaum erkennbar
+- Der Text "Menü" im Hintergrund ist kaum lesbar (geringer Kontrast)
+- "Zeit: 15099 ms" ist ein technisches Zeitformat statt einer lesbaren Uhrzeit
 
 IDEEN:
-- Hintergrund heller gestalten oder Text mit Schatten/Umrandung versehen
-- "Menü"-Text als Button deutlicher hervorheben
+- Helligkeit und Kontrast des Hintergrunds erhöhen
+- Zeitanzeige in ein lesbares Format (z. B. Minuten:Sekunden) umwandeln
