@@ -3,38 +3,39 @@
 ## Startbildschirm
 
 FEHLER:
-- Links oben: Text (Geld, Einwohner, Zeit) und 5 dunkle Kästchen sind stark abgedunkelt und schlecht lesbar.
-- Unterer Rand: Die Leiste mit Gebäude-Buttons (Straße, Haus, Laden...) ist am unteren Bildrand abgeschnitten.
+- Unten links: Buttons "Strasse 10", "Haus 50", "Laden 12..." sind am unteren Bildrand abgeschnitten.
+- Unten rechts: Button "Undo" ist am unteren Bildrand abgeschnitten.
+- Oben links: Text "Geld 300 (+0.0/s)" ist am oberen Bildrand abgeschnitten.
+- Mitte links: Vier dunkle Quadrate unter "Schwierigkeitsgrad: Normal" sind leere Kaestchen ohne Inhalt.
+
 IDEEN:
-- Kontrast der linken oberen Infoleiste erhöhen für bessere Lesbarkeit.
-- Untere Leiste vollständig anzeigen, damit alle Gebäude-Optionen sichtbar sind.
+- Die unteren Buttons sollten vollständig im Sichtbereich platziert werden.
+- Die leeren Quadrate sollten mit Icons oder Beschriftungen versehen werden.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Unlesbarer Text auf hellem Grund: Der Tutorial-Hinweis "Schritt 1/3: Baue hier eine Straße" ist weiß auf hellgrünem Hintergrund und schlecht lesbar (rechte Bildmitte).
-- Fehlende Anzeige: Der obere Fortschrittsbalken links oben besitzt keine Beschriftung oder Legende.
-
+- keine
 IDEEN:
-- Den Tutorial-Text dunkler färben oder einen dunklen Hintergrund hinterlegen für besseren Kontrast.
-- Den oberen Fortschrittsbalken mit einem Label versehen (z. B. "Zeit" oder "Fortschritt").
+- Tutorial-Text in eine Box mit Hintergrund setzen (besserer Lesbarkeit auf gruener Fläche)
+- Schatten der Gebäude und Strasse erhoehen (mehr Raumeindruck)
 
 ## Pausenmenue
 
 FEHLER:
-- (unlesbarer Text auf dunklem Grund: Der Button "Tutorial überspringen" unten ist kaum sichtbar)
-- (unlesbarer Text auf dunklem Grund: Die Leiste mit Gebäude-Preisen am unteren Rand ist kaum lesbar)
+- (unlesbarer Text am Button "Tutorial überspringen" aufgrund zu geringem Kontrast; Ort: unten Mitte)
 
 IDEEN:
-- (Ein halbtransparentes dunkles Overlay über das gesamte Spiel legen, wenn das Pausenmenü geöffnet ist)
-- (Die Menü-Buttons mit einem dezenten Schatten oder Glanz versehen, um sie besser vom Hintergrund abzuheben)
+- Kontrast des Buttons "Tutorial überspringen" erhöhen.
+- Hintergrund-UI (Ressourcen- und Bauleiste) im Pausenmenü ausblenden oder stärker abdunkeln.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Widersprüchliche Anzeige: "Zeit abgelaufen" zeigt daneben "Verbleibende Zeit: 584 s" an (Zentrum)
-- Text links oben ("Schwierigkeitsgrad...") ist auf dunklem Grund kaum lesbar (obere linke Ecke)
+- Falscher Text: Titel "Zeit abgelaufen", darunter steht aber "Verbleibende Zeit: 584 s" (Mitte).
+- Leere Kaestchen: Fünf dunkle Quadrate ohne Inhalt oder Beschriftung (links).
+- Unlesbarer Text: "Schwierigkeitsgrad: Normal" ist durch das dunkle Overlay schlecht lesbar (oben links).
 
 IDEEN:
-- Hintergrund hinter den Buttons abdunkeln für besseren Kontrast
-- Bei Game Over den Hinweis "Verbleibende Zeit" entfernen oder ausgrauen
+- Hintergrund hinter den Buttons stärker abdunkeln für besseren Kontrast.
+- Die leeren Kästchen links entfernen oder mit Icons versehen.
