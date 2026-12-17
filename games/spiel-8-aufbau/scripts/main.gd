@@ -37,6 +37,7 @@ var _tutorial_active := false
 var _tutorial_highlight: Node3D
 var _tutorial_arrow: Node3D
 var _tutorial_label: Label
+var _tutorial_label_bg: PanelContainer
 var _tutorial_skip_btn: Button
 var _info_panel: VBoxContainer
 var _selected_building: Vector2i = Vector2i(-1, -1)
@@ -301,20 +302,25 @@ func _show_start() -> void:
 		"Gebäude brauchen Straße. Läden brauchen Einwohner.",
 		"Parks/Brunnen werten Häuser auf.",
 		"Ziel: %d Einwohner vor Zeitablauf." % int(config["pop_goal"]),
-		"Bestzeiten: E:%s N:%s S:%s | SR:%s SF:%s KA:%s" % [
+		"Bestzeiten: Einfach %s | Normal %s | Schwer %s" % [
 			"%ds" % int(best_easy) if best_easy > 0 else "--",
 			"%ds" % int(best_normal) if best_normal > 0 else "--",
-			"%ds" % int(best_hard) if best_hard > 0 else "--",
+			"%ds" % int(best_hard) if best_hard > 0 else "--"
+		],
+		"         Speedrun %s | Sparfuchs %s | Kein Abriss %s" % [
 			"%ds" % int(best_speedrun) if best_speedrun > 0 else "--",
 			"%ds" % int(best_sparfuchs) if best_sparfuchs > 0 else "--",
 			"%ds" % int(best_kein_abriss) if best_kein_abriss > 0 else "--"
 		]
 	]
 	for line: String in lines:
-		var l := Ui.label(menu, line, Vector2.ZERO, 20)
+		var l := Ui.label(menu, line, Vector2.ZERO, 18)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 500
+		l.add_theme_color_override("font_color", Color("#ffffff"))
+		l.add_theme_color_override("font_outline_color", Color("#000000"))
+		l.add_theme_constant_override("outline_size", 1)
 	Ui.menu_button(menu, "Spielen", "green").pressed.connect(_start_game)
 	Ui.menu_button(menu, "Schwierigkeit", "blue").pressed.connect(_show_difficulty)
 	var bot_strat: String = Save.read("bot_strategy", "standard")
@@ -337,7 +343,13 @@ func _show_difficulty() -> void:
 		var key: String = ["easy", "normal", "hard", "speedrun", "sparfuchs", "kein_abriss"][i]
 		var btn := Ui.menu_button(menu, diffs[i][0], "green" if key == _difficulty else "blue")
 		btn.pressed.connect(func(): _set_difficulty(key))
-		Ui.label(menu, diffs[i][1], Vector2.ZERO, 20)
+		var desc_label := Ui.label(menu, diffs[i][1], Vector2.ZERO, 20)
+		desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_label.custom_minimum_size.x = 500
+		desc_label.add_theme_color_override("font_color", Color("#ffffff"))
+		desc_label.add_theme_color_override("font_outline_color", Color("#000000"))
+		desc_label.add_theme_constant_override("outline_size", 1)
 		Ui.label(menu, "", Vector2.ZERO, 12)
 	Ui.menu_button(menu, "Zurück", "grey").pressed.connect(_show_start)
 
@@ -360,7 +372,13 @@ func _show_bot_strategy() -> void:
 		var current_strat: String = Save.read("bot_strategy", "standard")
 		var btn := Ui.menu_button(menu, strategies[i][0], "green" if key == current_strat else "blue")
 		btn.pressed.connect(func(): _set_bot_strategy(key))
-		Ui.label(menu, strategies[i][1], Vector2.ZERO, 20)
+		var desc_label := Ui.label(menu, strategies[i][1], Vector2.ZERO, 20)
+		desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_label.custom_minimum_size.x = 500
+		desc_label.add_theme_color_override("font_color", Color("#ffffff"))
+		desc_label.add_theme_color_override("font_outline_color", Color("#000000"))
+		desc_label.add_theme_constant_override("outline_size", 1)
 		Ui.label(menu, "", Vector2.ZERO, 12)
 	Ui.menu_button(menu, "Zurück", "grey").pressed.connect(_show_start)
 
@@ -454,16 +472,34 @@ func _show_tutorial_step() -> void:
 	
 	if _tutorial_label != null:
 		_tutorial_label.queue_free()
+	if _tutorial_label_bg != null:
+		_tutorial_label_bg.queue_free()
+	_tutorial_label_bg = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.0, 0.0, 0.0, 0.75)
+	style.corner_radius_top_left = 12
+	style.corner_radius_top_right = 12
+	style.corner_radius_bottom_left = 12
+	style.corner_radius_bottom_right = 12
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	_tutorial_label_bg.add_theme_stylebox_override("panel", style)
+	_tutorial_label_bg.custom_minimum_size = Vector2(800, 100)
+	hud.add_child(_tutorial_label_bg)
+	_tutorial_label_bg.global_position = Vector2(240, 170)
+	
 	_tutorial_label = Label.new()
 	_tutorial_label.text = text
 	_tutorial_label.add_theme_font_size_override("font_size", 30)
 	_tutorial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_tutorial_label.add_theme_color_override("font_color", Color("#ffffff"))
 	_tutorial_label.add_theme_color_override("font_outline_color", Color("#000000"))
-	_tutorial_label.add_theme_constant_override("outline_size", 3)
-	_tutorial_label.custom_minimum_size = Vector2(800, 80)
-	hud.add_child(_tutorial_label)
-	_tutorial_label.global_position = Vector2(640, 180)
+	_tutorial_label.add_theme_constant_override("outline_size", 2)
+	_tutorial_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_label.custom_minimum_size = Vector2(760, 80)
+	_tutorial_label_bg.add_child(_tutorial_label)
 	
 	if _tutorial_skip_btn == null:
 		_tutorial_skip_btn = Ui.button(hud, "Tutorial überspringen", Rect2(470, 580, 340, 56), "orange")
@@ -489,6 +525,9 @@ func _end_tutorial() -> void:
 	if _tutorial_label != null:
 		_tutorial_label.queue_free()
 		_tutorial_label = null
+	if _tutorial_label_bg != null:
+		_tutorial_label_bg.queue_free()
+		_tutorial_label_bg = null
 	if _tutorial_skip_btn != null:
 		_tutorial_skip_btn.queue_free()
 		_tutorial_skip_btn = null
@@ -569,10 +608,16 @@ func _show_end(title: String) -> void:
 	menu = Ui.screen(self, title)
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
-	shade.color = Color(0.0, 0.0, 0.0, 0.9)
+	shade.color = Color(0.0, 0.0, 0.0, 0.7)
 	var elapsed_str: String = "%d s" % int(sim.time)
-	var stats := "Einwohner: %d / %d   Spielzeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str]
-	Ui.label(menu, stats, Vector2.ZERO, 28)
+	var stats := "Einwohner: %d / %d\nSpielzeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str]
+	var stats_label := Ui.label(menu, stats, Vector2.ZERO, 28)
+	stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stats_label.custom_minimum_size.x = 500
+	stats_label.add_theme_color_override("font_color", Color("#ffffff"))
+	stats_label.add_theme_color_override("font_outline_color", Color("#000000"))
+	stats_label.add_theme_constant_override("outline_size", 1)
 	var best_key: String = "best_time_%s" % _difficulty
 	var best: float = Save.read(best_key, 0.0)
 	if sim.status == "won":
@@ -601,11 +646,17 @@ func _pause() -> void:
 	menu = Ui.screen(self, "Pause")
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
-	shade.color = Color(0.0, 0.0, 0.0, 0.85)
-	var stats := "Geld: %d   Einwohner: %d / %d   Zeit: %d s   Schwierigkeit: %s" % [
+	shade.color = Color(0.0, 0.0, 0.0, 0.7)
+	var stats := "Geld: %d   Einwohner: %d / %d\nZeit: %d s   Schwierigkeit: %s" % [
 		int(sim.money), sim.score, int(config["pop_goal"]), int(maxf(0.0, float(config["time_limit"]) - sim.time)), _difficulty.capitalize()
 	]
-	Ui.label(menu, stats, Vector2.ZERO, 22)
+	var stats_label := Ui.label(menu, stats, Vector2.ZERO, 22)
+	stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stats_label.custom_minimum_size.x = 500
+	stats_label.add_theme_color_override("font_color", Color("#ffffff"))
+	stats_label.add_theme_color_override("font_outline_color", Color("#000000"))
+	stats_label.add_theme_constant_override("outline_size", 1)
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
 	var grid_btn := Ui.menu_button(menu, "Gitter %s" % ["aus", "ein"][int(_show_grid)], "blue")
@@ -975,6 +1026,21 @@ func _road_tile(c: Vector2i) -> Node3D:
 			turns = 3
 	else:
 		turns = 1 if (e or w) and not (n or s) else 0
+		if (n and s) or (e and w):
+			var connected_to_intersection := false
+			for dir in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+				var neighbor_c: Vector2i = c + dir
+				if sim.inside(neighbor_c) and sim.type_at(neighbor_c) == "road":
+					var nn := sim.type_at(neighbor_c + Vector2i(0, -1)) == "road"
+					var ne := sim.type_at(neighbor_c + Vector2i(1, 0)) == "road"
+					var ns := sim.type_at(neighbor_c + Vector2i(0, 1)) == "road"
+					var nw := sim.type_at(neighbor_c + Vector2i(-1, 0)) == "road"
+					var neighbor_count := int(nn) + int(ne) + int(ns) + int(nw)
+					if neighbor_count >= 3:
+						connected_to_intersection = true
+						break
+			if connected_to_intersection and randf() < 0.3:
+				model = "stadt/road-straight-lightposts"
 	var node := Models.make(model, 0.0, float(config["cell"]))
 	node.rotation_degrees.y = turns * 90.0
 	return node
