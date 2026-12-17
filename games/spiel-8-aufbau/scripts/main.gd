@@ -295,6 +295,7 @@ func _show_start() -> void:
 	var best_speedrun: float = Save.read("best_time_speedrun", 0.0)
 	var best_sparfuchs: float = Save.read("best_time_sparfuchs", 0.0)
 	var best_kein_abriss: float = Save.read("best_time_kein_abriss", 0.0)
+	menu = Ui.screen(self, "Mini-Stadt")
 	var lines := [
 		"Baue Straßen, Häuser, Läden und Türme.",
 		"Gebäude brauchen eine Straße daneben. Läden brauchen Einwohner.",
@@ -312,9 +313,15 @@ func _show_start() -> void:
 			"%d s" % int(best_kein_abriss) if best_kein_abriss > 0 else "--"
 		]
 	]
-	menu = Ui.info_screen(self, "Mini-Stadt", lines, "Spielen", _start_game)
-	var diff_btn := Ui.menu_button(menu, "Schwierigkeit", "blue")
-	diff_btn.pressed.connect(_show_difficulty)
+	for line: String in lines:
+		var l := Ui.label(menu, line, Vector2.ZERO, 22)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 500
+	Ui.menu_button(menu, "Spielen", "green").pressed.connect(_start_game)
+	Ui.menu_button(menu, "Schwierigkeit", "blue").pressed.connect(_show_difficulty)
+	var bot_strat: String = Save.read("bot_strategy", "standard")
+	Ui.menu_button(menu, "Bot-Strategie: %s" % bot_strat.capitalize(), "yellow").pressed.connect(_show_bot_strategy)
 
 func _show_difficulty() -> void:
 	_close_menu()
@@ -341,10 +348,37 @@ func _set_difficulty(key: String) -> void:
 	_close_menu()
 	_show_start()
 
+
+func _show_bot_strategy() -> void:
+	_close_menu()
+	_show_hud(false)
+	menu = Ui.screen(self, "Bot-Strategie wählen")
+	var strategies := [
+		["Standard", "Hauptstraße + abwechselnd Häuser/Läden/Türme"],
+		["Booster", "Wie Standard, plus optimale Parks/Brunnen"]
+	]
+	for i: int in range(2):
+		var key: String = ["standard", "booster"][i]
+		var current_strat: String = Save.read("bot_strategy", "standard")
+		var btn := Ui.menu_button(menu, strategies[i][0], "green" if key == current_strat else "blue")
+		btn.pressed.connect(func(): _set_bot_strategy(key))
+		Ui.label(menu, strategies[i][1], Vector2.ZERO, 20)
+		Ui.label(menu, "", Vector2.ZERO, 12)
+	Ui.menu_button(menu, "Zurück", "grey").pressed.connect(_show_start)
+
+
+func _set_bot_strategy(key: String) -> void:
+	Save.store("bot_strategy", key)
+	_close_menu()
+	_show_start()
+
 func _start_game() -> void:
 	_close_menu()
 	_hide_building_info()
-	sim = Sim.new(config)
+	var game_config := config.duplicate(true)
+	var bot_strat: String = Save.read("bot_strategy", "standard")
+	game_config["bot_strategy"] = bot_strat
+	sim = Sim.new(game_config)
 	_built_version = -1
 	_last_pop_toast = 0
 	_tutorial_step = 0
