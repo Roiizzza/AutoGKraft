@@ -41,6 +41,8 @@ var _tutorial_skip_btn: Button
 var _info_panel: VBoxContainer
 var _selected_building: Vector2i = Vector2i(-1, -1)
 var _info_labels: Dictionary = {}
+var _grid_lines: Node3D
+var _show_grid: bool = false
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
@@ -68,6 +70,7 @@ func _ready() -> void:
 	_build_toolbar()
 	_build_view_buttons()
 	_build_info_panel()
+	_build_grid_lines()
 	_show_start()
 
 func _apply_difficulty_config(diff: String) -> void:
@@ -103,6 +106,7 @@ func _build_ground() -> void:
 	base.material_override = mat
 	base.position = Vector3(0, -0.12, 0)
 	add_child(base)
+	_build_sky()
 
 func _build_cursor() -> void:
 	_cursor = MeshInstance3D.new()
@@ -166,6 +170,21 @@ func _build_view_buttons() -> void:
 				cam.zoom_by(d[3]))
 		x += 62.0
 
+
+func _build_sky() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	for i in range(12):
+		var cloud := Models.make("shooter/cloud", 0.0, 30.0)
+		Models.tint(cloud, Color(1.0, 1.0, 1.0, 0.7))
+		var x := rng.randi_range(-60, 60)
+		var z := rng.randi_range(-60, 60)
+		var y := rng.randi_range(25, 45)
+		cloud.position = Vector3(x, y, z)
+		cloud.scale = Vector3.ONE * rng.randf_range(1.5, 3.0)
+		cloud.rotation_degrees.y = rng.randf_range(0, 360)
+		add_child(cloud)
+
 func _build_info_panel() -> void:
 	_info_panel = VBoxContainer.new()
 	_info_panel.name = "BuildingInfoPanel"
@@ -215,6 +234,8 @@ func _build_info_panel() -> void:
 	_info_panel.visible = false
 	hud.add_child(_info_panel)
 	_info_panel.global_position = Vector2(24, 250)
+	
+	_show_grid = Save.read("show_grid", false)
 
 func _make_info_label(parent: VBoxContainer, label_text: String, value_text: String) -> Label:
 	var container := HBoxContainer.new()
@@ -230,11 +251,41 @@ func _make_info_label(parent: VBoxContainer, label_text: String, value_text: Str
 	value.text = value_text
 	value.add_theme_font_size_override("font_size", 18)
 	value.add_theme_color_override("font_color", Color("#ffffff"))
-	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	container.add_child(value)
 	parent.add_child(container)
 	return value
+
+
+func _build_grid_lines() -> void:
+	_grid_lines = Node3D.new()
+	_grid_lines.name = "GridLines"
+	var cell := float(config["cell"])
+	var size := sim.size()
+	var half := size * cell / 2.0
+	var line_mat := StandardMaterial3D.new()
+	line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.15)
+	line_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for i in range(size + 1):
+		var x_line := MeshInstance3D.new()
+		var x_mesh := PlaneMesh.new()
+		x_mesh.size = Vector2(size * cell, 0.02)
+		x_line.mesh = x_mesh
+		x_line.material_override = line_mat
+		x_line.rotation_degrees.x = -90
+		x_line.position = Vector3(-half + cell / 2.0, 0.02, -half + i * cell)
+		_grid_lines.add_child(x_line)
+		var z_line := MeshInstance3D.new()
+		var z_mesh := PlaneMesh.new()
+		z_mesh.size = Vector2(size * cell, 0.02)
+		z_line.mesh = z_mesh
+		z_line.material_override = line_mat
+		z_line.rotation_degrees.x = -90
+		z_line.position = Vector3(-half + i * cell, 0.02, -half + cell / 2.0)
+		_grid_lines.add_child(z_line)
+	_grid_lines.visible = _show_grid
+	add_child(_grid_lines)
 
 func _show_start() -> void:
 	_show_hud(false)
@@ -246,14 +297,16 @@ func _show_start() -> void:
 	var best_kein_abriss: float = Save.read("best_time_kein_abriss", 0.0)
 	var lines := [
 		"Baue Straßen, Häuser, Läden und Türme.",
-		"Gebäude brauchen eine Straße direkt daneben.",
-		"Läden brauchen Einwohner. Parks und Brunnen machen Häuser besser.",
+		"Gebäude brauchen eine Straße daneben. Läden brauchen Einwohner.",
+		"Parks und Brunnen machen Häuser besser.",
 		"Erreiche %d Einwohner vor Ablauf der Zeit." % int(config["pop_goal"]),
 		"",
-		"Bestzeiten:  Einfach: %s   Normal: %s   Schwer: %s   Speedrun: %s   Sparfuchs: %s   Kein Abriss: %s" % [
+		"Bestzeiten:  Einfach: %s  Normal: %s  Schwer: %s" % [
 			"%d s" % int(best_easy) if best_easy > 0 else "--",
 			"%d s" % int(best_normal) if best_normal > 0 else "--",
-			"%d s" % int(best_hard) if best_hard > 0 else "--",
+			"%d s" % int(best_hard) if best_hard > 0 else "--"
+		],
+		"  Speedrun: %s  Sparfuchs: %s  Kein Abriss: %s" % [
 			"%d s" % int(best_speedrun) if best_speedrun > 0 else "--",
 			"%d s" % int(best_sparfuchs) if best_sparfuchs > 0 else "--",
 			"%d s" % int(best_kein_abriss) if best_kein_abriss > 0 else "--"
@@ -280,6 +333,7 @@ func _show_difficulty() -> void:
 		var btn := Ui.menu_button(menu, diffs[i][0], "green" if key == _difficulty else "blue")
 		btn.pressed.connect(func(): _set_difficulty(key))
 		Ui.label(menu, diffs[i][1], Vector2.ZERO, 20)
+		Ui.label(menu, "", Vector2.ZERO, 12)
 	Ui.menu_button(menu, "Zurück", "grey").pressed.connect(_show_start)
 
 func _set_difficulty(key: String) -> void:
@@ -342,11 +396,11 @@ func _show_tutorial_step() -> void:
 		_tutorial_label.queue_free()
 	_tutorial_label = Label.new()
 	_tutorial_label.text = text
-	_tutorial_label.add_theme_font_size_override("font_size", 28)
+	_tutorial_label.add_theme_font_size_override("font_size", 30)
 	_tutorial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_tutorial_label.add_theme_color_override("font_color", Color("#ffffcc"))
+	_tutorial_label.add_theme_color_override("font_color", Color("#ffffff"))
 	_tutorial_label.add_theme_color_override("font_outline_color", Color("#000000"))
-	_tutorial_label.add_theme_constant_override("outline_size", 2)
+	_tutorial_label.add_theme_constant_override("outline_size", 3)
 	_tutorial_label.custom_minimum_size = Vector2(800, 80)
 	hud.add_child(_tutorial_label)
 	_tutorial_label.global_position = Vector2(640, 180)
@@ -354,8 +408,10 @@ func _show_tutorial_step() -> void:
 	if _tutorial_skip_btn == null:
 		_tutorial_skip_btn = Ui.button(hud, "Tutorial überspringen", Rect2(470, 580, 340, 56), "orange")
 		_tutorial_skip_btn.add_theme_font_size_override("font_size", 22)
-		_tutorial_skip_btn.add_theme_color_override("font_color", Color("#000000"))
-		_tutorial_skip_btn.add_theme_color_override("font_hover_color", Color("#333333"))
+		_tutorial_skip_btn.add_theme_color_override("font_color", Color("#ffffff"))
+		_tutorial_skip_btn.add_theme_color_override("font_hover_color", Color("#ffffcc"))
+		_tutorial_skip_btn.add_theme_color_override("font_outline_color", Color("#000000"))
+		_tutorial_skip_btn.add_theme_constant_override("outline_size", 2)
 		_tutorial_skip_btn.pressed.connect(_skip_tutorial)
 
 func _skip_tutorial() -> void:
@@ -451,6 +507,9 @@ func _show_end(title: String) -> void:
 	_end_tutorial()
 	_hide_building_info()
 	menu = Ui.screen(self, title)
+	var layer: CanvasLayer = menu.get_meta("screen")
+	var shade: ColorRect = layer.get_child(0) as ColorRect
+	shade.color = Color(0.0, 0.0, 0.0, 0.9)
 	var elapsed_str: String = "%d s" % int(sim.time)
 	var stats := "Einwohner: %d / %d   Spielzeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str]
 	Ui.label(menu, stats, Vector2.ZERO, 28)
@@ -482,9 +541,15 @@ func _pause() -> void:
 	menu = Ui.screen(self, "Pause")
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
-	shade.color = Color(0.05, 0.05, 0.1, 0.95)
+	shade.color = Color(0.0, 0.0, 0.0, 0.85)
+	var stats := "Geld: %d   Einwohner: %d / %d   Zeit: %d s   Schwierigkeit: %s" % [
+		int(sim.money), sim.score, int(config["pop_goal"]), int(maxf(0.0, float(config["time_limit"]) - sim.time)), _difficulty.capitalize()
+	]
+	Ui.label(menu, stats, Vector2.ZERO, 22)
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
+	var grid_btn := Ui.menu_button(menu, "Gitter %s" % ["aus", "ein"][int(_show_grid)], "blue")
+	grid_btn.pressed.connect(_toggle_grid)
 	Ui.menu_button(menu, "Aufgeben", "red").pressed.connect(_give_up)
 
 func _give_up() -> void:
@@ -492,6 +557,15 @@ func _give_up() -> void:
 	sim.status = "lost"
 	sim.time = float(config["time_limit"])
 	_show_end("Aufgegeben")
+
+
+func _toggle_grid() -> void:
+	_show_grid = not _show_grid
+	if _grid_lines != null:
+		_grid_lines.visible = _show_grid
+	Save.store("show_grid", _show_grid)
+	_close_menu()
+	_pause()
 
 func _show_hud(visible: bool) -> void:
 	for key in _tool_buttons:

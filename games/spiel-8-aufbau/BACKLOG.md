@@ -39,7 +39,7 @@
 
 - [x] **Tageszeit-Wechsel (optisch)** – Alle 60 s Ingame-Wechsel Tag/Nacht (Lichtrichtung, Farbe, Schatten). Kein Gameplay-Einfluss. `World.build` Update in `main.gd`. **Abnahme**: Licht wandert sichtbar, keine Performance-Einbuße.
 
-- [ ] **Gitternetz-Toggle** – Knopf in Pause-Menü: Grid-Linien auf Boden ein/aus (LineMesh). Hilft präzisem Bauen. **Abnahme**: Toggle funktioniert, Linien sichtbar/ausgeblendet, kein Lag.
+- [x] **Gitternetz-Toggle** – Knopf in Pause-Menü: Grid-Linien auf Boden ein/aus (LineMesh). Hilft präzisem Bauen. **Abnahme**: Toggle funktioniert, Linien sichtbar/ausgeblendet, kein Lag.
 
 - [ ] **Bot-Strategie: Booster-Optimierer** – 4. Bot-Strategie: Setzt Parks/Brunnen optimal (neben max. Häusern). Test: gewinnt Normal in < 100 s. **Abnahme**: Strategie wählbar, Test grün.
 
