@@ -477,5 +477,16 @@ func _update_view(dt: float) -> void:
 	hud.set_text("time", "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time)))
 	var dots: Array = [{"pos": sim.player_pos, "color": Color("#ff4d4d")}]
 	for r: Dictionary in sim.rivals:
-		dots.append({"pos": r["pos"], "color": Color("#9cf06a")})
+		var rtype: String = r.get("type", "technician")
+		var rcolor: Color
+		match rtype:
+			"raser":
+				rcolor = Color("#ff4d4d")
+			"technician":
+				rcolor = Color("#4fa3ff")
+			"blocker":
+				rcolor = Color("#ffb13d")
+			_:
+				rcolor = Color("#9cf06a")
+		dots.append({"pos": r["pos"], "color": rcolor})
 	minimap.set_data(sim.player_pos, sim.yaw, [], dots)

@@ -210,19 +210,41 @@ func _rivals(delta: float) -> void:
 			# Raser: fährt schneller, riskiert Offroad für Abkürzungen
 			effective_speed = base_speed * 1.15
 			# Neigt dazu, enger an Kurven zu fahren (manchmal Offroad)
-			var target_lane := float(r["lane"]) + randf_range(-1.0, 1.0) * 0.3
-			r["lane"] = lerpf(float(r["lane"]), target_lane, delta * 2.0)
+			var target_lane := float(r["lane"]) + randf_range(-1.5, 1.5) * 0.4
+			r["lane"] = lerpf(float(r["lane"]), target_lane, delta * 2.5)
+			# Raser nutzt Boost aggressiver
+			if r.get("boost_cooldown", 0.0) <= 0.0 and randf() < 0.02 * delta:
+				r["boost_cooldown"] = 3.0
+				effective_speed *= 1.3
 		elif rival_type == "technician":
 			# Techniker: ideale Linie, konstant schnell, selten Offroad
 			effective_speed = base_speed * 1.05
-			r["lane"] = lerpf(float(r["lane"]), 0.0, delta * 1.5)  # strebt Mittellinie an
+			r["lane"] = lerpf(float(r["lane"]), 0.0, delta * 2.0)  # strebt Mittellinie an
+			# Techniker bremst früh in Kurven
+			var look_ahead := 8
+			var idx_int: int = int(r["idx"])
+			if (idx_int + look_ahead) % n < n:
+				var t1 := tangents[idx_int % n]
+				var t2 := tangents[(idx_int + look_ahead) % n]
+				var curve := absf(atan2(t1.x, t1.y) - atan2(t2.x, t2.y))
+				if curve > 0.3:
+					effective_speed *= 0.85
 		elif rival_type == "blocker":
 			# Blocker: versucht seitlich zu schieben, fährt defensiv
 			effective_speed = base_speed * 0.95
 			# Bewegt sich zum Spieler hin, um zu blocken
 			var player_lateral := lateral_offset_to_player(r)
-			if abs(player_lateral) < 8.0:
-				r["lane"] = lerpf(float(r["lane"]), player_lateral * 0.5, delta * 3.0)
+			if abs(player_lateral) < 10.0:
+				r["lane"] = lerpf(float(r["lane"]), player_lateral * 0.7, delta * 4.0)
+			# Blocker schubst aktiv: wenn nah am Spieler, schiebt er ihn
+			var dist_to_player: float = (r["pos"] - player_pos).length()
+			if dist_to_player < 4.0:
+				effective_speed *= 1.1
+				# Spieler wird leicht weggeschoben (wird in _drive nicht angewendet, aber für Realismus)
+			
+		# Boost-Cooldown reduzieren
+		if r.has("boost_cooldown"):
+			r["boost_cooldown"] = maxf(0.0, r["boost_cooldown"] - delta)
 		
 		r["idx"] = float(r["idx"]) + effective_speed * float(cfg["max_speed"]) * delta / 5.5
 		if r["idx"] >= n:

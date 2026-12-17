@@ -64,9 +64,9 @@
       "sandstorm_fog": 0.0,
       "sandstorm_wind": 0.0,
       "rivals": [
-        {"speed": 0.85, "lane": -2.0, "color": "rennen/vehicle-truck-green"},
-        {"speed": 0.92, "lane": 2.0, "color": "rennen/vehicle-truck-purple"},
-        {"speed": 0.97, "lane": 0.0, "color": "rennen/vehicle-motorcycle"}
+        {"speed": 0.85, "lane": -2.0, "color": "rennen/vehicle-truck-green", "type": "technician"},
+        {"speed": 0.92, "lane": 2.0, "color": "rennen/vehicle-truck-purple", "type": "raser"},
+        {"speed": 0.97, "lane": 0.0, "color": "rennen/vehicle-motorcycle", "type": "blocker"}
       ]
     },
     {
@@ -89,9 +89,9 @@
       "sandstorm_fog": 0.012,
       "sandstorm_wind": 10.0,
       "rivals": [
-        {"speed": 0.88, "lane": -1.5, "color": "rennen/vehicle-truck-green"},
-        {"speed": 0.95, "lane": 1.5, "color": "rennen/vehicle-truck-purple"},
-        {"speed": 1.0, "lane": 0.0, "color": "rennen/vehicle-motorcycle"}
+        {"speed": 0.88, "lane": -1.5, "color": "rennen/vehicle-truck-green", "type": "technician"},
+        {"speed": 0.95, "lane": 1.5, "color": "rennen/vehicle-truck-purple", "type": "raser"},
+        {"speed": 1.0, "lane": 0.0, "color": "rennen/vehicle-motorcycle", "type": "blocker"}
       ]
     }
   ],
