@@ -26,5 +26,6 @@
     {"cell": [6, 6], "tool": "road", "text": "Schritt 1/3: Baue hier eine Straße"},
     {"cell": [6, 5], "tool": "house", "text": "Schritt 2/3: Setze ein Haus daneben"},
     {"cell": [6, 4], "tool": "shop", "text": "Schritt 3/3: Eröffne einen Laden (braucht 8 Ew.)"}
-  ]
+  ],
+  "bot_strategies": ["standard", "booster"]
 }
