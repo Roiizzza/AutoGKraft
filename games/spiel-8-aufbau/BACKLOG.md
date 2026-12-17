@@ -31,7 +31,7 @@
 
 - [x] **Gebäude-Info-Panel** – Klick auf bestehendes Gebäude zeigt Panel: Typ, Einwohner, Einkommen, Bonus-Wert. Panel seitlich (nicht modal). **Abnahme**: Panel öffnet/schließt, Werte korrekt, verdeckt nicht HUD.
 
-- [ ] **Speedrun-Modus** – Zusätzlicher Modus „Speedrun“: Ziel 80 Ew. in < 180 s, Startgeld 300, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, Bestzeit separat gespeichert, Bot schafft < 180 s.
+- [x] **Speedrun-Modus** – Zusätzlicher Modus „Speedrun“: Ziel 80 Ew. in < 180 s, Startgeld 300, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, Bestzeit separat gespeichert, Bot schafft < 180 s.
 
 - [ ] **Sparfuchs-Modus** – Zusätzlicher Modus „Sparfuchs“: Startgeld 100, Ziel 80 Ew., 600 s, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, spielbar, Bestzeit separat.
 
