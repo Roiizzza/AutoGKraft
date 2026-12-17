@@ -36,4 +36,12 @@
 - [x] Eigenes Motor-Gerausch loadabhaengig (Intervall und Lautstaerke abhaengig von Gas/Last)
 - [x] Staubwolken hinter Reifen bei starkem Lenken/Drift (seitliche G-Kraft > Schwelle)
 
-- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] Startbildschirm aufhellen und Wüsten-Hintergrundgrafik (Sky-Dome oder grosses Bild) hinzufügen
+- [x] Widersprüchliche Rundenanzeige beheben: Toast "Runde X beendet" vs HUD "Runde X+1" angleichen
+- [x] Pause-Menü: grauen Balken oben links fixen, technischen Hint-Text ausblenden, Minimap/dunkles Quadrat verstecken
+- [x] Himmel: Wolken-Ebenen sichtbarer machen (Alpha erhöhen, leichte Animation/Bewegung)
+- [x] Schatten unter Fahrzeugen hinzufügen (Blob-Shadow/Decal für Raumeindruck)
+- [x] Wüstenrand: mehr Deko-Objekte (Kakteen, Felsen, Ruinen) entlang der Strecke für Atmosphäre
+- [x] Endbildschirm: Statistik-Werte optisch in zwei Spalten gruppieren
+- [x] Motor-Sound: bei Boost/Steigung lauter/schneller, im Leerlauf leiser (lastabhängig)

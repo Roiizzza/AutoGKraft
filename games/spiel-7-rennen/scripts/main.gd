@@ -84,10 +84,16 @@ func _build_race() -> void:
 	add_child(finish)
 	_car = Models.make(vehicle_cfg["model"], vehicle_cfg["scale"])
 	add_child(_car)
+	var car_shadow := _add_blob_shadow(_car, vehicle_cfg["scale"] * 2.0)
+	var rival_shadows: Array[Node3D] = []
 	for r: Dictionary in config["rivals"]:
 		var node := Models.make(String(r["color"]), 1.3)
 		add_child(node)
+		var r_shadow := _add_blob_shadow(node, 2.6)
+		rival_shadows.append(r_shadow)
 		_rival_nodes.append(node)
+	set_meta("car_shadow", car_shadow)
+	set_meta("rival_shadows", rival_shadows)
 	cam = ChaseCam.new()
 	add_child(cam)
 	cam.mode = "chase"
@@ -121,26 +127,56 @@ func _add_desert_decor() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42 + selected_track * 100
 	var n := sim.centerline.size()
-	for i in range(0, n, 4):
+	# Mehr Deko-Objekte: dichter und mehr Varianten
+	for i in range(0, n, 3):
 		var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
 		var normal := Vector2(-t.y, t.x)
 		for side in [-1.0, 1.0]:
-			if rng.randf() < 0.4:
+			if rng.randf() < 0.25:
 				continue
-			var p: Vector2 = sim.centerline[i] + normal * side * (float(config["road_width"]) / 2.0 + 6.0 + rng.randf_range(0.0, 12.0))
-			var decor_type := rng.randi() % 5
+			var p: Vector2 = sim.centerline[i] + normal * side * (float(config["road_width"]) / 2.0 + 5.0 + rng.randf_range(0.0, 15.0))
+			var decor_type := rng.randi() % 8
 			var decor: Node3D
 			match decor_type:
 				0:
-					decor = Models.make("custom/kaktus", rng.randf_range(1.5, 3.0))
+					decor = Models.make("custom/kaktus", rng.randf_range(1.5, 3.5))
 				1:
-					decor = Models.make("custom/palme", rng.randf_range(2.0, 4.0))
+					decor = Models.make("custom/palme", rng.randf_range(2.0, 5.0))
 				2:
-					decor = Models.make("custom/ruine", rng.randf_range(2.0, 3.5))
+					decor = Models.make("custom/ruine", rng.randf_range(2.0, 4.0))
 				3:
-					decor = Models.make("custom/felsbogen", rng.randf_range(3.0, 5.0))
+					decor = Models.make("custom/felsbogen", rng.randf_range(3.0, 6.0))
 				4:
-					decor = Models.make("custom/fass", rng.randf_range(1.0, 1.5))
+					decor = Models.make("custom/fass", rng.randf_range(1.0, 1.8))
+				5:
+					decor = Models.make("custom/stein", rng.randf_range(1.5, 3.0))
+				6:
+					decor = Models.make("custom/haus", rng.randf_range(2.0, 3.0))
+				7:
+					decor = Models.make("custom/laterne", rng.randf_range(1.5, 2.5))
+			if decor:
+				decor.position = Vector3(p.x, 0.0, p.y)
+				decor.rotation_degrees.y = rng.randf_range(0, 360)
+				add_child(decor)
+	# Zusätzliche Deko weiter weg für Tiefe
+	for i in range(0, n, 6):
+		var t := (sim.centerline[(i + 1) % n] - sim.centerline[i]).normalized()
+		var normal := Vector2(-t.y, t.x)
+		for side in [-1.0, 1.0]:
+			if rng.randf() < 0.5:
+				continue
+			var p: Vector2 = sim.centerline[i] + normal * side * (float(config["road_width"]) / 2.0 + 25.0 + rng.randf_range(0.0, 20.0))
+			var decor_type := rng.randi() % 4
+			var decor: Node3D
+			match decor_type:
+				0:
+					decor = Models.make("custom/kaktus", rng.randf_range(3.0, 5.0))
+				1:
+					decor = Models.make("custom/palme", rng.randf_range(4.0, 7.0))
+				2:
+					decor = Models.make("custom/ruine", rng.randf_range(3.5, 5.0))
+				3:
+					decor = Models.make("custom/felsbogen", rng.randf_range(5.0, 8.0))
 			if decor:
 				decor.position = Vector3(p.x, 0.0, p.y)
 				decor.rotation_degrees.y = rng.randf_range(0, 360)
@@ -152,6 +188,23 @@ func _add_desert_decor() -> void:
 		ramp.position = Vector3(sim.centerline[0].x + n0.x * side * 18.0, 0.0, sim.centerline[0].y + n0.y * side * 18.0)
 		ramp.rotation_degrees.y = rad_to_deg(Sim._yaw_of(t0)) + (90.0 if side > 0 else -90.0)
 		add_child(ramp)
+
+
+func _add_blob_shadow(vehicle: Node3D, radius: float) -> Node3D:
+	var shadow := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(radius * 2.0, radius * 2.0)
+	shadow.mesh = plane
+	shadow.material_override = StandardMaterial3D.new()
+	shadow.material_override.albedo_color = Color(0.0, 0.0, 0.0, 0.35)
+	shadow.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shadow.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	shadow.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shadow.material_override.render_priority = -1
+	shadow.position = Vector3(vehicle.position.x, 0.08, vehicle.position.z)
+	shadow.rotation_degrees.x = -90.0
+	add_child(shadow)
+	return shadow
 
 
 func _build_desert_sky() -> void:
@@ -183,25 +236,52 @@ func _build_desert_sky() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 80.0
 	add_child(sun)
-	# Wolken-Layer (einfache Ebenen mit Transparenz)
-	for i in range(3):
+	# Wolken-Layer (einfache Ebenen mit Transparenz, animiert)
+	var cloud_layer_nodes: Array[MeshInstance3D] = []
+	for i in range(4):
 		var cloud := MeshInstance3D.new()
 		var plane := PlaneMesh.new()
-		plane.size = Vector2(200.0, 80.0)
+		plane.size = Vector2(220.0, 100.0)
 		cloud.mesh = plane
 		cloud.material_override = StandardMaterial3D.new()
-		cloud.material_override.albedo_color = Color(1.0, 1.0, 1.0, 0.15)
+		cloud.material_override.albedo_color = Color(1.0, 1.0, 1.0, 0.25)
 		cloud.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		cloud.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
 		cloud.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cloud.position = Vector3(0.0, 40.0 + i * 8.0, 0.0)
+		cloud.position = Vector3(0.0, 38.0 + i * 10.0, 0.0)
 		cloud.rotation_degrees.x = -90.0
-		cloud.set_instance_shader_parameter("offset", Vector2(i * 0.3, i * 0.1))
+		cloud.set_meta("cloud_speed", Vector2(0.3 + i * 0.15, 0.1 + i * 0.05))
+		cloud.set_meta("cloud_offset", Vector2(i * 0.5, i * 0.2))
 		add_child(cloud)
+		cloud_layer_nodes.append(cloud)
+	set_meta("cloud_layers", cloud_layer_nodes)
 
 
 func _show_start() -> void:
-	var column := Ui.screen(self, "Wüsten-Rennen")
+	var column: VBoxContainer = Ui.screen(self, "Wüsten-Rennen")
+	
+	# Hellerer Hintergrund mit Wüsten-Sky-Dome
+	var screen_node: CanvasLayer = column.get_meta("screen")
+	var shade: Node = screen_node.get_child(0)
+	if shade is ColorRect:
+		shade.color = Color(0.15, 0.12, 0.08, 0.75)
+	
+	# Wüsten-Hintergrundbild (Sky-Dome Vorschau)
+	var bg_sky := WorldEnvironment.new()
+	var env := Environment.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("#2a6bb8")
+	sky_mat.sky_horizon_color = Color("#e8c990")
+	sky_mat.ground_horizon_color = Color("#d4b88a")
+	sky_mat.ground_bottom_color = Color("#8a6f46")
+	sky_mat.energy_multiplier = 1.5
+	# Einfacher Hintergrund für Startbildschirm (ColorRect mit Farbverlauf)
+	var bg_rect := ColorRect.new()
+	bg_rect.color = Color(0.15, 0.12, 0.08, 1.0)
+	bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen_node.add_child(bg_rect)
+	screen_node.move_child(bg_rect, 1)
 	
 	# ScrollContainer für mobile Bildschirme
 	var scroll := ScrollContainer.new()
@@ -376,13 +456,23 @@ func _update_countdown(dt: float) -> void:
 
 func _update_engine_sound(dt: float) -> void:
 	var throttle := maxf(0.0, sim.move.y)
-	var load := clampf(sim.speed / float(config["max_speed"]), 0.0, 1.0) * throttle
-	if load > 0.1 and sim.speed > 5.0:
-		_engine_sound_t -= dt * (1.0 + load * 2.0)
+	var speed_ratio := clampf(sim.speed / float(config["max_speed"]), 0.0, 1.0)
+	var load := speed_ratio * throttle
+	
+	# Boost erhöht Last stark
+	if sim.boost_left > 0.0:
+		load = min(1.0, load + 0.5)
+	
+	# Im Leerlauf (kein Gas, niedrige Geschwindigkeit) leiser
+	if throttle <= 0.05 and sim.speed < 8.0:
+		load *= 0.3
+	
+	if load > 0.05 and sim.speed > 3.0:
+		_engine_sound_t -= dt * (1.0 + load * 3.0)
 		if _engine_sound_t <= 0.0:
-			var interval: float = lerpf(0.5, 0.12, load)
+			var interval: float = lerpf(0.6, 0.08, load)
 			_engine_sound_t = interval
-			var vol: float = -18.0 + load * 6.0
+			var vol: float = -22.0 + load * 10.0
 			Sfx.play(self, "blaster_repeater", vol)
 
 
@@ -408,11 +498,13 @@ func _show_end(title: String) -> void:
 		hud._toast.text = ""
 		hud._toast.modulate.a = 0.0
 		hud.visible = false
+	if minimap != null:
+		minimap.visible = false
 	menu = Ui.screen(self, title)
 	# Konsistente Rundenanzeige: sim.score ist die Anzahl geschaffter Runden
 	Ui.label(menu, "Runden: %d / %d   Zeit: %.1f s   Platz %d" % [sim.score, int(config["laps"]), sim.time, sim.place], Vector2.ZERO, 28)
 	
-	# Volle Statistik
+	# Volle Statistik in zwei Spalten
 	var boosts_used := sim.boosts_used
 	var offroad_pct := 0.0
 	if sim.total_frames > 0:
@@ -430,9 +522,33 @@ func _show_end(title: String) -> void:
 	else:
 		diff_text = "Erste Bestzeit!"
 	
-	Ui.label(menu, "Boosts genutzt: %d" % boosts_used, Vector2.ZERO, 24)
-	Ui.label(menu, "Offroad-Anteil: %.1f%%" % offroad_pct, Vector2.ZERO, 24)
-	Ui.label(menu, diff_text, Vector2.ZERO, 24)
+	var stats_row := HBoxContainer.new()
+	stats_row.add_theme_constant_override("separation", 40)
+	menu.add_child(stats_row)
+	
+	# Linke Spalte
+	var left_col := VBoxContainer.new()
+	left_col.add_theme_constant_override("separation", 8)
+	stats_row.add_child(left_col)
+	Ui.label(left_col, "FAHRLEISTUNG", Vector2.ZERO, 20).add_theme_color_override("font_color", Color("#ffb13d"))
+	Ui.label(left_col, "Boosts genutzt: %d" % boosts_used, Vector2.ZERO, 22)
+	Ui.label(left_col, "Offroad-Anteil: %.1f%%" % offroad_pct, Vector2.ZERO, 22)
+	Ui.label(left_col, "Rundenzeit: %.1f s" % (sim.time / max(1, sim.score)), Vector2.ZERO, 22)
+	
+	# Rechte Spalte
+	var right_col := VBoxContainer.new()
+	right_col.add_theme_constant_override("separation", 8)
+	stats_row.add_child(right_col)
+	Ui.label(right_col, "BESTZEITEN", Vector2.ZERO, 20).add_theme_color_override("font_color", Color("#4fa3ff"))
+	Ui.label(right_col, diff_text, Vector2.ZERO, 22)
+	var track_best: float = 0.0
+	for v_idx in vehicles.size():
+		var bt: float = float(Save.read("best_time_%d_%d" % [selected_track, v_idx], 0.0))
+		if bt > 0.0 and (track_best == 0.0 or bt < track_best):
+			track_best = bt
+	if track_best > 0.0:
+		Ui.label(right_col, "Streckenrekord: %.1f s" % track_best, Vector2.ZERO, 22)
+	Ui.label(right_col, "Platz: %d / %d" % [sim.place, sim.rivals.size() + 1], Vector2.ZERO, 22)
 	
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_race)
 	Ui.menu_button(menu, "Strecke wählen", "yellow").pressed.connect(_show_start)
@@ -441,9 +557,16 @@ func _show_end(title: String) -> void:
 func _pause() -> void:
 	if menu != null:
 		return
-	menu = Ui.screen(self, "Pause")
+	# HUD-Elemente ausblenden
+	if hud != null:
+		hud._toast.text = ""
+		hud._toast.modulate.a = 0.0
+		hud.visible = false
+	if minimap != null:
+		minimap.visible = false
 	if input and input.touch:
 		input.touch.enabled = false
+	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_race)
 	Ui.menu_button(menu, "Strecke wählen", "blue").pressed.connect(_show_start)
@@ -460,6 +583,11 @@ func _close_menu() -> void:
 			input.touch.enabled = true
 		menu.get_meta("screen").queue_free()
 		menu = null
+	# HUD-Elemente wieder einblenden
+	if hud != null:
+		hud.visible = true
+	if minimap != null:
+		minimap.visible = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -480,7 +608,7 @@ func _process(delta: float) -> void:
 					_countdown_label.queue_free()
 					_countdown_label = null
 		else:
-			if not autoplay:
+			if not autoplay and input != null:
 				input.poll()
 				sim.move = Vector2(input.move.x, input.move.y)
 				if input.pause_pressed:
@@ -558,7 +686,7 @@ func _update_view(dt: float) -> void:
 			cam.shake(0.02)
 	hud.set_bar("boost", sim.boost_left / float(config["boost_time"]))
 	hud.set_text("speed", "%d km/h" % int(absf(sim.speed) * 3.6))
-	hud.set_text("lap", "Runde %d / %d" % [mini(sim.score + 1, int(config["laps"])), int(config["laps"])])
+	hud.set_text("lap", "Runde %d / %d" % [max(1, sim.score), int(config["laps"])])
 	hud.set_text("place", "Platz %d / %d" % [sim.place, sim.rivals.size() + 1])
 	hud.set_text("time", "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time)))
 	var dots: Array = [{"pos": sim.player_pos, "color": Color("#ff4d4d")}]
@@ -576,3 +704,29 @@ func _update_view(dt: float) -> void:
 				rcolor = Color("#9cf06a")
 		dots.append({"pos": r["pos"], "color": rcolor})
 	minimap.set_data(sim.player_pos, sim.yaw, [], dots)
+	# Wolken-Animation
+	var cloud_layers: Array = get_meta("cloud_layers", [])
+	for cloud in cloud_layers:
+		if cloud != null and cloud.is_inside_tree():
+			var speed: Vector2 = cloud.get_meta("cloud_speed", Vector2.ZERO)
+			var offset: Vector2 = cloud.get_meta("cloud_offset", Vector2.ZERO)
+			offset += speed * dt
+			cloud.set_meta("cloud_offset", offset)
+			cloud.position.x = offset.x * 50.0
+			cloud.position.z = offset.y * 30.0
+			# Loop position
+			if cloud.position.x > 100.0:
+				cloud.position.x = -100.0
+			if cloud.position.x < -100.0:
+				cloud.position.x = 100.0
+	# Blob-Shadows aktualisieren
+	var car_shadow: Node3D = get_meta("car_shadow", null)
+	if car_shadow != null and car_shadow.is_inside_tree():
+		car_shadow.position = Vector3(_car.position.x, 0.08, _car.position.z)
+	var rival_shadows: Array = get_meta("rival_shadows", [])
+	for i in rival_shadows.size():
+		if i < _rival_nodes.size():
+			var shadow: Node3D = rival_shadows[i]
+			var vehicle: Node3D = _rival_nodes[i]
+			if shadow != null and shadow.is_inside_tree() and vehicle != null:
+				shadow.position = Vector3(vehicle.position.x, 0.08, vehicle.position.z)
