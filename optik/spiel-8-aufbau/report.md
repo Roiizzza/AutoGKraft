@@ -3,40 +3,39 @@
 ## Startbildschirm
 
 FEHLER:
-- Text links oben ("Geld", "Einwohner", "Zeit", "Schwierigkeit") ist zu dunkel und kaum lesbar (Ort: oben links).
-- Bestzeiten zeigen technische Platzhalter "--" statt Werte (Ort: Mitte unter dem Zieltext).
+- Obere linke Ecke: Die HUD-Texte (Geld, Einwohner, Zeit, Schwierigkeit) sind dunkelgrau auf sehr dunklem Hintergrund und kaum lesbar.
+
 IDEEN:
-- Kontrast des Textes links oben erhöhen oder Hintergrund hinter dem Text aufhellen.
-- Buttons mit leichtem Schatten oder Hintergrund versehen, um sie besser vom dunklen Hintergrund abzuheben.
+- HUD-Texte links oben in Weiß statt Dunkelgrau für bessere Lesbarkeit.
+- Zentralen Textblock mit leichtem Hintergrund oder Schatten vom dunklen Hintergrund abheben.
 
 ## Laufendes Spiel
+
+FEHLER:
+- Die blaue Straße überlappt das blaue Gebäude im Hintergrund (Mitte des Bildes).
+- Der obere Fortschrittsbalken läuft am linken Bildrand aus und ist dort abgeschnitten.
+- Die Navigationstasten (< >) im Gebäude-Info-Panel stehen direkt am linken Bildrand.
+
+IDEEN:
+- Straßenplatzierung so begrenzen, dass sie nicht durch bestehende Gebäude gebaut werden kann.
+- Abstand der UI-Elemente (Balken, Tasten) zum linken Bildrand vergrößern.
+
+## Pausenmenue
 
 FEHLER:
 - keine
 
 IDEEN:
-- Hintergrund hinter dem Tutorial-Text für besseren Kontrast hinzufügen
-- Leeres Gebäude-Info-Panel bei keiner Auswahl optisch dezentraler gestalten
-
-## Pausenmenue
-
-FEHLER:
-- Text "Tutorial überspringen" ist zu dunkel und kaum lesbar (unten, zentriert)
-- Text "...er eine Straße" ist am rechten Bildrand abgeschnitten
-- Statuszeile "Geld: 111 Einwohner..." hat schlechten Kontrast zum dunklen Hintergrund (oben, zentriert)
-
-IDEEN:
-- Dunkles, halbtransparentes Overlay über den Hintergrund legen
-- Abgeschnittenen Text rechts entfernen oder Container begrenzen
+- Den zentralen Statistik-Text ("Geld: 111...") optisch stärker vom Button "Weiter" absetzen (z. B. durch Hintergrund oder Abstand)
+- Die redundanten HUD-Infos links oben im Pausenmenü ausblenden, um visuelle Unordnung zu vermeiden
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: Hintergrund und Spielbrett sind fast vollständig schwarz, Details kaum erkennbar.
-- Überlappend: Zentraler Text "Einwohner: 15 / 80" überlappt mit Hintergrundtext links.
-- Unlesbar: UI-Texte links oben ("Geld", "Zeit", "Schwierigkeit") sind durch Dunkelheit und Überlagerung schlecht lesbar.
-- Verdeckt: Text im Hintergrund ("Tutorial...") wird von den Buttons verdeckt.
+- Überlappender Text "Tutorial abgeschlossen! Baue weiter." im Hintergrund (Mitte des Bildes).
+- Widersprüchliche Zeitangaben: "Zeit 584 s" oben links vs. "Spielzeit: 15 s" in der Mitte.
+- HUD-Texte links oben (Geld, Einwohner, Schwierigkeitsgrad) sind grau und auf dunklem Grund schlecht lesbar.
 
 IDEEN:
-- Halbtransparentes Dunkel-Overlay statt schwarzem Hintergrund, um Spielbrett sichtbar zu machen.
-- Hintergrund-UI während Game-Over ausblenden, um Doppelanzeigen zu vermeiden.
+- Halbtransparentes dunkles Overlay über den Spielhintergrund beim Game-Over-Screen einfügen.
+- Eine der beiden Zeitanzeigen entfernen oder angleichen, um Verwirrung zu vermeiden.
