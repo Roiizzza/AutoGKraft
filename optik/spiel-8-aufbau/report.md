@@ -3,39 +3,39 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links sind Spielwerte (Geld, Einwohner, Zeit) und Steuerpfeile sichtbar, obwohl es sich um den Startbildschirm handelt.
-- Oben rechts ist ein Pause-Button sichtbar, obwohl das Spiel noch nicht gestartet ist.
-- Unten ist eine Leiste mit Bau-Buttons (Straße, Haus, etc.) sichtbar, die das Menü überlagert.
+- Oben links ist der Text "Geld 300 (+0.0/s)" am oberen Bildrand abgeschnitten.
+- Unten in der Leiste sind Texte wie "Laden 120", "Wohnturm 220" und "Park 40" teilweise abgeschnitten.
+- Die Steuerbuttons "< > + -" links sind zu dunkel und kaum lesbar.
 
 IDEEN:
-- Blende Spielwerte, Steuerpfeile und Bau-Leiste erst nach Klick auf "Spielen" ein.
-- Entferne den Pause-Button vom Startbildschirm.
+- Kontrast der dunklen Steuerbuttons links erhöhen.
+- Untere Leiste anpassen, damit alle Bezeichnungen vollständig sichtbar sind.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Oben links unter "Zeit 585 s": Textzeile ist abgeschnitten und unlesbar.
+- Unlesbarer Text oben links unter der Zeitanzeige.
 
 IDEEN:
-- Der gelbe Tutorial-Pfeil ist sehr groß und verdeckt einen Teil der Fahrbahn.
-- Das Spielfeld-Hintergrund ist sehr einfarbig; mehr Boden-Textur oder Farbabstufung für Tiefe.
+- Gitterlinien auf dem Baugrund einblenden.
+- Tutorial-Text mit Schatten hinterlegen.
 
 ## Pausenmenue
 
 FEHLER:
-- Rechts oben ist ein Pause-Button ("||") sichtbar, obwohl das Spiel bereits pausiert ist.
+- keine
 IDEEN:
-- Der Button "Tutorial überspringen" ist grau und wenig kontrastreich; er könnte farblich hervorgehoben werden.
-- Die Menü-Buttons enthalten nur Text; ergänzende Icons könnten die Erkennbarkeit verbessern.
+- Button "Tutorial überspringen" farblich hervorheben, da er aktuell grau und wenig auffällig ist.
+- Hintergrund im Pausenmenü stärker abdunkeln, um den Fokus auf die Menübuttons zu lenken.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Rechts im Hintergrund ist der verblasste Tutorial-Text "1/3 Bau hier eine Straße" sichtbar, während das Game-Over-Menü geöffnet ist.
-- In der Mitte steht "Zeit abgelaufen", direkt darunter aber widersprüchlich "Zeit: 15 s".
-- Unten ist die Leiste mit Bausteinen ("Straße 10", "Haus 50" usw.) während des Endbildschirms sichtbar.
-- Unten ist der Button "Tutorial überspringen" sichtbar, obwohl das Spiel beendet ist.
+- Oben links: Texte wie "Geld 112" und "Einwohner 15 / 80" sind auf dunklem Grund kaum lesbar.
+- Mitte: Anzeige "Zeit: 15 s" widerspricht der Meldung "Zeit abgelaufen" und der Uhr oben links.
+- Rechts: Tutorial-Text "... 1/3 Bau hier eine Straße" ist im Hintergrund sichtbar und am Rand abgeschnitten.
+- Links: Steuerungspfeile (< > + -) sind im dunklen Bereich kaum erkennbar.
 
 IDEEN:
-- Den Hintergrund komplett abdunkeln oder ausblenden, damit Spiel-UI und Tutorial-Texte im Game-Over-Menü nicht stören.
-- Die widersprüchliche Zeitangabe "Zeit: 15 s" unter "Zeit abgelaufen" entfernen oder korrigieren.
+- Hintergrund hinter den Buttons stärker abdunkeln für besseren Kontrast.
+- Statistik oben links mit hellerem Hintergrund oder Textschatten versehen.
