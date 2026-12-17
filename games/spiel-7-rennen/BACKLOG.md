@@ -18,3 +18,4 @@
 - [x] Feinschliff: Optik pruefen (.loop/optik.md Messwerte)
 - [x] Feinschliff: Bedienung Handy + Tastatur testen (keine UI-Fehler)
 - [x] Test: `testen` laeuft durch (Bot gewinnt, passiv verliert, >= 20s)
+- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
