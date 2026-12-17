@@ -48,7 +48,7 @@
 
 ## Etappe 5: Feinschliff & Polish (nach Review)
 
-- [ ] **Visuelles Feedback: Einnahmen-Float-Text nur bei aktiven Gebäuden** – Aktuell zeigt `_emit_building_float_texts` Einkommen für alle Gebäude alle 2 s, auch für Läden ohne genug Einwohner (0 $/s). Nur bei positivem Einkommen anzeigen. **Abnahme**: Keine "0.0 $/s" oder "+0 Ew." Texte mehr.
+- [x] **Visuelles Feedback: Einnahmen-Float-Text nur bei aktiven Gebäuden** – Aktuell zeigt `_emit_building_float_texts` Einkommen für alle Gebäude alle 2 s, auch für Läden ohne genug Einwohner (0 $/s). Nur bei positivem Einkommen anzeigen. **Abnahme**: Keine "0.0 $/s" oder "+0 Ew." Texte mehr.
 - [ ] **Straßen-Modelle: Auch road-split-lightposts nutzen** – `balance.json` listet `road-straight-lightposts` aber `_road_tile` nutzt es nicht. Bei 4-Nachbar-Kreuzungen oder 3-Nachbar-T-Kreuzungen zufällig `road-split-lightposts` oder `road-intersection` mit Laternen wählen. **Abnahme**: Nachts sichtbare Laternen an Hauptstraßen.
 - [ ] **HUD: Einkommensrate farbig bei Änderung** – Wenn `income` steigt (grün), fällt (rot), kurz farbig markieren (1 s). Hilft Spielern, Effekte von Parks/Brunnen/Läden sofort zu sehen. **Abnahme**: HUD-Geldzeile blinkt grün/rot bei Einkommensänderung.
 - [ ] **Tutorial: Visuelles Highlight für Werkzeugleisten-Knöpfe** – Schritt 3 zeigt Pfeil auf Zelle (6,4), aber Laden-Knopf wird nicht hervorgehoben. Knopf in Werkzeugleiste kurz aufleuchten lassen (Modulate-Tween). **Abnahme**: Neuling findet Laden-Knopf ohne Suchen.

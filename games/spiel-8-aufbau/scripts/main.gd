@@ -893,8 +893,11 @@ func _emit_building_float_texts() -> void:
 			if def.has("pop") and def.has("income"):
 				var pop_val: float = float(def["pop"]) * (1.0 + bonus)
 				var inc_val: float = float(def["income"]) * (1.0 + bonus)
-				Fx3d.float_text(self, p, "+%d Ew.  +%.1f $/s" % [int(pop_val), inc_val], Color("#58c46a"))
+				if pop_val > 0 or inc_val > 0:
+					Fx3d.float_text(self, p, "+%d Ew.  +%.1f $/s" % [int(pop_val), inc_val], Color("#58c46a"))
 			elif type == "shop":
+				if not sim.has_road_next_to(c):
+					continue
 				var shops := 0
 				var pop := 0.0
 				for xx in sim.size():
@@ -910,8 +913,9 @@ func _emit_building_float_texts() -> void:
 					var per_shop: float = float(config["types"]["shop"]["income"])
 					var need := float(shops) * float(config["types"]["shop"]["jobs_pop"])
 					var shop_income := per_shop * float(shops) * minf(1.0, pop / need)
-					if shop_income > 0:
-						Fx3d.float_text(self, p, "+%.1f $/s" % shop_income, Color("#4a90d9"))
+					var per_shop_income := per_shop * minf(1.0, pop / need)
+					if per_shop_income > 0:
+						Fx3d.float_text(self, p, "+%.1f $/s" % per_shop_income, Color("#4a90d9"))
 
 func _get_bonus(c: Vector2i) -> float:
 	var b := 0.0
