@@ -3,38 +3,36 @@
 ## Startbildschirm
 
 FEHLER:
-- (Text in der oberen linken Ecke ("Geld 300...", "Einwohner...", "Zeit...", "Schwierigkeit...") ist aufgrund des geringen Kontrastes zum dunklen Hintergrund kaum lesbar)
+- Text oben links (Geld, Einwohner, Zeit, Schwierigkeit) ist zu dunkelgrau auf schwarzem Hintergrund und kaum lesbar.
 
 IDEEN:
-- (Text oben links in Weiß oder mit Outline für bessere Lesbarkeit darstellen)
-- (Pause-Button oben rechts farblich abheben)
+- Textfarbe oben links auf Weiß oder Hellgrau ändern für besseren Kontrast.
+- Einen leichten Textschatten hinter den Status-Infos hinzufügen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
-
+- Das Tutorial-Overlay "Schritt 1/3" verdeckt den zentralen Spielbereich (Ort: Bildmitte).
+- Das Gebäude-Info-Panel zeigt nur Bindestriche "-" statt Werte (Ort: linke Bildseite).
 IDEEN:
-- Dem gelben Pfeil-Marker einen Schatten hinzufügen, um Bodenkontakt zu simulieren.
-- Den Text "Tutorial überspringen" mit einem leichten Schatten oder Outline versehen, um die Lesbarkeit auf dem hellen Grund zu verbessern.
+- Den Hintergrund des Tutorial-Overlays halbtransparent gestalten, damit das Gitter dahinter erkennbar bleibt.
+- Das Gebäude-Info-Panel erst bei Auswahl eines Gebäudes einblenden.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: HUD-Texte (Geld, Einwohner, Zeit, Schwierigkeit) sind grau auf sehr dunklem Hintergrund, schlecht lesbar.
-- Oben rechts: Der kleine Button mit den zwei Strichen hat geringen Kontrast zum dunklen Hintergrund.
+- HUD-Texte oben links (Geld, Einwohner, Zeit, Schwierigkeit) sind dunkelgrau auf sehr dunklem Hintergrund und kaum lesbar.
 
 IDEEN:
-- HUD-Texte links oben in Weiß mit Outline darstellen für bessere Lesbarkeit.
-- Ein semi-transparentes dunkles Panel hinter die zentrierte Statistikzeile legen, um Abgrenzung zum Hintergrund zu schaffen.
+- HUD-Texte oben links weiß mit Outline darstellen für bessere Lesbarkeit.
+- Menü-Hintergrund leicht abdunkeln oder Buttons mit stärkerem Schatten versehen, um Kontrast zu erhöhen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- HUD-Texte oben links (Geld, Einwohner, Zeit, Schwierigkeitsgrad) sind dunkelgrau auf dunklem Grund und kaum lesbar. Ort: Oben links.
-- Der Text "Tutorial abgeschlossen! Baue weiter." überlappt den Hintergrund und das Spielgeschehen. Ort: Mitte, hinter den Buttons.
-- Der Hintergrund ist sehr dunkel, Spielinhalte sind kaum erkennbar. Ort: Hintergrund.
+- Unlesbarer HUD-Text (Geld, Einwohner, Zeit, Schwierigkeitsgrad) in der oberen linken Ecke aufgrund zu geringer Kontraste auf dunklem Grund.
+- Überlappender Text: Der halbtransparente Hintergrundtext "Tutorial abgeschlossen! Baue weiter." verdeckt teilweise die zentralen Statistiken "Einwohner: 15 / 80" und "Spielzeit: 15 s" in der Bildmitte.
 
 IDEEN:
-- HUD-Texte oben links in Weiß mit Outline darstellen für besseren Kontrast.
-- Tutorial-Meldung beim Gameover-Bildschirm ausblenden.
+- HUD-Text links oben mit weißer Outline oder hellerem Hintergrund versehen für bessere Lesbarkeit.
+- Den störenden Hintergrundtext "Tutorial abgeschlossen! Baue weiter." entfernen oder stärker ausblenden, damit die Endstatistiken im Vordergrund klarer sichtbar sind.
