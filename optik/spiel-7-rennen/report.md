@@ -3,38 +3,39 @@
 ## Startbildschirm
 
 FEHLER:
-- Technischer Text bei Upgrades ("Reifen X Motor X Federung X") statt UI-gerechter Anzeige (Mitte, unter Streckenliste)
+- (Upgrades: Reifen X Motor X Federung X – technische Texte/Platzhalter statt Werte oder Icons)
+- (Dünen-Meer/Canyon/Oase: -- – fehlende Anzeige von Bestzeiten oder Platzhalter)
 
 IDEEN:
-- Hintergrund mit einfachem Wüsten-Motiv oder Verlauf statt einfarbig dunkel
-- Icons statt "X" bei den Upgrades und aussagekräftigere Platzhalter statt "--" bei den Strecken
+- (Hintergrund mit Wüsten-Textur oder Farbverlauf statt einfarbigem Dunkelblau gestalten)
+- (Buttons im Wüsten-Design, z. B. Sandfarben oder Textur, statt generischer Farbflächen)
 
 ## Laufendes Spiel
 
 FEHLER:
-- Zwei graue, schwebende Quadrate im Himmel oben links (wirken wie fehlende Modelle oder Platzhalter).
-- Einfarbiger, leerer Himmel ohne Wolken oder Sandsturm-Effekte.
+- Schwebende graue Quadrate in der Luft links oben.
+- Einfarbiger, leerer Himmel ohne Wolken im oberen Bereich.
 
 IDEEN:
-- Wolken oder einen leichten Sandsturm-Effekt zum Himmel hinzufügen.
-- Die schwebenden Quadrate entfernen oder durch passende Wüsten-Objekte (z. B. Kakteen, Felsen) ersetzen.
+- Wolken oder Sandsturm-Effekte in den Himmel einfügen.
+- Schwebende graue Quadrate entfernen oder durch Wüstenobjekte ersetzen.
 
 ## Pausenmenue
 
 FEHLER:
-- Zu dunkler Hintergrund, Strecken-Details kaum erkennbar (zentraler Bildbereich).
-- Schwebende graue Blöcke im Himmel (obere Bildhälfte).
+- Hintergrund im unteren Bereich zu dunkel (Straße kaum sichtbar).
+- Schwebende graue Blöcke im oberen Bereich (Himmel).
 
 IDEEN:
-- Hintergrund leicht aufhellen oder semi-transparente Menü-Unterlage hinzufügen für besseren Kontrast.
-- Schwebende Blöcke entfernen oder durch Wüsten-Elemente (z. B. Sandwirbel) ersetzen.
+- Hintergrund leicht aufhellen für besseren Kontrast.
+- Buttons mit dezentem Schatten oder Rahmen versehen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel (gesamter Hintergrund/Bildschirm)
-- Text "Menü" in der Bildmitte kaum lesbar (zu dunkel)
+- Text "Menü" in der Bildmitte ist kaum lesbar (geringer Kontrast)
+- Gesamte Szene ist sehr dunkel
 
 IDEEN:
-- Helligkeit des Hintergrunds erhöhen, um Strecke und Bäume besser erkennbar zu machen
-- Den schwachen "Menü"-Text in der Mitte als deutlichen Button gestalten
+- Hintergrund heller gestalten oder Text mit Schatten/Umrandung versehen
+- "Menü"-Text als Button deutlicher hervorheben
