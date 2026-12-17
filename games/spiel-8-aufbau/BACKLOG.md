@@ -29,7 +29,7 @@
 
 - [x] **Undo-Button (letzter Bau rückgängig)** – Letzte `place`/`remove` in `sim.gd` History-Stack (1 Schritt). Undo-Knopf in Werkzeugleiste (neben Abriss). **Abnahme**: 1 Schritt rückgängig, Geld/Einwohner korrekt, Knopf daumenfreundlich.
 
-- [ ] **Gebäude-Info-Panel** – Klick auf bestehendes Gebäude zeigt Panel: Typ, Einwohner, Einkommen, Bonus-Wert. Panel seitlich (nicht modal). **Abnahme**: Panel öffnet/schließt, Werte korrekt, verdeckt nicht HUD.
+- [x] **Gebäude-Info-Panel** – Klick auf bestehendes Gebäude zeigt Panel: Typ, Einwohner, Einkommen, Bonus-Wert. Panel seitlich (nicht modal). **Abnahme**: Panel öffnet/schließt, Werte korrekt, verdeckt nicht HUD.
 
 - [ ] **Speedrun-Modus** – Zusätzlicher Modus „Speedrun“: Ziel 80 Ew. in < 180 s, Startgeld 300, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, Bestzeit separat gespeichert, Bot schafft < 180 s.
 

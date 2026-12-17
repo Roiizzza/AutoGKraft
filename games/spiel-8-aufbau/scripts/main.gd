@@ -36,6 +36,9 @@ var _tutorial_highlight: Node3D
 var _tutorial_arrow: Node3D
 var _tutorial_label: Label
 var _tutorial_skip_btn: Button
+var _info_panel: VBoxContainer
+var _selected_building: Vector2i = Vector2i(-1, -1)
+var _info_labels: Dictionary = {}
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
@@ -62,6 +65,7 @@ func _ready() -> void:
 	hud.add_pause(_pause)
 	_build_toolbar()
 	_build_view_buttons()
+	_build_info_panel()
 	_show_start()
 
 func _apply_difficulty_config(diff: String) -> void:
@@ -148,6 +152,76 @@ func _build_view_buttons() -> void:
 				cam.zoom_by(d[3]))
 		x += 62.0
 
+func _build_info_panel() -> void:
+	_info_panel = VBoxContainer.new()
+	_info_panel.name = "BuildingInfoPanel"
+	_info_panel.custom_minimum_size = Vector2(260, 0)
+	var panel_bg := PanelContainer.new()
+	panel_bg.add_theme_constant_override("margin_top", 8)
+	panel_bg.add_theme_constant_override("margin_bottom", 8)
+	panel_bg.add_theme_constant_override("margin_left", 8)
+	panel_bg.add_theme_constant_override("margin_right", 8)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.08, 0.12, 0.92)
+	style.corner_radius_top_left = 8
+	style.corner_radius_top_right = 8
+	style.corner_radius_bottom_left = 8
+	style.corner_radius_bottom_right = 8
+	style.border_width_left = 2
+	style.border_width_right = 2
+	style.border_width_top = 2
+	style.border_width_bottom = 2
+	style.border_color = Color(0.3, 0.3, 0.4, 0.8)
+	panel_bg.add_theme_stylebox_override("panel", style)
+	_info_panel.add_child(panel_bg)
+	
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 8)
+	panel_bg.add_child(inner)
+	
+	var title := Label.new()
+	title.text = "Gebäude-Info"
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color("#ffffcc"))
+	title.add_theme_color_override("font_outline_color", Color("#000000"))
+	title.add_theme_constant_override("outline_size", 1)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	inner.add_child(title)
+	
+	var separator := HSeparator.new()
+	separator.add_theme_color_override("separation_color", Color(0.3, 0.3, 0.4, 0.8))
+	inner.add_child(separator)
+	
+	_info_labels["type"] = _make_info_label(inner, "Typ:", "–")
+	_info_labels["pop"] = _make_info_label(inner, "Einwohner:", "–")
+	_info_labels["income"] = _make_info_label(inner, "Einkommen:", "–")
+	_info_labels["bonus"] = _make_info_label(inner, "Bonus:", "–")
+	_info_labels["road"] = _make_info_label(inner, "Straßenanschluss:", "–")
+	
+	_info_panel.visible = false
+	hud.add_child(_info_panel)
+	_info_panel.global_position = Vector2(1000, 36)
+
+func _make_info_label(parent: VBoxContainer, label_text: String, value_text: String) -> Label:
+	var container := HBoxContainer.new()
+	container.add_theme_constant_override("separation", 8)
+	var label := Label.new()
+	label.text = label_text
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Color("#bbbbbb"))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.custom_minimum_size = Vector2(110, 0)
+	container.add_child(label)
+	var value := Label.new()
+	value.text = value_text
+	value.add_theme_font_size_override("font_size", 18)
+	value.add_theme_color_override("font_color", Color("#ffffff"))
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	container.add_child(value)
+	parent.add_child(container)
+	return value
+
 func _show_start() -> void:
 	var best_easy: float = Save.read("best_time_easy", 0.0)
 	var best_normal: float = Save.read("best_time_normal", 0.0)
@@ -190,6 +264,7 @@ func _set_difficulty(key: String) -> void:
 
 func _start_game() -> void:
 	_close_menu()
+	_hide_building_info()
 	sim = Sim.new(config)
 	_built_version = -1
 	_last_pop_toast = 0
@@ -343,6 +418,7 @@ func _defeat_effects() -> void:
 
 func _show_end(title: String) -> void:
 	_end_tutorial()
+	_hide_building_info()
 	menu = Ui.screen(self, title)
 	var time_str: String = "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time))
 	var stats := "Einwohner: %d / %d   Verbleibende Zeit: %s" % [sim.score, int(config["pop_goal"]), time_str]
@@ -431,15 +507,80 @@ func _act_on(c: Vector2i) -> void:
 			_tutorial_step += 1
 			_show_tutorial_step()
 			return
-	if selected == "abriss":
-		sim.remove(c)
+	
+	var cell_type: String = sim.type_at(c)
+	var is_building: bool = cell_type != ""
+	var is_demolition: bool = selected == "abriss"
+	
+	if is_demolition:
+		if is_building:
+			sim.remove(c)
+			_hide_building_info()
+		return
+	
+	if is_building:
+		if _selected_building == c:
+			_hide_building_info()
+		else:
+			_show_building_info(c)
 	else:
+		_hide_building_info()
 		sim.place(c, selected)
 
 func _do_undo() -> void:
 	if sim.undo():
 		Sfx.play(self, "city_removal-a", -4.0)
 		hud.toast("Rückgängig", 0.8)
+
+func _show_building_info(c: Vector2i) -> void:
+	var type: String = sim.type_at(c)
+	if type == "":
+		return
+	var def: Dictionary = config["types"][type]
+	var display_name: String = def["name"]
+	var pop: int = 0
+	var income: float = 0.0
+	var bonus: float = 0.0
+	var has_road: bool = true
+	
+	if def.get("needs_road", false):
+		has_road = sim.has_road_next_to(c)
+	
+	if def.has("pop"):
+		bonus = _get_bonus(c)
+		pop = int(float(def["pop"]) * (1.0 + bonus))
+		income = float(def["income"]) * (1.0 + bonus)
+	elif type == "shop":
+		var shops := 0
+		var total_pop := 0.0
+		for xx in sim.size():
+			for zz in sim.size():
+				var cc := Vector2i(xx, zz)
+				var tt := sim.type_at(cc)
+				if tt == "shop" and sim.has_road_next_to(cc):
+					shops += 1
+				elif tt in ["house", "tower"] and sim.has_road_next_to(cc):
+					var ddef: Dictionary = config["types"][tt]
+					total_pop += float(ddef["pop"]) * (1.0 + _get_bonus(cc))
+		if shops > 0:
+			var per_shop: float = float(config["types"]["shop"]["income"])
+			var need := float(shops) * float(config["types"]["shop"]["jobs_pop"])
+			income = per_shop * float(shops) * minf(1.0, total_pop / need)
+	elif def.has("bonus"):
+		bonus = float(def["bonus"])
+	
+	_selected_building = c
+	_info_labels["type"].text = display_name
+	_info_labels["pop"].text = "%d" % pop if pop > 0 else "–"
+	_info_labels["income"].text = "+%.1f/s" % income if income > 0 else "–"
+	_info_labels["bonus"].text = "+%.0f%%" % (bonus * 100) if bonus > 0 else "–"
+	_info_labels["road"].text = "Ja" if has_road else "Nein"
+	_info_panel.visible = true
+
+func _hide_building_info() -> void:
+	if _selected_building != Vector2i(-1, -1):
+		_selected_building = Vector2i(-1, -1)
+		_info_panel.visible = false
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
@@ -458,6 +599,8 @@ func _process(delta: float) -> void:
 			_float_text_timer = 0.0
 	if _built_version != sim.version:
 		_rebuild_city()
+		if _selected_building != Vector2i(-1, -1) and sim.type_at(_selected_building) == "":
+			_hide_building_info()
 	cam.follow(Vector3.ZERO, 0.0, dt)
 	_update_cursor()
 	_update_hud()
