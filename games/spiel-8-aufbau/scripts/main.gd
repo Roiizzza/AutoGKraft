@@ -66,7 +66,7 @@ func _ready() -> void:
 	_build_cursor()
 	hud = Hud.new()
 	add_child(hud)
-	hud.add_bar("pop", Rect2(24, 36, 320, 24), Color("#58c46a"))
+	hud.add_bar("pop", Rect2(48, 36, 320, 24), Color("#58c46a"))
 	hud.add_text("money", Vector2(24, 66), 28)
 	hud.add_text("pop", Vector2(24, 102), 24)
 	hud.add_text("time", Vector2(24, 134), 20)
@@ -139,13 +139,21 @@ func _build_cursor() -> void:
 
 func _build_toolbar() -> void:
 	var names: Array = config["order"] + ["abriss", "undo"]
+	var shortcuts: Array = ["1", "2", "3", "4", "5", "6", "7", "8", "0"]
 	var x := 12.0
-	for key: String in names:
+	for i: int in range(names.size()):
+		var key: String = names[i]
+		var shortcut: String = shortcuts[i] if i < shortcuts.size() else ""
 		var label := "Abriss" if key == "abriss" else ("Undo" if key == "undo" else "%s %d" % [config["types"][key]["name"], int(config["types"][key]["cost"])])
+		if shortcut != "":
+			label += " [%s]" % shortcut
 		var btn_width := 125 if key in ["road", "park"] else (135 if key in ["house", "shop", "fountain"] else (145 if key == "tower" else 110))
+		if shortcut != "":
+			btn_width += 25
 		var color := "blue" if key not in ["abriss", "undo"] else ("red" if key == "abriss" else "yellow")
 		var b := Ui.button(hud, label, Rect2(x, 650, btn_width, 56), color)
 		b.add_theme_font_size_override("font_size", 18)
+		b.tooltip_text = _get_tooltip_for_tool(key)
 		if key == "undo":
 			b.pressed.connect(_do_undo)
 		elif key == "abriss":
@@ -170,6 +178,53 @@ func _refresh_tools() -> void:
 		if key == "abriss" and _difficulty == "kein_abriss":
 			base_color = Color(0.4, 0.4, 0.4)
 		_tool_buttons[key].modulate = base_color
+
+func _get_tooltip_for_tool(key: String) -> String:
+	match key:
+		"road":
+			return "Straße (1) - Kosten: 10 - Verbindet Gebäude"
+		"house":
+			return "Haus (2) - Kosten: 50 - +5 Ew., +1.5 $/s - Braucht Straße"
+		"shop":
+			return "Laden (3) - Kosten: 120 - +8 $/s pro Laden - Braucht 8 Ew. pro Laden"
+		"tower":
+			return "Wohnturm (4) - Kosten: 220 - +14 Ew., +3.5 $/s - Braucht Straße"
+		"park":
+			return "Park (5) - Kosten: 40 - +40% Bonus für angrenzende Häuser"
+		"fountain":
+			return "Brunnen (6) - Kosten: 90 - +60% Bonus für angrenzende Häuser"
+		"abriss":
+			return "Abriss (7) - Entfernt Gebäude, 50% Erstattung"
+		"undo":
+			return "Rückgängig (0/Backspace) - Macht letzten Schritt rückgängig"
+		_:
+			return ""
+	return ""
+
+func _handle_tool_shortcut(keycode: int) -> void:
+	var tool_map: Dictionary = {
+		KEY_1: "road",
+		KEY_2: "house",
+		KEY_3: "shop",
+		KEY_4: "tower",
+		KEY_5: "park",
+		KEY_6: "fountain",
+		KEY_7: "abriss",
+		KEY_8: "undo",
+		KEY_0: "undo",
+		KEY_BACKSPACE: "undo"
+	}
+	if tool_map.has(keycode):
+		var tool: String = tool_map[keycode]
+		if tool == "undo":
+			_do_undo()
+		elif tool == "abriss" and _difficulty == "kein_abriss":
+			Sfx.play(self, "error", -8.0)
+			hud.toast("Abriss deaktiviert", 0.6)
+		else:
+			selected = tool
+			_refresh_tools()
+			Sfx.play(self, "click", -10.0)
 
 func _build_view_buttons() -> void:
 	var defs: Array = [["<", -0.3, 0.0, 0.0], [">", 0.3, 0.0, 0.0], ["+", 0.0, 0.0, 0.85], ["-", 0.0, 0.0, 1.18]]
@@ -312,6 +367,9 @@ func _show_start() -> void:
 	var best_sparfuchs: float = Save.read("best_time_sparfuchs", 0.0)
 	var best_kein_abriss: float = Save.read("best_time_kein_abriss", 0.0)
 	menu = Ui.screen(self, "Mini-Stadt")
+	var layer: CanvasLayer = menu.get_meta("screen")
+	var shade: ColorRect = layer.get_child(0) as ColorRect
+	shade.color = Color(0.0, 0.0, 0.0, 0.9)
 	var lines := [
 		"Baue Straßen, Häuser, Läden und Türme.",
 		"Gebäude brauchen Straße. Läden brauchen Einwohner.",
@@ -656,9 +714,10 @@ func _show_end(title: String) -> void:
 	menu = Ui.screen(self, title)
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
-	shade.color = Color(0.0, 0.0, 0.0, 0.7)
+	shade.color = Color(0.0, 0.0, 0.0, 0.85)
 	var elapsed_str: String = "%d s" % int(sim.time)
-	var stats := "Einwohner: %d / %d\nSpielzeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str]
+	var remaining_str: String = "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time))
+	var stats := "Einwohner: %d / %d\nVerbrauchte Zeit: %s\nVerbleibende Zeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str, remaining_str]
 	var stats_label := Ui.label(menu, stats, Vector2.ZERO, 28)
 	stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -731,7 +790,11 @@ func _pause() -> void:
 	menu = Ui.screen(self, "Pause")
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
-	shade.color = Color(0.0, 0.0, 0.0, 0.7)
+	shade.color = Color(0.0, 0.0, 0.0, 0.9)
+	# Hide the pause button from hud.add_pause
+	for child in hud.get_children():
+		if child.name == "PauseButton" or (child is Button and child.text == "II"):
+			child.visible = false
 	var stats := "Geld: %d   Einwohner: %d / %d\nZeit: %d s   Schwierigkeit: %s" % [
 		int(sim.money), sim.score, int(config["pop_goal"]), int(maxf(0.0, float(config["time_limit"]) - sim.time)), _difficulty.capitalize()
 	]
@@ -775,6 +838,10 @@ func _close_menu() -> void:
 		menu.get_meta("screen").queue_free()
 		menu = null
 	_show_hud(true)
+	# Show the pause button again
+	for child in hud.get_children():
+		if child.name == "PauseButton" or (child is Button and child.text == "II"):
+			child.visible = true
 
 func _cell_under(pos: Vector2) -> Vector2i:
 	var from: Vector3 = cam.camera.project_ray_origin(pos)
@@ -806,8 +873,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cursor_cell = _cell_under(event.position)
 		if _rotating:
 			cam.orbit_by(-event.relative.x * 0.01, event.relative.y * 0.006)
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		_pause()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			_pause()
+		elif event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_0, KEY_BACKSPACE]:
+			_handle_tool_shortcut(event.keycode)
 
 func _act_on(c: Vector2i) -> void:
 	if not sim.inside(c):
