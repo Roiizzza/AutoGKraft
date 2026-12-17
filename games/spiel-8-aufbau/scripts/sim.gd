@@ -1,7 +1,7 @@
 extends RefCounted
 ## Spiellogik: Stadtbau. Darf komplett ersetzt werden.
 ## Vertrag: Sim.new(cfg), step(delta), score (Einwohner), status ("playing" | "won" | "lost"), deterministisch.
-## Aktionen (Spieler per Klick, Bot per Aufruf): place(Vector2i, typ) -> bool, remove(Vector2i) -> bool.
+## Aktionen (Spieler per Klick, Bot per Aufruf): place(Vector2i, typ) -> bool, remove(Vector2i) -> bool, undo() -> bool.
 ## Regeln: Haeuser und Tuerme zaehlen nur mit einer Strasse nebenan. Laeden brauchen Einwohner
 ## (jobs_pop je Laden). Parks und Brunnen steigern angrenzende Wohnhaeuser ("bonus").
 ## Gewinn: pop_goal Einwohner. Verloren: Zeit abgelaufen.
@@ -18,6 +18,7 @@ var version := 0 # steigt bei jeder Aenderung (main.gd baut dann neu)
 var events: Array[Dictionary] = []
 var _milestone := 0
 var difficulty: String = "normal"
+var _history: Array[Dictionary] = [] # letzter Schritt fuer Undo
 
 
 func _init(config: Dictionary) -> void:
@@ -65,9 +66,11 @@ func place(c: Vector2i, type: String) -> bool:
 	if money < cost_of(type):
 		events.append({"t": "deny", "cell": c})
 		return false
+	var prev_money := money
 	money -= cost_of(type)
 	grid[c.x][c.y] = type
 	version += 1
+	_history = [{"action": "place", "cell": c, "type": type, "prev_money": prev_money}]
 	events.append({"t": "build", "cell": c, "type": type})
 	_recompute()
 	return true
@@ -76,9 +79,12 @@ func place(c: Vector2i, type: String) -> bool:
 func remove(c: Vector2i) -> bool:
 	if status != "playing" or not inside(c) or grid[c.x][c.y] == "":
 		return false
-	money += cost_of(grid[c.x][c.y]) * float(cfg["refund"])
+	var prev_money := money
+	var removed_type: String = grid[c.x][c.y]
+	money += cost_of(removed_type) * float(cfg["refund"])
 	grid[c.x][c.y] = ""
 	version += 1
+	_history = [{"action": "remove", "cell": c, "type": removed_type, "prev_money": prev_money}]
 	events.append({"t": "remove", "cell": c})
 	_recompute()
 	return true
@@ -150,3 +156,29 @@ func step(delta: float) -> void:
 		status = "lost"
 	if events.size() > 200:
 		events = events.slice(events.size() - 100)
+
+func undo() -> bool:
+	if status != "playing" or _history.size() == 0:
+		return false
+	var last := _history[0]
+	var c: Vector2i = last["cell"]
+	var action: String = last["action"]
+	var prev_money: float = last["prev_money"]
+	if action == "place":
+		if grid[c.x][c.y] != last["type"]:
+			return false
+		grid[c.x][c.y] = ""
+		money = prev_money
+		version += 1
+		events.append({"t": "remove", "cell": c})
+	elif action == "remove":
+		var restored_type: String = last["type"]
+		if grid[c.x][c.y] != "":
+			return false
+		grid[c.x][c.y] = restored_type
+		money = prev_money
+		version += 1
+		events.append({"t": "build", "cell": c, "type": restored_type})
+	_history.clear()
+	_recompute()
+	return true

@@ -54,11 +54,11 @@ func _ready() -> void:
 	_build_cursor()
 	hud = Hud.new()
 	add_child(hud)
-	hud.add_bar("pop", Rect2(24, 24, 320, 24), Color("#58c46a"))
-	hud.add_text("money", Vector2(24, 54), 30)
-	hud.add_text("pop", Vector2(24, 94), 26)
-	hud.add_text("time", Vector2(24, 128), 22)
-	hud.add_text("difficulty", Vector2(24, 158), 20)
+	hud.add_bar("pop", Rect2(24, 36, 320, 24), Color("#58c46a"))
+	hud.add_text("money", Vector2(24, 66), 28)
+	hud.add_text("pop", Vector2(24, 102), 24)
+	hud.add_text("time", Vector2(24, 134), 20)
+	hud.add_text("difficulty", Vector2(24, 162), 18)
 	hud.add_pause(_pause)
 	_build_toolbar()
 	_build_view_buttons()
@@ -112,17 +112,22 @@ func _build_cursor() -> void:
 	add_child(_cursor)
 
 func _build_toolbar() -> void:
-	var names: Array = config["order"] + ["abriss"]
-	var x := 24.0
+	var names: Array = config["order"] + ["abriss", "undo"]
+	var x := 12.0
 	for key: String in names:
-		var label := "Abriss" if key == "abriss" else "%s %d" % [config["types"][key]["name"], int(config["types"][key]["cost"])]
-		var b := Ui.button(hud, label, Rect2(x, 648, 170, 56), "blue" if key != "abriss" else "red")
-		b.add_theme_font_size_override("font_size", 22)
-		b.pressed.connect(func(): 
-			selected = key
-			_refresh_tools())
+		var label := "Abriss" if key == "abriss" else ("Undo" if key == "undo" else "%s %d" % [config["types"][key]["name"], int(config["types"][key]["cost"])])
+		var btn_width := 125 if key in ["road", "park"] else (135 if key in ["house", "shop", "fountain"] else (145 if key == "tower" else 110))
+		var color := "blue" if key not in ["abriss", "undo"] else ("red" if key == "abriss" else "yellow")
+		var b := Ui.button(hud, label, Rect2(x, 650, btn_width, 56), color)
+		b.add_theme_font_size_override("font_size", 18)
+		if key == "undo":
+			b.pressed.connect(_do_undo)
+		else:
+			b.pressed.connect(func(): 
+				selected = key
+				_refresh_tools())
 		_tool_buttons[key] = b
-		x += 178.0
+		x += float(btn_width) + 4.0
 	_refresh_tools()
 
 func _refresh_tools() -> void:
@@ -133,7 +138,10 @@ func _build_view_buttons() -> void:
 	var defs: Array = [["<", -0.3, 0.0, 0.0], [">", 0.3, 0.0, 0.0], ["+", 0.0, 0.0, 0.85], ["-", 0.0, 0.0, 1.18]]
 	var x := 24.0
 	for d in defs:
-		var b := Ui.button(hud, d[0], Rect2(x, 170, 56, 56), "grey")
+		var b := Ui.button(hud, d[0], Rect2(x, 180, 56, 56), "grey")
+		b.add_theme_font_size_override("font_size", 28)
+		b.add_theme_color_override("font_color", Color("#f0f0f0"))
+		b.add_theme_color_override("font_hover_color", Color("#ffffff"))
 		b.pressed.connect(func():
 			cam.orbit_by(d[1], d[2])
 			if d[3] != 0.0:
@@ -241,7 +249,7 @@ func _show_tutorial_step() -> void:
 	_tutorial_label.global_position = Vector2(640, 180)
 	
 	if _tutorial_skip_btn == null:
-		_tutorial_skip_btn = Ui.button(hud, "Tutorial überspringen", Rect2(470, 580, 340, 56), "grey")
+		_tutorial_skip_btn = Ui.button(hud, "Tutorial überspringen", Rect2(470, 580, 340, 56), "yellow")
 		_tutorial_skip_btn.add_theme_font_size_override("font_size", 22)
 		_tutorial_skip_btn.pressed.connect(_skip_tutorial)
 
@@ -334,8 +342,10 @@ func _defeat_effects() -> void:
 
 
 func _show_end(title: String) -> void:
+	_end_tutorial()
 	menu = Ui.screen(self, title)
-	var stats := "Einwohner: %d   Zeit: %d s" % [sim.score, int(sim.time)]
+	var time_str: String = "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time))
+	var stats := "Einwohner: %d / %d   Verbleibende Zeit: %s" % [sim.score, int(config["pop_goal"]), time_str]
 	Ui.label(menu, stats, Vector2.ZERO, 28)
 	var best_key: String = "best_time_%s" % _difficulty
 	var best: float = Save.read(best_key, 0.0)
@@ -355,6 +365,9 @@ func _pause() -> void:
 	if menu != null:
 		return
 	menu = Ui.screen(self, "Pause")
+	var layer: CanvasLayer = menu.get_meta("screen")
+	var shade: ColorRect = layer.get_child(0) as ColorRect
+	shade.color = Color(0.05, 0.05, 0.1, 0.95)
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
 	Ui.menu_button(menu, "Aufgeben", "red").pressed.connect(_give_up)
@@ -422,6 +435,11 @@ func _act_on(c: Vector2i) -> void:
 		sim.remove(c)
 	else:
 		sim.place(c, selected)
+
+func _do_undo() -> void:
+	if sim.undo():
+		Sfx.play(self, "city_removal-a", -4.0)
+		hud.toast("Rückgängig", 0.8)
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
