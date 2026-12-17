@@ -18,7 +18,8 @@
     "easy": {"money": 400, "pop_goal": 60, "time_limit": 900, "jobs_pop": 6, "income_mult": 1.25},
     "normal": {"money": 300, "pop_goal": 80, "time_limit": 600, "jobs_pop": 8, "income_mult": 1.0},
     "hard": {"money": 200, "pop_goal": 100, "time_limit": 450, "jobs_pop": 10, "income_mult": 0.85},
-    "speedrun": {"money": 300, "pop_goal": 80, "time_limit": 180, "jobs_pop": 8, "income_mult": 1.0}
+    "speedrun": {"money": 300, "pop_goal": 80, "time_limit": 180, "jobs_pop": 8, "income_mult": 1.0},
+    "sparfuchs": {"money": 100, "pop_goal": 80, "time_limit": 600, "jobs_pop": 8, "income_mult": 1.0}
   },
   "tutorial_steps": [
     {"cell": [6, 6], "tool": "road", "text": "Schritt 1/3: Baue hier eine Straße"},

@@ -7,8 +7,22 @@ static func plan(sim) -> Array:
 	var n: int = sim.size()
 	var row := n / 2
 	var steps: Array = []
-	for c in range(1, n - 1):
-		steps.append([Vector2i(c, row), "road"])
+	var money: float = sim.money
+	var road_cost: float = sim.cost_of("road")
+	var house_cost: float = sim.cost_of("house")
+	
+	if money < 200:
+		for c in range(1, n - 1):
+			steps.append([Vector2i(c, row), "road"])
+			if money >= road_cost + house_cost:
+				steps.append([Vector2i(c, row - 1), "house"])
+				money -= road_cost + house_cost
+			else:
+				money -= road_cost
+	else:
+		for c in range(1, n - 1):
+			steps.append([Vector2i(c, row), "road"])
+	
 	var jobs_pop: int = int(sim.cfg["types"]["shop"].get("jobs_pop", 8))
 	var pop_goal: int = int(sim.cfg["pop_goal"])
 	var mix := ["house", "house", "house", "shop", "house", "tower", "house", "shop", "house", "tower",

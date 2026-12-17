@@ -33,7 +33,7 @@
 
 - [x] **Speedrun-Modus** – Zusätzlicher Modus „Speedrun“: Ziel 80 Ew. in < 180 s, Startgeld 300, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, Bestzeit separat gespeichert, Bot schafft < 180 s.
 
-- [ ] **Sparfuchs-Modus** – Zusätzlicher Modus „Sparfuchs“: Startgeld 100, Ziel 80 Ew., 600 s, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, spielbar, Bestzeit separat.
+- [x] **Sparfuchs-Modus** – Zusätzlicher Modus „Sparfuchs“: Startgeld 100, Ziel 80 Ew., 600 s, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, spielbar, Bestzeit separat.
 
 - [ ] **Kein-Abriss-Modus** – Zusätzlicher Modus „Kein Abriss“: Remove-Button deaktiviert, Ziel 80 Ew., 600 s, eigene Bestzeit. **Abnahme**: Remove geht nicht, Modus wählbar, Bestzeit separat.
 

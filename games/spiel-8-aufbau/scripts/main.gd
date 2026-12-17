@@ -227,17 +227,19 @@ func _show_start() -> void:
 	var best_normal: float = Save.read("best_time_normal", 0.0)
 	var best_hard: float = Save.read("best_time_hard", 0.0)
 	var best_speedrun: float = Save.read("best_time_speedrun", 0.0)
+	var best_sparfuchs: float = Save.read("best_time_sparfuchs", 0.0)
 	var lines := [
 		"Baue Straßen, Häuser, Läden und Türme.",
 		"Gebäude brauchen eine Straße direkt daneben.",
 		"Läden brauchen Einwohner. Parks und Brunnen machen Häuser besser.",
 		"Erreiche %d Einwohner vor Ablauf der Zeit." % int(config["pop_goal"]),
 		"",
-		"Bestzeiten:  Einfach: %s   Normal: %s   Schwer: %s   Speedrun: %s" % [
+		"Bestzeiten:  Einfach: %s   Normal: %s   Schwer: %s   Speedrun: %s   Sparfuchs: %s" % [
 			"%d s" % int(best_easy) if best_easy > 0 else "--",
 			"%d s" % int(best_normal) if best_normal > 0 else "--",
 			"%d s" % int(best_hard) if best_hard > 0 else "--",
-			"%d s" % int(best_speedrun) if best_speedrun > 0 else "--"
+			"%d s" % int(best_speedrun) if best_speedrun > 0 else "--",
+			"%d s" % int(best_sparfuchs) if best_sparfuchs > 0 else "--"
 		]
 	]
 	menu = Ui.info_screen(self, "Mini-Stadt", lines, "Spielen", _start_game)
@@ -251,10 +253,11 @@ func _show_difficulty() -> void:
 		["Einfach", "Startgeld 400, Ziel 60 Ew., 900 s, Läden ab 6 Ew., Einkommen +25%"],
 		["Normal", "Startgeld 300, Ziel 80 Ew., 600 s, Läden ab 8 Ew., Einkommen normal"],
 		["Schwer", "Startgeld 200, Ziel 100 Ew., 450 s, Läden ab 10 Ew., Einkommen -15%"],
-		["Speedrun", "Startgeld 300, Ziel 80 Ew., 180 s, Läden ab 8 Ew., eigene Bestzeit"]
+		["Speedrun", "Startgeld 300, Ziel 80 Ew., 180 s, Läden ab 8 Ew., eigene Bestzeit"],
+		["Sparfuchs", "Startgeld 100, Ziel 80 Ew., 600 s, Läden ab 8 Ew., eigene Bestzeit"]
 	]
-	for i: int in range(4):
-		var key: String = ["easy", "normal", "hard", "speedrun"][i]
+	for i: int in range(5):
+		var key: String = ["easy", "normal", "hard", "speedrun", "sparfuchs"][i]
 		var btn := Ui.menu_button(menu, diffs[i][0], "green" if key == _difficulty else "blue")
 		btn.pressed.connect(func(): _set_difficulty(key))
 		Ui.label(menu, diffs[i][1], Vector2.ZERO, 20)
@@ -433,7 +436,11 @@ func _show_end(title: String) -> void:
 			Ui.label(menu, "Neue Bestzeit: %d s!" % int(sim.time), Vector2.ZERO, 26)
 			Save.store(best_key, snappedf(sim.time, 1.0))
 		else:
-			var diff_name: String = _difficulty.capitalize() if _difficulty != "speedrun" else "Speedrun"
+			var diff_name: String = _difficulty.capitalize()
+			if _difficulty == "speedrun":
+				diff_name = "Speedrun"
+			elif _difficulty == "sparfuchs":
+				diff_name = "Sparfuchs"
 			Ui.label(menu, "Bestzeit (%s): %d s" % [diff_name, int(best)], Vector2.ZERO, 22)
 		_victory_effects()
 	elif sim.status == "lost":
@@ -803,5 +810,5 @@ func _update_hud() -> void:
 	hud.set_text("money", "Geld %d  (+%.1f/s)" % [int(sim.money), sim.income])
 	hud.set_text("pop", "Einwohner %d / %d" % [sim.score, int(config["pop_goal"])])
 	hud.set_text("time", "Zeit %d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time)))
-	var diff_names := {"easy": "Einfach", "normal": "Normal", "hard": "Schwer", "speedrun": "Speedrun"}
+	var diff_names := {"easy": "Einfach", "normal": "Normal", "hard": "Schwer", "speedrun": "Speedrun", "sparfuchs": "Sparfuchs"}
 	hud.set_text("difficulty", "Schwierigkeit: %s" % diff_names[_difficulty])
