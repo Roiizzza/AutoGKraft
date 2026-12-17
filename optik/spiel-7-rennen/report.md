@@ -3,37 +3,35 @@
 ## Startbildschirm
 
 FEHLER:
-- zu dunkel (fast ganzer Bildschirm)
-- fehlende Anzeige (keine Buttons, Menüs oder Spielgrafiken sichtbar)
-
+- fehlende Anzeige (keine Menü-Buttons oder weiteren UI-Elemente auf dem Startbildschirm sichtbar)
 IDEEN:
-- Wüsten-Hintergrund einfügen
-- Start-Button unter den Titel setzen
+- Wüsten-Hintergrundgrafik (Sand, Dünen) statt einfarbiger Fläche
+- Start-Button und Menüoptionen hinzufügen
 
 ## Laufendes Spiel
 
 FEHLER:
-- Widerspruch bei Rundenanzeige: Oben links steht "Runde 2 / 3", in der Bildmitte "Runde 1 / 3" (Ort: oben links und Bildmitte)
-- Einfarbiger, leerer Himmel ohne Details (Ort: oberer Bildbereich)
-
+- Widersprüchliche Rundenanzeige: oben links "Runde 2 / 3", in der Bildmitte gross "Runde 1 / 3" (falsche Texte, mitte/oben links).
+- Einfarbiger, leerer Himmel ohne Wolken oder Details (bei 3D: leerer oder einfarbiger Himmel, oberer Bildbereich).
 IDEEN:
-- Schatten unter dem Auto hinzufügen für besseren Bodenkontakt
-- Kontrast der roten Bordsteine zur Fahrbahn erhöhen
+- Schatten unter dem Auto hinzufügen oder verstärken für besseren Bodenkontakt.
+- Himmel mit einfachem Farbverlauf oder wenigen Wolken gestalten.
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Abgeschnitten: Rundes UI-Element (Lenkrad) am rechten Bildrand.
+- Unlesbar: Steuerungstexte unten links (zu klein, geringer Kontrast).
 IDEEN:
-- Hintergrund deutlich abdunkeln (Dimmen), damit das Menue besser kontrastiert
-- Buttons mit einem dezenten Schatten oder Farbverlauf versehen, um sie hoeherwertiger wirken zu lassen
+- Dunkles Overlay hinter den Menü-Buttons hinzufügen für besseren Kontrast.
+- Schriftgröße der Spiel-UI im Hintergrund vergrößern.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Widerspruch bei Rundenanzeige: Links oben steht "Runde 2 / 3", in der Mitte "Runden: 1" (Ort: links oben und Bildmitte)
-- Spiel-HUD (Geschwindigkeit, Tastenbelegung) ist während des Endbildschirms noch sichtbar (Ort: links oben, unten links)
+- (Mitte, Zeile "Boosts genutzt: 5") Ein durchscheinender Text "Boost!" überlappt die Anzeige.
+- (Links oben) HUD-Texte ("Runde 2 / 3", "Platz 1 / 4") widersprechen den zentralen Statistiken ("Runden: 1", "Platz 1").
 
 IDEEN:
-- HUD-Elemente (Geschwindigkeit, Runde, Tasten) im Endbildschirm ausblenden
-- Hintergrund stärker abdunkeln oder unscharf stellen für besseren Kontrast der Buttons
+- Hintergrund des Endbildschirms stärker abdunkeln oder unscharf stellen, um den Fokus auf die Buttons zu lenken.
+- Statistik-Texte in hellerer Farbe oder mit Textschatten versehen für besseren Kontrast auf dem dunklen Grund.
