@@ -3,35 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- Die Bedienungstexte am unteren Bildschirmrand sind sehr klein und schwer lesbar.
-- Die Steuerungsknöpfe oben links ("< > + -") haben geringen Kontrast zum dunklen Hintergrund.
+- (Rechter Rand) Die Buttons "Brunnen 90" und "Abriss" in der unteren Leiste sind am Bildrand abgeschnitten.
+- (Oben links) Die Texte "Geld 300", "Einwohner 0 / 80" und "Zeit 600 s" haben auf dem dunklen Hintergrund zu geringen Kontrast und sind schlecht lesbar.
+
 IDEEN:
-- Schriftgröße der Hinweise am unteren Rand vergrößern.
-- Kontrast der oberen Steuerungsknöpfe erhöhen.
+- Den Kontrast der Statistik-Texte oben links erhöhen (z. B. hellere Schriftfarbe oder Hintergrundbox).
+- Die untere Auswahlleiste mit den Bausteinen so anpassen, dass alle Buttons vollständig sichtbar sind und nichts am Rand abgeschnitten wird.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Text unter "Zeit 585 s" ist abgeschnitten und unlesbar (unten links).
 IDEEN:
-- Rasterlinien auf dem Baugrund einblenden, um die 12x12-Grid-Platzierung optisch zu erleichtern
-- Den einfarbigen grünen Hintergrund mit einem subtilen Farbverlauf oder Randschatten versehen, um mehr Tiefe zu erzeugen
+- Tutorial-Text "Schritt 1/3: Baue hier eine Straße" zentraler platzieren.
+- Gras-Textur etwas gleichmäßiger gestalten.
 
 ## Pausenmenue
 
 FEHLER:
 - keine
+
 IDEEN:
-- Dunkles Overlay hinter dem Menue fuer besseren Kontrast
-- Pause-Button oben rechts im Pausenmenue entfernen (redundant)
+- Ein halbtransparentes dunkles Overlay über dem Spielfeld hinter dem Menü legen, um den Fokus auf die Buttons zu lenken.
+- Den Menü-Buttons einen leichten Schatten oder Farbverlauf geben, um sie optisch hervorzuheben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Unlesbarer Text auf dunklem Grund (unten, graue Hinweiszeile "Linksklicks bauen...")
-- Widersprüchliche Zeitangaben (oben links "Zeit 584 s", Mitte "Zeit abgelaufen / 15 s")
-- Zu dunkler Hintergrund (Spielwelt im Hintergrund kaum erkennbar)
+- Tutorial-Text "1/3 Bau hier eine Straße" ist im Hintergrund sichtbar und überlappt das Endscreen-Overlay (Bildmitte rechts).
+- Widersprüchliche Zeitanzeige: Oben links "Zeit 584 s", in der Mitte "Zeit: 15 s" (Oben links und Bildmitte).
+- Steuerungsbereich oben links (`< > + -`) ist zu dunkel und schlecht lesbar (Oben links).
 
 IDEEN:
-- Kontrast der unteren Hinweiszeile verbessern (weißer Text oder heller Hintergrund)
-- Hintergrund beim Game-Over-Screen stärker abdunkeln oder unscharf stellen, um Fokus auf den Dialog zu legen
+- Tutorial-Hinweise im Hintergrund ausblenden, sobald der Endscreen erscheint.
+- Kontrast der oberen Infoleiste erhöhen, damit Werte wie Geld und Einwohner besser lesbar sind.
