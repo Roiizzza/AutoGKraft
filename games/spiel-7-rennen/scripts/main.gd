@@ -41,6 +41,7 @@ var _hints_shown: Array[bool] = []
 var _hint_timer := 0.0
 var _sandstorm_particles_t := 0.0
 var _sandstorm_shake_t := 0.0
+var _drift_smoke_t := 0.0
 var _base_fog := 0.006
 
 
@@ -55,13 +56,25 @@ func _build_race() -> void:
 	var track_cfg: Dictionary = tracks[selected_track]
 	var vehicle_cfg: Dictionary = vehicles[selected_vehicle]
 	
+	var upgrade_data: Dictionary = Save.read("upgrades", {"engine": 0, "tires": 0, "suspension": 0})
+	var engine_level: int = upgrade_data.get("engine", 0)
+	var tires_level: int = upgrade_data.get("tires", 0)
+	var suspension_level: int = upgrade_data.get("suspension", 0)
+	
+	var max_speed: float = vehicle_cfg["max_speed"] * (1.0 + engine_level * 0.08)
+	var accel: float = vehicle_cfg["accel"] * (1.0 + engine_level * 0.06)
+	var turn_rate: float = vehicle_cfg["turn_rate"] * (1.0 + tires_level * 0.1)
+	var offroad_factor: float = track_cfg["offroad_factor"] * (1.0 + suspension_level * 0.15)
+	
 	config = track_cfg.duplicate()
-	config["max_speed"] = vehicle_cfg["max_speed"]
-	config["accel"] = vehicle_cfg["accel"]
-	config["turn_rate"] = vehicle_cfg["turn_rate"]
+	config["max_speed"] = max_speed
+	config["accel"] = accel
+	config["turn_rate"] = turn_rate
+	config["offroad_factor"] = offroad_factor
 	
 	sim = Sim.new(config)
 	World.build(self, "wueste", {"fog_density": 0.006})
+	_build_desert_sky()
 	Level.ground(self, 400.0, Color("#c9a876"))
 	Track.build(self, sim.centerline, float(config["road_width"]))
 	_add_desert_decor()
@@ -139,6 +152,52 @@ func _add_desert_decor() -> void:
 		ramp.position = Vector3(sim.centerline[0].x + n0.x * side * 18.0, 0.0, sim.centerline[0].y + n0.y * side * 18.0)
 		ramp.rotation_degrees.y = rad_to_deg(Sim._yaw_of(t0)) + (90.0 if side > 0 else -90.0)
 		add_child(ramp)
+
+
+func _build_desert_sky() -> void:
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("#2a6bb8")
+	sky_material.sky_horizon_color = Color("#e8c990")
+	sky_material.ground_horizon_color = Color("#d4b88a")
+	sky_material.ground_bottom_color = Color("#8a6f46")
+	sky_material.energy_multiplier = 1.3
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.45
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color("#e8c990")
+	env.fog_density = 0.006
+	env.tonemap_exposure = 0.9
+	var world_env := WorldEnvironment.new()
+	world_env.environment = env
+	add_child(world_env)
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color("#fff3d0")
+	sun.light_energy = 1.3
+	sun.rotation_degrees = Vector3(-65, -25, 0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 80.0
+	add_child(sun)
+	# Wolken-Layer (einfache Ebenen mit Transparenz)
+	for i in range(3):
+		var cloud := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(200.0, 80.0)
+		cloud.mesh = plane
+		cloud.material_override = StandardMaterial3D.new()
+		cloud.material_override.albedo_color = Color(1.0, 1.0, 1.0, 0.15)
+		cloud.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		cloud.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+		cloud.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		cloud.position = Vector3(0.0, 40.0 + i * 8.0, 0.0)
+		cloud.rotation_degrees.x = -90.0
+		cloud.set_instance_shader_parameter("offset", Vector2(i * 0.3, i * 0.1))
+		add_child(cloud)
 
 
 func _show_start() -> void:
@@ -316,11 +375,15 @@ func _update_countdown(dt: float) -> void:
 
 
 func _update_engine_sound(dt: float) -> void:
-	if sim.move.y > 0.0 and sim.speed > 10.0:
-		_engine_sound_t -= dt
+	var throttle := maxf(0.0, sim.move.y)
+	var load := clampf(sim.speed / float(config["max_speed"]), 0.0, 1.0) * throttle
+	if load > 0.1 and sim.speed > 5.0:
+		_engine_sound_t -= dt * (1.0 + load * 2.0)
 		if _engine_sound_t <= 0.0:
-			_engine_sound_t = 0.3
-			Sfx.play(self, "blaster_repeater", -12.0)
+			var interval: float = lerpf(0.5, 0.12, load)
+			_engine_sound_t = interval
+			var vol: float = -18.0 + load * 6.0
+			Sfx.play(self, "blaster_repeater", vol)
 
 
 func _update_hints(dt: float) -> void:
@@ -341,8 +404,13 @@ func _update_hints(dt: float) -> void:
 
 
 func _show_end(title: String) -> void:
+	if hud != null:
+		hud._toast.text = ""
+		hud._toast.modulate.a = 0.0
+		hud.visible = false
 	menu = Ui.screen(self, title)
-	Ui.label(menu, "Runden: %d   Zeit: %.1f s   Platz %d" % [sim.score, sim.time, sim.place], Vector2.ZERO, 26)
+	# Konsistente Rundenanzeige: sim.score ist die Anzahl geschaffter Runden
+	Ui.label(menu, "Runden: %d / %d   Zeit: %.1f s   Platz %d" % [sim.score, int(config["laps"]), sim.time, sim.place], Vector2.ZERO, 28)
 	
 	# Volle Statistik
 	var boosts_used := sim.boosts_used
@@ -362,9 +430,9 @@ func _show_end(title: String) -> void:
 	else:
 		diff_text = "Erste Bestzeit!"
 	
-	Ui.label(menu, "Boosts genutzt: %d" % boosts_used, Vector2.ZERO, 22)
-	Ui.label(menu, "Offroad-Anteil: %.1f%%" % offroad_pct, Vector2.ZERO, 22)
-	Ui.label(menu, diff_text, Vector2.ZERO, 22)
+	Ui.label(menu, "Boosts genutzt: %d" % boosts_used, Vector2.ZERO, 24)
+	Ui.label(menu, "Offroad-Anteil: %.1f%%" % offroad_pct, Vector2.ZERO, 24)
+	Ui.label(menu, diff_text, Vector2.ZERO, 24)
 	
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start_race)
 	Ui.menu_button(menu, "Strecke wählen", "yellow").pressed.connect(_show_start)
@@ -374,13 +442,22 @@ func _pause() -> void:
 	if menu != null:
 		return
 	menu = Ui.screen(self, "Pause")
+	if input and input.touch:
+		input.touch.enabled = false
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_race)
 	Ui.menu_button(menu, "Strecke wählen", "blue").pressed.connect(_show_start)
+	# Grössere, kontrastreichere Texte
+	for child in menu.get_children():
+		if child is Label:
+			child.add_theme_font_size_override("font_size", 32)
+			child.add_theme_color_override("font_color", Color("#ffffff"))
 
 
 func _close_menu() -> void:
 	if menu != null:
+		if input and input.touch:
+			input.touch.enabled = true
 		menu.get_meta("screen").queue_free()
 		menu = null
 
@@ -428,7 +505,7 @@ func _play_events() -> void:
 	for e: Dictionary in sim.events:
 		match e["t"]:
 			"lap":
-				hud.toast("Runde %d / %d" % [e["n"], int(config["laps"])])
+				hud.toast("Runde %d beendet" % e["n"])
 				Sfx.play(self, "confirm")
 			"boost":
 				cam.shake(0.15)
@@ -457,6 +534,15 @@ func _update_view(dt: float) -> void:
 	if (sim.offroad and sim.speed > 5.0 or sim.boost_left > 0.0) and _smoke_t <= 0.0:
 		_smoke_t = 0.08
 		Fx3d.burst(self, _car.position + Vector3(0, 0.3, 0), Color("#d4b88a") if sim.offroad else Color("#ffb13d"), 5)
+	# Drift-Staubwolken bei starkem Lenken und hoher Geschwindigkeit (seitliche G-Kraft)
+	var drift_amount := absf(sim.move.x) * clampf(sim.speed / 15.0, 0.0, 1.0)
+	if drift_amount > 0.6 and not sim.offroad and sim.speed > 12.0:
+		_drift_smoke_t -= dt
+		if _drift_smoke_t <= 0.0:
+			_drift_smoke_t = 0.06
+			var right_dir := Vector3(-sin(sim.yaw), 0.0, -cos(sim.yaw))
+			var dust_pos := _car.position + right_dir * 1.5 + Vector3(0, 0.2, 0)
+			Fx3d.burst(self, dust_pos, Color("#e8d4b8"), 4)
 	# Sandsturm-Effekte: Partikel und Kamera-Shake
 	if sim.sandstorm_active:
 		_sandstorm_particles_t -= dt

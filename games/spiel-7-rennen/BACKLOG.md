@@ -27,4 +27,11 @@
 - [x] Startmenü: Bestzeiten aller 3 Strecken + Upgrade-Symbole (Reifen/Motor/Federung) anzeigen
 - [x] Sieg/Verlust-Bildschirm: volle Statistik (Boosts genutzt, Offroad-%, Bestzeit-Vergleich)
 
-- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] Himmel bei "wueste" mit Wolken/Verlauf gestalten (eigene Sky-Dome mit ProceduralSkyMaterial + Wolken-Ebenen)
+- [x] Pause-Menue: Touch-Joystick ausblenden, Steuerungstexte groesser/kontrastreicher
+- [x] Endbildschirm: HUD-Toasts vor Anzeige leeren, HUD im Hintergrund ausblenden, Statistik-Werte konsistent
+- [x] Widerspruechliche Rundenanzeige beheben: Toast-Text angepasst auf "Runde %d beendet"
+- [x] Upgrade-System funktional machen: Motor/Reifen/Federung Level beeinflussen max_speed/accel/turn_rate/offroad_factor
+- [x] Eigenes Motor-Gerausch loadabhaengig (Intervall und Lautstaerke abhaengig von Gas/Last)
+- [x] Staubwolken hinter Reifen bei starkem Lenken/Drift (seitliche G-Kraft > Schwelle)
