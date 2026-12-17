@@ -3,38 +3,38 @@
 ## Startbildschirm
 
 FEHLER:
-- Technische Platzhalter-Texte ("Reifen -- Motor -- Federung --", "Best: -, -, -") in der Bildmitte.
+- Technischer Text bei Upgrades ("Reifen X Motor X Federung X") statt UI-gerechter Anzeige (Mitte, unter Streckenliste)
 
 IDEEN:
-- Wüsten-Hintergrund (Sand/Dünen) statt einfarbigem Dunkelton für mehr Atmosphäre.
-- Buttons mit Farbverlauf oder Schatten für mehr Tiefe.
+- Hintergrund mit einfachem Wüsten-Motiv oder Verlauf statt einfarbig dunkel
+- Icons statt "X" bei den Upgrades und aussagekräftigere Platzhalter statt "--" bei den Strecken
 
 ## Laufendes Spiel
 
 FEHLER:
-- Schwebende weiße Würfel im Himmel (Ort: oberer Bildbereich, Mitte und rechts)
-- Text "Boost!" ist auf hellem Grund kaum lesbar (Ort: Bildmitte)
-- Technischer Steuerungstext "Gas ist automatisch (W / Stick hoch)" im Spiel sichtbar (Ort: untere linke Ecke)
+- Zwei graue, schwebende Quadrate im Himmel oben links (wirken wie fehlende Modelle oder Platzhalter).
+- Einfarbiger, leerer Himmel ohne Wolken oder Sandsturm-Effekte.
 
 IDEEN:
-- Kontrast des "Boost!" Textes erhöhen für bessere Lesbarkeit
-- Weiße Würfel durch Sandsturm-Partikeleffekte ersetzen, passend zum Wüsten-Thema
+- Wolken oder einen leichten Sandsturm-Effekt zum Himmel hinzufügen.
+- Die schwebenden Quadrate entfernen oder durch passende Wüsten-Objekte (z. B. Kakteen, Felsen) ersetzen.
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Zu dunkler Hintergrund, Strecken-Details kaum erkennbar (zentraler Bildbereich).
+- Schwebende graue Blöcke im Himmel (obere Bildhälfte).
 
 IDEEN:
-- Buttons mit einem leichten Drop-Shadow versehen, um sie optisch besser vom Hintergrund abzuheben.
-- Hintergrund leicht aufhellen, damit die Wüstenkulisse im Hintergrund besser erkennbar ist.
+- Hintergrund leicht aufhellen oder semi-transparente Menü-Unterlage hinzufügen für besseren Kontrast.
+- Schwebende Blöcke entfernen oder durch Wüsten-Elemente (z. B. Sandwirbel) ersetzen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: Der Hintergrund ist insgesamt sehr dunkel, Details sind kaum erkennbar (ganzes Bild).
-- Unklarer Hintergrund-Text: In der Bildmitte hinter dem Button ist ein schwacher, kaum lesbarer Text sichtbar (Mitte).
+- Zu dunkel (gesamter Hintergrund/Bildschirm)
+- Text "Menü" in der Bildmitte kaum lesbar (zu dunkel)
 
 IDEEN:
-- Hintergrund heller gestalten oder Kontrast zum Vordergrund erhöhen.
-- Den unklaren Hintergrund-Text/Button entfernen oder ausblenden.
+- Helligkeit des Hintergrunds erhöhen, um Strecke und Bäume besser erkennbar zu machen
+- Den schwachen "Menü"-Text in der Mitte als deutlichen Button gestalten
