@@ -1,7 +1,7 @@
 # Backlog (von oben nach unten)
 
-- [ ] Kern: Rennen-Sim laeuft (sim.gd, bot.gd, balance.json) - FERTIG
-- [ ] Kern: Darstellung laeuft (main.gd, Track, Modelle, Kamera) - FERTIG
+- [x] Kern: Rennen-Sim laeuft (sim.gd, bot.gd, balance.json) - FERTIG
+- [x] Kern: Darstellung laeuft (main.gd, Track, Modelle, Kamera) - FERTIG
 - [x] Inhalte: Eigenes Thema "Wuesten-Rennen" (Stimmung, Deko, Fahrzeuge)
 - [x] Inhalte: 2 weitere Strecken (balance.json tracks Liste, Auswahl im Menue)
 - [x] Inhalte: Fahrzeugwahl (3 Typen mit verschiedenen Werten)

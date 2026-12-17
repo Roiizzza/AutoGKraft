@@ -1,6 +1,6 @@
 extends Node3D
 ## Darstellung und Eingabe des 3D-Rennspiels. Steuerung: W/Pfeil hoch Gas, S Bremse/Rueckwaerts,
-## A/D lenken, Esc Pause. Handy: Stick (links/rechts lenkt, Gas automatisch, nach unten bremst).
+## A/D lenken, Esc Pause. Handy: linker Stick (X=Lenken, Y=Gas/Bremse analog), rechts Wischen=Kamera.
 
 const Sim = preload("res://scripts/sim.gd")
 const Ui = preload("res://kit/ui.gd")
@@ -79,12 +79,20 @@ func _build_race() -> void:
 	hud.add_text("place", Vector2(24, 128), 26)
 	hud.add_text("time", Vector2(1010, 24), 26)
 	hud.add_pause(_pause)
-	hud.add_hint("W: Gas   S: Bremse   A/D: lenken   Esc: Pause")
+	_update_hint()
 	minimap = Minimap.new(80.0)
 	minimap.polyline = sim.centerline
 	hud.add_child(minimap)
 	input = Input3D.new(hud, [], [], [])
 	input.mouse_look = false
+	_update_hint()
+
+
+func _update_hint() -> void:
+	if input and input.touch.enabled:
+		hud.add_hint("Links: Lenk-Stick (X=Lenken, Y=Gas/Bremse)   Rechts: Wischen = Kamera   Oben rechts: Pause")
+	else:
+		hud.add_hint("W: Gas   S: Bremse   A/D: lenken   Esc: Pause")
 
 
 func _add_desert_decor() -> void:
@@ -239,10 +247,7 @@ func _process(delta: float) -> void:
 	if menu == null:
 		if not autoplay:
 			input.poll()
-			var gas: float = input.move.y
-			if input.touch.enabled:
-				gas = 1.0 if input.move.y > -0.3 else -1.0
-			sim.move = Vector2(input.move.x, gas)
+			sim.move = Vector2(input.move.x, input.move.y)
 			if input.pause_pressed:
 				_pause()
 		sim.step(dt)
