@@ -1,3 +1,46 @@
 # Backlog (von oben nach unten)
 
-- [ ] Planen: Lies DESIGN.md, KIT.md und REZEPTE.md. Dieses Spiel startet mit einer lauffaehigen Vorlage (siehe Genre-Teil in KIT.md). Passt die Idee zum Genre der Vorlage, baue auf ihr auf; sonst ersetze ihre Regeln durch den Kern der Idee und behalte Kamera, Eingabe und Darstellung aus dem Baukasten. Ersetze diese Liste durch 15 bis 30 kleine Aufgaben (Etappen: Kern, Inhalte, Menues und Sound, Feinschliff).
+## Etappe 1: Spielbarer Kern (EINE Aufgabe → Spiel läuft komplett)
+
+- [ ] **Spielbarer Kern: Sim + Bot + Darstellung + erste Minute spielbar** – 
+  `data/balance.json`: grid 12, cell 2.0, money 300, pop_goal 80, time_limit 600, refund 0.5, order (road, house, shop, tower, park, fountain), types mit Kosten, Modell, pop/income, needs_road, jobs_pop, bonus, difficulties (easy/normal/hard), tutorial_steps.
+  `scripts/sim.gd`: State (grid, money, income, score, time, status, version, events, cfg), `place`, `remove`, `step`, `_recompute` (Straßen-Check, Park/Brunnen-Bonus, Laden-Skalierung, income_mult, Meilenstein alle 10 Ew.), Events (build, remove, deny, milestone). Sieg: score>=pop_goal. Niederlage: time>=time_limit. Deterministisch.
+  `scripts/bot.gd`: `plan(sim)`: Hauptstraße horizontal Mitte (Zeile 6), abwechselnd Häuser (oben) + Läden/Türme (unten). `act(sim)`: ersten freien Schritt wenn Geld reicht. Nutzt cfg.jobs_pop, cfg.pop_goal.
+  `scripts/main.gd`: Orbit-Kamera, Werkzeugleiste (7 Knöpfe), Cursor grün/rot, `_rebuild_city` (Straßen drehen, inaktive grau), HUD (Balken Ew., Geld+Rate, Ew./Ziel, Zeit, Schwierigkeit), Pause-Knopf, Menüs (Start, Schwierigkeit, Pause, Sieg, Niederlage), **interaktives Tutorial (3 Schritte, skipbar, Save-Fortschritt)**.
+  **Abnahme**: `testen` → Bot gewinnt Normal in 66 s (Score 82), Easy in < 90 s, Hard in < 120 s. Passiv verliert nach 600 s. Spiel startet, Tutorial führt durch Straße→Haus→Laden, erste Entscheidung nach 30 s, Meilenstein bei 10 Ew., Sieg/Verlust-Screens funktionieren, Neustart < 0.5 s.
+
+## Etappe 2: Spielgefühl (direkt nach Kern)
+
+- [ ] **Spielgefühl: SFX & farbige Partikel pro Gebäude** – `scripts/main.gd`: `Sfx.play` für `city_placement-a/b`, `city_removal-a`, `error`, `powerup`, `confirm`, `lose`. `Fx3d.ring`/`burst` Farben: Straße weiß, Haus grün (#58c46a), Laden blau (#4a90d9), Turm gold (#ffd700), Park/Brunnen cyan. `Fx3d.float_text` für +Ew./+$/s über Gebäude (1.5 s). Volume respektiert `Sfx.volume`. **Abnahme**: Alle 7 Aktionen haben eindeutigen Sound+Farbe+Float-Text, kein Clipping.
+
+- [ ] **Juice: Meilenstein-Effekte & Screen-Juice** – `scripts/main.gd`: Meilenstein (alle 10 Ew.): Toast „+10 Einwohner!“, grüner Ring um Stadtzentrum (1 s), `powerup`-Sound. Sieg: Konfetti-Burst (30 Partikel, 2 s). Niederlage: roter Ring. Cursor grün/rot (Platzierbarkeit). **Abnahme**: Visuell/audio spürbar bei jedem Meilenstein, Sieg, Niederlage.
+
+- [ ] **HUD & Tutorial: Komplett & lesbar** – `scripts/main.gd`: HUD Balken Ew. (0–Ziel, #58c46a), Text Geld+Rate, Ew./Ziel, Zeit, Schwierigkeit. Pause-Knopf „II“ oben rechts. Tutorial-Overlay: 3 Schritte (Straße Zentrum → Haus daneben → Laden), Pfeil + Highlight, Skip-Knopf, Fortschritt in `Save` (nur einmal). Hinweis nach Tutorial ausgeblendet. **Abnahme**: Neuling baut in 30 s Straße+Haus+Laden ohne Lesen, HUD zeigt alle Werte, nichts überdeckt.
+
+## Etappe 3: Schwierigkeit & Release
+
+- [ ] **Schwierigkeit in sim.gd & balance.json** – `data/balance.json`: `difficulties` mit easy/normal/hard (money, pop_goal, time_limit, jobs_pop, income_mult). `scripts/sim.gd`: `cfg` übernimmt Werte, `_recompute` wendet `income_mult` an, Bot nutzt `cfg.jobs_pop`/`cfg.pop_goal`. **Abnahme**: 3 Modi spielbar, Bot gewinnt Easy < 90 s, Normal 66 s, Hard < 120 s. Bestzeiten pro Modus gespeichert/angezeigt.
+
+- [ ] **End-to-End: Bot gewinnt alle Modi, Tests grün** – `testen` aufrufen. Unit-Tests: Determinismus, Bot Normal ≥ 20 s, Passiv verliert. Manuell: Bot Easy/Hard < 120 s. Alle Aufgaben bis hier [x]. **Abnahme**: Release-klar für Pflichtumfang.
+
+## Etappe 4: Optionale Erweiterungen (sinnvoll, max 30 offene Tasks gesamt)
+
+- [ ] **Partikel-Verbesserungen** – `Fx3d.float_text` für +Ew./+$/s über Gebäude alle 2 s (laufend, nicht nur beim Bau). Rauch bei Abriss. **Abnahme**: Laufende Float-Texte sichtbar, Abriss hat Rauch.
+
+- [ ] **Undo-Button (letzter Bau rückgängig)** – Letzte `place`/`remove` in `sim.gd` History-Stack (1 Schritt). Undo-Knopf in Werkzeugleiste (neben Abriss). **Abnahme**: 1 Schritt rückgängig, Geld/Einwohner korrekt, Knopf daumenfreundlich.
+
+- [ ] **Gebäude-Info-Panel** – Klick auf bestehendes Gebäude zeigt Panel: Typ, Einwohner, Einkommen, Bonus-Wert. Panel seitlich (nicht modal). **Abnahme**: Panel öffnet/schließt, Werte korrekt, verdeckt nicht HUD.
+
+- [ ] **Speedrun-Modus** – Zusätzlicher Modus „Speedrun“: Ziel 80 Ew. in < 180 s, Startgeld 300, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, Bestzeit separat gespeichert, Bot schafft < 180 s.
+
+- [ ] **Sparfuchs-Modus** – Zusätzlicher Modus „Sparfuchs“: Startgeld 100, Ziel 80 Ew., 600 s, eigene Bestzeit. Knopf im Startmenü. **Abnahme**: Modus wählbar, spielbar, Bestzeit separat.
+
+- [ ] **Kein-Abriss-Modus** – Zusätzlicher Modus „Kein Abriss“: Remove-Button deaktiviert, Ziel 80 Ew., 600 s, eigene Bestzeit. **Abnahme**: Remove geht nicht, Modus wählbar, Bestzeit separat.
+
+- [ ] **Tageszeit-Wechsel (optisch)** – Alle 60 s Ingame-Wechsel Tag/Nacht (Lichtrichtung, Farbe, Schatten). Kein Gameplay-Einfluss. `World.build` Update in `main.gd`. **Abnahme**: Licht wandert sichtbar, keine Performance-Einbuße.
+
+- [ ] **Gitternetz-Toggle** – Knopf in Pause-Menü: Grid-Linien auf Boden ein/aus (LineMesh). Hilft präzisem Bauen. **Abnahme**: Toggle funktioniert, Linien sichtbar/ausgeblendet, kein Lag.
+
+- [ ] **Bot-Strategie: Booster-Optimierer** – 4. Bot-Strategie: Setzt Parks/Brunnen optimal (neben max. Häusern). Test: gewinnt Normal in < 100 s. **Abnahme**: Strategie wählbar, Test grün.
+
+- [ ] **Bestzeiten-Export** – Knopf im Startmenü: Bestzeiten als Text kopieren (Format: „Easy: 142s, Normal: 168s, Hard: 210s, Speedrun: 155s…“). **Abnahme**: Text in Zwischenablage, Format korrekt.

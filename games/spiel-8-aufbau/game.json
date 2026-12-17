@@ -1,4 +1,7 @@
 {
-  "title": "Spiel 8",
-  "description": "Neues Spiel, wird gerade entwickelt."
+  "title": "Mini-Stadt",
+  "description": "Baue eine kleine Stadt auf einem 12x12-Gitter. Setze Strassen, Haeuser, Laeden, Tuerme, Parks und Brunnen. Erreiche das Einwohnerziel vor Ablauf der Zeit. Drei Schwierigkeitsgrade, Bestzeiten, interaktives Tutorial (3 Schritte).",
+  "difficulties": ["easy", "normal", "hard"],
+  "default_difficulty": "normal",
+  "features": ["difficulty_selection", "interactive_tutorial", "highscores_per_difficulty"]
 }
