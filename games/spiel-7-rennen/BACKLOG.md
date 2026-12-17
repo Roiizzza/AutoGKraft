@@ -26,3 +26,5 @@
 - [x] Rivalen-Verhalten differenzieren: Raser (risikiert Offroad), Techniker (ideale Linie), Blocker (seitlich schieben)
 - [x] Startmenü: Bestzeiten aller 3 Strecken + Upgrade-Symbole (Reifen/Motor/Federung) anzeigen
 - [x] Sieg/Verlust-Bildschirm: volle Statistik (Boosts genutzt, Offroad-%, Bestzeit-Vergleich)
+
+- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
