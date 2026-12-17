@@ -140,7 +140,7 @@ func step(delta: float) -> void:
 		return
 	time += delta
 	money += income * delta
-	var step_milestone := score / 20
+	var step_milestone := score / 10
 	if step_milestone > _milestone:
 		_milestone = step_milestone
 		events.append({"t": "milestone", "pop": score})

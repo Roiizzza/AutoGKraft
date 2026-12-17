@@ -11,7 +11,7 @@
 
 ## Etappe 2: Spielgefühl (direkt nach Kern)
 
-- [ ] **Spielgefühl: SFX & farbige Partikel pro Gebäude** – `scripts/main.gd`: `Sfx.play` für `city_placement-a/b`, `city_removal-a`, `error`, `powerup`, `confirm`, `lose`. `Fx3d.ring`/`burst` Farben: Straße weiß, Haus grün (#58c46a), Laden blau (#4a90d9), Turm gold (#ffd700), Park/Brunnen cyan. `Fx3d.float_text` für +Ew./+$/s über Gebäude (1.5 s). Volume respektiert `Sfx.volume`. **Abnahme**: Alle 7 Aktionen haben eindeutigen Sound+Farbe+Float-Text, kein Clipping.
+- [x] **Spielgefühl: SFX & farbige Partikel pro Gebäude** – `scripts/main.gd`: `Sfx.play` für `city_placement-a/b`, `city_removal-a`, `error`, `powerup`, `confirm`, `lose`. `Fx3d.ring`/`burst` Farben: Straße weiß, Haus grün (#58c46a), Laden blau (#4a90d9), Turm gold (#ffd700), Park/Brunnen cyan. `Fx3d.float_text` für +Ew./+$/s über Gebäude (1.5 s). Volume respektiert `Sfx.volume`. **Abnahme**: Alle 7 Aktionen haben eindeutigen Sound+Farbe+Float-Text, kein Clipping.
 
 - [ ] **Juice: Meilenstein-Effekte & Screen-Juice** – `scripts/main.gd`: Meilenstein (alle 10 Ew.): Toast „+10 Einwohner!“, grüner Ring um Stadtzentrum (1 s), `powerup`-Sound. Sieg: Konfetti-Burst (30 Partikel, 2 s). Niederlage: roter Ring. Cursor grün/rot (Platzierbarkeit). **Abnahme**: Visuell/audio spürbar bei jedem Meilenstein, Sieg, Niederlage.
 

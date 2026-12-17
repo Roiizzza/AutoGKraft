@@ -70,6 +70,7 @@ func _apply_difficulty_config(diff: String) -> void:
 	config["time_limit"] = float(diff_cfg["time_limit"])
 	config["types"]["shop"]["jobs_pop"] = int(diff_cfg["jobs_pop"])
 	config["income_mult"] = float(diff_cfg["income_mult"])
+	config["difficulty"] = diff
 	_difficulty = diff
 	Save.store("difficulty", diff)
 
@@ -377,40 +378,57 @@ func _play_events() -> void:
 				var ring_color: Color
 				var burst_color: Color
 				var sfx_name: String
+				var float_text_str: String = ""
+				var float_text_color: Color = Color("#ffffff")
 				match type_name:
 					"road":
 						ring_color = Color("#ffffff")
-						burst_color = Color("#ffd86b")
-						sfx_name = "city_placement-b"
+						burst_color = Color("#ffffff")
+						sfx_name = "city_placement-a"
+						float_text_str = "Straße"
+						float_text_color = Color("#ffffff")
 					"house":
 						ring_color = Color("#58c46a")
 						burst_color = Color("#58c46a")
 						sfx_name = "city_placement-b"
+						float_text_str = "+%d Ew." % int(config["types"]["house"]["pop"])
+						float_text_color = Color("#58c46a")
 					"shop":
 						ring_color = Color("#4a90d9")
 						burst_color = Color("#4a90d9")
-						sfx_name = "city_placement-b"
+						sfx_name = "city_placement-a"
+						float_text_str = "+%.1f $/s" % config["types"]["shop"]["income"]
+						float_text_color = Color("#4a90d9")
 					"tower":
 						ring_color = Color("#ffd700")
 						burst_color = Color("#ffd700")
 						sfx_name = "city_placement-b"
-					"park", "fountain":
+						float_text_str = "+%d Ew." % int(config["types"]["tower"]["pop"])
+						float_text_color = Color("#ffd700")
+					"park":
 						ring_color = Color("#00ffff")
-						burst_color = Color("#58c46a")
+						burst_color = Color("#00ffff")
 						sfx_name = "city_placement-a"
-					_:
+						float_text_str = "+%.0f%% Bonus" % (config["types"]["park"]["bonus"] * 100)
+						float_text_color = Color("#00ffff")
+					"fountain":
+						ring_color = Color("#00ffff")
+						burst_color = Color("#00ffff")
+						sfx_name = "city_placement-b"
+						float_text_str = "+%.0f%% Bonus" % (config["types"]["fountain"]["bonus"] * 100)
+						float_text_color = Color("#00ffff")
+					"_":
 						ring_color = Color("#ffffff")
 						burst_color = Color("#ffd86b")
 						sfx_name = "city_placement-a"
 				Fx3d.ring(self, p + Vector3(0, 0.05, 0), ring_color, 1.6)
 				Fx3d.burst(self, p + Vector3(0, 0.6, 0), burst_color, 10)
 				Sfx.play(self, sfx_name, -4.0)
-				if type_name in ["house", "tower"]:
-					Fx3d.float_text(self, p + Vector3(0, 2.0, 0), "+%d Ew." % int(config["types"][type_name]["pop"]), Color("#58c46a"))
-				elif type_name == "shop":
-					Fx3d.float_text(self, p + Vector3(0, 2.0, 0), "+%.1f $/s" % config["types"]["shop"]["income"], Color("#4a90d9"))
+				if float_text_str != "":
+					Fx3d.float_text(self, p + Vector3(0, 2.0, 0), float_text_str, float_text_color)
 			"remove":
 				Fx3d.burst(self, _world(e["cell"]) + Vector3(0, 0.6, 0), Color("#c9c9c9"), 12)
+				Fx3d.float_text(self, _world(e["cell"]) + Vector3(0, 2.0, 0), "Abriss", Color("#c9c9c9"))
 				Sfx.play(self, "city_removal-a", -4.0)
 			"deny":
 				Sfx.play(self, "error", -8.0)
