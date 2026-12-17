@@ -726,11 +726,13 @@ func _apply_cam_shake(dt: float) -> void:
 
 func _victory_effects() -> void:
 	var center := _world(Vector2i(sim.size() / 2, sim.size() / 2))
-	for i in range(6):
+	var colors: Array[Color] = [Color("#ffd700"), Color("#58c46a"), Color("#4a90d9"), Color("#00ffff")]
+	for i in range(12):
 		var tween := create_tween()
 		tween.set_parallel(true)
 		tween.tween_interval(i * 0.33)
-		tween.tween_callback(func(): Fx3d.burst(self, center + Vector3(randf_range(-3.0, 3.0), 2.0, randf_range(-3.0, 3.0)), Color("#ffd700"), 30))
+		var c: Color = colors[randi() % colors.size()]
+		tween.tween_callback(func(): Fx3d.burst(self, center + Vector3(randf_range(-3.0, 3.0), 2.0, randf_range(-3.0, 3.0)), c, 5))
 	var tween := create_tween()
 	tween.set_parallel(true)
 	tween.tween_interval(0.0)
