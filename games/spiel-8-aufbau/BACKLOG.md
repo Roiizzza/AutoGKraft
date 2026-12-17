@@ -61,7 +61,7 @@
 
 - [x] **Tastatur-Shortcuts fuer Werkzeugleiste** – Zahlentasten 1–7 waehlen Strasse, Haus, Laden, Turm, Park, Brunnen, Abriss (Undo auf 0 oder Backspace). Ermoeglicht schnelles Bauen ohne Maus auf Toolbar. **Abnahme**: Tasten funktionieren, Tooltip auf Knopfen zeigt Taste.
 - [x] **Tooltip bei Hover ueber Werkzeug-Knopf** – Zeigt Kosten, Effekt (Ew., $/s, Bonus) und Tastatur-Shortcut. Hilft Neulingen ohne Tutorial-Text lesen zu muessen. **Abnahme**: Hover ueber Knopf zeigt kleines Info-Panel.
-- [ ] **Kamera-Schuetteln bei Meilenstein** – Leichtes `rig.shake(0.15, 0.3)` beim +10-Ew.-Toast. Verstaerkt das Gefuehl von Fortschritt. **Abnahme**: Bei jedem Meilenstein spuerbares Wackeln, nicht uebertrieben.
+- [x] **Kamera-Schuetteln bei Meilenstein** – Leichtes `rig.shake(0.15, 0.3)` beim +10-Ew.-Toast. Verstaerkt das Gefuehl von Fortschritt. **Abnahme**: Bei jedem Meilenstein spuerbares Wackeln, nicht uebertrieben.
 - [ ] **Gebaeude-Upgrade: Haus -> Turm** – Klick auf Haus mit gewaehltem Turm: zahlt Differenz (170), ersetzt Gebaeude, behalt Strassenanschluss. Spart Platz und Klicks. **Abnahme**: Upgrade funktioniert, Geld/Einwohner korrekt, Undo setzt zurueck.
 - [ ] **Siegesbildschirm: Konfetti laengere Zeit & mehr Partikel** – Aktuell 30 Partikel ueber 2 s. Erhoehen auf 60 Partikel ueber 4 s, zufaellige Farben (Gold, Gruen, Blau, Zyan). **Abnahme**: Sieg wirkt feierlicher, keine Performance-Einbusse.
 - [ ] **Pause-Menue: "Speichern & Beenden" Knopf** – Speichert aktuellen Spielstand (Grid, Geld, Zeit, Schwierigkeit) in Save. Beim naechsten Start "Fortsetzen"-Knopf im Startmenue. **Abnahme**: Spiel kann unterbrochen und spaeter fortgesetzt werden.

@@ -48,6 +48,8 @@ var _info_labels: Dictionary = {}
 var _grid_lines: Node3D
 var _show_grid: bool = false
 var _tutorial_highlighted_btn: Button = null
+var _cam_shake_timer := 0.0
+var _cam_shake_intensity := 0.0
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
@@ -686,6 +688,21 @@ func _milestone_effect() -> void:
 	tween.tween_property(m, "scale", Vector3.ONE * 6.0, 1.0)
 	tween.tween_property(mat, "albedo_color:a", 0.0, 1.0)
 	tween.chain().tween_callback(m.queue_free)
+	_cam_shake(0.15, 0.3)
+
+func _cam_shake(intensity: float, duration: float) -> void:
+	_cam_shake_intensity = intensity
+	_cam_shake_timer = duration
+
+func _apply_cam_shake(dt: float) -> void:
+	if _cam_shake_timer <= 0.0:
+		return
+	_cam_shake_timer -= dt
+	var t := _cam_shake_timer / 0.3
+	var shake_amount := _cam_shake_intensity * t
+	cam.orbit_yaw += randf_range(-shake_amount, shake_amount)
+	cam.orbit_pitch += randf_range(-shake_amount * 0.5, shake_amount * 0.5)
+	cam.orbit_pitch = clampf(cam.orbit_pitch, 0.2, 1.5)
 
 
 func _victory_effects() -> void:
@@ -988,6 +1005,7 @@ func _process(delta: float) -> void:
 		_rebuild_city()
 		if _selected_building != Vector2i(-1, -1) and sim.type_at(_selected_building) == "":
 			_hide_building_info()
+	_apply_cam_shake(dt)
 	cam.follow(Vector3.ZERO, 0.0, dt)
 	_update_cursor()
 	_update_hud()
