@@ -4,20 +4,19 @@
 
 FEHLER:
 - keine
-
 IDEEN:
-- Hintergrund mit Wüsten-Motiv oder Textur statt einfarbigem Dunkelgrau für mehr Stimmung.
-- Ausgewählte Buttons (z. B. "Dünen-Oval") durch Rahmen oder Symbol deutlicher als aktiv kennzeichnen.
+- Hintergrund mit subtiler Wüsten-Textur oder Farbverlauf gestalten, um das Thema zu unterstreichen.
+- Inaktive Buttons mit leichtem Schatten oder Verlauf versehen, um mehr Tiefe zu erzeugen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- leerer oder einfarbiger Himmel (obere Bildhälfte, neblig und ohne Details)
-- geringer Kontrast der Statusanzeige oben links (schwarzer Text auf hellem Grund)
+- Einfarbiger Himmel (Oberbereich des Bildes).
+- Anzeige (Minikarte rechts oben) verdeckt Spielobjekte/Umgebung.
 
 IDEEN:
-- Himmel mit Farbverlauf oder leichten Wolken gestalten
-- Schatten unter dem Fahrzeug verstärken für bessere Bodenhaftung
+- Himmel mit Farbverlauf oder leichter Textur versehen.
+- Kontrast der Steuerungstexte unten links erhoehen (z.B. heller Text oder Hintergrund).
 
 ## Pausenmenue
 
@@ -25,14 +24,16 @@ FEHLER:
 - keine
 
 IDEEN:
-- Steuerungstexte unten links kontrastreicher gestalten (aktuell kaum lesbar)
-- Titel "Pause" optisch hervorheben (z. B. durch Schatten oder Verlauf)
+- Hintergrund stärker abdunkeln oder unscharf stellen, damit die Menü-Buttons besser hervorstechen.
+- Steuerungshinweise unten links im Pausenmenü ausblenden.
 
 ## Spielende (verloren)
 
 FEHLER:
-- keine
+- Gesamtbild sehr dunkel/unterbelichtet, Hintergrund und Fahrzeug kaum erkennbar.
+- Widersprüchliche Textanzeigen: Links oben „Runde 2 / 3“, in der Mitte „Runden: 1“.
+- Steuerungshinweise unten links auf dunklem Grund schlecht lesbar.
 
 IDEEN:
-- Hintergrund leicht aufhellen oder unscharf stellen, damit die zentralen Buttons besser hervorstechen.
-- Spiel-UI im Hintergrund (z. B. Geschwindigkeitsanzeige links oben) ausblenden, da das Spiel beendet ist.
+- Halbtransparentes dunkles Overlay über den Spielhintergrund legen für besseren Kontrast.
+- Hintergrund-UI (Tacho, Runde, Platz) ausblenden oder an den Endscreen anpassen.
