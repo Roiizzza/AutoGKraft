@@ -34,11 +34,11 @@ var _track_index: int = 0
 var _track_cfg: Dictionary
 var _hint_index: int = 0
 var _hints: Array = [
-	"Lenke mit dem Stick oder A/D",
-	"Gas gibt das Auto automatisch",
-	"Boost: Leertaste / Tippe rechts",
-	"Vermeide den Sand am Streckenrand",
-	"Sandsturm ab Runde 2: Gegenlenken!"
+	"Lenke mit dem Stick",
+	"Gas ist automatisch",
+	"Boost: Leertaste / Tap rechts",
+	"Vermeide Sand am Rand",
+	"Sandsturm ab Runde 2"
 ]
 var _storm_active: bool = false
 var _storm_timer: float = 0.0
@@ -537,7 +537,9 @@ func _process(delta: float) -> void:
 
 func _update_hints(dt: float) -> void:
 	if sim.time < 30.0 and _hint_index < _hints.size():
-		var hint_time: float = _hint_index * 7.5
+		var hint_time: float = _hint_index * 5.0
+		if _hint_index == 4:
+			hint_time = 20.0
 		if sim.time >= hint_time:
 			hud.add_hint(_hints[_hint_index])
 			_hint_index += 1
