@@ -30,6 +30,8 @@ var _clock := 0.0
 var _last_pop_toast := 0
 var _float_text_timer := 0.0
 var _difficulty := "normal"
+var _time_of_day := "tag"
+var _last_time_switch := 0.0
 var _tutorial_step := 0
 var _tutorial_active := false
 var _tutorial_highlight: Node3D
@@ -154,6 +156,7 @@ func _build_view_buttons() -> void:
 	var x := 24.0
 	for d in defs:
 		var b := Ui.button(hud, d[0], Rect2(x, 180, 56, 56), "grey")
+		b.name = "ViewBtn_%s" % d[0]
 		b.add_theme_font_size_override("font_size", 28)
 		b.add_theme_color_override("font_color", Color("#f0f0f0"))
 		b.add_theme_color_override("font_hover_color", Color("#ffffff"))
@@ -211,7 +214,7 @@ func _build_info_panel() -> void:
 	
 	_info_panel.visible = false
 	hud.add_child(_info_panel)
-	_info_panel.global_position = Vector2(1000, 36)
+	_info_panel.global_position = Vector2(24, 250)
 
 func _make_info_label(parent: VBoxContainer, label_text: String, value_text: String) -> Label:
 	var container := HBoxContainer.new()
@@ -234,6 +237,7 @@ func _make_info_label(parent: VBoxContainer, label_text: String, value_text: Str
 	return value
 
 func _show_start() -> void:
+	_show_hud(false)
 	var best_easy: float = Save.read("best_time_easy", 0.0)
 	var best_normal: float = Save.read("best_time_normal", 0.0)
 	var best_hard: float = Save.read("best_time_hard", 0.0)
@@ -261,6 +265,7 @@ func _show_start() -> void:
 
 func _show_difficulty() -> void:
 	_close_menu()
+	_show_hud(false)
 	menu = Ui.screen(self, "Schwierigkeit wählen")
 	var diffs := [
 		["Einfach", "Startgeld 400, Ziel 60 Ew., 900 s, Läden ab 6 Ew., Einkommen +25%"],
@@ -289,6 +294,9 @@ func _start_game() -> void:
 	_built_version = -1
 	_last_pop_toast = 0
 	_tutorial_step = 0
+	_time_of_day = "tag"
+	_last_time_switch = 0.0
+	World.build(self, "tag", {"fog_density": 0.0015})
 	_tutorial_active = Save.read("tutorial_done", false) == false
 	if _tutorial_active:
 		_start_tutorial()
@@ -344,8 +352,10 @@ func _show_tutorial_step() -> void:
 	_tutorial_label.global_position = Vector2(640, 180)
 	
 	if _tutorial_skip_btn == null:
-		_tutorial_skip_btn = Ui.button(hud, "Tutorial überspringen", Rect2(470, 580, 340, 56), "yellow")
+		_tutorial_skip_btn = Ui.button(hud, "Tutorial überspringen", Rect2(470, 580, 340, 56), "orange")
 		_tutorial_skip_btn.add_theme_font_size_override("font_size", 22)
+		_tutorial_skip_btn.add_theme_color_override("font_color", Color("#000000"))
+		_tutorial_skip_btn.add_theme_color_override("font_hover_color", Color("#333333"))
 		_tutorial_skip_btn.pressed.connect(_skip_tutorial)
 
 func _skip_tutorial() -> void:
@@ -437,11 +447,12 @@ func _defeat_effects() -> void:
 
 
 func _show_end(title: String) -> void:
+	_show_hud(false)
 	_end_tutorial()
 	_hide_building_info()
 	menu = Ui.screen(self, title)
-	var time_str: String = "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time))
-	var stats := "Einwohner: %d / %d   Verbleibende Zeit: %s" % [sim.score, int(config["pop_goal"]), time_str]
+	var elapsed_str: String = "%d s" % int(sim.time)
+	var stats := "Einwohner: %d / %d   Spielzeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str]
 	Ui.label(menu, stats, Vector2.ZERO, 28)
 	var best_key: String = "best_time_%s" % _difficulty
 	var best: float = Save.read(best_key, 0.0)
@@ -467,6 +478,7 @@ func _show_end(title: String) -> void:
 func _pause() -> void:
 	if menu != null:
 		return
+	_show_hud(false)
 	menu = Ui.screen(self, "Pause")
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
@@ -481,10 +493,18 @@ func _give_up() -> void:
 	sim.time = float(config["time_limit"])
 	_show_end("Aufgegeben")
 
+func _show_hud(visible: bool) -> void:
+	for key in _tool_buttons:
+		_tool_buttons[key].visible = visible
+	for child in hud.get_children():
+		if child.name.begins_with("ViewBtn") or child.name == "BuildingInfoPanel":
+			child.visible = visible
+
 func _close_menu() -> void:
 	if menu != null:
 		menu.get_meta("screen").queue_free()
 		menu = null
+	_show_hud(true)
 
 func _cell_under(pos: Vector2) -> Vector2i:
 	var from: Vector3 = cam.camera.project_ray_origin(pos)
@@ -624,6 +644,7 @@ func _process(delta: float) -> void:
 		if _float_text_timer >= 2.0:
 			_emit_building_float_texts()
 			_float_text_timer = 0.0
+		_update_time_of_day()
 	if _built_version != sim.version:
 		_rebuild_city()
 		if _selected_building != Vector2i(-1, -1) and sim.type_at(_selected_building) == "":
@@ -631,6 +652,13 @@ func _process(delta: float) -> void:
 	cam.follow(Vector3.ZERO, 0.0, dt)
 	_update_cursor()
 	_update_hud()
+
+func _update_time_of_day() -> void:
+	var cycle_pos := fmod(sim.time, 120.0)
+	var new_time: String = "tag" if cycle_pos < 60.0 else "nacht"
+	if new_time != _time_of_day:
+		_time_of_day = new_time
+		World.build(self, _time_of_day, {"fog_density": 0.0015})
 
 func _pan(dt: float) -> void:
 	var v := Vector3.ZERO

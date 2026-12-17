@@ -1,7 +1,7 @@
 {
   "title": "Mini-Stadt",
-  "description": "Baue eine kleine Stadt auf einem 12x12-Gitter. Setze Strassen, Haeuser, Laeden, Tuerme, Parks und Brunnen. Erreiche das Einwohnerziel vor Ablauf der Zeit. Sechs Schwierigkeitsgrade (Einfach, Normal, Schwer, Speedrun, Sparfuchs, Kein Abriss), Bestzeiten, interaktives Tutorial (3 Schritte), Undo-Funktion, Gebäude-Info-Panel.",
+  "description": "Baue eine kleine Stadt auf einem 12x12-Gitter. Setze Strassen, Haeuser, Laeden, Tuerme, Parks und Brunnen. Erreiche das Einwohnerziel vor Ablauf der Zeit. Sechs Schwierigkeitsgrade (Einfach, Normal, Schwer, Speedrun, Sparfuchs, Kein Abriss), Bestzeiten, interaktives Tutorial (3 Schritte), Undo-Funktion, Gebäude-Info-Panel, Tag/Nacht-Wechsel alle 60 Sekunden.",
   "difficulties": ["easy", "normal", "hard", "speedrun", "sparfuchs", "kein_abriss"],
   "default_difficulty": "normal",
-  "features": ["difficulty_selection", "interactive_tutorial", "highscores_per_difficulty", "undo", "building_info_panel", "no_demolition_mode"]
+  "features": ["difficulty_selection", "interactive_tutorial", "highscores_per_difficulty", "undo", "building_info_panel", "no_demolition_mode", "day_night_cycle"]
 }

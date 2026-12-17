@@ -37,7 +37,7 @@
 
 - [x] **Kein-Abriss-Modus** – Zusätzlicher Modus „Kein Abriss“: Remove-Button deaktiviert, Ziel 80 Ew., 600 s, eigene Bestzeit. **Abnahme**: Remove geht nicht, Modus wählbar, Bestzeit separat.
 
-- [ ] **Tageszeit-Wechsel (optisch)** – Alle 60 s Ingame-Wechsel Tag/Nacht (Lichtrichtung, Farbe, Schatten). Kein Gameplay-Einfluss. `World.build` Update in `main.gd`. **Abnahme**: Licht wandert sichtbar, keine Performance-Einbuße.
+- [x] **Tageszeit-Wechsel (optisch)** – Alle 60 s Ingame-Wechsel Tag/Nacht (Lichtrichtung, Farbe, Schatten). Kein Gameplay-Einfluss. `World.build` Update in `main.gd`. **Abnahme**: Licht wandert sichtbar, keine Performance-Einbuße.
 
 - [ ] **Gitternetz-Toggle** – Knopf in Pause-Menü: Grid-Linien auf Boden ein/aus (LineMesh). Hilft präzisem Bauen. **Abnahme**: Toggle funktioniert, Linien sichtbar/ausgeblendet, kein Lag.
 
