@@ -34,6 +34,9 @@ var _time_of_day := "tag"
 var _last_time_switch := 0.0
 var _tutorial_step := 0
 var _tutorial_active := false
+var _prev_income := 0.0
+var _income_flash_timer := 0.0
+var _income_flash_color: Color = Color("#ffffff")
 var _tutorial_highlight: Node3D
 var _tutorial_arrow: Node3D
 var _tutorial_label: Label
@@ -67,6 +70,17 @@ func _ready() -> void:
 	hud.add_text("pop", Vector2(24, 102), 24)
 	hud.add_text("time", Vector2(24, 134), 20)
 	hud.add_text("difficulty", Vector2(24, 162), 18)
+	for name in ["money", "pop", "time", "difficulty"]:
+		var child = hud.find_child(name)
+		var lbl: Label = child as Label
+		if lbl:
+			lbl.add_theme_color_override("font_color", Color("#ffffff"))
+			lbl.add_theme_color_override("font_outline_color", Color("#000000"))
+			lbl.add_theme_constant_override("outline_size", 1)
+	var money_child = hud.find_child("money")
+	var money_label: Label = money_child as Label
+	if money_label:
+		money_label.parse_bbcode = true
 	hud.add_pause(_pause)
 	_build_toolbar()
 	_build_view_buttons()
@@ -428,6 +442,8 @@ func _start_game() -> void:
 	_tutorial_step = 0
 	_time_of_day = "tag"
 	_last_time_switch = 0.0
+	_prev_income = sim.income
+	_income_flash_timer = 0.0
 	World.build(self, "tag", {"fog_density": 0.0015})
 	_tutorial_active = Save.read("tutorial_done", false) == false
 	if _tutorial_active:
@@ -476,7 +492,7 @@ func _show_tutorial_step() -> void:
 		_tutorial_label_bg.queue_free()
 	_tutorial_label_bg = PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.0, 0.0, 0.0, 0.75)
+	style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
 	style.corner_radius_top_left = 12
 	style.corner_radius_top_right = 12
 	style.corner_radius_bottom_left = 12
@@ -514,7 +530,7 @@ func _skip_tutorial() -> void:
 	_end_tutorial()
 	Save.store("tutorial_done", true)
 
-func _end_tutorial() -> void:
+func _end_tutorial(show_toast: bool = true) -> void:
 	_tutorial_active = false
 	if _tutorial_highlight != null:
 		_tutorial_highlight.queue_free()
@@ -532,7 +548,8 @@ func _end_tutorial() -> void:
 		_tutorial_skip_btn.queue_free()
 		_tutorial_skip_btn = null
 	Save.store("tutorial_done", true)
-	hud.toast("Tutorial abgeschlossen! Baue weiter.")
+	if show_toast:
+		hud.toast("Tutorial abgeschlossen! Baue weiter.")
 
 
 func _make_tutorial_arrow(target_pos: Vector3) -> Node3D:
@@ -603,7 +620,7 @@ func _defeat_effects() -> void:
 
 func _show_end(title: String) -> void:
 	_show_hud(false)
-	_end_tutorial()
+	_end_tutorial(false)
 	_hide_building_info()
 	menu = Ui.screen(self, title)
 	var layer: CanvasLayer = menu.get_meta("screen")
@@ -682,7 +699,7 @@ func _show_hud(visible: bool) -> void:
 	for key in _tool_buttons:
 		_tool_buttons[key].visible = visible
 	for child in hud.get_children():
-		if child.name.begins_with("ViewBtn") or child.name == "BuildingInfoPanel":
+		if child.name.begins_with("ViewBtn") or child.name == "BuildingInfoPanel" or child.name in ["money", "pop", "time", "difficulty"]:
 			child.visible = visible
 
 func _close_menu() -> void:
@@ -810,9 +827,8 @@ func _show_building_info(c: Vector2i) -> void:
 	_info_panel.visible = true
 
 func _hide_building_info() -> void:
-	if _selected_building != Vector2i(-1, -1):
-		_selected_building = Vector2i(-1, -1)
-		_info_panel.visible = false
+	_selected_building = Vector2i(-1, -1)
+	_info_panel.visible = false
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
@@ -1055,7 +1071,23 @@ func _update_cursor() -> void:
 
 func _update_hud() -> void:
 	hud.set_bar("pop", float(sim.score) / float(config["pop_goal"]))
-	hud.set_text("money", "Geld %d  (+%.1f/s)" % [int(sim.money), sim.income])
+	
+	if sim.income != _prev_income:
+		if sim.income > _prev_income:
+			_income_flash_color = Color("#58c46a")
+		else:
+			_income_flash_color = Color("#ff3333")
+		_income_flash_timer = 1.0
+		_prev_income = sim.income
+	
+	var income_text: String
+	if _income_flash_timer > 0.0:
+		income_text = "[color=#%s]+%.1f/s[/color]" % [_income_flash_color.to_html(false), sim.income]
+		_income_flash_timer -= 1.0 / 60.0
+	else:
+		income_text = "+%.1f/s" % sim.income
+	
+	hud.set_text("money", "Geld %d  %s" % [int(sim.money), income_text])
 	hud.set_text("pop", "Einwohner %d / %d" % [sim.score, int(config["pop_goal"])])
 	hud.set_text("time", "Zeit %d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time)))
 	var diff_names := {"easy": "Einfach", "normal": "Normal", "hard": "Schwer", "speedrun": "Speedrun", "sparfuchs": "Sparfuchs", "kein_abriss": "Kein Abriss"}
