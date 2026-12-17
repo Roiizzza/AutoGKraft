@@ -3,39 +3,40 @@
 ## Startbildschirm
 
 FEHLER:
-- Unlesbarer Text (grau auf schwarzem Grund) oben links ("Geld 300...", "Einwohner...", "Zeit...", "Schwierigkeit...").
-- Pauseknopf (||) oben rechts ist im Startmenü fehl am Platz.
+- Oben links: Ein grauer Balken ist am oberen Bildrand abgeschnitten.
+- Mitte (Textzeile "Bestzeiten"): Zwischen "Normal" und "Schwer" stehen doppelte Trennzeichen "| |", was wie ein Formatierungsfehler wirkt.
 
 IDEEN:
-- Kontrast des Textes oben links erhöhen (z. B. weiße Schrift oder dunklerer Hintergrund hinter dem Text).
-- Pauseknopf im Startmenü entfernen.
+- Hintergrund leicht aufhellen oder mit einer dezenten Textur versehen, um mehr Tiefe zu erzeugen.
+- Die beiden gelben Buttons ("Bot-Strategie" und "Bestzeiten kopieren") optisch differenzieren (z. B. durch unterschiedliche Farbtöne oder Icons), um ihre Funktionen klarer zu trennen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Anzeige, die das Spielgeschehen verdeckt: Tutorial-Text "Schritt 1/3..." überdeckt Straße und Gebäude (Mitte des Bilds).
+- Unlesbarer Text auf hellem Grund: "Tutorial überspringen" unten in der Mitte auf heller Fläche kaum lesbar.
 - Abgeschnitten: Fortschrittsbalken oben links am Bildrand.
+- Anzeige verdeckt Spielgeschehen: Großes schwarzes Tutorial-Overlay "Schritt 1/3..." überdeckt den oberen Bereich des Spielfelds.
 
 IDEEN:
-- Tutorial-Overlay verschieben, damit es die Platzierfläche nicht verdeckt.
-- HUD-Text oben links mit Schatten oder dunklem Hintergrund hinterlegen für bessere Lesbarkeit.
+- Kontrast für "Tutorial überspringen" erhöhen (z. B. dunklerer Text oder Hintergrund).
+- Tutorial-Overlay verkleinern oder halbtransparenter machen.
 
 ## Pausenmenue
 
 FEHLER:
-- Oben links: HUD-Text ("Geld 111...") auf sehr dunklem Grund schlecht lesbar.
-- Hintergrund: Sehr dunkel, Spielinhalt kaum erkennbar.
+- Überlappender Text: Der große Titel "Pause" überlagert den Tutorial-Text im schwarzen Header ("Schritt 1/3: ... eine Straße"), wodurch der Text schwer lesbar und inhaltlich verwirrend ist (Ort: oberer Bildschirmrand/Header).
+- Abgeschnittene Anzeige: Oben links ist nur ein Teil eines roten Fortschrittsbalkens sichtbar, der am Bildrand abgeschnitten ist (Ort: oben links).
 
 IDEEN:
-- Halbtransparentes dunkles Overlay hinter dem Menü für besseren Kontrast.
-- Buttons mit deutlicherem Schatten oder Rand versehen.
+- Tutorial-Text im Header während des Pausenmenüs ausblenden oder verschieben, um Überlagerung mit dem Menütitel zu vermeiden.
+- Kontrast der Statuszeile (Geld, Einwohner, Zeit, Schwierigkeit) im Header erhöhen (z. B. weiße Schrift statt grau).
 
 ## Spielende (verloren)
 
 FEHLER:
-- "Verbleibende Zeit: 584 s" wird trotz Meldung "Zeit abgelaufen" angezeigt (inhaltlich widersprüchlich), Mitte.
-- HUD-Text links oben ("Geld", "Einwohner", "Zeit", "Schwierigkeit") ist auf dunklem Hintergrund kaum lesbar, obere linke Ecke.
+- (zu dunkel; Hintergrund/Bereich hinter den Buttons)
+- (abgeschnitten; roter Streifen oben links)
 
 IDEEN:
-- Kontrast des HUD-Texts links oben erhoehen.
-- Anzeige "Verbleibende Zeit" beim Spielverlust ausblenden.
+- (Hintergrund leicht aufhellen für besseren Kontrast)
+- (Buttons mit dezentem Schatten oder Rand versehen)
