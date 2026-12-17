@@ -68,18 +68,11 @@ func _ready() -> void:
 	_build_cursor()
 	hud = Hud.new()
 	add_child(hud)
-	hud.add_bar("pop", Rect2(48, 36, 320, 24), Color("#58c46a"))
-	hud.add_text("money", Vector2(24, 66), 28)
-	hud.add_text("pop", Vector2(24, 102), 24)
-	hud.add_text("time", Vector2(24, 134), 20)
-	hud.add_text("difficulty", Vector2(24, 162), 18)
-	for name in ["money", "pop", "time", "difficulty"]:
-		var child = hud.find_child(name)
-		var lbl: Label = child as Label
-		if lbl:
-			lbl.add_theme_color_override("font_color", Color("#ffffff"))
-			lbl.add_theme_color_override("font_outline_color", Color("#000000"))
-			lbl.add_theme_constant_override("outline_size", 1)
+	hud.add_bar("pop", Rect2(24, 24, 320, 24), Color("#58c46a"))
+	_add_hud_text_with_bg("money", Vector2(24, 54), 28)
+	_add_hud_text_with_bg("pop", Vector2(24, 90), 24)
+	_add_hud_text_with_bg("time", Vector2(24, 122), 20)
+	_add_hud_text_with_bg("difficulty", Vector2(24, 150), 18)
 	var money_child = hud.find_child("money")
 	var money_label: Label = money_child as Label
 	if money_label:
@@ -190,7 +183,7 @@ func _get_tooltip_for_tool(key: String) -> String:
 		"shop":
 			return "Laden (3) - Kosten: 120 - +8 $/s pro Laden - Braucht 8 Ew. pro Laden"
 		"tower":
-			return "Wohnturm (4) - Kosten: 220 - +14 Ew., +3.5 $/s - Braucht Straße"
+			return "Wohnturm (4) - Kosten: 220 - +14 Ew., +3.5 $/s - Braucht Straße\nKlick auf Haus: Upgrade für 170 (behält Straße)"
 		"park":
 			return "Park (5) - Kosten: 40 - +40% Bonus für angrenzende Häuser"
 		"fountain":
@@ -328,6 +321,32 @@ func _make_info_label(parent: VBoxContainer, label_text: String, value_text: Str
 	container.add_child(value)
 	parent.add_child(container)
 	return value
+
+
+func _add_hud_text_with_bg(name: String, pos: Vector2, font_size: int) -> void:
+	var panel := PanelContainer.new()
+	panel.name = name
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.0, 0.0, 0.0, 0.7)
+	style.corner_radius_top_left = 6
+	style.corner_radius_top_right = 6
+	style.corner_radius_bottom_left = 6
+	style.corner_radius_bottom_right = 6
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
+	panel.add_theme_stylebox_override("panel", style)
+	hud.add_child(panel)
+	panel.global_position = pos
+	var lbl := Label.new()
+	lbl.name = name
+	lbl.text = ""
+	lbl.add_theme_font_size_override("font_size", font_size)
+	lbl.add_theme_color_override("font_color", Color("#ffffff"))
+	lbl.add_theme_color_override("font_outline_color", Color("#000000"))
+	lbl.add_theme_constant_override("outline_size", 1)
+	panel.add_child(lbl)
 
 
 func _build_grid_lines() -> void:
@@ -563,7 +582,7 @@ func _show_tutorial_step() -> void:
 		_tutorial_label_bg.queue_free()
 	_tutorial_label_bg = PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
+	style.bg_color = Color(0.0, 0.0, 0.0, 0.8)
 	style.corner_radius_top_left = 12
 	style.corner_radius_top_right = 12
 	style.corner_radius_bottom_left = 12
@@ -573,9 +592,9 @@ func _show_tutorial_step() -> void:
 	style.content_margin_top = 12
 	style.content_margin_bottom = 12
 	_tutorial_label_bg.add_theme_stylebox_override("panel", style)
-	_tutorial_label_bg.custom_minimum_size = Vector2(800, 100)
+	_tutorial_label_bg.custom_minimum_size = Vector2(1000, 100)
 	hud.add_child(_tutorial_label_bg)
-	_tutorial_label_bg.global_position = Vector2(240, 170)
+	_tutorial_label_bg.global_position = Vector2(140, 24)
 	
 	_tutorial_label = Label.new()
 	_tutorial_label.text = text
@@ -733,8 +752,12 @@ func _show_end(title: String) -> void:
 	var shade: ColorRect = layer.get_child(0) as ColorRect
 	shade.color = Color(0.0, 0.0, 0.0, 0.85)
 	var elapsed_str: String = "%d s" % int(sim.time)
-	var remaining_str: String = "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time))
-	var stats := "Einwohner: %d / %d\nVerbrauchte Zeit: %s\nVerbleibende Zeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str, remaining_str]
+	var stats: String
+	if sim.status == "won":
+		var remaining_str: String = "%d s" % int(maxf(0.0, float(config["time_limit"]) - sim.time))
+		stats = "Einwohner: %d / %d\nVerbrauchte Zeit: %s\nVerbleibende Zeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str, remaining_str]
+	else:
+		stats = "Einwohner: %d / %d\nVerbrauchte Zeit: %s" % [sim.score, int(config["pop_goal"]), elapsed_str]
 	var stats_label := Ui.label(menu, stats, Vector2.ZERO, 28)
 	stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -807,7 +830,7 @@ func _pause() -> void:
 	menu = Ui.screen(self, "Pause")
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
-	shade.color = Color(0.0, 0.0, 0.0, 0.9)
+	shade.color = Color(0.0, 0.0, 0.0, 0.7)
 	# Hide the pause button from hud.add_pause
 	for child in hud.get_children():
 		if child.name == "PauseButton" or (child is Button and child.text == "II"):
@@ -847,7 +870,7 @@ func _show_hud(visible: bool) -> void:
 	for key in _tool_buttons:
 		_tool_buttons[key].visible = visible
 	for child in hud.get_children():
-		if child.name.begins_with("ViewBtn") or child.name == "BuildingInfoPanel" or child.name in ["money", "pop", "time", "difficulty"]:
+		if child.name.begins_with("ViewBtn") or child.name == "BuildingInfoPanel" or child.name in ["money", "pop", "time", "difficulty"] or child.name == "PauseButton" or (child is Button and child.text == "II"):
 			child.visible = visible
 
 func _close_menu() -> void:
@@ -923,7 +946,10 @@ func _act_on(c: Vector2i) -> void:
 		return
 	
 	if is_building:
-		if _selected_building == c:
+		if selected == "tower" and cell_type == "house":
+			if sim.upgrade(c, "tower"):
+				_hide_building_info()
+		elif _selected_building == c:
 			_hide_building_info()
 		else:
 			_show_building_info(c)
@@ -1031,6 +1057,7 @@ func _play_events() -> void:
 			"build":
 				var p := _world(e["cell"])
 				var type_name: String = e["type"]
+				var is_upgrade: bool = e.get("upgrade", false)
 				var ring_color: Color
 				var burst_color: Color
 				var sfx_name: String
@@ -1058,8 +1085,8 @@ func _play_events() -> void:
 					"tower":
 						ring_color = Color("#ffd700")
 						burst_color = Color("#ffd700")
-						sfx_name = "powerup"
-						float_text_str = "+%d Ew." % int(config["types"]["tower"]["pop"])
+						sfx_name = "powerup" if not is_upgrade else "city_placement-b"
+						float_text_str = "+%d Ew." % int(config["types"]["tower"]["pop"]) if not is_upgrade else "+9 Ew. (Upgrade)"
 						float_text_color = Color("#ffd700")
 					"park":
 						ring_color = Color("#00ffff")
@@ -1221,8 +1248,16 @@ func _update_cursor() -> void:
 	_cursor.visible = menu == null and sim.inside(_cursor_cell) and not _tutorial_active
 	if _cursor.visible:
 		_cursor.position = _world(_cursor_cell) + Vector3(0, 0.08, 0)
-		var free := sim.type_at(_cursor_cell) == ""
-		var ok := (selected == "abriss" and not free and _difficulty != "kein_abriss") or (selected != "abriss" and free and sim.money >= sim.cost_of(selected))
+		var cell_type: String = sim.type_at(_cursor_cell)
+		var free := cell_type == ""
+		var ok := false
+		if selected == "abriss":
+			ok = not free and _difficulty != "kein_abriss"
+		elif selected == "tower" and cell_type == "house" and sim.has_road_next_to(_cursor_cell):
+			var diff_cost: float = sim.cost_of("tower") - sim.cost_of("house")
+			ok = sim.money >= diff_cost
+		else:
+			ok = free and sim.money >= sim.cost_of(selected)
 		(_cursor.material_override as StandardMaterial3D).albedo_color = Color(0.3, 1.0, 0.3, 0.45) if ok else Color(1.0, 0.3, 0.3, 0.45)
 
 func _update_hud() -> void:

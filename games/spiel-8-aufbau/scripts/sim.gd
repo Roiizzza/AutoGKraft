@@ -160,6 +160,31 @@ func step(delta: float) -> void:
 	if events.size() > 200:
 		events = events.slice(events.size() - 100)
 
+func upgrade(c: Vector2i, new_type: String) -> bool:
+	if status != "playing" or not inside(c) or not cfg["types"].has(new_type) or grid[c.x][c.y] == "":
+		events.append({"t": "deny", "cell": c})
+		return false
+	var old_type: String = grid[c.x][c.y]
+	if old_type != "house" or new_type != "tower":
+		events.append({"t": "deny", "cell": c})
+		return false
+	if not has_road_next_to(c):
+		events.append({"t": "deny", "cell": c})
+		return false
+	var diff_cost: float = cost_of(new_type) - cost_of(old_type)
+	if money < diff_cost:
+		events.append({"t": "deny", "cell": c})
+		return false
+	var prev_money := money
+	money -= diff_cost
+	grid[c.x][c.y] = new_type
+	version += 1
+	_history = [{"action": "upgrade", "cell": c, "old_type": old_type, "new_type": new_type, "prev_money": prev_money}]
+	events.append({"t": "build", "cell": c, "type": new_type, "upgrade": true})
+	_recompute()
+	return true
+
+
 func undo() -> bool:
 	if status != "playing" or _history.size() == 0:
 		return false
@@ -182,6 +207,13 @@ func undo() -> bool:
 		money = prev_money
 		version += 1
 		events.append({"t": "build", "cell": c, "type": restored_type})
+	elif action == "upgrade":
+		if grid[c.x][c.y] != last["new_type"]:
+			return false
+		grid[c.x][c.y] = last["old_type"]
+		money = prev_money
+		version += 1
+		events.append({"t": "build", "cell": c, "type": last["old_type"]})
 	_history.clear()
 	_recompute()
 	return true
