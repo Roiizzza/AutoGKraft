@@ -221,6 +221,11 @@ func _show_tutorial_step() -> void:
 	_tutorial_highlight.rotation_degrees.x = -90
 	add_child(_tutorial_highlight)
 	
+	if _tutorial_arrow != null:
+		_tutorial_arrow.queue_free()
+	_tutorial_arrow = _make_tutorial_arrow(_world(cell))
+	add_child(_tutorial_arrow)
+	
 	if _tutorial_label != null:
 		_tutorial_label.queue_free()
 	_tutorial_label = Label.new()
@@ -248,6 +253,9 @@ func _end_tutorial() -> void:
 	if _tutorial_highlight != null:
 		_tutorial_highlight.queue_free()
 		_tutorial_highlight = null
+	if _tutorial_arrow != null:
+		_tutorial_arrow.queue_free()
+		_tutorial_arrow = null
 	if _tutorial_label != null:
 		_tutorial_label.queue_free()
 		_tutorial_label = null
@@ -256,6 +264,32 @@ func _end_tutorial() -> void:
 		_tutorial_skip_btn = null
 	Save.store("tutorial_done", true)
 	hud.toast("Tutorial abgeschlossen! Baue weiter.")
+
+
+func _make_tutorial_arrow(target_pos: Vector3) -> Node3D:
+	var arrow := Node3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 0.4
+	cone.height = 1.5
+	var arrow_mesh := MeshInstance3D.new()
+	arrow_mesh.mesh = cone
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 1.0, 0.3, 0.9)
+	arrow_mesh.material_override = mat
+	arrow_mesh.position = Vector3(0, 2.5, 0)
+	arrow_mesh.rotation_degrees.x = -90
+	arrow.add_child(arrow_mesh)
+	var tween := arrow.create_tween()
+	tween.set_loops()
+	tween.set_parallel(true)
+	tween.tween_property(arrow_mesh, "position:y", 3.5, 0.8)
+	tween.tween_property(arrow_mesh, "position:y", 2.5, 0.8)
+	arrow.position = target_pos + Vector3(0, 0.1, 0)
+	return arrow
+
 
 func _milestone_effect() -> void:
 	var center := _world(Vector2i(sim.size() / 2, sim.size() / 2))

@@ -15,7 +15,7 @@
 
 - [x] **Juice: Meilenstein-Effekte & Screen-Juice** – `scripts/main.gd`: Meilenstein (alle 10 Ew.): Toast „+10 Einwohner!“, grüner Ring um Stadtzentrum (1 s), `powerup`-Sound. Sieg: Konfetti-Burst (30 Partikel, 2 s). Niederlage: roter Ring. Cursor grün/rot (Platzierbarkeit). **Abnahme**: Visuell/audio spürbar bei jedem Meilenstein, Sieg, Niederlage.
 
-- [ ] **HUD & Tutorial: Komplett & lesbar** – `scripts/main.gd`: HUD Balken Ew. (0–Ziel, #58c46a), Text Geld+Rate, Ew./Ziel, Zeit, Schwierigkeit. Pause-Knopf „II“ oben rechts. Tutorial-Overlay: 3 Schritte (Straße Zentrum → Haus daneben → Laden), Pfeil + Highlight, Skip-Knopf, Fortschritt in `Save` (nur einmal). Hinweis nach Tutorial ausgeblendet. **Abnahme**: Neuling baut in 30 s Straße+Haus+Laden ohne Lesen, HUD zeigt alle Werte, nichts überdeckt.
+- [x] **HUD & Tutorial: Komplett & lesbar** – `scripts/main.gd`: HUD Balken Ew. (0–Ziel, #58c46a), Text Geld+Rate, Ew./Ziel, Zeit, Schwierigkeit. Pause-Knopf „II“ oben rechts. Tutorial-Overlay: 3 Schritte (Straße Zentrum → Haus daneben → Laden), Pfeil + Highlight, Skip-Knopf, Fortschritt in `Save` (nur einmal). Hinweis nach Tutorial ausgeblendet. **Abnahme**: Neuling baut in 30 s Straße+Haus+Laden ohne Lesen, HUD zeigt alle Werte, nichts überdeckt.
 
 ## Etappe 3: Schwierigkeit & Release
 
