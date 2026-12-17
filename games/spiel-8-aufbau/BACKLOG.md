@@ -56,3 +56,5 @@
 - [x] **Kamera: Sanfterer Orbit-Start** – Beim Spielstart springt Kamera sofort auf Position. 0.5 s Tween von höherer Distanz (35) auf 22, Pitch von 1.1 auf 0.95. **Abnahme**: Kein harter Kamerasprung beim Start.
 - [x] **Sound: Unterschiedliche Placement-Sounds für Haus vs. Turm** – Beide nutzen `city_placement-b`. Turm bekommt `powerup` (höher, "größer") oder `city_placement-a` + `city_placement-b` nacheinander. **Abnahme**: Turm klingt distinctiver als Haus.
 - [x] **Balance: Sparfuchs-Modus Bot-Test** – `tests/run_tests.gd` prüft nur Normal. Zusatz-Test: Bot schafft Sparfuchs (100 Startgeld) in < 300 s. Falls nicht: `jobs_pop` in Sparfuchs auf 6 senken oder Startgeld auf 150. **Abnahme**: Test grün für alle 6 Modi. (Startgeld auf 150, jobs_pop auf 6 gesetzt)
+
+- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
