@@ -3,20 +3,19 @@
 ## Startbildschirm
 
 FEHLER:
-- (Rechter Rand) Die Buttons "Brunnen 90" und "Abriss" in der unteren Leiste sind am Bildrand abgeschnitten.
-- (Oben links) Die Texte "Geld 300", "Einwohner 0 / 80" und "Zeit 600 s" haben auf dem dunklen Hintergrund zu geringen Kontrast und sind schlecht lesbar.
+- Unlesbarer Text auf dunklem Grund: Die Kostenangaben "Laden 120", "Wohnturm 220" und "Park 40" in der unteren Leiste sind kaum lesbar (Ort: untere Leiste, Mitte).
 
 IDEEN:
-- Den Kontrast der Statistik-Texte oben links erhöhen (z. B. hellere Schriftfarbe oder Hintergrundbox).
-- Die untere Auswahlleiste mit den Bausteinen so anpassen, dass alle Buttons vollständig sichtbar sind und nichts am Rand abgeschnitten wird.
+- Kontrast der unteren Leiste erhöhen, um die Kosten besser lesbar zu machen.
+- Die grauen Steuerungs-Buttons oben links ("< > + -") optisch als deaktiviert kennzeichnen oder ausblenden.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Text unter "Zeit 585 s" ist abgeschnitten und unlesbar (unten links).
+- Text links oben unter "Zeit 585 s" ist von den Buttons < > + - überlappend und teilweise unlesbar (obere linke Ecke).
 IDEEN:
-- Tutorial-Text "Schritt 1/3: Baue hier eine Straße" zentraler platzieren.
-- Gras-Textur etwas gleichmäßiger gestalten.
+- Steuerungsbuttons links oben verschieben, um Textüberlappung zu vermeiden.
+- Schatten der Gebäude und Straße verstärken für bessere Tiefenwirkung auf dem Gitter.
 
 ## Pausenmenue
 
@@ -24,16 +23,15 @@ FEHLER:
 - keine
 
 IDEEN:
-- Ein halbtransparentes dunkles Overlay über dem Spielfeld hinter dem Menü legen, um den Fokus auf die Buttons zu lenken.
-- Den Menü-Buttons einen leichten Schatten oder Farbverlauf geben, um sie optisch hervorzuheben.
+- Hintergrund hinter dem Menü abdunkeln, um die Lesbarkeit der Buttons zu verbessern
+- Button "Einstellungen" farblich stärker hervorheben (aktuell sehr dezent grau)
 
 ## Spielende (verloren)
 
 FEHLER:
-- Tutorial-Text "1/3 Bau hier eine Straße" ist im Hintergrund sichtbar und überlappt das Endscreen-Overlay (Bildmitte rechts).
-- Widersprüchliche Zeitanzeige: Oben links "Zeit 584 s", in der Mitte "Zeit: 15 s" (Oben links und Bildmitte).
-- Steuerungsbereich oben links (`< > + -`) ist zu dunkel und schlecht lesbar (Oben links).
+- Widersprüchliche Zeitanzeige: Links oben steht "Zeit 584 s", in der Bildmitte "Zeit: 15 s" (Ort: Links oben und Bildmitte).
+- Überlagerung: Der Tutorial-Text im Hintergrund ("... 1/3 Bau hier eine Straße") wird von den zentralen Buttons teilweise verdeckt (Ort: Rechte Bildmitte).
 
 IDEEN:
-- Tutorial-Hinweise im Hintergrund ausblenden, sobald der Endscreen erscheint.
-- Kontrast der oberen Infoleiste erhöhen, damit Werte wie Geld und Einwohner besser lesbar sind.
+- Hintergrund im Game-Over-Screen stärker abdunkeln, um den Fokus auf die Buttons zu lenken.
+- Hintergrund-UI-Elemente wie den Tutorial-Text während des Endbildschirms ausblenden.
