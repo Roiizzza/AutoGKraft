@@ -3,37 +3,40 @@
 ## Startbildschirm
 
 FEHLER:
-- Text links oben (Geld, Einwohner, Zeit, Schwierigkeit) ist auf dem dunklen Hintergrund kaum lesbar.
+- Text oben links ("Geld 300...", "Einwohner...") kaum lesbar wegen geringem Kontrast zum dunklen Hintergrund; Ort: oben links
 
 IDEEN:
-- Kontrast des Textes links oben erhöhen (z. B. weiße Schrift oder semi-transparenter Hintergrund hinter den Infos).
+- Kontrast des Textes im oberen linken Bereich erhöhen
+- Semi-transparenten Hintergrund hinter den Menü-Elementen hinzufügen
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
-
+- Text "Schritt 1/3: Baue hier eine Straße" verdeckt das Spielgeschehen (rechts Mitte).
+- Gebäude-Info Panel zeigt nur Bindestriche "-" statt Werte (links Mitte).
 IDEEN:
-- Den Tutorial-Text "Schritt 1/3..." auf einen leicht transparenten Hintergrund setzen, um den Kontrast zum dunklen Untergrund zu verbessern.
-- Das Gebäude-Info-Panel etwas transparenter gestalten, damit mehr von der Spielwelt dahinter sichtbar bleibt.
+- Tutorial-Text halbtransparent machen oder an den Bildschirmrand verschieben.
+- Kontrast des Geländes durch Schatten oder Farbabstufungen erhöhen.
 
 ## Pausenmenue
 
 FEHLER:
-- Unten in der Mitte ist der Text "Tutorial überspringen" sehr dunkel und kaum lesbar.
-- Rechts ist ein Textfragment ("...er eine Straße") abgeschnitten sichtbar.
-- Oben links sind die Spiel-Infos (Geld, Einwohner, Zeit) sehr dunkel und schlecht kontrastiert.
+- Unten: Text "Tutorial überspringen" ist zu dunkel und kaum lesbar.
+- Oben links: HUD-Infos ("Geld", "Einwohner") sind zu dunkel und schlecht lesbar.
+- Oben rechts: Pause-Button ist am Bildrand abgeschnitten.
+- Rechts: Teilweise sichtbarer Hintergrundtext ("...er eine Stra...") ist unlesbar und überlappt das Menü.
 
 IDEEN:
-- Den Text "Tutorial überspringen" heller gestalten oder einen Hintergrund geben.
-- Den Hintergrund hinter dem Menü abdunkeln, damit Spiel-Elemente nicht durchscheinen.
+- Halbtransparenter Dunkelfilter hinter dem Menü für besseren Kontrast.
+- Text "Tutorial überspringen" heller gestalten oder mit Hintergrund hinterlegen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- zu dunkel; ganzer Hintergrund/Bereich hinter dem Menü
-- überlappender Text; oberer Bereich links und rechts der Buttons (z. B. "Tutorial a...", "e weiter.")
+- Zu dunkel: Hintergrund fast schwarz, Spielinhalte kaum erkennbar (zentraler Bereich).
+- Unlesbarer Text: Statusanzeigen oben links (Geld, Einwohner, Zeit, Schwierigkeit) aufgrund geringem Kontrast kaum lesbar (oben links).
+- Überlappung: Schwacher Text hinter den Buttons ("Tutorial...", "...weiter.") sichtbar (Mitte).
 
 IDEEN:
-- halbtransparentes dunkles Overlay über den Spielbereich legen
-- Buttons mit Schlagschatten oder hellerem Rand versehen
+- Kontrast der Statustexte oben links erhöhen (z. B. weiße Schrift).
+- Halbtransparentes Overlay über dem Hintergrund für besseren Fokus auf den Dialog.
