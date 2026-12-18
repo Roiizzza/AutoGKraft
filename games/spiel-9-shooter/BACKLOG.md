@@ -17,10 +17,10 @@
 
 ## Etappe 2: FORMA-Modelle (je Modell eine Aufgabe, nur Datei-Erstellung in data/models/)
 
-- [ ] **Aufgabe 3: FORMA – Container-Stapel (data/models/container_stapel.forma)**
+- [x] **Aufgabe 3: FORMA – Container-Stapel (data/models/container_stapel.forma)**
   3×3×3 Container (Box 2.4×2.6×2.4 m), `bevel(0.05)`, `mat` Stahlgrau `#4a4a5a` + Rost-Akzente `#6b4a3a`. Höhe 21.6 m.
   **Dateien**: `data/models/container_stapel.forma`
-  **Erledigt**: `testen` meldet keine FORMA-FEHLER, Modell ladbar.
+  **Erledigt**: `testen` meldet keine FORMA-FEHLER, Modell ladbar (334 Dreiecke).
 
 - [ ] **Aufgabe 4: FORMA – Kran (data/models/kran.forma)**
   Turm (cyl 1.2×18 m), Ausleger (box 12×0.8×0.8 m, `rot(0,0,30)`), Seil (cyl 0.05×10 m), Haken (cone 0.5×0.3). `mat` Dunkelgelb `#aa8800` + Warngelb `#ffaa00`. Höhe 18 m.
