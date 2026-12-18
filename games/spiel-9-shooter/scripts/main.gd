@@ -60,7 +60,12 @@ func _ready() -> void:
 	hud.add_child(minimap)
 	input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])
 	sim = Sim.new(config)
-	boss_hp_max = float(config["enemy_types"][4]["hp"])
+	var diff_mult: Dictionary = config["difficulty_multipliers"]["Normal"]
+	match int(Save.read("difficulty", 2)):
+		1: diff_mult = config["difficulty_multipliers"]["Leicht"]
+		2: diff_mult = config["difficulty_multipliers"]["Normal"]
+		3: diff_mult = config["difficulty_multipliers"]["Schwer"]
+	boss_hp_max = float(config["enemy_types"][4]["hp"]) * float(diff_mult["hp"])
 	_show_start()
 
 
@@ -177,7 +182,7 @@ func _pause() -> void:
 	var diff_names := ["Leicht", "Normal", "Schwer"]
 	var diff_btn := Ui.menu_button(menu, "Schwierigkeit: %s" % diff_names[sim.difficulty - 1], "grey")
 	diff_btn.pressed.connect(func():
-		var next_idx := (sim.difficulty % 3) + 1
+		var next_idx: int = (sim.difficulty % 3) + 1
 		sim.difficulty = next_idx
 		Save.store("difficulty", next_idx)
 		diff_btn.text = "Schwierigkeit: %s" % diff_names[next_idx - 1])

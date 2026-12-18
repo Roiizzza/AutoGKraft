@@ -86,7 +86,7 @@ func step(delta: float) -> void:
 	if _spawner.due(delta, enemies.size(), int(cfg["max_alive"]), wave):
 		_spawn()
 	_move_enemies(delta)
-	if wave == 5 and score >= 40 and not boss_active:
+	if wave == 5 and score >= 35 and not boss_active:
 		_spawn_boss()
 	if events.size() > 200:
 		events = events.slice(events.size() - 100)

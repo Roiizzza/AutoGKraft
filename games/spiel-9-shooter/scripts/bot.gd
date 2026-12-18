@@ -69,7 +69,7 @@ static func _pick_target(sim) -> Dictionary:
 		if score > best_score:
 			best_score = score
 			best_target = e
-	if not boss_target.is_empty() and regular_count <= 14:
+	if not boss_target.is_empty() and regular_count <= 3:
 		return boss_target
 	return best_target
 
