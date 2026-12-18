@@ -33,6 +33,7 @@ var income_flash_color: Color = Color.WHITE
 var save_slot: String = "spiel8_save"
 var current_screen: Control = null
 var _prev_fire: bool = false
+var _tool_buttons: Dictionary = {}
 
 func _ready() -> void:
 	randomize()
@@ -173,11 +174,34 @@ func _start_game() -> void:
 	tutorial_active = Save.read("tutorial_done", false) == false
 	tutorial_step = 0
 	last_income = 0.0
+	_build_toolbar()
 	_rebuild_city()
 	_update_hud()
 	_update_cursor()
 	if tutorial_active:
 		_show_tutorial_step(0)
+
+func _build_toolbar() -> void:
+	for key in _tool_buttons:
+		if _tool_buttons[key].is_inside_tree():
+			_tool_buttons[key].queue_free()
+	_tool_buttons.clear()
+	var names: Array = sim.cfg["order"]
+	var x := 24.0
+	for key: String in names:
+		var tdata: Dictionary = sim.cfg["types"][key]
+		var label: String = "%s %d" % [tdata["name"], int(tdata["cost"])]
+		var color: String = "red" if key == "remove" else "blue"
+		var b := Ui.button(hud, label, Rect2(x, 600, 150, 56), color)
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(func(k: String = key): _select_tool(k))
+		_tool_buttons[key] = b
+		x += 158.0
+	_refresh_toolbar()
+
+func _refresh_toolbar() -> void:
+	for key: String in _tool_buttons:
+		_tool_buttons[key].modulate = Color(1.25, 1.25, 0.9) if key == selected_tool else Color(0.8, 0.8, 0.8)
 
 func _show_start_menu() -> void:
 	_close_current_screen()
@@ -362,6 +386,10 @@ func _play_events() -> void:
 				_on_win()
 			"lose":
 				_on_lose()
+			"lamp_upgrade":
+				_on_lamp_upgrade(ev)
+			"lamp_remove":
+				_on_lamp_remove(ev)
 	sim.events.clear()
 
 func _on_build(ev: Dictionary) -> void:
@@ -403,6 +431,22 @@ func _on_remove(ev: Dictionary) -> void:
 	var world_pos: Vector3 = _cell_to_world(pos)
 	Sfx.play(self, "city_removal_a")
 	Fx3d.burst(self, world_pos, Color.GRAY, 10)
+
+func _on_lamp_upgrade(ev: Dictionary) -> void:
+	var pos: Vector2i = ev["pos"]
+	var world_pos: Vector3 = _cell_to_world(pos)
+	Sfx.play(self, "powerup")
+	Fx3d.ring(self, world_pos, Color.GOLD, 0.4)
+	Fx3d.burst(self, world_pos, Color.GOLD, 15)
+	Fx3d.float_text(self, world_pos + Vector3(0, 1.5, 0), "Laterne!", Color.GOLD)
+	_rebuild_city()
+
+func _on_lamp_remove(ev: Dictionary) -> void:
+	var pos: Vector2i = ev["pos"]
+	var world_pos: Vector3 = _cell_to_world(pos)
+	Sfx.play(self, "city_removal_a")
+	Fx3d.burst(self, world_pos, Color.GRAY, 10)
+	_rebuild_city()
 
 func _on_deny(ev: Dictionary) -> void:
 	var reason: String = ev["reason"]
@@ -482,7 +526,18 @@ func _rebuild_city() -> void:
 			var typ: String = sim.grid[x][z]
 			if typ == "":
 				continue
-			var tdata: Dictionary = sim.cfg["types"][typ]
+			var tdata: Dictionary = sim.cfg["types"][typ] if sim.cfg["types"].has(typ) else {}
+			if typ == "road_lamp":
+				var model_path: String = "stadt/road-straight-lightposts"
+				var inst: Node3D = Models.make(model_path, 1.0)
+				if not inst:
+					continue
+				var wx: float = (x * cs) - half + cs * 0.5
+				var wz: float = (z * cs) - half + cs * 0.5
+				inst.position = Vector3(wx, 0.0, wz)
+				inst.rotation.y = _road_rotation(x, z)
+				city_root.add_child(inst)
+				continue
 			if not tdata.has("model") or tdata["model"] == "":
 				continue
 			var model_path: String = tdata["model"]
@@ -509,8 +564,10 @@ func _road_tile(x: int, z: int) -> String:
 	for d in dirs:
 		var nx: int = x + d.x
 		var nz: int = z + d.y
-		if nx >= 0 and nx < g and nz >= 0 and nz < g and sim.grid[nx][nz] == "road":
-			neighbors.append(d)
+		if nx >= 0 and nx < g and nz >= 0 and nz < g:
+			var ntyp: String = sim.grid[nx][nz]
+			if ntyp == "road" or ntyp == "road_lamp":
+				neighbors.append(d)
 	var count: int = neighbors.size()
 	if count >= 3:
 		return "stadt/road-intersection"
@@ -532,8 +589,10 @@ func _road_rotation(x: int, z: int) -> float:
 	for d in dirs:
 		var nx: int = x + d.x
 		var nz: int = z + d.y
-		if nx >= 0 and nx < g and nz >= 0 and nz < g and sim.grid[nx][nz] == "road":
-			neighbors.append(d)
+		if nx >= 0 and nx < g and nz >= 0 and nz < g:
+			var ntyp: String = sim.grid[nx][nz]
+			if ntyp == "road" or ntyp == "road_lamp":
+				neighbors.append(d)
 	if neighbors.size() == 2:
 		var n1: Vector2i = neighbors[0]
 		var n2: Vector2i = neighbors[1]
@@ -565,6 +624,25 @@ func _road_rotation(x: int, z: int) -> float:
 func _is_main_road(x: int, z: int) -> bool:
 	return z == int(sim.cfg["grid"] / 2)
 
+func _is_straight_road(x: int, z: int) -> bool:
+	var g: int = sim.cfg["grid"]
+	var neighbors: Array[Vector2i] = []
+	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
+	for d in dirs:
+		var nx: int = x + d.x
+		var nz: int = z + d.y
+		if nx >= 0 and nx < g and nz >= 0 and nz < g:
+			var ntyp: String = sim.grid[nx][nz]
+			if ntyp == "road" or ntyp == "road_lamp":
+				neighbors.append(d)
+	var count: int = neighbors.size()
+	if count == 2:
+		var n1: Vector2i = neighbors[0]
+		var n2: Vector2i = neighbors[1]
+		if n1.x == -n2.x and n1.y == -n2.y:
+			return true
+	return false
+
 func _has_road_connection(x: int, z: int) -> bool:
 	var g: int = sim.cfg["grid"]
 	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
@@ -572,7 +650,8 @@ func _has_road_connection(x: int, z: int) -> bool:
 		var nx: int = x + d.x
 		var nz: int = z + d.y
 		if nx >= 0 and nx < g and nz >= 0 and nz < g:
-			if sim.grid[nx][nz] == "road":
+			var ntyp: String = sim.grid[nx][nz]
+			if ntyp == "road" or ntyp == "road_lamp":
 				return true
 	return false
 
@@ -648,6 +727,13 @@ func _update_cursor() -> void:
 	var can_place: bool = false
 	if selected_tool == "remove":
 		can_place = sim.grid[cursor_pos.x][cursor_pos.y] != "" and sim.grid[cursor_pos.x][cursor_pos.y] != "road"
+	elif selected_tool == "lamp":
+		var tdata: Dictionary = sim.cfg["types"]["lamp"]
+		var cost: int = tdata["cost"]
+		if cost <= sim.money:
+			if cursor_pos.x >= 0 and cursor_pos.x < sim.cfg["grid"] and cursor_pos.y >= 0 and cursor_pos.y < sim.cfg["grid"]:
+				if sim.grid[cursor_pos.x][cursor_pos.y] == "road" and sim._is_straight_road(cursor_pos.x, cursor_pos.y):
+					can_place = true
 	else:
 		var tdata: Dictionary = sim.cfg["types"][selected_tool]
 		var cost: int = tdata["cost"]
@@ -699,6 +785,8 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_key_pressed(KEY_6):
 		_select_tool("fountain")
 	elif Input.is_key_pressed(KEY_7):
+		_select_tool("lamp")
+	elif Input.is_key_pressed(KEY_8):
 		_select_tool("remove")
 	elif Input.is_key_pressed(KEY_0) or Input.is_key_pressed(KEY_BACKSPACE):
 		sim.undo()
@@ -710,26 +798,30 @@ func _select_tool(tool: String) -> void:
 	else:
 		_setup_building_cursor(tool)
 	_update_cursor()
+	_refresh_toolbar()
 
 func _setup_building_cursor(tool: String) -> void:
 	if cursor_mesh:
 		cursor_mesh.queue_free()
-	var tdata: Dictionary = sim.cfg["types"][tool]
-	if not tdata.has("model") or tdata["model"] == "":
-		cursor_mesh = MeshInstance3D.new()
-		var sm: SurfaceTool = SurfaceTool.new()
-		var am: ArrayMesh = ArrayMesh.new()
-		sm.begin(Mesh.PRIMITIVE_TRIANGLES)
-		sm.add_vertex(Vector3(-0.5, 0, -0.5))
-		sm.add_vertex(Vector3(0.5, 0, -0.5))
-		sm.add_vertex(Vector3(0.5, 0, 0.5))
-		sm.add_vertex(Vector3(-0.5, 0, -0.5))
-		sm.add_vertex(Vector3(0.5, 0, 0.5))
-		sm.add_vertex(Vector3(-0.5, 0, 0.5))
-		sm.commit(am)
-		cursor_mesh.mesh = am
+	if tool == "lamp":
+		cursor_mesh = Models.make("stadt/road-straight-lightposts", 1.0)
 	else:
-		cursor_mesh = Models.make(tdata["model"], 1.0)
+		var tdata: Dictionary = sim.cfg["types"][tool]
+		if not tdata.has("model") or tdata["model"] == "":
+			cursor_mesh = MeshInstance3D.new()
+			var sm: SurfaceTool = SurfaceTool.new()
+			var am: ArrayMesh = ArrayMesh.new()
+			sm.begin(Mesh.PRIMITIVE_TRIANGLES)
+			sm.add_vertex(Vector3(-0.5, 0, -0.5))
+			sm.add_vertex(Vector3(0.5, 0, -0.5))
+			sm.add_vertex(Vector3(0.5, 0, 0.5))
+			sm.add_vertex(Vector3(-0.5, 0, -0.5))
+			sm.add_vertex(Vector3(0.5, 0, 0.5))
+			sm.add_vertex(Vector3(-0.5, 0, 0.5))
+			sm.commit(am)
+			cursor_mesh.mesh = am
+		else:
+			cursor_mesh = Models.make(tdata["model"], 1.0)
 	cursor_mesh.position = _cell_to_world(cursor_pos) + Vector3(0, 0.08, 0)
 	add_child(cursor_mesh)
 

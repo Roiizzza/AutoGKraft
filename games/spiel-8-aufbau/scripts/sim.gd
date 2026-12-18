@@ -13,6 +13,7 @@ var events: Array[Dictionary] = []
 var cfg: Dictionary = {}
 var _undo_stack: Array[Dictionary] = []
 var _income_accumulator: float = 0.0
+var _lamp_upgrades: Array = []
 
 func _init(config: Dictionary) -> void:
 	print("SIM INIT: money=", config["money"], "grid=", config["grid"])
@@ -23,6 +24,11 @@ func _init(config: Dictionary) -> void:
 		grid.append([])
 		for z in range(g):
 			grid[x].append("")
+	_lamp_upgrades = []
+	for x in range(g):
+		_lamp_upgrades.append([])
+		for z in range(g):
+			_lamp_upgrades[x].append(false)
 	money = cfg["money"]
 	time = 0.0
 	status = "playing"
@@ -41,6 +47,8 @@ func place(pos: Vector2i, typ: String) -> bool:
 	if x < 0 or x >= g or z < 0 or z >= g:
 		events.append({"t": "deny", "reason": "out_of_bounds"})
 		return false
+	if typ == "lamp":
+		return _upgrade_road_to_lamp(pos)
 	if grid[x][z] != "":
 		events.append({"t": "deny", "reason": "occupied"})
 		return false
@@ -64,6 +72,53 @@ func place(pos: Vector2i, typ: String) -> bool:
 	events.append({"t": "build", "pos": pos, "type": typ})
 	_recompute()
 	return true
+
+func _upgrade_road_to_lamp(pos: Vector2i) -> bool:
+	var x: int = pos.x
+	var z: int = pos.y
+	var g: int = cfg["grid"]
+	if x < 0 or x >= g or z < 0 or z >= g:
+		events.append({"t": "deny", "reason": "out_of_bounds"})
+		return false
+	var typ: String = grid[x][z]
+	if typ != "road" and typ != "road_lamp":
+		events.append({"t": "deny", "reason": "not_a_road"})
+		return false
+	if typ == "road_lamp":
+		events.append({"t": "deny", "reason": "already_has_lamp"})
+		return false
+	if not _is_straight_road(x, z):
+		events.append({"t": "deny", "reason": "not_straight_road"})
+		return false
+	var tdata: Dictionary = cfg["types"]["lamp"]
+	var cost: int = tdata["cost"]
+	if cost > money:
+		events.append({"t": "deny", "reason": "no_money"})
+		return false
+	grid[x][z] = "road_lamp"
+	_lamp_upgrades[x][z] = true
+	money -= cost
+	version += 1
+	_undo_stack.append({"action": "lamp_upgrade", "pos": pos, "cost": cost})
+	events.append({"t": "lamp_upgrade", "pos": pos})
+	return true
+
+func _is_straight_road(x: int, z: int) -> bool:
+	var g: int = cfg["grid"]
+	var neighbors: Array[Vector2i] = []
+	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
+	for d in dirs:
+		var nx: int = x + d.x
+		var nz: int = z + d.y
+		if nx >= 0 and nx < g and nz >= 0 and nz < g and _is_road(nx, nz):
+			neighbors.append(d)
+	var count: int = neighbors.size()
+	if count == 2:
+		var n1: Vector2i = neighbors[0]
+		var n2: Vector2i = neighbors[1]
+		if n1.x == -n2.x and n1.y == -n2.y:
+			return true
+	return false
 
 func remove(pos: Vector2i) -> bool:
 	var x: int = pos.x
@@ -100,6 +155,13 @@ func undo() -> bool:
 		money -= last["refund"]
 		version += 1
 		events.append({"t": "build", "pos": pos, "type": last["type"], "undo": true})
+	elif last["action"] == "lamp_upgrade":
+		var pos: Vector2i = last["pos"]
+		grid[pos.x][pos.y] = "road"
+		_lamp_upgrades[pos.x][pos.y] = false
+		money += last["cost"]
+		version += 1
+		events.append({"t": "lamp_remove", "pos": pos, "undo": true})
 	_recompute()
 	return true
 
@@ -126,9 +188,14 @@ func _has_road_neighbor(x: int, z: int) -> bool:
 		var nx: int = x + d.x
 		var nz: int = z + d.y
 		if nx >= 0 and nx < g and nz >= 0 and nz < g:
-			if grid[nx][nz] == "road":
+			var ntyp: String = grid[nx][nz]
+			if ntyp == "road" or ntyp == "road_lamp":
 				return true
 	return false
+
+func _is_road(x: int, z: int) -> bool:
+	var typ: String = grid[x][z]
+	return typ == "road" or typ == "road_lamp"
 
 func _recompute() -> void:
 	var total_pop: int = 0

@@ -5,7 +5,7 @@
 	"pop_goal": 80,
 	"time_limit": 600,
 	"refund": 0.5,
-	"order": ["road", "house", "shop", "tower", "park", "fountain", "remove"],
+	"order": ["road", "house", "shop", "tower", "park", "fountain", "lamp", "remove"],
 	"types": {
 		"road": {
 			"name": "Straße",
@@ -54,6 +54,12 @@
 		"remove": {
 			"name": "Abriss",
 			"cost": 0,
+			"model": "",
+			"needs_road": false
+		},
+		"lamp": {
+			"name": "Laterne",
+			"cost": 30,
 			"model": "",
 			"needs_road": false
 		}
