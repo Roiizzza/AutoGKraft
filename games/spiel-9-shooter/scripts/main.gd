@@ -1,5 +1,5 @@
 extends Node3D
-## Darstellung und Eingabe: zeigt die Sim in 3D, mit First- und Third-Person-Kamera.
+## Darstellung und Eingabe: Hafen der Verlorenen – Nacht-Hafen-Arena mit Containern, Kränen, Halle, 5 Gegnertypen, Boss.
 ## Steuerung: WASD/Pfeile, Maus (Umsehen), Leertaste oder Linksklick (Schiessen), Shift (Rennen),
 ## V (Kamera wechseln), Esc (Pause). Auf dem Handy: Touch-Stick, Wischen, Knoepfe.
 
@@ -29,14 +29,15 @@ var minimap
 var enemy_nodes := {}
 var look_yaw := 0.0
 var look_pitch := 0.0
-var autoplay := false # true: Eingaben kommen vom Bot (Tests, Screenshots)
+var autoplay := false
 var _clock := 0.0
 var _moving := false
+var _hint_shown := false
 
 
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
-	World.build(self, "tag")
+	World.build(self, "nacht", {"sun_energy": 0.15, "ambient": 0.12, "fog_density": 0.025, "fog_color": "#0a0f1a"})
 	Level.build(self, config)
 	_scatter_props()
 	rig = Rig.new()
@@ -46,6 +47,9 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.add_bar("hp", Rect2(24, 24, 320, 26), Color("#58c46a"))
+	hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#c03030"))
+	hud.set_bar("boss", 0.0)
+	hud._bars["boss"]["fill"].visible = false
 	hud.add_text("kills", Vector2(24, 60), 30)
 	hud.add_text("wave", Vector2(24, 100), 24)
 	hud.add_pause(_pause)
@@ -57,37 +61,74 @@ func _ready() -> void:
 	_show_start()
 
 
-## Gras, Wolken und Baeume aus den Kenney-Paketen, nur zur Zierde.
 func _scatter_props() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
+	rng.seed = 42
 	var half := float(config["arena_half"])
 	var list: Array = []
-	for i in 40:
-		list.append({"model": "shooter/grass", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
-			"h": 0.35, "ry": rng.randf_range(0, 360)})
-	for i in 10:
-		var side := 1.0 if i % 2 == 0 else -1.0
-		list.append({"model": "shooter/cloud", "x": rng.randf_range(-45, 45), "y": rng.randf_range(26, 34),
-			"z": side * rng.randf_range(35, 60), "h": 9.0, "ry": rng.randf_range(0, 360)})
+	# Container-Stapel (Platzhalter: Kenney building-garage gestapelt)
+	for pos in [Vector2(-24, -24), Vector2(24, -24), Vector2(-24, 24)]:
+		for i in 3:
+			list.append({"model": "stadt/building-garage", "x": pos.x + rng.randf_range(-2, 2),
+				"z": pos.y + rng.randf_range(-2, 2), "h": 2.4 * (i + 1), "ry": rng.randf_range(0, 360)})
+	# Kraene (Platzhalter: Kenney building-small-c mit Ausleger)
+	for pos in [Vector2(-20, 20), Vector2(20, 20)]:
+		list.append({"model": "stadt/building-small-c", "x": pos.x, "z": pos.y, "h": 18.0, "ry": 0.0})
+		list.append({"model": "stadt/building-small-d", "x": pos.x + 6, "z": pos.y, "h": 1.0, "ry": 30.0})
+	# Lagerhalle (Platzhalter: Kenney building-garage gross)
+	list.append({"model": "stadt/building-garage", "x": 0, "z": 0, "h": 6.0, "ry": 0.0, "scale": Vector3(2.5, 1.0, 2.0)})
+	# Gras/Baeume
+	for i in 20:
+		list.append({"model": "stadt/grass-trees-tall", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
+			"h": 2.0, "ry": rng.randf_range(0, 360)})
+	# Nebelbänke (tief)
+	for i in 15:
+		list.append({"model": "shooter/cloud", "x": rng.randf_range(-half, half), "y": 1.5,
+			"z": rng.randf_range(-half, half), "h": 3.0, "ry": rng.randf_range(0, 360)})
+	# Himmel-Wolken (hoch)
+	for i in 8:
+		list.append({"model": "plattformer/cloud", "x": rng.randf_range(-half, half), "y": rng.randf_range(30, 40),
+			"z": rng.randf_range(-half, half), "h": 8.0, "ry": rng.randf_range(0, 360)})
+	# Neon-Lichter an Container-Ecken
+	for i in 12:
+		var angle := rng.randf_range(0, 360)
+		var dist := rng.randf_range(10, 24)
+		var x := sin(deg_to_rad(angle)) * dist
+		var z := cos(deg_to_rad(angle)) * dist
+		var light_node := OmniLight3D.new()
+		light_node.light_color = Color("#00ffff") if i % 2 == 0 else Color("#ff00ff")
+		light_node.light_energy = 0.8
+		light_node.omni_range = 8.0
+		light_node.position = Vector3(x, 3.0, z)
+		add_child(light_node)
 	Level.props(self, list)
 
 
 func _show_start() -> void:
 	input.capture(false)
-	menu = Ui.info_screen(self, "Arena", ["WASD: laufen    Maus: umsehen", "Leertaste oder Klick: schießen",
-		"V: Kamera wechseln    Shift: rennen", "Am Wellenende wählst du eine Verbesserung."],
-		"Start", _start)
+	var hint_lines: Array = [
+		"Stick/L: Laufen  Wischen/R: Zielen",
+		"Tap: Schießen  Doppel-Tap: Sprint",
+		"V: Kamera  II: Pause",
+		"Wellenende: Bergungs-Technik wählen"
+	]
+	menu = Ui.info_screen(self, "Hafen der Verlorenen", hint_lines, "Start", _start)
 	var best: int = Save.read("best", 0)
 	if best > 0:
 		Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 26)
 
 
-func _show_end(title: String) -> void:
+func _show_end(title: String, won: bool) -> void:
 	input.capture(false)
+	var perk_names: Array = []
+	for e: Dictionary in sim.events:
+		if e["t"] == "perk":
+			perk_names.append(String(e["name"]))
+	var perks_str: String = ", ".join(perk_names) if perk_names.size() > 0 else "keine"
 	menu = Ui.screen(self, title)
-	Ui.label(menu, "Abschüsse: %d   Welle: %d" % [sim.score, sim.wave], Vector2.ZERO, 28)
+	Ui.label(menu, "Abschüsse: %d  Zeit: %ds  Welle: %d  Perks: %s" % [sim.score, int(sim.time), sim.wave, perks_str], Vector2.ZERO, 28)
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
+	Ui.menu_button(menu, "Zum Menü", "grey").pressed.connect(_show_start)
 
 
 func _start() -> void:
@@ -98,7 +139,10 @@ func _start() -> void:
 	enemy_nodes.clear()
 	look_yaw = 0.0
 	look_pitch = 0.0
+	_hint_shown = false
 	hud.toast("Los!")
+	hud.set_bar("boss", 0.0)
+	hud._bars["boss"]["fill"].visible = false
 
 
 func _pause() -> void:
@@ -112,6 +156,14 @@ func _pause() -> void:
 	sound.pressed.connect(func():
 		Sfx.muted = not Sfx.muted
 		sound.text = "Ton: Ein" if not Sfx.muted else "Ton: Aus")
+	var diff_names := ["Leicht", "Normal", "Schwer"]
+	var diff_btn := Ui.menu_button(menu, "Schwierigkeit: %s" % diff_names[sim.difficulty - 1], "grey")
+	diff_btn.pressed.connect(func():
+		var next_idx := (sim.difficulty % 3) + 1
+		sim.difficulty = next_idx
+		Save.store("difficulty", next_idx)
+		diff_btn.text = "Schwierigkeit: %s" % diff_names[next_idx - 1])
+	Ui.menu_button(menu, "Zum Menü", "grey").pressed.connect(_show_start)
 
 
 func _close_menu() -> void:
@@ -141,7 +193,7 @@ func _process(delta: float) -> void:
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
 			if sim.score > int(Save.read("best", 0)):
 				Save.store("best", sim.score)
-			_show_end("Gewonnen!" if sim.status == "won" else "Verloren")
+			_show_end("Hafen gesichert!" if sim.status == "won" else "Überrannt!", sim.status == "won")
 	input.end_frame()
 	rig.pitch = look_pitch
 	rig.update(sim.player_pos, sim.yaw, dt)
@@ -155,7 +207,7 @@ func _perk_chosen(perk: Dictionary) -> void:
 	perk_menu = null
 	input.capture(true)
 	hud.toast(String(perk["name"]))
-	Sfx.play(self, "powerup")
+	Sfx.play(self, "confirm", -3.0)
 
 
 func _gather_input() -> void:
@@ -184,8 +236,8 @@ func _play_events() -> void:
 				var fwd := Vector3(sim.forward().x, 0, sim.forward().y)
 				var from := Vector3(sim.player_pos.x, 1.3, sim.player_pos.y) + fwd * 0.9
 				var target: Vector2 = e["to"]
-				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y))
-				rig.kick()
+				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y), Color("#00ffff"))
+				rig.kick(0.15)
 				Sfx.play(self, "blaster", -8.0)
 			"hit":
 				var pos: Vector2 = e["pos"]
@@ -204,18 +256,42 @@ func _play_events() -> void:
 					enemy_nodes.erase(e["id"])
 			"hurt":
 				hud.hurt()
-				rig.shake(0.05)
-				Sfx.play(self, "drop")
+				rig.shake(0.05, 0.1)
+				Sfx.play(self, "drop", -4.0)
 			"wave":
-				Sfx.play(self, "powerup")
+				Sfx.play(self, "powerup", -2.0)
 				hud.toast("Welle %d!" % e["n"])
+			"perk":
+				pass
+			"boss_shot":
+				var from_pos: Vector2 = e["from"]
+				var to_pos: Vector2 = e["to"]
+				Fx3d.tracer(self, Vector3(from_pos.x, 2.5, from_pos.y), Vector3(to_pos.x, 1.5, to_pos.y), Color("#ff00ff"))
+				Sfx.play(self, "blaster_repeater", -4.0)
+			"shock":
+				var pos: Vector2 = e["pos"]
+				Fx3d.explosion(self, Vector3(pos.x, 1.0, pos.y), Color("#00ffff"))
+				Sfx.play(self, "powerup")
+			"pierce":
+				var pos: Vector2 = e["pos"]
+				Fx3d.ring(self, Vector3(pos.x, 0.5, pos.y), Color("#00ffff"), 2.0)
+			"boss_phase":
+				var phase: String = String(e["phase"])
+				if phase == "ram":
+					hud.toast("Boss: Rammen!")
+				else:
+					hud.toast("Boss: Salve!")
+				Sfx.play(self, "powerup", 2.0)
 	sim.events.clear()
 
 
 func _make_enemy(e: Dictionary) -> Node3D:
 	var type: Dictionary = config["enemy_types"][e["type"]]
 	if type.has("model"):
-		return Models.make(String(type["model"]), float(type["height"]))
+		var model_path: String = String(type["model"])
+		if model_path == "custom/hafen_boss":
+			return Models.make("custom/hafen_boss", 5.0)
+		return Models.make(model_path, float(type["height"]))
 	var node := Actors.make_enemy(Color(String(type["color"])))
 	node.scale = Vector3.ONE * float(type["height"]) / 1.95
 	return node
@@ -233,10 +309,18 @@ func _sync_enemies() -> void:
 		var node: Node3D = enemy_nodes[id]
 		var type: Dictionary = config["enemy_types"][e["type"]]
 		var pos: Vector2 = e["pos"]
-		var lift := float(type.get("fly", 0.0)) + sin(_clock * 3.0 + id) * 0.15
+		var is_boss: bool = type.has("boss") and type["boss"] == true
+		var lift := float(type.get("fly", 0.0))
+		if is_boss:
+			lift = 0.0
+		else:
+			lift += sin(_clock * 3.0 + id) * 0.15
 		node.position = Vector3(pos.x, lift + absf(sin(_clock * 8.0 + id)) * 0.06 * (0.0 if type.has("fly") else 1.0), pos.y)
 		var to_player: Vector2 = sim.player_pos - pos
 		node.rotation.y = atan2(-to_player.x, -to_player.y)
+		if is_boss:
+			hud._bars["boss"]["fill"].visible = true
+			hud.set_bar("boss", float(e["hp"]) / boss_hp_max)
 	for id in enemy_nodes.keys():
 		if not alive.has(id):
 			enemy_nodes[id].queue_free()
@@ -247,9 +331,17 @@ func _update_hud() -> void:
 	hud.set_bar("hp", sim.hp / float(sim.stats["hp_max"]))
 	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
 	hud.set_text("wave", "Welle %d" % sim.wave)
-	hud.add_hint("V: Kamera (%s)   Leertaste/Klick: Schießen   Shift: Rennen" % \
-		("Third Person" if rig.third_person else "First Person"))
+	if sim.time < 30.0 and not _hint_shown:
+		hud.add_hint("Stick/L: Laufen  Wischen/R: Zielen  Tap: Schießen  Doppel-Tap: Sprint  V: Kamera  II: Pause")
+		_hint_shown = true
+	elif sim.time >= 30.0:
+		hud.add_hint("")
 	var dots: Array = []
 	for e: Dictionary in sim.enemies:
-		dots.append({"pos": e["pos"], "color": Color("#ff5a4d")})
+		var type: Dictionary = config["enemy_types"][e["type"]]
+		var is_boss: bool = type.has("boss") and type["boss"] == true
+		dots.append({"pos": e["pos"], "color": Color("#c03030") if is_boss else Color("#ff5a4d"), "size": 8.0 if is_boss else 4.0})
 	minimap.set_data(sim.player_pos, sim.yaw, config["walls"], dots)
+
+
+var boss_hp_max: float = 0.0
