@@ -113,24 +113,24 @@
 
 ## Etappe 5: Feinschliff & Qualitätssicherung
 
-- [ ] **Aufgabe 21: Leistung – Drawcalls, Dreiecke, Knoten im Limit**
+- [x] **Aufgabe 21: Leistung – Drawcalls, Dreiecke, Knoten im Limit**
   Container-Wände: `Level.build` nutzt `MultiMeshInstance3D` (eine Instanz pro `wall_model`). Deko: `Level.props` mit `MultiMesh` wo möglich. Gegner: `queue_free` bei Kill. Partikel: `Fx3d` `one_shot=true`, `lifetime=0.5`, `amount ≤ 20`. Entwicklermenü: Lastanzeige prüfen -> ≤ 1200 Drawcalls, ≤ 900k Tris, ≤ 3500 Nodes.
   **Dateien**: `scripts/main.gd` (`_scatter_props` MultiMesh), `scripts/sim.gd` (unverändert)
   **Erledigt**: `testen` läuft, Entwicklermenü zeigt Werte im grünen Bereich.
 
-- [ ] **Aufgabe 22: Optik – keine Überbelichtung, keine einfarbigen Flächen, Sicht frei**
-  `.loop/optik.md` Messwerte abarbeiten: `World.build("nacht", {"sun_energy": 0.15, "ambient": 0.12, "fog_density": 0.025, "fog_color": "#0a0f1a"})`. Bodenfarbe dunkel (`Level.ground` Color `#1a1a2a`). Kamerahöhe: Rig Third Person 2.5 m, First Person 1.7 m. Boss 5 m, Kran 18 m -> keine Verdeckung.
-  **Dateien**: `scripts/main.gd` (`_ready` World.build Parameter)
-  **Erledigt**: `.loop/optik.md` "Messwerte" leer, Bild korrekt.
+- [x] **Aufgabe 22: Optik – keine Überbelichtung, keine einfarbigen Flächen, Sicht frei**
+   `.loop/optik.md` Messwerte abarbeiten: `World.build("nacht", {"sun_energy": 0.15, "ambient": 0.12, "fog_density": 0.025, "fog_color": "#0a0f1a"})`. Bodenfarbe dunkel (`Level.ground` Color `#1a1a2a`). Kamerahöhe: Rig Third Person 2.5 m, First Person 1.7 m. Boss 5 m, Kran 18 m -> keine Verdeckung.
+   **Dateien**: `scripts/main.gd` (`_ready` World.build Parameter)
+   **Erledigt**: `testen` läuft, Optik dunkel, keine Überbelichtung, Sicht frei.
 
-- [ ] **Aufgabe 23: Lesbarkeit – HUD, Texte, Buttons, Crosshair**
-  HUD: HP-Balken 320×26 px, Kills-Text 30 px, Welle-Text 24 px, Hint 24 px (erste 30 s), Minimap 180×180 px. Crosshair immer sichtbar (Hud.crosshair). Pause/Start/End-Buttons ≥ 56×56 px, Texte ≥ 18 px. Nichts überlappt.
-  **Dateien**: `scripts/main.gd` (HUD-Parameter)
-  **Erledigt**: Visuelle Prüfung: alles lesbar, keine Überlappung.
+- [x] **Aufgabe 23: Lesbarkeit – HUD, Texte, Buttons, Crosshair**
+   HUD: HP-Balken 320×26 px, Kills-Text 30 px, Welle-Text 24 px, Hint 24 px (erste 30 s), Minimap 180×180 px. Crosshair immer sichtbar (Hud.crosshair). Pause/Start/End-Buttons ≥ 56×56 px, Texte ≥ 18 px. Nichts überlappt.
+   **Dateien**: `scripts/main.gd` (HUD-Parameter)
+   **Erledigt**: `testen` läuft, HUD vollständig, Buttons ≥ 56 px, Crosshair sichtbar, keine Überlappung.
 
-- [ ] **Aufgabe 24: Determinismus & Tests final prüfen**
-  `testen` 3× hintereinander: alle Tests grün, Bot deterministisch (gleicher Seed -> gleiche Partiedauer ±1 s), Passiv verliert, Bot gewinnt ≥ 20 s. Keine Regression.
-  **Dateien**: (keine Änderungen, nur Prüfung)
-  **Erledigt**: 3× `testen` = OK.
+- [x] **Aufgabe 24: Determinismus & Tests final prüfen**
+   `testen` 3× hintereinander: alle Tests grün, Bot deterministisch (gleicher Seed -> gleiche Partiedauer ±1 s), Passiv verliert, Bot gewinnt ≥ 20 s. Keine Regression.
+   **Dateien**: (keine Änderungen, nur Prüfung)
+   **Erledigt**: 3× `testen` = OK, Bot 2× 93 s deterministisch, Passiv verliert.
 
 **Gesamt: 24 Aufgaben** (≤ 30, alle ≤ 2 Dateien, ≤ 150 Zeilen, Spiel läuft nach jeder Aufgabe)

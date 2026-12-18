@@ -73,28 +73,47 @@ func _scatter_props() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	var half := float(config["arena_half"])
-	var list: Array = []
-	# Container-Stapel (FORMA)
-	for pos in [Vector2(-24, -24), Vector2(24, -24), Vector2(-24, 24)]:
-		list.append({"model": "custom/container_stapel", "x": pos.x, "z": pos.y, "h": 7.2, "ry": 0.0})
-	# Kraene (FORMA, gespiegelt)
-	list.append({"model": "custom/kran", "x": -20, "z": 20, "h": 18.0, "ry": 0.0})
-	list.append({"model": "custom/kran", "x": 20, "z": 20, "h": 18.0, "ry": 180.0})
-	# Lagerhalle (FORMA, Mitte)
-	list.append({"model": "custom/lagerhalle", "x": 0, "z": 0, "h": 6.0, "ry": 0.0})
-	# Gras/Baeume (Kenney)
+	
+	# Container-Stapel (FORMA) - 3 Instanzen -> MultiMesh
+	_add_multimesh_props("custom/container_stapel", [
+		Vector3(-24, 0, -24), Vector3(24, 0, -24), Vector3(-24, 0, 24)
+	], 7.2, [0.0, 0.0, 0.0])
+	
+	# Kraene (FORMA, gespiegelt) - 2 Instanzen -> MultiMesh
+	_add_multimesh_props("custom/kran", [
+		Vector3(-20, 0, 20), Vector3(20, 0, 20)
+	], 18.0, [0.0, 180.0])
+	
+	# Lagerhalle (FORMA, Mitte) - 1 Instanz -> einzelner Node
+	var halle := Models.make("custom/lagerhalle", 6.0)
+	halle.position = Vector3(0, 0, 0)
+	add_child(halle)
+	
+	# Gras/Baeume (Kenney) - 20 Instanzen -> MultiMesh
+	var grass_positions: Array[Vector3] = []
+	var grass_rotations: Array[float] = []
 	for i in 20:
-		list.append({"model": "stadt/grass-trees-tall", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
-			"h": 2.0, "ry": rng.randf_range(0, 360)})
-	# Nebelbänke (tief, Kenney)
+		grass_positions.append(Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half)))
+		grass_rotations.append(rng.randf_range(0, 360))
+	_add_multimesh_props("stadt/grass-trees-tall", grass_positions, 2.0, grass_rotations)
+	
+	# Nebelbänke (tief, Kenney) - 15 Instanzen -> MultiMesh
+	var fog_positions: Array[Vector3] = []
+	var fog_rotations: Array[float] = []
 	for i in 15:
-		list.append({"model": "shooter/cloud", "x": rng.randf_range(-half, half), "y": 1.5,
-			"z": rng.randf_range(-half, half), "h": 3.0, "ry": rng.randf_range(0, 360)})
-	# Himmel-Wolken (hoch, Kenney)
+		fog_positions.append(Vector3(rng.randf_range(-half, half), 1.5, rng.randf_range(-half, half)))
+		fog_rotations.append(rng.randf_range(0, 360))
+	_add_multimesh_props("shooter/cloud", fog_positions, 3.0, fog_rotations)
+	
+	# Himmel-Wolken (hoch, Kenney) - 8 Instanzen -> MultiMesh
+	var sky_positions: Array[Vector3] = []
+	var sky_rotations: Array[float] = []
 	for i in 8:
-		list.append({"model": "plattformer/cloud", "x": rng.randf_range(-half, half), "y": rng.randf_range(30, 40),
-			"z": rng.randf_range(-half, half), "h": 8.0, "ry": rng.randf_range(0, 360)})
-	# Neon-Lichter an Container-Ecken
+		sky_positions.append(Vector3(rng.randf_range(-half, half), rng.randf_range(30, 40), rng.randf_range(-half, half)))
+		sky_rotations.append(rng.randf_range(0, 360))
+	_add_multimesh_props("plattformer/cloud", sky_positions, 8.0, sky_rotations)
+	
+	# Neon-Lichter an Container-Ecken (einzelne Lights, keine MultiMesh)
 	for i in 12:
 		var angle := rng.randf_range(0, 360)
 		var dist := rng.randf_range(10, 24)
@@ -106,7 +125,44 @@ func _scatter_props() -> void:
 		light_node.omni_range = 8.0
 		light_node.position = Vector3(x, 3.0, z)
 		add_child(light_node)
-	Level.props(self, list)
+
+
+func _add_multimesh_props(model_path: String, positions: Array[Vector3], height: float, rotations: Array[float]) -> void:
+	var prototype := Models.make(model_path, height)
+	var mesh_instance: MeshInstance3D = null
+	for child in prototype.get_children():
+		if child is MeshInstance3D:
+			mesh_instance = child
+			break
+	if mesh_instance == null or mesh_instance.mesh == null:
+		# Fallback: einzelne Nodes
+		for i in positions.size():
+			var node := Models.make(model_path, height)
+			node.position = positions[i]
+			node.rotation_degrees.y = rotations[i]
+			add_child(node)
+		prototype.queue_free()
+		return
+	
+	var mesh := mesh_instance.mesh.duplicate()
+	prototype.queue_free()
+	
+	var multimesh := MultiMesh.new()
+	multimesh.mesh = mesh
+	multimesh.instance_count = positions.size()
+	multimesh.use_colors = false
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	
+	var mm_instance := MultiMeshInstance3D.new()
+	mm_instance.multimesh = multimesh
+	
+	for i in positions.size():
+		var transform := Transform3D()
+		transform.basis = Basis(Vector3(0, 1, 0), deg_to_rad(rotations[i]))
+		transform.origin = positions[i]
+		multimesh.set_instance_transform(i, transform)
+	
+	add_child(mm_instance)
 
 
 func _show_start() -> void:
