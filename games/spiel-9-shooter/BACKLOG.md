@@ -44,10 +44,10 @@
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, große Landmarks sichtbar, keine pinken Würfel.
 
-- [ ] **Aufgabe 8: Main – Vegetation, Nebel, Himmel (_scatter_props Teil 2)**
-  Kenney `stadt/grass-trees-tall` (20×), `shooter/cloud` tief (15× Nebelbänke), `plattformer/cloud` hoch (8× Nachthimmel).
-  **Dateien**: `scripts/main.gd`
-  **Erledigt**: `testen` läuft, Hafenkräuter + Nebel + Himmel-Deko sichtbar.
+- [x] **Aufgabe 8: Main – Vegetation, Nebel, Himmel (_scatter_props Teil 2)**
+   Kenney `stadt/grass-trees-tall` (20×), `shooter/cloud` tief (15× Nebelbänke), `plattformer/cloud` hoch (8× Nachthimmel).
+   **Dateien**: `scripts/main.gd`
+   **Erledigt**: `testen` läuft, Hafenkräuter + Nebel + Himmel-Deko sichtbar.
 
 - [ ] **Aufgabe 9: Main – Neon-Lichter an Containern (_scatter_props Teil 3)**
   12 PointLights an Container-Ecken (cyan/magenta, radius 8, energy 0.8).
