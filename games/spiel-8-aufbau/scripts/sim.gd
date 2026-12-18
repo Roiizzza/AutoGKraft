@@ -14,6 +14,7 @@ var cfg: Dictionary = {}
 var _undo_stack: Array[Dictionary] = []
 var _income_accumulator: float = 0.0
 var _lamp_upgrades: Array = []
+var _house_variants: Array = []
 
 func _init(config: Dictionary) -> void:
 	print("SIM INIT: money=", config["money"], "grid=", config["grid"])
@@ -25,10 +26,13 @@ func _init(config: Dictionary) -> void:
 		for z in range(g):
 			grid[x].append("")
 	_lamp_upgrades = []
+	_house_variants = []
 	for x in range(g):
 		_lamp_upgrades.append([])
+		_house_variants.append([])
 		for z in range(g):
 			_lamp_upgrades[x].append(false)
+			_house_variants[x].append(0)
 	money = cfg["money"]
 	time = 0.0
 	status = "playing"
@@ -65,10 +69,14 @@ func place(pos: Vector2i, typ: String) -> bool:
 		if score < jobs_pop:
 			events.append({"t": "deny", "reason": "not_enough_pop"})
 			return false
+	var variant: int = 0
+	if typ == "house":
+		variant = _pick_house_variant(x, z)
+		_house_variants[x][z] = variant
 	grid[x][z] = typ
 	money -= cost
 	version += 1
-	_undo_stack.append({"action": "place", "pos": pos, "type": typ, "cost": cost})
+	_undo_stack.append({"action": "place", "pos": pos, "type": typ, "cost": cost, "variant": variant})
 	events.append({"t": "build", "pos": pos, "type": typ})
 	_recompute()
 	return true
@@ -120,6 +128,23 @@ func _is_straight_road(x: int, z: int) -> bool:
 			return true
 	return false
 
+func _pick_house_variant(x: int, z: int) -> int:
+	var used: Array[bool] = [false, false, false, false]
+	var g: int = cfg["grid"]
+	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
+	for d in dirs:
+		var nx: int = x + d.x
+		var nz: int = z + d.y
+		if nx >= 0 and nx < g and nz >= 0 and nz < g:
+			if grid[nx][nz] == "house":
+				var neighbor_variant: int = _house_variants[nx][nz]
+				if neighbor_variant >= 0 and neighbor_variant < 4:
+					used[neighbor_variant] = true
+	for i in range(4):
+		if not used[i]:
+			return i
+	return randi() % 4
+
 func remove(pos: Vector2i) -> bool:
 	var x: int = pos.x
 	var z: int = pos.y
@@ -131,10 +156,12 @@ func remove(pos: Vector2i) -> bool:
 		return false
 	var tdata: Dictionary = cfg["types"][typ]
 	var refund: int = int(tdata["cost"] * cfg["refund"])
+	var variant: int = _house_variants[x][z] if typ == "house" else 0
 	grid[x][z] = ""
+	_house_variants[x][z] = 0
 	money += refund
 	version += 1
-	_undo_stack.append({"action": "remove", "pos": pos, "type": typ, "refund": refund})
+	_undo_stack.append({"action": "remove", "pos": pos, "type": typ, "refund": refund, "variant": variant})
 	events.append({"t": "remove", "pos": pos, "type": typ})
 	_recompute()
 	return true
@@ -145,13 +172,18 @@ func undo() -> bool:
 	var last: Dictionary = _undo_stack.pop_back()
 	if last["action"] == "place":
 		var pos: Vector2i = last["pos"]
+		var typ: String = last["type"]
+		if typ == "house":
+			_house_variants[pos.x][pos.y] = 0
 		grid[pos.x][pos.y] = ""
 		money += last["cost"]
 		version += 1
-		events.append({"t": "remove", "pos": pos, "type": last["type"], "undo": true})
+		events.append({"t": "remove", "pos": pos, "type": typ, "undo": true})
 	elif last["action"] == "remove":
 		var pos: Vector2i = last["pos"]
 		grid[pos.x][pos.y] = last["type"]
+		if last["type"] == "house":
+			_house_variants[pos.x][pos.y] = last.get("variant", 0)
 		money -= last["refund"]
 		version += 1
 		events.append({"t": "build", "pos": pos, "type": last["type"], "undo": true})

@@ -53,7 +53,10 @@ func _ready() -> void:
 	input = Input3d.new(self)
 	hud = HUD.new()
 	add_child(hud)
+	hud.visible = false
 	_setup_hud()
+	hud.add_pause(Callable(self, "_on_pause"))
+	_set_pause_button_visible(false)
 	_load_difficulty()
 	_show_start_menu()
 
@@ -113,7 +116,6 @@ func _setup_hud() -> void:
 	hud.add_text("time", Vector2(20, 120), 22)
 	hud.add_text("diff", Vector2(20, 152), 20)
 	hud.add_text("income_rate", Vector2(20, 184), 18)
-	hud.add_pause(Callable(self, "_on_pause"))
 
 func _load_difficulty() -> void:
 	difficulty = Save.read("difficulty", "normal")
@@ -178,6 +180,8 @@ func _start_game() -> void:
 	_rebuild_city()
 	_update_hud()
 	_update_cursor()
+	hud.visible = true
+	_set_pause_button_visible(true)
 	if tutorial_active:
 		_show_tutorial_step(0)
 
@@ -205,6 +209,7 @@ func _refresh_toolbar() -> void:
 
 func _show_start_menu() -> void:
 	_close_current_screen()
+	_set_pause_button_visible(false)
 	var best_easy: float = Save.read("best_time_easy", 0.0)
 	var best_normal: float = Save.read("best_time_normal", 0.0)
 	var best_hard: float = Save.read("best_time_hard", 0.0)
@@ -301,6 +306,7 @@ func _on_pause() -> void:
 	_show_pause_menu()
 
 func _show_pause_menu() -> void:
+	_set_pause_button_visible(false)
 	current_screen = Ui.screen(self, "Pause")
 	Ui.menu_button(current_screen, "Weiter", "green").pressed.connect(Callable(self, "_resume_game"))
 	Ui.menu_button(current_screen, "Neu starten", "blue").pressed.connect(Callable(self, "_restart_game"))
@@ -312,9 +318,11 @@ func _close_current_screen() -> void:
 	if current_screen:
 		current_screen.queue_free()
 		current_screen = null
+	_set_pause_button_visible(false)
 
 func _resume_game() -> void:
 	_close_current_screen()
+	_set_pause_button_visible(true)
 
 func _restart_game() -> void:
 	_close_current_screen()
@@ -352,6 +360,12 @@ func _format_time(t: float) -> String:
 	var m: int = int(t / 60)
 	var s: int = int(t) % 60
 	return "%02d:%02d" % [m, s]
+
+func _set_pause_button_visible(visible: bool) -> void:
+	for child in hud.get_children():
+		if child.name.begins_with("PauseButton") or child.name == "Pause":
+			child.visible = visible
+			return
 
 func _process(delta: float) -> void:
 	if not game_started or not sim:
@@ -470,6 +484,7 @@ func _on_milestone(ev: Dictionary) -> void:
 
 func _on_win() -> void:
 	_close_current_screen()
+	_set_pause_button_visible(false)
 	var best_key: String = "best_time_" + difficulty
 	var best: float = Save.read(best_key, 0.0)
 	if best == 0.0 or sim.time < best:
@@ -492,6 +507,7 @@ func _on_win() -> void:
 
 func _on_lose() -> void:
 	_close_current_screen()
+	_set_pause_button_visible(false)
 	var lines: Array[String] = [
 		"Zeit abgelaufen!",
 		"Einwohner: %d / %d  Geld: %d" % [sim.score, sim.cfg["pop_goal"], sim.money],
@@ -521,6 +537,7 @@ func _rebuild_city() -> void:
 	var g: int = sim.cfg["grid"]
 	var cs: float = sim.cfg["cell"]
 	var half: float = g * cs * 0.5
+	var house_models: Array[String] = ["stadt/building-small-a", "stadt/building-small-b", "stadt/building-small-c", "stadt/building-small-d"]
 	for x in range(g):
 		for z in range(g):
 			var typ: String = sim.grid[x][z]
@@ -545,6 +562,9 @@ func _rebuild_city() -> void:
 				model_path = _road_tile(x, z)
 				if randf() < 0.3 and _is_main_road(x, z):
 					model_path = "stadt/road-straight-lightposts"
+			elif typ == "house":
+				var variant: int = sim._house_variants[x][z]
+				model_path = house_models[variant % 4]
 			var inst: Node3D = Models.make(model_path, 1.0)
 			if not inst:
 				continue
@@ -820,6 +840,10 @@ func _setup_building_cursor(tool: String) -> void:
 			sm.add_vertex(Vector3(-0.5, 0, 0.5))
 			sm.commit(am)
 			cursor_mesh.mesh = am
+		elif tool == "house":
+			var house_models: Array[String] = ["stadt/building-small-a", "stadt/building-small-b", "stadt/building-small-c", "stadt/building-small-d"]
+			var variant: int = randi() % 4
+			cursor_mesh = Models.make(house_models[variant], 1.0)
 		else:
 			cursor_mesh = Models.make(tdata["model"], 1.0)
 	cursor_mesh.position = _cell_to_world(cursor_pos) + Vector3(0, 0.08, 0)
@@ -874,14 +898,14 @@ func _tutorial_next() -> void:
 	if tutorial_step >= 3:
 		tutorial_active = false
 		Save.store("tutorial_done", true)
-		hud.remove_hint("tutorial_hint")
 	else:
 		_show_tutorial_step(tutorial_step)
 
 func _on_game_end() -> void:
 	game_started = false
 	tutorial_active = false
-	hud.remove_hint("tutorial_hint")
 	if cursor_mesh:
 		cursor_mesh.queue_free()
 		cursor_mesh = null
+	_set_pause_button_visible(false)
+	hud.visible = false

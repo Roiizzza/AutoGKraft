@@ -70,7 +70,7 @@
 
 - [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **Gebäude-Modell-Vielfalt** – Häuser nutzen zufällig `building-small-a/b/c/d` statt immer `a`. Türme nutzen `building-small-b` (bereits), Läden `building-small-c` (bereits). Kenney-Pack hat 4 Haus-Varianten. **Abnahme**: Stadt sieht abwechslungsreicher aus, keine zwei identischen Häuser nebeneinander.
+- [x] **Gebäude-Modell-Vielfalt** – Häuser nutzen zufällig `building-small-a/b/c/d` statt immer `a`. Türme nutzen `building-small-b` (bereits), Läden `building-small-c` (bereits). Kenney-Pack hat 4 Haus-Varianten. **Abnahme**: Stadt sieht abwechslungsreicher aus, keine zwei identischen Häuser nebeneinander.
 - [ ] **Einkommens-Sammel-Effekt** – Alle 2 s beim Geldeingang: `Fx3d.float_text` über Stadtzentrum (6,6) mit `+$X`, `Fx3d.ring` Gold, leiser `pluck`-Sound. **Abnahme**: Spieler spürt Einkommen auch ohne auf HUD zu schauen.
 - [ ] **Laden-Effizienz-Anzeige** – Gebäude-Info-Panel bei Laden zeigt "Auslastung: X / Y Ew." (aktuell / jobs_pop). HUD-Tooltip auf Laden-Knopf: "Einkommen: 8 $/s bei Y Ew., aktuell X Ew.". **Abnahme**: Spieler versteht Laden-Mechanik ohne Probieren.
 - [ ] **Statistik-Bildschirm im Pause-Menü** – Neuer Knopf "Statistiken" im Pause-Menü: zeigt Ew./s, $/s pro Gebäude-Typ, Straßenlänge, Bonus-Abdeckung (% Zellen mit Bonus), längste Straße. **Abnahme**: Knopf da, Werte korrekt, lesbar, schließt mit "Zurück".
