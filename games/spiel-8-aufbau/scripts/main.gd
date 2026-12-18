@@ -33,7 +33,12 @@ var income_flash_color: Color = Color.WHITE
 var save_slot: String = "spiel8_save"
 var current_screen: Control = null
 var _prev_fire: bool = false
+var _prev_alt_fire: bool = false
 var _tool_buttons: Dictionary = {}
+var _info_panel: Control = null
+var _info_panel_pos: Vector2i = Vector2i(-1, -1)
+var _tooltip_label: Label = null
+var _tooltip_timer: float = 0.0
 
 func _ready() -> void:
 	randomize()
@@ -176,6 +181,8 @@ func _start_game() -> void:
 	tutorial_active = Save.read("tutorial_done", false) == false
 	tutorial_step = 0
 	last_income = 0.0
+	_hide_tooltip()
+	_hide_building_info()
 	_build_toolbar()
 	_rebuild_city()
 	_update_hud()
@@ -199,9 +206,70 @@ func _build_toolbar() -> void:
 		var b := Ui.button(hud, label, Rect2(x, 600, 150, 56), color)
 		b.add_theme_font_size_override("font_size", 20)
 		b.pressed.connect(func(k: String = key): _select_tool(k))
+		b.mouse_entered.connect(func(k: String = key): _on_tool_hover_enter(k))
+		b.mouse_exited.connect(func(): _on_tool_hover_exit())
 		_tool_buttons[key] = b
 		x += 158.0
 	_refresh_toolbar()
+
+func _on_tool_hover_enter(tool: String) -> void:
+	if not sim:
+		return
+	var tdata: Dictionary = sim.cfg["types"][tool]
+	var tooltip_text: String = ""
+	if tool == "shop":
+		var jobs_pop: int = sim.cfg.get("jobs_pop", 8)
+		var base_income: float = tdata.get("income", 8.0)
+		tooltip_text = "Einkommen: %.1f $/s bei %d Ew., aktuell %d Ew." % [base_income, jobs_pop, sim.score]
+	elif tool == "house":
+		tooltip_text = "Kosten: %d  +%d Ew., +%.1f $/s (braucht Straße)" % [tdata["cost"], tdata.get("pop", 0), tdata.get("income", 0.0)]
+	elif tool == "tower":
+		tooltip_text = "Kosten: %d  +%d Ew., +%.1f $/s (braucht Straße)" % [tdata["cost"], tdata.get("pop", 0), tdata.get("income", 0.0)]
+	elif tool == "park":
+		tooltip_text = "Kosten: %d  Bonus +%.0f%% auf Nachbarhäuser (keine Straße nötig)" % [tdata["cost"], tdata.get("bonus", 0.0) * 100]
+	elif tool == "fountain":
+		tooltip_text = "Kosten: %d  Bonus +%.0f%% auf Nachbarhäuser (braucht Straße)" % [tdata["cost"], tdata.get("bonus", 0.0) * 100]
+	elif tool == "road":
+		tooltip_text = "Kosten: %d  Verbindet Gebäude" % tdata["cost"]
+	elif tool == "lamp":
+		tooltip_text = "Kosten: %d  Upgrade für gerade Straße (nur optisch)" % tdata["cost"]
+	elif tool == "remove":
+		tooltip_text = "Abriss: 50%% Rückerstattung"
+	if tooltip_text != "":
+		_show_tooltip(tooltip_text)
+
+func _on_tool_hover_exit() -> void:
+	_hide_tooltip()
+
+func _show_tooltip(text: String) -> void:
+	if _tooltip_label:
+		_tooltip_label.queue_free()
+	_tooltip_label = Label.new()
+	_tooltip_label.text = text
+	_tooltip_label.add_theme_font_size_override("font_size", 18)
+	_tooltip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tooltip_label.anchors_preset = Control.PRESET_CENTER_BOTTOM
+	_tooltip_label.offset_left = -150
+	_tooltip_label.offset_top = -80
+	_tooltip_label.offset_right = 150
+	_tooltip_label.offset_bottom = -10
+	_tooltip_label.add_theme_color_override("font_color", Color.WHITE)
+	var bg: Panel = Panel.new()
+	bg.anchors_preset = Control.PRESET_FULL_RECT
+	bg.offset_left = -8
+	bg.offset_top = -4
+	bg.offset_right = 8
+	bg.offset_bottom = 4
+	bg.add_theme_stylebox_override("panel", _make_panel_stylebox(Color(0.1, 0.1, 0.1, 0.9)))
+	_tooltip_label.add_child(bg)
+	_tooltip_label.move_child(bg, 0)
+	hud.add_child(_tooltip_label)
+	_tooltip_timer = 0.0
+
+func _hide_tooltip() -> void:
+	if _tooltip_label:
+		_tooltip_label.queue_free()
+		_tooltip_label = null
 
 func _refresh_toolbar() -> void:
 	for key: String in _tool_buttons:
@@ -306,6 +374,8 @@ func _on_pause() -> void:
 	_show_pause_menu()
 
 func _show_pause_menu() -> void:
+	_hide_tooltip()
+	_hide_building_info()
 	_set_pause_button_visible(false)
 	current_screen = Ui.screen(self, "Pause")
 	Ui.menu_button(current_screen, "Weiter", "green").pressed.connect(Callable(self, "_resume_game"))
@@ -318,6 +388,7 @@ func _close_current_screen() -> void:
 	if current_screen:
 		current_screen.queue_free()
 		current_screen = null
+	_hide_tooltip()
 	_set_pause_button_visible(false)
 
 func _resume_game() -> void:
@@ -692,6 +763,99 @@ func _cell_to_world(pos: Vector2i) -> Vector3:
 	var wz: float = (pos.y * cs) - half + cs * 0.5
 	return Vector3(wx, 0.0, wz)
 
+func _show_building_info(pos: Vector2i) -> void:
+	var info: Dictionary = sim.get_building_info(pos)
+	if info.is_empty():
+		_hide_building_info()
+		return
+	_info_panel_pos = pos
+	if _info_panel:
+		_info_panel.queue_free()
+	_info_panel = Control.new()
+	_info_panel.name = "BuildingInfoPanel"
+	_info_panel.anchors_preset = Control.PRESET_TOP_RIGHT
+	_info_panel.offset_left = 10
+	_info_panel.offset_top = 100
+	_info_panel.offset_right = 310
+	_info_panel.offset_bottom = 300
+	add_child(_info_panel)
+	var bg: Panel = Panel.new()
+	bg.anchors_preset = Control.PRESET_FULL_RECT
+	bg.offset_left = 0
+	bg.offset_top = 0
+	bg.offset_right = 0
+	bg.offset_bottom = 0
+	bg.add_theme_stylebox_override("panel", _make_panel_stylebox(Color(0.1, 0.1, 0.1, 0.9)))
+	_info_panel.add_child(bg)
+	var vbox: VBoxContainer = VBoxContainer.new()
+	vbox.anchors_preset = Control.PRESET_FULL_RECT
+	vbox.offset_left = 8
+	vbox.offset_top = 8
+	vbox.offset_right = -8
+	vbox.offset_bottom = -8
+	_info_panel.add_child(vbox)
+	var title: Label = Label.new()
+	title.text = info["name"]
+	title.add_theme_font_size_override("font_size", 22)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	vbox.add_child(title)
+	var sep: HSeparator = HSeparator.new()
+	vbox.add_child(sep)
+	var has_road: bool = info["has_road"]
+	var road_color: Color = Color("#58c46a") if has_road else Color("#ff4444")
+	var road_text: String = "Straßenanschluss: %s" % ("Ja" if has_road else "Nein")
+	var road_label: Label = Label.new()
+	road_label.text = road_text
+	road_label.add_theme_font_size_override("font_size", 18)
+	road_label.add_theme_color_override("font_color", road_color)
+	vbox.add_child(road_label)
+	if info.has("pop") and info["pop"] > 0:
+		var pop_label: Label = Label.new()
+		pop_label.text = "Einwohner: %d" % info["pop"]
+		pop_label.add_theme_font_size_override("font_size", 18)
+		vbox.add_child(pop_label)
+	if info.has("income") and info["income"] > 0:
+		var income_label: Label = Label.new()
+		income_label.text = "Einkommen: %.1f $/s" % info["income"]
+		income_label.add_theme_font_size_override("font_size", 18)
+		vbox.add_child(income_label)
+	if info.has("bonus") and info["bonus"] > 0:
+		var bonus_label: Label = Label.new()
+		bonus_label.text = "Bonus: +%.0f%%" % (info["bonus"] * 100)
+		bonus_label.add_theme_font_size_override("font_size", 18)
+		vbox.add_child(bonus_label)
+	if info["type"] == "shop":
+		var jobs_pop: int = sim.cfg.get("jobs_pop", 8)
+		var utilization: float = 0.0
+		if jobs_pop > 0:
+			utilization = float(sim.score) / float(jobs_pop)
+		utilization = min(1.0, utilization)
+		var util_label: Label = Label.new()
+		util_label.text = "Auslastung: %d / %d Ew. (%.0f%%)" % [sim.score, jobs_pop, utilization * 100]
+		util_label.add_theme_font_size_override("font_size", 18)
+		util_label.add_theme_color_override("font_color", Color("#ffd700"))
+		vbox.add_child(util_label)
+	var close_btn: Button = Button.new()
+	close_btn.text = "Schließen"
+	close_btn.add_theme_font_size_override("font_size", 18)
+	close_btn.pressed.connect(Callable(self, "_hide_building_info"))
+	vbox.add_child(close_btn)
+
+func _make_panel_stylebox(color: Color) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.corner_radius_top_left = 8
+	sb.corner_radius_top_right = 8
+	sb.corner_radius_bottom_left = 8
+	sb.corner_radius_bottom_right = 8
+	return sb
+
+func _hide_building_info() -> void:
+	if _info_panel:
+		_info_panel.queue_free()
+		_info_panel = null
+	_info_panel_pos = Vector2i(-1, -1)
+
 func _update_hud() -> void:
 	var pop_max: int = sim.cfg["pop_goal"]
 	hud.set_bar("pop", sim.score, pop_max)
@@ -801,6 +965,15 @@ func _physics_process(delta: float) -> void:
 		else:
 			sim.place(cursor_pos, selected_tool)
 	_prev_fire = fire_now
+	var alt_fire_now: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or (input.cam_pressed if input else false)
+	if alt_fire_now and not _prev_alt_fire:
+		if cursor_pos.x >= 0 and cursor_pos.x < sim.cfg["grid"] and cursor_pos.y >= 0 and cursor_pos.y < sim.cfg["grid"]:
+			var typ: String = sim.grid[cursor_pos.x][cursor_pos.y]
+			if typ != "" and typ != "road" and typ != "road_lamp":
+				_show_building_info(cursor_pos)
+			else:
+				_hide_building_info()
+	_prev_alt_fire = alt_fire_now
 	if Input.is_key_pressed(KEY_1):
 		_select_tool("road")
 	elif Input.is_key_pressed(KEY_2):
@@ -916,5 +1089,7 @@ func _on_game_end() -> void:
 	if cursor_mesh:
 		cursor_mesh.queue_free()
 		cursor_mesh = null
+	_hide_building_info()
+	_hide_tooltip()
 	_set_pause_button_visible(false)
 	hud.visible = false

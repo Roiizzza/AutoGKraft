@@ -1,7 +1,7 @@
 {
   "title": "Mini-Stadt",
-  "description": "Baue eine Stadt auf 12x12 Feldern: Strassen, Haeuser, Laeden, Tuerme, Parks, Brunnen, Laternen-Upgrades. Sechs Modi, Bestzeiten-Export, Tutorial, Undo, Info-Panel, Tag/Nacht, Gitter-Toggle, Bot-Strategien, Speichern/Fortsetzen, Einkommens-Effekte alle 2s.",
+  "description": "Baue eine Stadt auf 12x12 Feldern: Strassen, Haeuser, Laeden, Tuerme, Parks, Brunnen, Laternen-Upgrades. Sechs Modi, Bestzeiten-Export, Tutorial, Undo, Gebäude-Info-Panel mit Laden-Auslastung, Tooltips für Werkzeug-Knöpfe, Tag/Nacht, Gitter-Toggle, Bot-Strategien, Speichern/Fortsetzen, Einkommens-Effekte alle 2s.",
   "difficulties": ["easy", "normal", "hard", "speedrun", "sparfuchs", "kein_abriss"],
   "default_difficulty": "normal",
-  "features": ["difficulty_selection", "interactive_tutorial", "highscores_per_difficulty", "undo", "building_info_panel", "no_demolition_mode", "day_night_cycle", "grid_toggle", "bot_strategy_selection", "highscore_export", "road_lightposts", "income_rate_color_flash", "keyboard_shortcuts", "save_and_quit", "road_lamp_upgrade", "building_model_variety"]
+  "features": ["difficulty_selection", "interactive_tutorial", "highscores_per_difficulty", "undo", "building_info_panel", "shop_efficiency_display", "tool_tooltips", "no_demolition_mode", "day_night_cycle", "grid_toggle", "bot_strategy_selection", "highscore_export", "road_lightposts", "income_rate_color_flash", "keyboard_shortcuts", "save_and_quit", "road_lamp_upgrade", "building_model_variety"]
 }
