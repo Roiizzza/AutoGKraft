@@ -3,39 +3,37 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
-
+- falscher Text "Bauue" statt "Baue", unter dem Titel
 IDEEN:
-- Icons zu den vier Haupt-Buttons hinzufügen (z. B. Play-Symbol bei "Start").
-- Hintergrund mit einem dezenten Muster oder Farbverlauf auflockern, statt einfarbig dunkelgrau.
+- subtiler Hintergrundverlauf statt einfarbigem Dunkelgrau
+- konsistenteres Button-Design für visuelle Hierarchie
 
 ## Laufendes Spiel
 
 FEHLER:
-- Buttons "Wohnturm 220" und "Park 40" berühren sich ohne sichtbaren Abstand (unten, Mitte)
-- Spielfeld-Hintergrund ist komplett leer, kein 12x12-Gitter sichtbar (Mitte des Bildes)
+- Fehlende Anzeige: Das 12x12 Spielfeld mit Straßen, Häusern und anderen Objekten ist nicht sichtbar; die zentrale Bildfläche ist einfarbig leer.
 
 IDEEN:
-- Zwischen den unteren Werkzeug-Buttons sichtbare Abstände einfügen
-- Dezentes Gitter im Spielfeld-Hintergrund anzeigen
+- Ein dezentes Gitter oder eine Bodentextur im Spielfeldbereich hinzufügen, um die Leere zu brechen.
+- Den Auswahl-Buttons unten einen leichten Schatten oder Rahmen geben, um sie optisch besser vom Hintergrund abzuheben.
 
 ## Pausenmenue
 
 FEHLER:
-- Pauseknopf (zwei senkrechte Striche) rechts oben sichtbar, obwohl das Pausenmenü geöffnet ist (Ort: oben rechts).
+- keine
 
 IDEEN:
-- Zwischenraum zwischen den Menü-Buttons vergrößern für klarere Trennung.
-- Schriftfarbe der hellgrauen Buttons ("Gitter aus", "Einstellungen") dunkler wählen für besseren Kontrast.
+- Pause-Button oben rechts im Menü ausblenden (redundant im geöffneten Menü).
+- Untere Menü-Buttons ("Gitter aus", "Einstellungen") farblich hervorheben, um visuelle Einheit mit den oberen Buttons zu schaffen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben rechts: Pause-Button sichtbar, sollte laut Spezifikation im Menü ausgeblendet sein.
-- Unten links: Tutorial-Text „Schritt 9/3: Öffne Laden...“ auf dem Niederlage-Bildschirm platziert.
-- Oben links: HUD-Texte (Geld, Einwohner, Zeit) dunkel auf dunklem Grund, schlecht lesbar.
-- Unten: Gebäude-Leiste (Straße, Haus, Laden...) hat geringen Kontrast, Texte kaum lesbar.
+- Unlesbarer Text auf dunklem Grund oben links (Statusanzeigen wie "Geld", "Einwohner", "Zeit").
+- Unlesbarer Text auf dunklem Grund unten in der Leiste (Bausteine wie "Straße 10", "Haus 50").
+- Unlesbarer Text auf dunklem Grund unten links ("Schritt 9/9...").
+- Abgeschnittener grüner Fortschrittsbalken am oberen linken Bildrand.
 
 IDEEN:
-- Endbildschirm-Overlay vollständig abdunkeln (90% Deckung), damit Hintergrund-UI verschwindet.
-- Schriftfarbe der HUD- und Leisten-Texte für besseren Kontrast helleren Grund geben.
+- Kontrast der UI-Texte und -Hintergründe erhöhen für bessere Lesbarkeit.
+- Einen semi-transparenten Hintergrund hinter dem zentralen "Niederlage"-Panel hinzufügen.
