@@ -3,37 +3,40 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links ist ein grauer Rechteck-Balken am oberen und linken Bildrand abgeschnitten.
+- Technische Platzhalter "--" anstelle von Zeiten bei den Schwierigkeitsgraden (Mitte des Bildschirms).
+- Sehr dunkler, undefinierter Hintergrund (linker Bildbereich).
 
 IDEEN:
-- Den abgeschnittenen grauen Balken oben links entfernen oder vollständig ins Bild rücken.
-- Zwischen den Textabsätzen und den Buttons mehr vertikalen Abstand für bessere Lesbarkeit einplanen.
+- Dezentes Hintergrundmuster oder leichte Aufhellung für besseren Kontrast.
+- Größerer Abstand zwischen den Menü-Buttons für klarere Trennung.
 
 ## Laufendes Spiel
 
 FEHLER:
-- keine
+- Schwarzes Tutorial-Overlay "Schritt 1/3: Baue hier eine Straße" verdeckt den oberen Bildschirmbereich und das Spielgeschehen (oben).
+- Fortschrittsbalken oben links ist am rechten Ende abgeschnitten und nicht vollständig sichtbar (oben links).
+- Schrift in den unteren Gebäude-Buttons (z. B. "Straße 10 [1]") ist sehr klein und schwer lesbar (unten).
+
 IDEEN:
-- Text "Tutorial überspringen" besser vom hellen Hintergrund abheben (z. B. durch Schatten oder dunklen Untergrund)
--
+- Tutorial-Overlay halbtransparenter gestalten, damit das darunterliegende Gitter erkennbar bleibt.
+- Schriftgröße in der unteren Leiste und bei "Tutorial überspringen" vergrößern.
 
 ## Pausenmenue
 
 FEHLER:
-- Überlappend: Tutorial-Text "Schritt 1/3..." ist im oberen Bereich hinter dem Menü-Titel sichtbar.
-- Abgeschnitten: Roter Fortschrittsbalken oben links am Bildrand abgeschnitten.
+- (überlappend, oberer Bereich: Der Tutorial-Text "Schritt 1/3:" und "eine Straße" überlappt sich mit der großen "Pause"-Beschriftung)
+- (abgeschnitten, oberer linker Rand: Ein roter Balken ist am Bildrand abgeschnitten)
 
 IDEEN:
-- Hintergrund hinter dem Menü komplett abdunkeln, um Spiel-UI auszublenden.
-- Oberen Menü-Bereich schließen, sodass kein Hintergrundinhalt mehr durchscheint.
+- Tutorial-Text während der Pause ausblenden oder seitlich versetzen, um Überlappung zu vermeiden.
+- Roten Balken oben links mit Abstand zum Bildrand platzieren.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Zu dunkel: Der Hintergrund ist fast vollständig schwarz, Spielinhalte sind kaum erkennbar (Ort: Hintergrund hinter dem Overlay).
-- Fehlende Anzeige: Es wird nur die verbrauchte Zeit angezeigt, keine verbleibende Zeit oder Fortschrittsanzeige sichtbar (Ort: Textbereich unter dem Titel).
-- Abgeschnitten: Oben links ist ein roter Balken teilweise außerhalb des Bildrandes (Ort: Obere linke Ecke).
+- Zu dunkler Hintergrund, Spielbrett kaum erkennbar (zentraler Bereich).
+- Schmaler Balken oben links kaum sichtbar / abgeschnitten (obere linke Ecke).
 
 IDEEN:
-- Einen semi-transparenten dunklen Hintergrund hinter den Texten und Buttons hinzufügen für bessere Lesbarkeit.
-- Einen Fortschrittsbalken für die Zeit hinzufügen.
+- Halbtransparentes dunkles Overlay über dem Spielbrett für besseren Kontrast.
+- Balken oben links farblich hervorheben oder Rahmen hinzufügen.
