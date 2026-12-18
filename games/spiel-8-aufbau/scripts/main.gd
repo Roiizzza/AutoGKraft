@@ -387,6 +387,7 @@ func _show_start() -> void:
 	var best_speedrun: float = Save.read("best_time_speedrun", 0.0)
 	var best_sparfuchs: float = Save.read("best_time_sparfuchs", 0.0)
 	var best_kein_abriss: float = Save.read("best_time_kein_abriss", 0.0)
+	var has_save: bool = Save.read("has_save", false)
 	menu = Ui.screen(self, "Mini-Stadt")
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
@@ -415,6 +416,8 @@ func _show_start() -> void:
 		l.add_theme_color_override("font_color", Color("#ffffff"))
 		l.add_theme_color_override("font_outline_color", Color("#000000"))
 		l.add_theme_constant_override("outline_size", 1)
+	if has_save:
+		Ui.menu_button(menu, "Fortsetzen", "green").pressed.connect(_continue_game)
 	Ui.menu_button(menu, "Spielen", "green").pressed.connect(_start_game)
 	Ui.menu_button(menu, "Schwierigkeit", "blue").pressed.connect(_show_difficulty)
 	var bot_strat: String = Save.read("bot_strategy", "standard")
@@ -513,6 +516,8 @@ func _copy_best_times() -> void:
 func _start_game() -> void:
 	_close_menu()
 	_hide_building_info()
+	Save.store("has_save", false)
+	Save.store("save_data", {})
 	var game_config := config.duplicate(true)
 	var bot_strat: String = Save.read("bot_strategy", "standard")
 	game_config["bot_strategy"] = bot_strat
@@ -749,6 +754,8 @@ func _show_end(title: String) -> void:
 	_show_hud(false)
 	_end_tutorial(false)
 	_hide_building_info()
+	Save.store("has_save", false)
+	Save.store("save_data", {})
 	menu = Ui.screen(self, title)
 	var layer: CanvasLayer = menu.get_meta("screen")
 	var shade: ColorRect = layer.get_child(0) as ColorRect
@@ -848,6 +855,7 @@ func _pause() -> void:
 	stats_label.add_theme_color_override("font_outline_color", Color("#000000"))
 	stats_label.add_theme_constant_override("outline_size", 1)
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
+	Ui.menu_button(menu, "Speichern & Beenden", "yellow").pressed.connect(_save_and_quit)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start_game)
 	var grid_btn := Ui.menu_button(menu, "Gitter %s" % ["aus", "ein"][int(_show_grid)], "blue")
 	grid_btn.pressed.connect(_toggle_grid)
@@ -858,6 +866,46 @@ func _give_up() -> void:
 	sim.status = "lost"
 	sim.time = float(config["time_limit"])
 	_show_end("Aufgegeben")
+
+
+func _save_and_quit() -> void:
+	var save_data: Dictionary = sim.to_dict()
+	Save.store("save_data", save_data)
+	Save.store("has_save", true)
+	Save.store("save_difficulty", _difficulty)
+	_close_menu()
+	_show_start()
+
+
+func _continue_game() -> void:
+	var save_data: Dictionary = Save.read("save_data", {})
+	if save_data.size() == 0:
+		hud.toast("Kein Spielstand gefunden", 1.0)
+		return
+	var saved_difficulty: String = Save.read("save_difficulty", "normal")
+	_apply_difficulty_config(saved_difficulty)
+	_close_menu()
+	_hide_building_info()
+	var game_config := config.duplicate(true)
+	var bot_strat: String = Save.read("bot_strategy", "standard")
+	game_config["bot_strategy"] = bot_strat
+	sim = Sim.from_dict(game_config, save_data)
+	_built_version = -1
+	_last_pop_toast = 0
+	_tutorial_step = 0
+	_time_of_day = "tag"
+	_last_time_switch = 0.0
+	_prev_income = sim.income
+	_income_flash_timer = 0.0
+	World.build(self, _time_of_day, {"fog_density": 0.0015})
+	
+	cam.distance = 35.0
+	cam.orbit_pitch = 1.1
+	var tween: Tween = cam.create_tween()
+	tween.tween_property(cam, "distance", 22.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(cam, "orbit_pitch", 0.95, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	
+	hud.toast("Spiel fortgesetzt!")
 
 
 func _toggle_grid() -> void:

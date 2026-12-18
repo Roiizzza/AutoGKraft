@@ -1,4 +1,5 @@
 extends RefCounted
+class_name Sim
 ## Spiellogik: Stadtbau. Darf komplett ersetzt werden.
 ## Vertrag: Sim.new(cfg), step(delta), score (Einwohner), status ("playing" | "won" | "lost"), deterministisch.
 ## Aktionen (Spieler per Klick, Bot per Aufruf): place(Vector2i, typ) -> bool, remove(Vector2i) -> bool, undo() -> bool.
@@ -217,3 +218,41 @@ func undo() -> bool:
 	_history.clear()
 	_recompute()
 	return true
+
+
+func to_dict() -> Dictionary:
+	var grid_data: Array = []
+	for x in size():
+		var row: Array = []
+		for z in size():
+			row.append(grid[x][z])
+		grid_data.append(row)
+	return {
+		"grid": grid_data,
+		"money": money,
+		"time": time,
+		"score": score,
+		"income": income,
+		"difficulty": difficulty,
+		"status": status,
+		"version": version,
+		"_milestone": _milestone,
+	}
+
+
+static func from_dict(config: Dictionary, data: Dictionary):
+	var sim = Sim.new(config)
+	sim.money = float(data["money"])
+	sim.time = float(data["time"])
+	sim.score = int(data["score"])
+	sim.income = float(data["income"])
+	sim.difficulty = data["difficulty"]
+	sim.status = data["status"]
+	sim.version = int(data["version"])
+	sim._milestone = int(data["_milestone"])
+	var grid_data: Array = data["grid"]
+	for x in range(grid_data.size()):
+		for z in range(grid_data[x].size()):
+			sim.grid[x][z] = grid_data[x][z]
+	sim._recompute()
+	return sim
