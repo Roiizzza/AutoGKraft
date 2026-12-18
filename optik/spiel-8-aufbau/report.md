@@ -3,42 +3,41 @@
 ## Startbildschirm
 
 FEHLER:
-- (falscher Text: "Bauue" statt "Baue", Ort: Beschreibungstext unter dem Titel)
-- (abgeschnittenes UI-Element: dunkle grüne Leiste, Ort: oberer linker Bildrand)
+- Oben links: Ein grüner Balken ist am linken Bildrand abgeschnitten.
+- Oben rechts: Ein Pauseknopf ist auf dem Startbildschirm sichtbar.
+- Mitte: Bei den Schwierigkeitsgraden stehen nur "---" statt Zeiten (leere Anzeige).
 
 IDEEN:
-- Rechtschreibfehler im Beschreibungstext korrigieren.
-- Hintergrund mit einer dezenten Textur oder Illustration versehen.
+- Den abgeschnittenen Balken oben links entfernen oder vollständig anzeigen.
+- Den Pauseknopf vom Startbildschirm entfernen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Fortschrittsbalken oben links hat keinen sichtbaren Randabstand zum oberen Bildrand.
-- Spielfeld ist komplett leer, kein 12x12-Gitter oder Gebäude sichtbar.
+- Fortschrittsbalken oben links beginnt direkt am Bildrand (fehlender Randabstand)
+- Spielfeld ist leer, obwohl Einwohner (35 / 80) angezeigt werden (fehlende Gebäudeanzeige)
 
 IDEEN:
-- Gitter-Linien im Hintergrund dezent anzeigen.
-- Fortschrittsbalken mit einem kleinen Abstand zum oberen Bildrand platzieren.
+- Gitterlinien im Spielfeld dezent sichtbar machen
+- Tutorial-Text unten links in ein leicht abgedunkeltes Feld setzen
 
 ## Pausenmenue
 
 FEHLER:
-- Pauseknopf oben rechts sichtbar (sollte im Pausemenü ausgeblendet sein)
-- Werkzeugleiste am unteren Rand abgeschnitten (z. B. "Straße 10")
-- Text "Einwohner-Zuwachs: 8.5/s" links oben sehr klein und schlecht lesbar
+- Oben rechts ist ein Pauseknopf (`||`) sichtbar, obwohl er im Pausemenü ausgeblendet sein sollte.
 
 IDEEN:
-- HUD-Infos links mit dunklem Hintergrund hinterlegen für besseren Kontrast
-- Abstand zwischen den Menü-Buttons leicht vergrößern
+- Pauseknopf oben rechts ausblenden.
+- Hintergrund des Menüs etwas dunkler abdunkeln für besseren Fokus auf die Buttons.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben links: HUD-Texte (Geld, Einwohner, Zeit, Modus, Zuwachs) sind dunkelgrau auf schwarzem Grund, kaum lesbar.
-- Unten: Gebäudekosten-Leiste (Straße 10, Haus 50, Laden 120...) ist sehr dunkel und schlecht lesbar.
-- Oben rechts: Pause-Button ist trotz Niederlage-Bildschirm sichtbar.
-- Unten links: Tutorial-Text "Schritt 9/9: Eröffne Laden..." ist im Endbildschirm sichtbar.
+- Widersprüchliche Texte: Links "Einwohner: 55 / 80", in der Mitte "Einwohner: 35 / 80" (Ort: links oben und Bildmitte).
+- Technischer Text: "Schritt 9/3" ist logisch inkonsistent (Ort: unten links).
+- Sichtbarer Pause-Button (II) auf dem Endbildschirm (Ort: oben rechts).
+- Abgeschnittener grüner Balken am oberen Rand (Ort: oben links).
 
 IDEEN:
-- Endbildschirm-Overlay komplett abdunkeln (90% Deckung), um Hintergrund-UI auszublenden.
-- Auf dem Endbildschirm verbrauchte und verbleibende Zeit explizit anzeigen.
+- HUD-Text links oben (z. B. "Geld: 32") heller gestalten für bessere Lesbarkeit auf dunklem Grund.
+- Auf dem Endbildschirm "verbrauchte und verbleibende Zeit" separat ausweisen.
