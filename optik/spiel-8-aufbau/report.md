@@ -3,40 +3,28 @@
 ## Startbildschirm
 
 FEHLER:
-- Tippfehler "Bauue" statt "Baue" im Beschreibungstext (Ort: unter dem Titel)
-- Spielmodi zeigen nur Platzhalter "---" statt Werte (Ort: Mitte des Bildschirms)
+- UI-Elemente im Hintergrund (Zahlen, Geld, Einwohner) sind am oberen und linken Rand abgeschnitten (Ort: oben links).
+- Button mit "II" ist am linken Bildrand abgeschnitten (Ort: linker Rand).
 IDEEN:
-- Hintergrund mit leichtem Farbverlauf oder Muster auflockern
-- Buttons mit dezentem Schatten oder Rahmen für bessere Haptik versehen
+- Hintergrundspiel-UI im Startmenü ausblenden oder stark abdunkeln.
+- Button-Farben vereinheitlichen oder den roten "Beenden"-Button optisch stärker hervorheben.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Leere Spielfläche in der Bildmitte: kein Gitter und keine Gebäude sichtbar, nur einfarbiges Blau.
-- Grüner Fortschrittsbalken oben links ohne sichtbaren Rahmen oder Hintergrund.
-- Button "Abriss 0" unten rechts zeigt Kosten von 0 an.
+- Abgeschnittener, vertikal ausgerichteter Text am linken Bildrand ("Bau eine Laden für Ein..."), unlesbar und unvollständig
+- Button "Tutorial überspringen" oben links teilweise abgeschnitten/überlappend mit lila Fläche
+- Zwei große einfarbige lila Flächen oben links und rechts ohne erkennbaren Inhalt (leere Kästen)
 
 IDEEN:
-- Gitterlinien im Spielfeld einblenden für bessere Orientierung.
-- Buttons unten mit dezentem Schatten oder 3D-Effekt versehen.
-
-## Pausenmenue
-
-FEHLER:
-- Oben links: Spiel-Infos (Geld, Einwohner, Zeit) sind dunkelgrau auf schwarzem Grund kaum lesbar.
-- Unten rechts: Button "Abriss 0" ist am Bildrand abgeschnitten.
-- Unten links: Hinweistext "Schritt 9/9..." ist sehr klein und schlecht lesbar.
-
-IDEEN:
-- Hintergrund-UI links oben mit hellerem Hintergrund oder weißem Text hinterlegen für bessere Lesbarkeit.
-- Hellgraue Menü-Buttons ("Gitter aus", "Einstellungen") mit dunklerem Text oder Rahmen besser vom Hintergrund abheben.
+- Vertikalen Text horizontal ausrichten oder umbrechen für bessere Lesbarkeit
+- Lila Flächen mit Spielinhalt oder UI-Elementen füllen statt leer zu lassen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Oben links: Statistiktexte (Geld, Einwohner, Zeit, Modus) sind dunkelgrau auf schwarzem Grund, kaum lesbar.
-- Unten: Baustein-Buttons (Straße, Haus, Laden, Wohnturm, Park, Brunnen, Abriss) haben sehr geringen Kontrast, Beschriftungen kaum erkennbar.
-- Unten links: Hinweistext „Schritt 9/8: Eröffne Laden...“ ist kaum lesbar.
+- Links am Bildrand: Vertikaler Text ("Tutorial überspringen" und darunter) ist am Rand abgeschnitten und auf dunklem Grund kaum lesbar.
+
 IDEEN:
-- UI-Texte und Button-Beschriftungen in Weiß oder Hellgrau für besseren Kontrast gestalten.
-- Baustein-Leiste unten mit hellerem Hintergrund oder Rahmen versehen.
+- Den vertikalen Text links kontrastreicher gestalten oder vom Bildrand weg rücken.
+- Den zentralen Bereich (Titel, Statistiken, Buttons) durch einen semi-transparenten Panel-Hintergrund besser vom dunklen Hintergrund abheben.
