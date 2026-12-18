@@ -67,3 +67,5 @@
 - [x] **Pause-Menue: "Speichern & Beenden" Knopf** – Speichert aktuellen Spielstand (Grid, Geld, Zeit, Schwierigkeit) in Save. Beim naechsten Start "Fortsetzen"-Knopf im Startmenue. **Abnahme**: Spiel kann unterbrochen und spaeter fortgesetzt werden.
 - [x] **Strassen-Upgrade: Laternen nachträglich** – Klick auf gerade Strasse mit Brunnen-Werkzeug (oder neuem "Laterne"-Tool): kostet 30, aendert Modell auf `road-straight-lightposts`. Nur optisch, kein Gameplay-Einfluss. **Abnahme**: Upgrade moeglich, Geld abgezogen, Modell wechselt, Undo funktioniert.
 - [x] **HUD: Einwohner-Zuwachs pro Sekunde anzeigen** – Neben "Einwohner X / Y" kleine Zeile "+Z.Ew./s" (Summe aus Haeusern/Tuerme mit Bonus). Hilft Einschatzung, wann Ziel erreicht wird. **Abnahme**: Wert korrekt, aktualisiert sich live, lesbar klein.
+
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
