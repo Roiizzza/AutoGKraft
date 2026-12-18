@@ -3,50 +3,47 @@
 ## Startbildschirm
 
 FEHLER:
-- Unten am Rand: Steuerungstext wiederholt sich in sehr kleiner, kaum lesbarer Schrift.
-- Oben rechts: Pause-Button auf dem Startbildschirm sichtbar (falsche Anzeige).
-- Mitte: "V: Kamera II: Pause" enthält technische Tastenbelegung (falscher Text).
+- Text "Abschüsse 0 / 40" und "Welle 1" links oben ist zu dunkel und kaum lesbar.
+- Steuerungstexte am unteren Bildschirmrand sind zu dunkel und unlesbar.
 
 IDEEN:
-- Pause-Button im Startmenü entfernen.
-- Doppelte Steuerungsanzeige (Mitte und unten) entfernen.
+- Kontrast der sekundären Texte erhöhen (z. B. hellgrau statt dunkelgrau auf Schwarz).
+- Dezentes Hafen-Motiv oder Lichtakzente im Hintergrund hinzufügen, statt rein schwarzer Fläche.
 
 ## Laufendes Spiel
 
 FEHLER:
-- zu dunkel: Die Spielwelt ist fast vollständig schwarz, Gelände und Container sind kaum erkennbar (Bildmitte)
+- Zu dunkel: Die zentrale Spielwelt ist fast vollständig schwarz, Feinde und Umgebung sind kaum erkennbar (Bildmitte).
 
 IDEEN:
-- Helligkeit und Kontrast der Umgebung erhöhen
-- Dynamische Beleuchtung (z. B. Taschenlampe am Spieler) hinzufügen
+- Helligkeit der Spielumgebung erhöhen, damit Container und Schattenwesen sichtbar werden.
+- Kontrast der Umgebung anpassen für bessere Orientierung im Labyrinth.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Zu dunkel: Die Spielumgebung ist fast vollständig schwarz und kaum erkennbar (Bildmitte).
-- Technische Texte: Steuerungshinweise unten enthalten PC-typische Tasten wie "V" und "II" (unterer Bildrand).
-- Unlesbar: Die Zahl "120" über dem Fadenkreuz ist sehr klein und schlecht lesbar (Bildmitte).
+- Zu dunkel: Die linke Bildseite sowie der untere und mittlere Bereich sind fast vollständig schwarz, die Spielumgebung ist kaum erkennbar.
 
 IDEEN:
-- Helligkeit der Spielwelt erhöhen, um Container-Strukturen sichtbarer zu machen.
-- Steuerungstexte unten an Touch-Bedienung anpassen (ohne PC-Tasten).
+- Helligkeit und Kontrast der Umgebung erhöhen, damit Container und Gegner sichtbarer werden.
+- Einen subtilen Umgebungslichteffekt oder Konturen für das Labyrinth hinzufügen.
 
 ## Pausenmenue
 
 FEHLER:
-- Steuerungstext am unteren Bildrand ist zu klein und kontrastarm, kaum lesbar (Ort: unterer Bildrand)
-- Hinter dem Button "Neu starten" schimmert Text durch (Ort: gelber Button)
+- Text "Abschüsse 3 / 40" und "Welle 1" oben links ist abgeschnitten.
+- Pause-Symbol oben rechts ist teilweise außerhalb des Bildes.
+- Steuerungstext am unteren Bildrand ist zu dunkel und kaum lesbar.
 
 IDEEN:
-- Kontrast der Steuerungstexte am unteren Rand erhöhen
-- Button "Neu starten" vollständig undurchsichtig gestalten
+- Textfarbe der Steuerungshinweise unten auf weiß oder hellgrau ändern für bessere Lesbarkeit.
+- Einen leichten Schatten oder Glow um die Menü-Buttons hinzufügen, um sie vom Hintergrund abzuheben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text oben links ("Abschüsse 8 / 40", "Welle 2") und Steuerungshinweise unten haben zu geringen Kontrast und sind kaum lesbar.
-- UI-Element rechts ist zu dunkel und unlesbar.
-
+- Text links oben ("Abschüsse 3 / 40", "Welle 1") zu dunkel und kaum lesbar.
+- Steuerungstext am unteren Bildrand zu dunkel und kaum lesbar.
 IDEEN:
-- Kontrast der Texte im oberen linken Bereich und unteren Bereich erhöhen.
-- UI-Element rechts heller gestalten oder entfernen.
+- Kontrast der dunklen UI-Texte (oben links, unten) durch Hintergrund oder Helligkeit erhöhen.
+- Buttons mit leichtem Schatten oder Umrandung versehen, um sie besser vom Hintergrund abzuheben.
