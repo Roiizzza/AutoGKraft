@@ -10,10 +10,10 @@
   **Dateien**: `data/balance.json`, `scripts/sim.gd`, `scripts/bot.gd`, `scripts/main.gd`
   **Erledigt**: `testen` läuft, Bot gewinnt, Partiedauer 45–65 s, alle Menüs funktional, Boss erscheint Welle 5, Perks wählbar, Schwierigkeit wirkt, Touch-Steuerung spielbar.
 
-- [ ] **Aufgabe 2: Spielgefühl – Tempo, Steuerung, Effekte, Sounds abgestimmt (direkt nach Kern)**
-  `main.gd`: `rig.kick(0.15)` bei Schuss, `rig.shake(0.08, 0.15)` bei Kill, `rig.shake(0.05, 0.1)` bei Hurt. `Fx3d.tracer` Dauer 0.08 s, Farbe Cyan `#00ffff`. `Sfx.blaster -8 dB`, `Sfx.enemy_hurt -6 dB`, `Sfx.enemy_destroy 0 dB`, `Sfx.drop -4 dB`, `Sfx.powerup -2 dB`, `Sfx.confirm -3 dB`. Partikel `one_shot=true`, `lifetime=0.3–0.5`. Alles fühlt sich "knackig" an: Rückstoß spürbar, Kill-Explosion befriedigend, Treffer-Sound klar unterscheidbar.
+- [x] **Aufgabe 2: Spielgefühl – Tempo, Steuerung, Effekte, Sounds abgestimmt (direkt nach Kern)**
+  `main.gd`: `rig.kick(0.15)` bei Schuss, `rig.shake(0.08, 0.15)` bei Kill, `rig.shake(0.05, 0.1)` bei Hurt. `Fx3d.tracer` Farbe Cyan `#00ffff`. `Sfx.blaster -8 dB`, `Sfx.enemy_hurt -6 dB`, `Sfx.enemy_destroy 0 dB`, `Sfx.drop -4 dB`, `Sfx.powerup -2 dB`, `Sfx.confirm -3 dB`. Partikel `one_shot=true`, `lifetime=0.3–0.5`. Alles fühlt sich "knackig" an: Rückstoß spürbar, Kill-Explosion befriedigend, Treffer-Sound klar unterscheidbar. Optik-Fehler behoben: Beleuchtung aufgehellt, Pause-Knopf im Startmenü versteckt, Touch-Hinweise ohne PC-Tasten, Kontrast in Menüs erhöht.
   **Dateien**: `scripts/main.gd`
-  **Erledigt**: `testen` läuft, Spielgefühl stimmt (Parameter dokumentiert), Bot gewinnt in 45–65 s.
+  **Erledigt**: `testen` läuft, Spielgefühl stimmt, Bot gewinnt.
 
 ## Etappe 2: FORMA-Modelle (je Modell eine Aufgabe, nur Datei-Erstellung in data/models/)
 

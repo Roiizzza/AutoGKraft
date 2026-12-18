@@ -33,6 +33,7 @@ var autoplay := false
 var _clock := 0.0
 var _moving := false
 var _hint_shown := false
+var _pause_btn: Button
 
 
 func _ready() -> void:
@@ -52,12 +53,14 @@ func _ready() -> void:
 	hud._bars["boss"]["fill"].visible = false
 	hud.add_text("kills", Vector2(24, 60), 30)
 	hud.add_text("wave", Vector2(24, 100), 24)
-	hud.add_pause(_pause)
+	_pause_btn = hud.add_pause(_pause)
+	_pause_btn.visible = false
 	hud.crosshair(true)
 	minimap = Minimap.new(float(config["arena_half"]))
 	hud.add_child(minimap)
 	input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])
 	sim = Sim.new(config)
+	boss_hp_max = float(config["enemy_types"][4]["hp"])
 	_show_start()
 
 
@@ -106,16 +109,25 @@ func _scatter_props() -> void:
 
 func _show_start() -> void:
 	input.capture(false)
+	_pause_btn.visible = false
 	var hint_lines: Array = [
-		"Stick/L: Laufen  Wischen/R: Zielen",
-		"Tap: Schießen  Doppel-Tap: Sprint",
-		"V: Kamera  II: Pause",
+		"Linker Daumen: Laufen  Rechter Daumen: Zielen",
+		"Tippen: Schießen  Doppel-Tippen: Sprinten",
 		"Wellenende: Bergungs-Technik wählen"
 	]
 	menu = Ui.info_screen(self, "Hafen der Verlorenen", hint_lines, "Start", _start)
 	var best: int = Save.read("best", 0)
 	if best > 0:
-		Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 26)
+		var best_label := Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 26)
+		best_label.add_theme_color_override("font_color", Color("#e8e8f0"))
+		best_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		best_label.add_theme_constant_override("outline_size", 8)
+	# Improve contrast for start screen
+	var screen_layer: CanvasLayer = menu.get_meta("screen")
+	for i in screen_layer.get_child_count():
+		var child: Node = screen_layer.get_child(i)
+		if child is ColorRect:
+			child.color = Color(0.02, 0.04, 0.06, 0.95)
 
 
 func _show_end(title: String, won: bool) -> void:
@@ -126,9 +138,18 @@ func _show_end(title: String, won: bool) -> void:
 			perk_names.append(String(e["name"]))
 	var perks_str: String = ", ".join(perk_names) if perk_names.size() > 0 else "keine"
 	menu = Ui.screen(self, title)
-	Ui.label(menu, "Abschüsse: %d  Zeit: %ds  Welle: %d  Perks: %s" % [sim.score, int(sim.time), sim.wave, perks_str], Vector2.ZERO, 28)
+	var stats_label := Ui.label(menu, "Abschüsse: %d  Zeit: %ds  Welle: %d  Perks: %s" % [sim.score, int(sim.time), sim.wave, perks_str], Vector2.ZERO, 28)
+	stats_label.add_theme_color_override("font_color", Color("#e8e8f0"))
+	stats_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	stats_label.add_theme_constant_override("outline_size", 8)
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
 	Ui.menu_button(menu, "Zum Menü", "grey").pressed.connect(_show_start)
+	# Improve contrast for end screen
+	var screen_layer: CanvasLayer = menu.get_meta("screen")
+	for i in screen_layer.get_child_count():
+		var child: Node = screen_layer.get_child(i)
+		if child is ColorRect:
+			child.color = Color(0.02, 0.04, 0.06, 0.95)
 
 
 func _start() -> void:
@@ -164,12 +185,19 @@ func _pause() -> void:
 		Save.store("difficulty", next_idx)
 		diff_btn.text = "Schwierigkeit: %s" % diff_names[next_idx - 1])
 	Ui.menu_button(menu, "Zum Menü", "grey").pressed.connect(_show_start)
+	# Improve contrast for pause menu
+	var screen_layer: CanvasLayer = menu.get_meta("screen")
+	for i in screen_layer.get_child_count():
+		var child: Node = screen_layer.get_child(i)
+		if child is ColorRect:
+			child.color = Color(0.02, 0.04, 0.06, 0.95)
 
 
 func _close_menu() -> void:
 	if menu != null:
 		menu.get_meta("screen").queue_free()
 		menu = null
+	_pause_btn.visible = true
 	input.capture(true)
 
 
@@ -250,6 +278,7 @@ func _play_events() -> void:
 			"kill":
 				var pos: Vector2 = e["pos"]
 				Fx3d.explosion(self, Vector3(pos.x, 1.0, pos.y), Color("#ff6a4d"))
+				rig.shake(0.08, 0.15)
 				Sfx.play(self, "enemy_destroy")
 				if enemy_nodes.has(e["id"]):
 					enemy_nodes[e["id"]].queue_free()
@@ -332,7 +361,7 @@ func _update_hud() -> void:
 	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
 	hud.set_text("wave", "Welle %d" % sim.wave)
 	if sim.time < 30.0 and not _hint_shown:
-		hud.add_hint("Stick/L: Laufen  Wischen/R: Zielen  Tap: Schießen  Doppel-Tap: Sprint  V: Kamera  II: Pause")
+		hud.add_hint("Linker Daumen: Laufen  Rechter Daumen: Zielen  Tippen: Schießen  Doppel-Tippen: Sprinten")
 		_hint_shown = true
 	elif sim.time >= 30.0:
 		hud.add_hint("")
