@@ -539,12 +539,17 @@ func _show_statistics() -> void:
 	var stats: Dictionary = _calculate_statistics()
 	
 	var column: VBoxContainer = Ui.screen(self, "Statistiken")
-	column.size = Vector2(500, 650)
+	column.size = Vector2(500, 750)
 	column.add_theme_constant_override("separation", 8)
 	
 	var lines: Array[String] = [
-		"Einwohner/s: %.1f" % stats.pop_per_sec,
-		"Einkommen/s: %.1f" % stats.income_per_sec,
+		"--- Einwohner/s (gesamt): %.1f ---" % stats.pop_per_sec,
+		"  Häuser: %.1f Ew./s (%d Stk.)" % [stats.house_pop_per_sec, stats.houses],
+		"  Türme: %.1f Ew./s (%d Stk.)" % [stats.tower_pop_per_sec, stats.towers],
+		"",
+		"--- Einkommen/s (gesamt): %.1f ---" % stats.income_per_sec,
+		"  Läden: %.1f $/s (%d Stk.)" % [stats.shop_income_per_sec, stats.shops],
+		"",
 		"Häuser: %d" % stats.houses,
 		"Läden: %d" % stats.shops,
 		"Türme: %d" % stats.towers,
@@ -557,8 +562,12 @@ func _show_statistics() -> void:
 	]
 	
 	for line in lines:
-		var l: Label = Ui.label(column, line, Vector2.ZERO, 20)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var l: Label = Ui.label(column, line, Vector2.ZERO, 18)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if line.begins_with("---"):
+			l.add_theme_color_override("font_color", Color.YELLOW)
+		elif line.begins_with("  "):
+			l.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
 	
 	var btn_back: Button = Ui.menu_button(column, "Zurück")
 	btn_back.custom_minimum_size = Vector2(500, 64)
@@ -582,6 +591,11 @@ func _calculate_statistics() -> Dictionary:
 	var pop_per_sec: float = 0.0
 	var income_per_sec: float = 0.0
 	
+	# Per-building-type breakdown
+	var house_pop_per_sec: float = 0.0
+	var tower_pop_per_sec: float = 0.0
+	var shop_income_per_sec: float = 0.0
+	
 	for x in range(g):
 		for z in range(g):
 			var typ: String = sim.grid[x][z]
@@ -593,7 +607,21 @@ func _calculate_statistics() -> Dictionary:
 			match typ:
 				"house":
 					houses += 1
-					pop_per_sec += 0
+					var bonus: int = 0
+					for dx in [-1, 0, 1]:
+						for dz in [-1, 0, 1]:
+							var nx: int = x + dx
+							var nz: int = z + dz
+							if nx >= 0 and nx < g and nz >= 0 and nz < g:
+								var nt: String = sim.grid[nx][nz]
+								if nt == "park":
+									bonus += 2
+								elif nt == "fountain":
+									bonus += 3
+					var base_pop: float = tc.pop
+					var effective_pop: float = base_pop * (1.0 + bonus * 0.1)
+					house_pop_per_sec += effective_pop
+					pop_per_sec += effective_pop
 				"shop":
 					shops += 1
 					var bonus: int = 0
@@ -609,9 +637,26 @@ func _calculate_statistics() -> Dictionary:
 									bonus += 3
 					var effective_jobs: int = sim.cfg.jobs_pop + bonus
 					var efficiency: float = min(1.0, sim.score / float(effective_jobs)) if effective_jobs > 0 else 0.0
-					income_per_sec += tc.income * efficiency * sim.cfg.income_mult
+					var income: float = tc.income * efficiency * sim.cfg.income_mult
+					shop_income_per_sec += income
+					income_per_sec += income
 				"tower":
 					towers += 1
+					var bonus: int = 0
+					for dx in [-1, 0, 1]:
+						for dz in [-1, 0, 1]:
+							var nx: int = x + dx
+							var nz: int = z + dz
+							if nx >= 0 and nx < g and nz >= 0 and nz < g:
+								var nt: String = sim.grid[nx][nz]
+								if nt == "park":
+									bonus += 2
+								elif nt == "fountain":
+									bonus += 3
+					var base_pop: float = tc.pop
+					var effective_pop: float = base_pop * (1.0 + bonus * 0.1)
+					tower_pop_per_sec += effective_pop
+					pop_per_sec += effective_pop
 				"park":
 					parks += 1
 				"fountain":
@@ -653,6 +698,9 @@ func _calculate_statistics() -> Dictionary:
 	return {
 		"pop_per_sec": pop_per_sec,
 		"income_per_sec": income_per_sec,
+		"house_pop_per_sec": house_pop_per_sec,
+		"tower_pop_per_sec": tower_pop_per_sec,
+		"shop_income_per_sec": shop_income_per_sec,
 		"houses": houses,
 		"shops": shops,
 		"towers": towers,
