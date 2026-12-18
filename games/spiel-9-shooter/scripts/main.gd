@@ -69,26 +69,23 @@ func _scatter_props() -> void:
 	rng.seed = 42
 	var half := float(config["arena_half"])
 	var list: Array = []
-	# Container-Stapel (Platzhalter: Kenney building-garage gestapelt)
+	# Container-Stapel (FORMA)
 	for pos in [Vector2(-24, -24), Vector2(24, -24), Vector2(-24, 24)]:
-		for i in 3:
-			list.append({"model": "stadt/building-garage", "x": pos.x + rng.randf_range(-2, 2),
-				"z": pos.y + rng.randf_range(-2, 2), "h": 2.4 * (i + 1), "ry": rng.randf_range(0, 360)})
-	# Kraene (Platzhalter: Kenney building-small-c mit Ausleger)
-	for pos in [Vector2(-20, 20), Vector2(20, 20)]:
-		list.append({"model": "stadt/building-small-c", "x": pos.x, "z": pos.y, "h": 18.0, "ry": 0.0})
-		list.append({"model": "stadt/building-small-d", "x": pos.x + 6, "z": pos.y, "h": 1.0, "ry": 30.0})
-	# Lagerhalle (Platzhalter: Kenney building-garage gross)
-	list.append({"model": "stadt/building-garage", "x": 0, "z": 0, "h": 6.0, "ry": 0.0, "scale": Vector3(2.5, 1.0, 2.0)})
-	# Gras/Baeume
+		list.append({"model": "custom/container_stapel", "x": pos.x, "z": pos.y, "h": 7.2, "ry": 0.0})
+	# Kraene (FORMA, gespiegelt)
+	list.append({"model": "custom/kran", "x": -20, "z": 20, "h": 18.0, "ry": 0.0})
+	list.append({"model": "custom/kran", "x": 20, "z": 20, "h": 18.0, "ry": 180.0})
+	# Lagerhalle (FORMA, Mitte)
+	list.append({"model": "custom/lagerhalle", "x": 0, "z": 0, "h": 6.0, "ry": 0.0})
+	# Gras/Baeume (Kenney)
 	for i in 20:
 		list.append({"model": "stadt/grass-trees-tall", "x": rng.randf_range(-half, half), "z": rng.randf_range(-half, half),
 			"h": 2.0, "ry": rng.randf_range(0, 360)})
-	# Nebelbänke (tief)
+	# Nebelbänke (tief, Kenney)
 	for i in 15:
 		list.append({"model": "shooter/cloud", "x": rng.randf_range(-half, half), "y": 1.5,
 			"z": rng.randf_range(-half, half), "h": 3.0, "ry": rng.randf_range(0, 360)})
-	# Himmel-Wolken (hoch)
+	# Himmel-Wolken (hoch, Kenney)
 	for i in 8:
 		list.append({"model": "plattformer/cloud", "x": rng.randf_range(-half, half), "y": rng.randf_range(30, 40),
 			"z": rng.randf_range(-half, half), "h": 8.0, "ry": rng.randf_range(0, 360)})

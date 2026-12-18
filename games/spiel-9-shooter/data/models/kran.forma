@@ -1,0 +1,6 @@
+# Kran: Turm, Ausleger, Seil, Haken. Hoehe 18 m. Dunkelgelb + Warngelb.
+turmsockel = cyl(1.2, 18, segs=16) | mat("turmdunkel", color=(0.67, 0.53, 0.0), roughness=0.6, metallic=0.3) | move(0, 0, 9)
+ausleger = box(12, 0.8, 0.8) | mat("auslegerwarn", color=(1.0, 0.67, 0.0), roughness=0.5, metallic=0.2) | move(6, 0, 18) | rot(0, 0, 30)
+seil = cyl(0.05, 10, segs=8) | mat("seil", color=(0.3, 0.3, 0.3), roughness=0.9) | move(12, 0, 13)
+haken = cone(0.5, 0.15, 0.6) | mat("haken", color=(0.5, 0.5, 0.5), roughness=0.4, metallic=0.8) | move(12, 0, 7.7)
+kran = turmsockel | add(ausleger) | add(seil) | add(haken)

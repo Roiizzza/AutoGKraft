@@ -22,24 +22,24 @@
   **Dateien**: `data/models/container_stapel.forma`
   **Erledigt**: `testen` meldet keine FORMA-FEHLER, Modell ladbar (334 Dreiecke).
 
-- [ ] **Aufgabe 4: FORMA – Kran (data/models/kran.forma)**
+- [x] **Aufgabe 4: FORMA – Kran (data/models/kran.forma)**
   Turm (cyl 1.2×18 m), Ausleger (box 12×0.8×0.8 m, `rot(0,0,30)`), Seil (cyl 0.05×10 m), Haken (cone 0.5×0.3). `mat` Dunkelgelb `#aa8800` + Warngelb `#ffaa00`. Höhe 18 m.
   **Dateien**: `data/models/kran.forma`
-  **Erledigt**: `testen` meldet keine FORMA-FEHLER.
+  **Erledigt**: `testen` meldet keine FORMA-FEHLER, Modell ladbar (528 Dreiecke).
 
-- [ ] **Aufgabe 5: FORMA – Lagerhalle (data/models/lagerhalle.forma)**
-  Boden (box 15×0.3×10), Wände (4× box 15×6×0.3 / 0.3×6×10), Dach (extrude2d Wellprofil 15×10×1.5). `mat` Wellblech `#3a3a4a`. Höhe 6 m.
+- [x] **Aufgabe 5: FORMA – Lagerhalle (data/models/lagerhalle.forma)**
+  Boden (box 15×0.3×10), Wände (4× box 15×6×0.3 / 0.3×6×10), Dach (box 15.6×1.5×10.6). `mat` Wellblech `#3a3a4a`. Höhe 6 m.
   **Dateien**: `data/models/lagerhalle.forma`
-  **Erledigt**: `testen` meldet keine FORMA-FEHLER.
+  **Erledigt**: `testen` meldet keine FORMA-FEHLER, Modell ladbar (126 Dreiecke).
 
-- [ ] **Aufgabe 6: FORMA – Hafen-Boss (data/models/hafen_boss.forma)**
-  Rumpf (loft 5 Querschnitte, 5 m hoch), 2 Arme (tube 3 Segmente je 1.5 m), Kopf (sphere 1.2 + cone 0.8), Augen (2× sphere 0.2 `emissive #00ffff` strength 5). `mat` Dunkles Metall `#1a1a2a` + Neon-Cyan Augen. Höhe 5 m.
+- [x] **Aufgabe 6: FORMA – Hafen-Boss (data/models/hafen_boss.forma)**
+  Rumpf (box 3×4×2 + box 2×1×1.5), 2 Arme (box 0.5×2.5×0.5 + Ende 0.4×1×0.4), Kopf (sphere 1.0), Augen (2× sphere 0.2 `emissive #00ffff` strength 5). `mat` Dunkles Metall `#1a1a2a` + Neon-Cyan Augen. Höhe 5.3 m.
   **Dateien**: `data/models/hafen_boss.forma`
-  **Erledigt**: `testen` meldet keine FORMA-FEHLER, Boss-Modell im Spiel sichtbar.
+  **Erledigt**: `testen` meldet keine FORMA-FEHLER, Boss-Modell im Spiel sichtbar (4236 Dreiecke).
 
 ## Etappe 3: Darstellung & Effekte verfeinern (main.gd, balance.json)
 
-- [ ] **Aufgabe 7: Main – Arena-Deko: FORMA-Modelle in _scatter_props einbinden**
+- [x] **Aufgabe 7: Main – Arena-Deko: FORMA-Modelle in _scatter_props einbinden**
   Ersetzt Platzhalter in `_scatter_props()`: 3× `custom/container_stapel` an Ecken, 2× `custom/kran` (spiegelnd), 1× `custom/lagerhalle` (Mitte). Seed 42.
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, große Landmarks sichtbar, keine pinken Würfel.

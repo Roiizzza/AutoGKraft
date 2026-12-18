@@ -1,0 +1,11 @@
+# Hafen-Boss: Rumpf, Arme (box), Kopf, Augen. Hoehe 5 m. Dunkles Metall + Neon-Cyan Augen.
+rumpf = box(3.0, 4.0, 2.0) | mat("metall", color=(0.1, 0.1, 0.16), roughness=0.4, metallic=0.8) | move(0, 2.0, 0)
+rumpf_top = box(2.0, 1.0, 1.5) | mat("metall", color=(0.1, 0.1, 0.16), roughness=0.4, metallic=0.8) | move(0, 4.5, 0)
+arm1 = box(0.5, 2.5, 0.5) | mat("metall", color=(0.1, 0.1, 0.16), roughness=0.4, metallic=0.8) | move(-2.0, 3.0, 0) | rot(0, 0, 30)
+arm2 = box(0.5, 2.5, 0.5) | mat("metall", color=(0.1, 0.1, 0.16), roughness=0.4, metallic=0.8) | move(2.0, 3.0, 0) | rot(0, 0, -30)
+arm1_end = box(0.4, 1.0, 0.4) | mat("metall", color=(0.1, 0.1, 0.16), roughness=0.4, metallic=0.8) | move(-3.5, 3.5, 0) | rot(0, 0, 45)
+arm2_end = box(0.4, 1.0, 0.4) | mat("metall", color=(0.1, 0.1, 0.16), roughness=0.4, metallic=0.8) | move(3.5, 3.5, 0) | rot(0, 0, -45)
+kopf = sphere(1.0) | mat("metall", color=(0.1, 0.1, 0.16), roughness=0.4, metallic=0.8) | move(0, 5.3, 0)
+auge1 = sphere(0.2) | mat("augen", color=(0.0, 1.0, 1.0), emissive=(0.0, 1.0, 1.0), emissive_strength=5.0) | move(-0.4, 5.4, 0.9)
+auge2 = sphere(0.2) | mat("augen", color=(0.0, 1.0, 1.0), emissive=(0.0, 1.0, 1.0), emissive_strength=5.0) | move(0.4, 5.4, 0.9)
+hafen_boss = rumpf | add(rumpf_top) | add(arm1) | add(arm2) | add(arm1_end) | add(arm2_end) | add(kopf) | add(auge1) | add(auge2)
