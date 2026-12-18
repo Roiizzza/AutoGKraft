@@ -404,6 +404,8 @@ func _play_events() -> void:
 				_on_lamp_upgrade(ev)
 			"lamp_remove":
 				_on_lamp_remove(ev)
+			"income_collect":
+				_on_income_collect(ev)
 	sim.events.clear()
 
 func _on_build(ev: Dictionary) -> void:
@@ -461,6 +463,13 @@ func _on_lamp_remove(ev: Dictionary) -> void:
 	Sfx.play(self, "city_removal_a")
 	Fx3d.burst(self, world_pos, Color.GRAY, 10)
 	_rebuild_city()
+
+func _on_income_collect(ev: Dictionary) -> void:
+	var amount: int = ev["amount"]
+	var world_center: Vector3 = _cell_to_world(Vector2i(6, 6))
+	Fx3d.float_text(self, world_center + Vector3(0, 3.0, 0), "+%d $" % amount, Color.GOLD)
+	Fx3d.ring(self, world_center, Color.GOLD, 1.2)
+	Sfx.play(self, "pluck", -10)
 
 func _on_deny(ev: Dictionary) -> void:
 	var reason: String = ev["reason"]

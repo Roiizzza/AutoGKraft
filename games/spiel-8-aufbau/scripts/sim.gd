@@ -13,6 +13,7 @@ var events: Array[Dictionary] = []
 var cfg: Dictionary = {}
 var _undo_stack: Array[Dictionary] = []
 var _income_accumulator: float = 0.0
+var _income_effect_timer: float = 0.0
 var _lamp_upgrades: Array = []
 var _house_variants: Array = []
 
@@ -40,6 +41,7 @@ func _init(config: Dictionary) -> void:
 	events = []
 	_undo_stack = []
 	_income_accumulator = 0.0
+	_income_effect_timer = 0.0
 	_recompute()
 	print("SIM INIT DONE: version=", version, "money=", money, "grid[4][6]=", grid[4][6])
 
@@ -206,6 +208,13 @@ func step(delta: float) -> void:
 	if gained > 0:
 		money += gained
 		_income_accumulator -= gained
+	if income > 0.0:
+		_income_effect_timer += delta
+		if _income_effect_timer >= 2.0:
+			var amount: int = int(income * 2.0)
+			if amount > 0:
+				events.append({"t": "income_collect", "amount": amount})
+			_income_effect_timer = 0.0
 	if time >= cfg["time_limit"]:
 		status = "lost"
 		events.append({"t": "lose"})
