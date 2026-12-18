@@ -3,41 +3,39 @@
 ## Startbildschirm
 
 FEHLER:
-- Oben links: Ein grüner Balken ist am linken Bildrand abgeschnitten.
-- Oben rechts: Ein Pauseknopf ist auf dem Startbildschirm sichtbar.
-- Mitte: Bei den Schwierigkeitsgraden stehen nur "---" statt Zeiten (leere Anzeige).
+- keine
 
 IDEEN:
-- Den abgeschnittenen Balken oben links entfernen oder vollständig anzeigen.
-- Den Pauseknopf vom Startbildschirm entfernen.
+- Icons zu den vier Haupt-Buttons hinzufügen (z. B. Play-Symbol bei "Start").
+- Hintergrund mit einem dezenten Muster oder Farbverlauf auflockern, statt einfarbig dunkelgrau.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Fortschrittsbalken oben links beginnt direkt am Bildrand (fehlender Randabstand)
-- Spielfeld ist leer, obwohl Einwohner (35 / 80) angezeigt werden (fehlende Gebäudeanzeige)
+- Buttons "Wohnturm 220" und "Park 40" berühren sich ohne sichtbaren Abstand (unten, Mitte)
+- Spielfeld-Hintergrund ist komplett leer, kein 12x12-Gitter sichtbar (Mitte des Bildes)
 
 IDEEN:
-- Gitterlinien im Spielfeld dezent sichtbar machen
-- Tutorial-Text unten links in ein leicht abgedunkeltes Feld setzen
+- Zwischen den unteren Werkzeug-Buttons sichtbare Abstände einfügen
+- Dezentes Gitter im Spielfeld-Hintergrund anzeigen
 
 ## Pausenmenue
 
 FEHLER:
-- Oben rechts ist ein Pauseknopf (`||`) sichtbar, obwohl er im Pausemenü ausgeblendet sein sollte.
+- Pauseknopf (zwei senkrechte Striche) rechts oben sichtbar, obwohl das Pausenmenü geöffnet ist (Ort: oben rechts).
 
 IDEEN:
-- Pauseknopf oben rechts ausblenden.
-- Hintergrund des Menüs etwas dunkler abdunkeln für besseren Fokus auf die Buttons.
+- Zwischenraum zwischen den Menü-Buttons vergrößern für klarere Trennung.
+- Schriftfarbe der hellgrauen Buttons ("Gitter aus", "Einstellungen") dunkler wählen für besseren Kontrast.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Widersprüchliche Texte: Links "Einwohner: 55 / 80", in der Mitte "Einwohner: 35 / 80" (Ort: links oben und Bildmitte).
-- Technischer Text: "Schritt 9/3" ist logisch inkonsistent (Ort: unten links).
-- Sichtbarer Pause-Button (II) auf dem Endbildschirm (Ort: oben rechts).
-- Abgeschnittener grüner Balken am oberen Rand (Ort: oben links).
+- Oben rechts: Pause-Button sichtbar, sollte laut Spezifikation im Menü ausgeblendet sein.
+- Unten links: Tutorial-Text „Schritt 9/3: Öffne Laden...“ auf dem Niederlage-Bildschirm platziert.
+- Oben links: HUD-Texte (Geld, Einwohner, Zeit) dunkel auf dunklem Grund, schlecht lesbar.
+- Unten: Gebäude-Leiste (Straße, Haus, Laden...) hat geringen Kontrast, Texte kaum lesbar.
 
 IDEEN:
-- HUD-Text links oben (z. B. "Geld: 32") heller gestalten für bessere Lesbarkeit auf dunklem Grund.
-- Auf dem Endbildschirm "verbrauchte und verbleibende Zeit" separat ausweisen.
+- Endbildschirm-Overlay vollständig abdunkeln (90% Deckung), damit Hintergrund-UI verschwindet.
+- Schriftfarbe der HUD- und Leisten-Texte für besseren Kontrast helleren Grund geben.
