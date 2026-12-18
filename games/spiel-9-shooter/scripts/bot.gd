@@ -69,12 +69,7 @@ static func _pick_target(sim) -> Dictionary:
 		if score > best_score:
 			best_score = score
 			best_target = e
-	var hp_ratio: float = sim.hp / sim.stats["hp_max"]
-	var boss_hp_ratio: float = 1.0
-	if not boss_target.is_empty():
-		var boss_type: Dictionary = sim.cfg["enemy_types"][boss_target["type"]]
-		boss_hp_ratio = float(boss_target["hp"]) / float(boss_type["hp"])
-	if not boss_target.is_empty() and (regular_count <= 10 or hp_ratio >= 0.3 or boss_hp_ratio < 0.9):
+	if not boss_target.is_empty() and regular_count <= 14:
 		return boss_target
 	return best_target
 
