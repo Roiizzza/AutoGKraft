@@ -3,37 +3,39 @@
 ## Startbildschirm
 
 FEHLER:
-- falscher Text "Bauue" statt "Baue", unter dem Titel
+- (Mitte, unterer Textblock: Ein einzelnes "---" steht ohne zugehörigen Modusnamen oder Label da.)
+
 IDEEN:
-- subtiler Hintergrundverlauf statt einfarbigem Dunkelgrau
-- konsistenteres Button-Design für visuelle Hierarchie
+- (Hintergrund mit einem subtilen Muster oder dezenten Stadt-Silhouetten auflockern, statt einfarbig dunkel zu lassen.)
+- (Die "---" Platzhalter für Modi ohne Bestzeit ausblenden oder durch einen aussagekräftigeren Text ersetzen.)
 
 ## Laufendes Spiel
 
 FEHLER:
-- Fehlende Anzeige: Das 12x12 Spielfeld mit Straßen, Häusern und anderen Objekten ist nicht sichtbar; die zentrale Bildfläche ist einfarbig leer.
+- überlappende Buttons in der unteren Leiste (z. B. "Wohnturm 220" und "Park 40"). Ort: untere Leiste.
+- fehlende Anzeige von Gebäuden oder Gitter im Spielfeld trotz laufendem Spiel. Ort: Bildmitte.
 
 IDEEN:
-- Ein dezentes Gitter oder eine Bodentextur im Spielfeldbereich hinzufügen, um die Leere zu brechen.
-- Den Auswahl-Buttons unten einen leichten Schatten oder Rahmen geben, um sie optisch besser vom Hintergrund abzuheben.
+- Zwischen den unteren Werkzeug-Buttons mehr Abstand einfügen.
+- Dem grünen Fortschrittsbalken oben links eine Beschriftung oder einen Rahmen geben.
 
 ## Pausenmenue
 
 FEHLER:
-- keine
+- Unten: Buttons der Werkzeugleiste (Straße, Haus, Laden) sind am unteren Bildrand abgeschnitten.
+- Oben rechts: Ein weiterer Pause-Button ist im Hintergrund sichtbar, obwohl das Menü geöffnet ist.
+- Unten links: Tutorial-Text „Schritt 9/9...“ ist im Hintergrund sichtbar und wird nicht vom Menü verdeckt.
 
 IDEEN:
-- Pause-Button oben rechts im Menü ausblenden (redundant im geöffneten Menü).
-- Untere Menü-Buttons ("Gitter aus", "Einstellungen") farblich hervorheben, um visuelle Einheit mit den oberen Buttons zu schaffen.
+- Hintergrund des Menüs abdunkeln, um Hintergrund-UI und Texte auszublenden.
+- Kontrast der grauen Buttons („Gitter aus“, „Einstellungen“) erhöhen.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Unlesbarer Text auf dunklem Grund oben links (Statusanzeigen wie "Geld", "Einwohner", "Zeit").
-- Unlesbarer Text auf dunklem Grund unten in der Leiste (Bausteine wie "Straße 10", "Haus 50").
-- Unlesbarer Text auf dunklem Grund unten links ("Schritt 9/9...").
-- Abgeschnittener grüner Fortschrittsbalken am oberen linken Bildrand.
+- Unlesbarer Text aufgrund zu geringer Helligkeit (oben links und untere Leiste).
+- Widersprüchliche Einwohneranzeige: oben links "55 / 80", in der Mitte "35 / 80".
 
 IDEEN:
-- Kontrast der UI-Texte und -Hintergründe erhöhen für bessere Lesbarkeit.
-- Einen semi-transparenten Hintergrund hinter dem zentralen "Niederlage"-Panel hinzufügen.
+- Kontrast der dunklen UI-Texte erhöhen.
+- Einwohnerzahlen vor der Anzeige abgleichen.
