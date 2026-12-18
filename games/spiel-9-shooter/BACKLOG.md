@@ -49,27 +49,27 @@
    **Dateien**: `scripts/main.gd`
    **Erledigt**: `testen` läuft, Hafenkräuter + Nebel + Himmel-Deko sichtbar.
 
-- [ ] **Aufgabe 9: Main – Neon-Lichter an Containern (_scatter_props Teil 3)**
+- [x] **Aufgabe 9: Main – Neon-Lichter an Containern (_scatter_props Teil 3)**
   12 PointLights an Container-Ecken (cyan/magenta, radius 8, energy 0.8).
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, Neon-Akzente leuchten, Stimmung "nacht" stimmig.
 
-- [ ] **Aufgabe 10: Main – Gegner-Modelle final (_make_enemy)**
+- [x] **Aufgabe 10: Main – Gegner-Modelle final (_make_enemy)**
   `_make_enemy()`: Typ `Boss` -> `Models.make("custom/hafen_boss", 5.0)`, Drohne: `shooter/enemy-flying`, `fly=1.5`, andere: Farbe aus balance.json.
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, alle Gegner haben korrekte Modelle, Boss eigenes FORMA-Modell.
 
-- [ ] **Aufgabe 11: Main – Boss-HUD-Leiste & Sync verfeinern**
+- [x] **Aufgabe 11: Main – Boss-HUD-Leiste & Sync verfeinern**
   `_sync_enemies()`: Boss-Position/Yaw sauber. `_update_hud()`: `boss_active` -> `hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#c03030"))`, `hud.set_bar("boss", boss_hp / boss_hp_max)`, sonst verstecken.
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, Boss-Leiste erscheint/verschwindet korrekt, Sync stimmt.
 
-- [ ] **Aufgabe 12: Main – Event-Handling komplett (Boss-Schuss, Shock, Pierce, Phasen)**
+- [x] **Aufgabe 12: Main – Event-Handling komplett (Boss-Schuss, Shock, Pierce, Phasen)**
   `_play_events()`: `boss_shot` -> `Fx3d.tracer` (magenta, dicker), `Sfx.blaster_repeater`. `shock` -> `Fx3d.explosion` (cyan, radius 3), `Sfx.powerup`. `pierce` -> `Fx3d.ring` an jedem Durchschlag. `boss_phase` -> `hud.toast("Boss: Rammen!")` / `"Boss: Salve!"`, `Sfx.powerup` lauter. Bestehende Events unverändert.
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, alle neuen Events haben Ton + Effekt.
 
-- [ ] **Aufgabe 13: Main – World.build("nacht") Parameter & Bodenfarbe final**
+- [x] **Aufgabe 13: Main – World.build("nacht") Parameter & Bodenfarbe final**
   `_ready()`: `World.build(self, "nacht", {"sun_energy": 0.15, "ambient": 0.12, "fog_density": 0.025, "fog_color": "#0a0f1a"})`. `Level.ground` Farbe `#1a1a2a`. Kamerahöhe Rig: Third Person 2.5 m, First Person 1.7 m.
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, Optik dunkel, keine Überbelichtung, Sicht frei.
@@ -81,32 +81,32 @@
 
 ## Etappe 4: Menüs, Steuerung, Sound finalisieren (main.gd)
 
-- [ ] **Aufgabe 15: Startmenü – Titel, Bestwert, Hint-Texte, Buttons final**
+- [x] **Aufgabe 15: Startmenü – Titel, Bestwert, Hint-Texte, Buttons final**
   `_show_start()`: `Ui.info_screen(self, "Hafen der Verlorenen", ["Stick/L: Laufen  Wischen/R: Zielen", "Tap: Schießen  Doppel-Tap: Sprint", "V: Kamera  II: Pause", "Wellenende: Bergungs-Technik wählen"], "Start", _start)`. Bestwert `Save.read("best", 0)` anzeigen. Kein Einstellungen-Button (in Pause integriert).
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, Startmenü zeigt Titel + Bestwert + 4 Hinweise + 1 Button.
 
-- [ ] **Aufgabe 16: Pause-Menü – Weiter, Neu starten, Ton, Schwierigkeit, Menü final**
+- [x] **Aufgabe 16: Pause-Menü – Weiter, Neu starten, Ton, Schwierigkeit, Menü final**
   `_pause()`: `Ui.screen`, Buttons "Weiter" (grün), "Neu starten" (gelb), "Ton: Ein/Aus" (grau, toggelt `Sfx.muted`), "Schwierigkeit: Leicht/Normal/Schwer" (speichert in `Save.write("difficulty", 1/2/3)`), "Zum Menü" -> `_show_start()`. Default Normal. `sim.difficulty` beim Start aus Save lesen.
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, Pause-Menü funktional, alle Buttons wirken, Schwierigkeit & Ton speichern/laden.
 
-- [ ] **Aufgabe 17: Sieg-/Niederlage-Bildschirm mit Statistik & Perks final**
+- [x] **Aufgabe 17: Sieg-/Niederlage-Bildschirm mit Statistik & Perks final**
   `_show_end(title, won)`: `Ui.screen`, Label `"Abschüsse: %d  Zeit: %ds  Welle: %d  Perks: %s" % [sim.score, int(sim.time), sim.wave, perks_namen]`, Buttons "Neu starten" (grün), "Zum Menü" (grau). Perks-Namen aus `sim` Events gefiltert (`t == "perk"`).
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, Endbildschirm zeigt Statistik + Perks, Buttons wirken.
 
-- [ ] **Aufgabe 18: HUD – Hint nur erste 30 s, Boss-Leiste, Minimap mit Containern final**
+- [x] **Aufgabe 18: HUD – Hint nur erste 30 s, Boss-Leiste, Minimap mit Containern final**
   `_update_hud()`: `hud.add_hint(...)` nur wenn `sim.time < 30`. Minimap: `walls` aus `config["walls"]` als Container-Rechtecke zeichnen (grau), Gegner Punkte rot, Boss groß rot. Boss-Leiste nur bei `boss_active`. Crosshair immer sichtbar.
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, Hint verschwindet nach 30 s, Minimap zeigt Container + Gegner, Boss-Leiste ein/aus.
 
-- [ ] **Aufgabe 19: Touch-Steuerung prüfen (Daumenbereiche, 56 px Buttons)**
+- [x] **Aufgabe 19: Touch-Steuerung prüfen (Daumenbereiche, 56 px Buttons)**
   `Input3D` nutzt Baukasten. Prüfen: Pause-Knopf 56×56 px oben rechts, Perk-Buttons volle Breite 80 px hoch, virtueller Stick linker Daumen, Feuer/Zoom rechter Daumen. In `_ready()`: `input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])` – `jump` ist Sprint, `cam` ist Kamera-Wechsel. `hud.add_pause` Position oben rechts.
   **Dateien**: `scripts/main.gd` (nur Prüfung, evtl. `hud.add_pause` Position)
   **Erledigt**: Manuelle Prüfung: alle Buttons ≥ 56 px, Daumenbereiche nicht überlappend, Spiel spielbar auf Handy (Emulation).
 
-- [ ] **Aufgabe 20: Sound – alle Events haben Ton, Lautstärke stimmt, Mute wirkt**
+- [x] **Aufgabe 20: Sound – alle Events haben Ton, Lautstärke stimmt, Mute wirkt**
   Prüfen `_play_events()`: jeden `match`-Zweig hat `Sfx.play(self, "name", db)` mit Werten aus PLAN.md Tabelle. `Sfx.muted` wirkt (Pause-Menü). Keine fehlenden Sounds.
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` läuft, alle Aktionen hörbar, Stummschaltung funktioniert.
