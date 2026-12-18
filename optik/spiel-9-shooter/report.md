@@ -3,51 +3,50 @@
 ## Startbildschirm
 
 FEHLER:
-- Text unten links ("V: Kamera...") ist auf dunklem Grund kaum lesbar (unlesbar/zu dunkel). Ort: unten links.
-- HUD-Anzeige "Abschüsse 0 / 50" und "Welle 1" ist im Startmenü sichtbar (falsche Anzeige). Ort: oben links.
-- Pause-Symbol oben rechts ist im Startmenü unpassend (falsches UI-Element). Ort: oben rechts.
+- Unten am Rand: Steuerungstext wiederholt sich in sehr kleiner, kaum lesbarer Schrift.
+- Oben rechts: Pause-Button auf dem Startbildschirm sichtbar (falsche Anzeige).
+- Mitte: "V: Kamera II: Pause" enthält technische Tastenbelegung (falscher Text).
 
 IDEEN:
-- Kontrast der Steuerungshinweise unten links verbessern (hellerer Text oder Abdunklung).
-- Spiel-HUD (Abschüsse, Welle) im Menü ausblenden.
+- Pause-Button im Startmenü entfernen.
+- Doppelte Steuerungsanzeige (Mitte und unten) entfernen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- leerer oder einfarbiger Himmel (oberer Bildbereich)
+- zu dunkel: Die Spielwelt ist fast vollständig schwarz, Gelände und Container sind kaum erkennbar (Bildmitte)
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf gestalten.
-- Schatten unter Containern und Pflanzen hinzufügen für mehr Tiefe.
+- Helligkeit und Kontrast der Umgebung erhöhen
+- Dynamische Beleuchtung (z. B. Taschenlampe am Spieler) hinzufügen
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Einfarbiger, leerer Himmel (oberer Bildbereich)
-- Technischer Steuerungstext im unteren Bildrand ("V: Kamera...")
-- Oben rechts abgeschnittener grauer Balken/UI-Element (obere rechte Ecke)
+- Zu dunkel: Die Spielumgebung ist fast vollständig schwarz und kaum erkennbar (Bildmitte).
+- Technische Texte: Steuerungshinweise unten enthalten PC-typische Tasten wie "V" und "II" (unterer Bildrand).
+- Unlesbar: Die Zahl "120" über dem Fadenkreuz ist sehr klein und schlecht lesbar (Bildmitte).
 
 IDEEN:
-- Himmel mit Wolken oder Farbverlauf für nächtliche Atmosphäre gestalten
-- Steuerungstext nur im Menü oder als optionales Overlay anzeigen
+- Helligkeit der Spielwelt erhöhen, um Container-Strukturen sichtbarer zu machen.
+- Steuerungstexte unten an Touch-Bedienung anpassen (ohne PC-Tasten).
 
 ## Pausenmenue
 
 FEHLER:
-- technischer Text (Steuerungshinweise) im Spielbild, Ort: unten links
-- zweiter Pause-Button ("II") im Pausenmenü sichtbar, Ort: oben rechts
+- Steuerungstext am unteren Bildrand ist zu klein und kontrastarm, kaum lesbar (Ort: unterer Bildrand)
+- Hinter dem Button "Neu starten" schimmert Text durch (Ort: gelber Button)
 
 IDEEN:
-- dunkles, halbtransparentes Overlay hinter dem Menü einfügen
-- mehr Abstand zwischen den Menü-Buttons für bessere Lesbarkeit
+- Kontrast der Steuerungstexte am unteren Rand erhöhen
+- Button "Neu starten" vollständig undurchsichtig gestalten
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text "Abschüsse 6 / 50" und "Welle 1" oben links ist zu dunkel und kaum lesbar
-- Steuerungstext unten links ist zu dunkel und kaum lesbar
-- Minimap rechts ist zu dunkel und unlesbar
+- Text oben links ("Abschüsse 8 / 40", "Welle 2") und Steuerungshinweise unten haben zu geringen Kontrast und sind kaum lesbar.
+- UI-Element rechts ist zu dunkel und unlesbar.
 
 IDEEN:
-- Kontrast der UI-Texte erhöhen oder semi-transparente Hintergründe hinter den Texten hinzufügen
-- Helligkeit der Spielszene im Hintergrund leicht anheben
+- Kontrast der Texte im oberen linken Bereich und unteren Bereich erhöhen.
+- UI-Element rechts heller gestalten oder entfernen.
