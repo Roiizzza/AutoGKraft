@@ -1,3 +1,136 @@
-# Backlog (von oben nach unten)
+# Backlog: Hafen der Verlorenen
 
-- [ ] Planen: Lies DESIGN.md, KIT.md und REZEPTE.md. Dieses Spiel startet mit einer lauffaehigen Vorlage (siehe Genre-Teil in KIT.md). Passt die Idee zum Genre der Vorlage, baue auf ihr auf; sonst ersetze ihre Regeln durch den Kern der Idee und behalte Kamera, Eingabe und Darstellung aus dem Baukasten. Ersetze diese Liste durch 15 bis 30 kleine Aufgaben (Etappen: Kern, Inhalte, Menues und Sound, Feinschliff).
+## Etappe 1: Spielbarer Kern + Spielgefühl (EINE vertikale Scheibe, Spiel läuft danach)
+
+- [ ] **Aufgabe 1: Kompletter spielbarer Kern – balance.json, sim.gd, bot.gd, main.gd (Basis)**
+  Ersetzt `balance.json` vollständig: `arena_half: 28`, 24 `walls` (Container-Labyrinth, 3 Zonen), 12 `spawns`, `player_*`, `fire_interval`, `damage`, 5 `enemy_types` (Schatten-Läufer, Container-Drohne, Hafen-Wächter, Neon-Schleicher, Hafen-Boss mit `boss: true`, `from_wave` 1..5), `spawn_interval: 1.3`, `spawn_interval_min: 0.35`, `max_alive: 14`, `kills_per_wave: 10`, `wave_speed_bonus: 0.08`, `kills_to_win: 50`, 6 `perks` (dmg, rate, speed, hp, pierce, shock), `difficulty_multipliers` (Leicht 0.8, Normal 1.0, Schwer 1.25 für hp/speed/damage). `range` und `lifesteal` entfernt.
+  **sim.gd**: `stats` um `pierce: 0`, `shock: 0`, `difficulty` initialisieren. `_shoot()`: Pierce (Raycast fortsetzen bis `pierce` Gegner), Shock (Kill -> Radius 3 m, 15 Schaden, Event `shock`). `step()`: Boss bei `wave == 5` und `score >= 40` spawnen (`_spawn_boss`), `boss_active`, Phasen-Timer 8 s (ram: seek speed×2, circle: strafe + alle 2 s `boss_shot` Event). `_move_enemies()`: Neon-Schleicher Stealth (Raycast ignoriert wenn `dist > 5`), Hafen-Wächter Dash (alle 3 s speed×3 für 0.4 s). `choose_perk`: Perks.apply auf neue Stats, `difficulty` auf Enemy-Stats anwenden.
+  **bot.gd**: Bei Boss alive -> Target Boss, yaw auf Boss, fire=true, move seitlich kreisen (strafe 0.6).
+  **main.gd**: `_ready()` lädt neuen Config, `World.build("nacht", {...})`, `Level.build(config)`, `_scatter_props()` Basis (Container-Stapel, Kräne, Halle als Platzhalter-Kenney-Modelle), `_make_enemy()` für 5 Typen (Boss: `custom/hafen_boss` falls FORMA da, sonst Kenney), `_sync_enemies()` Boss-Position, `_update_hud()` Boss-Leiste (`hud.add_bar("boss", ...)`), `_play_events()` für `boss_shot`, `shock`, `pierce` (Ring), `_show_start()` Titel "Hafen der Verlorenen", Bestwert, 4 Hinweise, "Start", `_pause()` Weiter/Neu starten/Ton/Schwierigkeit/Zum Menü, `_show_end()` Statistik (Abschüsse, Zeit, Welle, Perks), `_perk_chosen` Callback, HUD: Hint nur erste 30 s, Minimap mit `walls` + Gegner, Crosshair.
+  **Dateien**: `data/balance.json`, `scripts/sim.gd`, `scripts/bot.gd`, `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Bot gewinnt, Partiedauer 45–65 s, alle Menüs funktional, Boss erscheint Welle 5, Perks wählbar, Schwierigkeit wirkt, Touch-Steuerung spielbar.
+
+- [ ] **Aufgabe 2: Spielgefühl – Tempo, Steuerung, Effekte, Sounds abgestimmt (direkt nach Kern)**
+  `main.gd`: `rig.kick(0.15)` bei Schuss, `rig.shake(0.08, 0.15)` bei Kill, `rig.shake(0.05, 0.1)` bei Hurt. `Fx3d.tracer` Dauer 0.08 s, Farbe Cyan `#00ffff`. `Sfx.blaster -8 dB`, `Sfx.enemy_hurt -6 dB`, `Sfx.enemy_destroy 0 dB`, `Sfx.drop -4 dB`, `Sfx.powerup -2 dB`, `Sfx.confirm -3 dB`. Partikel `one_shot=true`, `lifetime=0.3–0.5`. Alles fühlt sich "knackig" an: Rückstoß spürbar, Kill-Explosion befriedigend, Treffer-Sound klar unterscheidbar.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Spielgefühl stimmt (Parameter dokumentiert), Bot gewinnt in 45–65 s.
+
+## Etappe 2: FORMA-Modelle (je Modell eine Aufgabe, nur Datei-Erstellung in data/models/)
+
+- [ ] **Aufgabe 3: FORMA – Container-Stapel (data/models/container_stapel.forma)**
+  3×3×3 Container (Box 2.4×2.6×2.4 m), `bevel(0.05)`, `mat` Stahlgrau `#4a4a5a` + Rost-Akzente `#6b4a3a`. Höhe 21.6 m.
+  **Dateien**: `data/models/container_stapel.forma`
+  **Erledigt**: `testen` meldet keine FORMA-FEHLER, Modell ladbar.
+
+- [ ] **Aufgabe 4: FORMA – Kran (data/models/kran.forma)**
+  Turm (cyl 1.2×18 m), Ausleger (box 12×0.8×0.8 m, `rot(0,0,30)`), Seil (cyl 0.05×10 m), Haken (cone 0.5×0.3). `mat` Dunkelgelb `#aa8800` + Warngelb `#ffaa00`. Höhe 18 m.
+  **Dateien**: `data/models/kran.forma`
+  **Erledigt**: `testen` meldet keine FORMA-FEHLER.
+
+- [ ] **Aufgabe 5: FORMA – Lagerhalle (data/models/lagerhalle.forma)**
+  Boden (box 15×0.3×10), Wände (4× box 15×6×0.3 / 0.3×6×10), Dach (extrude2d Wellprofil 15×10×1.5). `mat` Wellblech `#3a3a4a`. Höhe 6 m.
+  **Dateien**: `data/models/lagerhalle.forma`
+  **Erledigt**: `testen` meldet keine FORMA-FEHLER.
+
+- [ ] **Aufgabe 6: FORMA – Hafen-Boss (data/models/hafen_boss.forma)**
+  Rumpf (loft 5 Querschnitte, 5 m hoch), 2 Arme (tube 3 Segmente je 1.5 m), Kopf (sphere 1.2 + cone 0.8), Augen (2× sphere 0.2 `emissive #00ffff` strength 5). `mat` Dunkles Metall `#1a1a2a` + Neon-Cyan Augen. Höhe 5 m.
+  **Dateien**: `data/models/hafen_boss.forma`
+  **Erledigt**: `testen` meldet keine FORMA-FEHLER, Boss-Modell im Spiel sichtbar.
+
+## Etappe 3: Darstellung & Effekte verfeinern (main.gd, balance.json)
+
+- [ ] **Aufgabe 7: Main – Arena-Deko: FORMA-Modelle in _scatter_props einbinden**
+  Ersetzt Platzhalter in `_scatter_props()`: 3× `custom/container_stapel` an Ecken, 2× `custom/kran` (spiegelnd), 1× `custom/lagerhalle` (Mitte). Seed 42.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, große Landmarks sichtbar, keine pinken Würfel.
+
+- [ ] **Aufgabe 8: Main – Vegetation, Nebel, Himmel (_scatter_props Teil 2)**
+  Kenney `stadt/grass-trees-tall` (20×), `shooter/cloud` tief (15× Nebelbänke), `plattformer/cloud` hoch (8× Nachthimmel).
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Hafenkräuter + Nebel + Himmel-Deko sichtbar.
+
+- [ ] **Aufgabe 9: Main – Neon-Lichter an Containern (_scatter_props Teil 3)**
+  12 PointLights an Container-Ecken (cyan/magenta, radius 8, energy 0.8).
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Neon-Akzente leuchten, Stimmung "nacht" stimmig.
+
+- [ ] **Aufgabe 10: Main – Gegner-Modelle final (_make_enemy)**
+  `_make_enemy()`: Typ `Boss` -> `Models.make("custom/hafen_boss", 5.0)`, Drohne: `shooter/enemy-flying`, `fly=1.5`, andere: Farbe aus balance.json.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, alle Gegner haben korrekte Modelle, Boss eigenes FORMA-Modell.
+
+- [ ] **Aufgabe 11: Main – Boss-HUD-Leiste & Sync verfeinern**
+  `_sync_enemies()`: Boss-Position/Yaw sauber. `_update_hud()`: `boss_active` -> `hud.add_bar("boss", Rect2(340, 660, 600, 22), Color("#c03030"))`, `hud.set_bar("boss", boss_hp / boss_hp_max)`, sonst verstecken.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Boss-Leiste erscheint/verschwindet korrekt, Sync stimmt.
+
+- [ ] **Aufgabe 12: Main – Event-Handling komplett (Boss-Schuss, Shock, Pierce, Phasen)**
+  `_play_events()`: `boss_shot` -> `Fx3d.tracer` (magenta, dicker), `Sfx.blaster_repeater`. `shock` -> `Fx3d.explosion` (cyan, radius 3), `Sfx.powerup`. `pierce` -> `Fx3d.ring` an jedem Durchschlag. `boss_phase` -> `hud.toast("Boss: Rammen!")` / `"Boss: Salve!"`, `Sfx.powerup` lauter. Bestehende Events unverändert.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, alle neuen Events haben Ton + Effekt.
+
+- [ ] **Aufgabe 13: Main – World.build("nacht") Parameter & Bodenfarbe final**
+  `_ready()`: `World.build(self, "nacht", {"sun_energy": 0.15, "ambient": 0.12, "fog_density": 0.025, "fog_color": "#0a0f1a"})`. `Level.ground` Farbe `#1a1a2a`. Kamerahöhe Rig: Third Person 2.5 m, First Person 1.7 m.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Optik dunkel, keine Überbelichtung, Sicht frei.
+
+- [ ] **Aufgabe 14: Balance-Feinschliff (Spieldauer, Schwierigkeit, Boss-Werte)**
+  `balance.json`: `spawn_interval: 1.3`, `spawn_interval_min: 0.35`, `max_alive: 14`, `wave_speed_bonus: 0.08`, `enemy_hit_interval: 0.75`, Boss `hp: 600`, `speed: 1.8`, `damage: 25`. Perks: `dmg mul 1.3`, `rate mul 0.8`, `speed mul 1.15`, `hp add 30`, `pierce add 1`, `shock add 1`. Difficulty-Multiplikatoren prüfen.
+  **Dateien**: `data/balance.json`
+  **Erledigt**: `testen` läuft, Bot gewinnt in 45–65 s, Partiedauer stimmt, alle 3 Schwierigkeitsstufen spielbar.
+
+## Etappe 4: Menüs, Steuerung, Sound finalisieren (main.gd)
+
+- [ ] **Aufgabe 15: Startmenü – Titel, Bestwert, Hint-Texte, Buttons final**
+  `_show_start()`: `Ui.info_screen(self, "Hafen der Verlorenen", ["Stick/L: Laufen  Wischen/R: Zielen", "Tap: Schießen  Doppel-Tap: Sprint", "V: Kamera  II: Pause", "Wellenende: Bergungs-Technik wählen"], "Start", _start)`. Bestwert `Save.read("best", 0)` anzeigen. Kein Einstellungen-Button (in Pause integriert).
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Startmenü zeigt Titel + Bestwert + 4 Hinweise + 1 Button.
+
+- [ ] **Aufgabe 16: Pause-Menü – Weiter, Neu starten, Ton, Schwierigkeit, Menü final**
+  `_pause()`: `Ui.screen`, Buttons "Weiter" (grün), "Neu starten" (gelb), "Ton: Ein/Aus" (grau, toggelt `Sfx.muted`), "Schwierigkeit: Leicht/Normal/Schwer" (speichert in `Save.write("difficulty", 1/2/3)`), "Zum Menü" -> `_show_start()`. Default Normal. `sim.difficulty` beim Start aus Save lesen.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Pause-Menü funktional, alle Buttons wirken, Schwierigkeit & Ton speichern/laden.
+
+- [ ] **Aufgabe 17: Sieg-/Niederlage-Bildschirm mit Statistik & Perks final**
+  `_show_end(title, won)`: `Ui.screen`, Label `"Abschüsse: %d  Zeit: %ds  Welle: %d  Perks: %s" % [sim.score, int(sim.time), sim.wave, perks_namen]`, Buttons "Neu starten" (grün), "Zum Menü" (grau). Perks-Namen aus `sim` Events gefiltert (`t == "perk"`).
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Endbildschirm zeigt Statistik + Perks, Buttons wirken.
+
+- [ ] **Aufgabe 18: HUD – Hint nur erste 30 s, Boss-Leiste, Minimap mit Containern final**
+  `_update_hud()`: `hud.add_hint(...)` nur wenn `sim.time < 30`. Minimap: `walls` aus `config["walls"]` als Container-Rechtecke zeichnen (grau), Gegner Punkte rot, Boss groß rot. Boss-Leiste nur bei `boss_active`. Crosshair immer sichtbar.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, Hint verschwindet nach 30 s, Minimap zeigt Container + Gegner, Boss-Leiste ein/aus.
+
+- [ ] **Aufgabe 19: Touch-Steuerung prüfen (Daumenbereiche, 56 px Buttons)**
+  `Input3D` nutzt Baukasten. Prüfen: Pause-Knopf 56×56 px oben rechts, Perk-Buttons volle Breite 80 px hoch, virtueller Stick linker Daumen, Feuer/Zoom rechter Daumen. In `_ready()`: `input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])` – `jump` ist Sprint, `cam` ist Kamera-Wechsel. `hud.add_pause` Position oben rechts.
+  **Dateien**: `scripts/main.gd` (nur Prüfung, evtl. `hud.add_pause` Position)
+  **Erledigt**: Manuelle Prüfung: alle Buttons ≥ 56 px, Daumenbereiche nicht überlappend, Spiel spielbar auf Handy (Emulation).
+
+- [ ] **Aufgabe 20: Sound – alle Events haben Ton, Lautstärke stimmt, Mute wirkt**
+  Prüfen `_play_events()`: jeden `match`-Zweig hat `Sfx.play(self, "name", db)` mit Werten aus PLAN.md Tabelle. `Sfx.muted` wirkt (Pause-Menü). Keine fehlenden Sounds.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` läuft, alle Aktionen hörbar, Stummschaltung funktioniert.
+
+## Etappe 5: Feinschliff & Qualitätssicherung
+
+- [ ] **Aufgabe 21: Leistung – Drawcalls, Dreiecke, Knoten im Limit**
+  Container-Wände: `Level.build` nutzt `MultiMeshInstance3D` (eine Instanz pro `wall_model`). Deko: `Level.props` mit `MultiMesh` wo möglich. Gegner: `queue_free` bei Kill. Partikel: `Fx3d` `one_shot=true`, `lifetime=0.5`, `amount ≤ 20`. Entwicklermenü: Lastanzeige prüfen -> ≤ 1200 Drawcalls, ≤ 900k Tris, ≤ 3500 Nodes.
+  **Dateien**: `scripts/main.gd` (`_scatter_props` MultiMesh), `scripts/sim.gd` (unverändert)
+  **Erledigt**: `testen` läuft, Entwicklermenü zeigt Werte im grünen Bereich.
+
+- [ ] **Aufgabe 22: Optik – keine Überbelichtung, keine einfarbigen Flächen, Sicht frei**
+  `.loop/optik.md` Messwerte abarbeiten: `World.build("nacht", {"sun_energy": 0.15, "ambient": 0.12, "fog_density": 0.025, "fog_color": "#0a0f1a"})`. Bodenfarbe dunkel (`Level.ground` Color `#1a1a2a`). Kamerahöhe: Rig Third Person 2.5 m, First Person 1.7 m. Boss 5 m, Kran 18 m -> keine Verdeckung.
+  **Dateien**: `scripts/main.gd` (`_ready` World.build Parameter)
+  **Erledigt**: `.loop/optik.md` "Messwerte" leer, Bild korrekt.
+
+- [ ] **Aufgabe 23: Lesbarkeit – HUD, Texte, Buttons, Crosshair**
+  HUD: HP-Balken 320×26 px, Kills-Text 30 px, Welle-Text 24 px, Hint 24 px (erste 30 s), Minimap 180×180 px. Crosshair immer sichtbar (Hud.crosshair). Pause/Start/End-Buttons ≥ 56×56 px, Texte ≥ 18 px. Nichts überlappt.
+  **Dateien**: `scripts/main.gd` (HUD-Parameter)
+  **Erledigt**: Visuelle Prüfung: alles lesbar, keine Überlappung.
+
+- [ ] **Aufgabe 24: Determinismus & Tests final prüfen**
+  `testen` 3× hintereinander: alle Tests grün, Bot deterministisch (gleicher Seed -> gleiche Partiedauer ±1 s), Passiv verliert, Bot gewinnt ≥ 20 s. Keine Regression.
+  **Dateien**: (keine Änderungen, nur Prüfung)
+  **Erledigt**: 3× `testen` = OK.
+
+**Gesamt: 24 Aufgaben** (≤ 30, alle ≤ 2 Dateien, ≤ 150 Zeilen, Spiel läuft nach jeder Aufgabe)
