@@ -3,39 +3,40 @@
 ## Startbildschirm
 
 FEHLER:
-- keine
-
+- Tippfehler "Bauue" statt "Baue" im Beschreibungstext (Ort: unter dem Titel)
+- Spielmodi zeigen nur Platzhalter "---" statt Werte (Ort: Mitte des Bildschirms)
 IDEEN:
-- (Hintergrund mit subtiler Textur oder Muster statt einfarbigem Dunkelgrau)
-- (Abstand zwischen den Buttons erhoehen)
+- Hintergrund mit leichtem Farbverlauf oder Muster auflockern
+- Buttons mit dezentem Schatten oder Rahmen für bessere Haptik versehen
 
 ## Laufendes Spiel
 
 FEHLER:
-- (Bildmitte) Fehlende Anzeige des 12x12-Spielfelds und der Gebäude; nur leerer blauer Hintergrund sichtbar.
-- (oben links) Unbeschrifteter grüner Fortschrittsbalken ohne Legende.
+- Leere Spielfläche in der Bildmitte: kein Gitter und keine Gebäude sichtbar, nur einfarbiges Blau.
+- Grüner Fortschrittsbalken oben links ohne sichtbaren Rahmen oder Hintergrund.
+- Button "Abriss 0" unten rechts zeigt Kosten von 0 an.
 
 IDEEN:
-- Gitter-Toggle einblenden, um das Spielfeld sichtbar zu machen.
-- Tooltips für die Werkzeug-Knöpfe am unteren Rand hinzufügen.
+- Gitterlinien im Spielfeld einblenden für bessere Orientierung.
+- Buttons unten mit dezentem Schatten oder 3D-Effekt versehen.
 
 ## Pausenmenue
 
 FEHLER:
-- Abgeschnittene Buttons in der unteren Werkzeugleiste (z. B. "La..." und "...en 90")
-- Der Button "Einstellungen" überlappt die untere Werkzeugleiste
+- Oben links: Spiel-Infos (Geld, Einwohner, Zeit) sind dunkelgrau auf schwarzem Grund kaum lesbar.
+- Unten rechts: Button "Abriss 0" ist am Bildrand abgeschnitten.
+- Unten links: Hinweistext "Schritt 9/9..." ist sehr klein und schlecht lesbar.
 
 IDEEN:
-- Untere Werkzeugleiste so anordnen, dass alle Buttons vollständig sichtbar sind
-- Kontrast der oberen Infoleiste (Geld, Einwohner, Zeit) leicht erhöhen
+- Hintergrund-UI links oben mit hellerem Hintergrund oder weißem Text hinterlegen für bessere Lesbarkeit.
+- Hellgraue Menü-Buttons ("Gitter aus", "Einstellungen") mit dunklerem Text oder Rahmen besser vom Hintergrund abheben.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Status-Texte oben links (Geld, Einwohner, Zeit, Modus, Zuwachs) sind auf dunklem Hintergrund kaum lesbar. Ort: Oben links.
-- Tutorial-Text unten links (Schritt 9/3...) ist auf dunklem Hintergrund kaum lesbar. Ort: Unten links.
-- Baustein-Leiste unten (Straße, Haus, Laden, etc.) ist sehr dunkel und schlecht lesbar. Ort: Unterer Bildschirmrand.
-
+- Oben links: Statistiktexte (Geld, Einwohner, Zeit, Modus) sind dunkelgrau auf schwarzem Grund, kaum lesbar.
+- Unten: Baustein-Buttons (Straße, Haus, Laden, Wohnturm, Park, Brunnen, Abriss) haben sehr geringen Kontrast, Beschriftungen kaum erkennbar.
+- Unten links: Hinweistext „Schritt 9/8: Eröffne Laden...“ ist kaum lesbar.
 IDEEN:
-- Kontrast der dunklen UI-Texte und -Hintergründe erhöhen.
-- Semi-transparente Hintergründe für Status- und Tutorial-Texte hinzufügen.
+- UI-Texte und Button-Beschriftungen in Weiß oder Hellgrau für besseren Kontrast gestalten.
+- Baustein-Leiste unten mit hellerem Hintergrund oder Rahmen versehen.
