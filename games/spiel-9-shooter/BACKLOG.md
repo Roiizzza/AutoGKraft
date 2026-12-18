@@ -2,7 +2,7 @@
 
 ## Etappe 1: Spielbarer Kern + Spielgefühl (EINE vertikale Scheibe, Spiel läuft danach)
 
-- [ ] **Aufgabe 1: Kompletter spielbarer Kern – balance.json, sim.gd, bot.gd, main.gd (Basis)**
+- [x] **Aufgabe 1: Kompletter spielbarer Kern – balance.json, sim.gd, bot.gd, main.gd (Basis)**
   Ersetzt `balance.json` vollständig: `arena_half: 28`, 24 `walls` (Container-Labyrinth, 3 Zonen), 12 `spawns`, `player_*`, `fire_interval`, `damage`, 5 `enemy_types` (Schatten-Läufer, Container-Drohne, Hafen-Wächter, Neon-Schleicher, Hafen-Boss mit `boss: true`, `from_wave` 1..5), `spawn_interval: 1.3`, `spawn_interval_min: 0.35`, `max_alive: 14`, `kills_per_wave: 10`, `wave_speed_bonus: 0.08`, `kills_to_win: 50`, 6 `perks` (dmg, rate, speed, hp, pierce, shock), `difficulty_multipliers` (Leicht 0.8, Normal 1.0, Schwer 1.25 für hp/speed/damage). `range` und `lifesteal` entfernt.
   **sim.gd**: `stats` um `pierce: 0`, `shock: 0`, `difficulty` initialisieren. `_shoot()`: Pierce (Raycast fortsetzen bis `pierce` Gegner), Shock (Kill -> Radius 3 m, 15 Schaden, Event `shock`). `step()`: Boss bei `wave == 5` und `score >= 40` spawnen (`_spawn_boss`), `boss_active`, Phasen-Timer 8 s (ram: seek speed×2, circle: strafe + alle 2 s `boss_shot` Event). `_move_enemies()`: Neon-Schleicher Stealth (Raycast ignoriert wenn `dist > 5`), Hafen-Wächter Dash (alle 3 s speed×3 für 0.4 s). `choose_perk`: Perks.apply auf neue Stats, `difficulty` auf Enemy-Stats anwenden.
   **bot.gd**: Bei Boss alive -> Target Boss, yaw auf Boss, fire=true, move seitlich kreisen (strafe 0.6).
