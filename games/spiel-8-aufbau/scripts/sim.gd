@@ -1,315 +1,304 @@
 extends RefCounted
 
-class_name Sim
-
 var grid: Array = []
-var money: int = 0
+var money: float = 0.0
 var income: float = 0.0
 var score: int = 0
 var time: float = 0.0
 var status: String = "playing"
 var version: int = 0
-var events: Array[Dictionary] = []
+var events: Array = []
 var cfg: Dictionary = {}
-var _undo_stack: Array[Dictionary] = []
-var _income_accumulator: float = 0.0
-var _income_effect_timer: float = 0.0
-var _lamp_upgrades: Array = []
-var _house_variants: Array = []
+var difficulty: String = "normal"
+var history: Array = []
+var tutorial_step: int = 0
+var tutorial_done: bool = false
+var milestone_count: int = 0
 
-func _init(config: Dictionary) -> void:
-	print("SIM INIT: money=", config["money"], "grid=", config["grid"])
-	cfg = config.duplicate(true)
-	var g: int = cfg["grid"]
+func _init(_cfg: Dictionary) -> void:
+	var instance_id = randi()
+	print("SIM INIT: id=", instance_id, "start")
+	cfg = _cfg.duplicate(true)
+	difficulty = cfg.get("difficulty", "normal")
+	var diff_cfg: Dictionary = cfg.difficulties[difficulty]
+	cfg.money = diff_cfg.money
+	cfg.pop_goal = diff_cfg.pop_goal
+	cfg.time_limit = diff_cfg.time_limit
+	cfg.jobs_pop = diff_cfg.jobs_pop
+	cfg.income_mult = diff_cfg.income_mult
+	
+	var g: int = cfg.grid
 	grid = []
 	for x in range(g):
 		grid.append([])
 		for z in range(g):
 			grid[x].append("")
-	_lamp_upgrades = []
-	_house_variants = []
-	for x in range(g):
-		_lamp_upgrades.append([])
-		_house_variants.append([])
-		for z in range(g):
-			_lamp_upgrades[x].append(false)
-			_house_variants[x].append(0)
-	money = cfg["money"]
+	
+	money = cfg.money
+	income = 0.0
+	score = 0
 	time = 0.0
 	status = "playing"
 	version = 0
 	events = []
-	_undo_stack = []
-	_income_accumulator = 0.0
-	_income_effect_timer = 0.0
+	history = []
+	tutorial_step = 0
+	tutorial_done = false
+	milestone_count = 0
+	
 	_recompute()
-	print("SIM INIT DONE: version=", version, "money=", money, "grid[4][6]=", grid[4][6])
+	print("SIM INIT: id=", instance_id, "done, money=", money, "version=", version)
 
-func place(pos: Vector2i, typ: String) -> bool:
-	print("SIM PLACE: pos=", pos, "typ=", typ, "version=", version, "money=", money)
+func place(pos, typ: String) -> bool:
+	if typ not in cfg.types:
+		events.append({"type": "deny", "reason": "unknown_type"})
+		return false
+	
+	var type_cfg: Dictionary = cfg.types[typ]
+	var cost: int = type_cfg.cost
+	
+	if money < cost:
+		events.append({"type": "deny", "reason": "no_money", "pos": pos})
+		return false
+	
+	if not _can_place(pos, typ):
+		events.append({"type": "deny", "reason": "invalid_position", "pos": pos})
+		return false
+	
 	var x: int = pos.x
 	var z: int = pos.y
-	var g: int = cfg["grid"]
-	if x < 0 or x >= g or z < 0 or z >= g:
-		events.append({"t": "deny", "reason": "out_of_bounds"})
+	var old_type: String = grid[x][z]
+	
+	if old_type != "":
+		events.append({"type": "deny", "reason": "occupied", "pos": pos})
 		return false
-	if typ == "lamp":
-		return _upgrade_road_to_lamp(pos)
-	if grid[x][z] != "":
-		events.append({"t": "deny", "reason": "occupied"})
-		return false
-	var tdata: Dictionary = cfg["types"][typ]
-	var cost: int = tdata["cost"]
-	if cost > money:
-		events.append({"t": "deny", "reason": "no_money"})
-		return false
-	if tdata.get("needs_road", false) and not _has_road_neighbor(x, z):
-		events.append({"t": "deny", "reason": "needs_road"})
-		return false
-	if typ == "shop":
-		var jobs_pop: int = cfg.get("jobs_pop", 8)
-		if score < jobs_pop:
-			events.append({"t": "deny", "reason": "not_enough_pop"})
-			return false
-	var variant: int = 0
-	if typ == "house":
-		variant = _pick_house_variant(x, z)
-		_house_variants[x][z] = variant
+	
 	grid[x][z] = typ
 	money -= cost
 	version += 1
-	_undo_stack.append({"action": "place", "pos": pos, "type": typ, "cost": cost, "variant": variant})
-	events.append({"t": "build", "pos": pos, "type": typ})
+	
+	history.append({
+		"action": "place",
+		"pos": pos,
+		"type": typ,
+		"cost": cost,
+		"old_type": old_type
+	})
+	if history.size() > 1:
+		history.resize(1)
+	
 	_recompute()
+	
+	events.append({"type": "build", "pos": pos, "building_type": typ})
+	_check_milestone()
 	return true
 
-func _upgrade_road_to_lamp(pos: Vector2i) -> bool:
+func remove(pos) -> bool:
 	var x: int = pos.x
 	var z: int = pos.y
-	var g: int = cfg["grid"]
-	if x < 0 or x >= g or z < 0 or z >= g:
-		events.append({"t": "deny", "reason": "out_of_bounds"})
-		return false
 	var typ: String = grid[x][z]
-	if typ != "road" and typ != "road_lamp":
-		events.append({"t": "deny", "reason": "not_a_road"})
-		return false
-	if typ == "road_lamp":
-		events.append({"t": "deny", "reason": "already_has_lamp"})
-		return false
-	if not _is_straight_road(x, z):
-		events.append({"t": "deny", "reason": "not_straight_road"})
-		return false
-	var tdata: Dictionary = cfg["types"]["lamp"]
-	var cost: int = tdata["cost"]
-	if cost > money:
-		events.append({"t": "deny", "reason": "no_money"})
-		return false
-	grid[x][z] = "road_lamp"
-	_lamp_upgrades[x][z] = true
-	money -= cost
-	version += 1
-	_undo_stack.append({"action": "lamp_upgrade", "pos": pos, "cost": cost})
-	events.append({"t": "lamp_upgrade", "pos": pos})
-	return true
-
-func _is_straight_road(x: int, z: int) -> bool:
-	var g: int = cfg["grid"]
-	var neighbors: Array[Vector2i] = []
-	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
-	for d in dirs:
-		var nx: int = x + d.x
-		var nz: int = z + d.y
-		if nx >= 0 and nx < g and nz >= 0 and nz < g and _is_road(nx, nz):
-			neighbors.append(d)
-	var count: int = neighbors.size()
-	if count == 2:
-		var n1: Vector2i = neighbors[0]
-		var n2: Vector2i = neighbors[1]
-		if n1.x == -n2.x and n1.y == -n2.y:
-			return true
-	return false
-
-func _pick_house_variant(x: int, z: int) -> int:
-	var used: Array[bool] = [false, false, false, false]
-	var g: int = cfg["grid"]
-	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
-	for d in dirs:
-		var nx: int = x + d.x
-		var nz: int = z + d.y
-		if nx >= 0 and nx < g and nz >= 0 and nz < g:
-			if grid[nx][nz] == "house":
-				var neighbor_variant: int = _house_variants[nx][nz]
-				if neighbor_variant >= 0 and neighbor_variant < 4:
-					used[neighbor_variant] = true
-	for i in range(4):
-		if not used[i]:
-			return i
-	return randi() % 4
-
-func remove(pos: Vector2i) -> bool:
-	var x: int = pos.x
-	var z: int = pos.y
-	var g: int = cfg["grid"]
-	if x < 0 or x >= g or z < 0 or z >= g:
-		return false
-	var typ: String = grid[x][z]
+	
 	if typ == "" or typ == "road":
+		events.append({"type": "deny", "reason": "cannot_remove", "pos": pos})
 		return false
-	var tdata: Dictionary = cfg["types"][typ]
-	var refund: int = int(tdata["cost"] * cfg["refund"])
-	var variant: int = _house_variants[x][z] if typ == "house" else 0
+	
+	if cfg.get("no_demolish", false):
+		events.append({"type": "deny", "reason": "no_demolish_mode", "pos": pos})
+		return false
+	
+	var type_cfg: Dictionary = cfg.types[typ]
+	var refund_amount: int = int(type_cfg.cost * cfg.refund)
+	
 	grid[x][z] = ""
-	_house_variants[x][z] = 0
-	money += refund
+	money += refund_amount
 	version += 1
-	_undo_stack.append({"action": "remove", "pos": pos, "type": typ, "refund": refund, "variant": variant})
-	events.append({"t": "remove", "pos": pos, "type": typ})
+	
+	history.append({
+		"action": "remove",
+		"pos": pos,
+		"type": typ,
+		"refund": refund_amount,
+		"old_type": typ
+	})
+	if history.size() > 1:
+		history.resize(1)
+	
 	_recompute()
+	
+	events.append({"type": "remove", "pos": pos, "building_type": typ, "refund": refund_amount})
 	return true
 
 func undo() -> bool:
-	if _undo_stack.is_empty():
+	if history.is_empty():
 		return false
-	var last: Dictionary = _undo_stack.pop_back()
+	
+	var last: Dictionary = history.pop_back()
+	var pos = last["pos"]
+	
 	if last["action"] == "place":
-		var pos: Vector2i = last["pos"]
 		var typ: String = last["type"]
-		if typ == "house":
-			_house_variants[pos.x][pos.y] = 0
+		var cost: int = last["cost"]
 		grid[pos.x][pos.y] = ""
-		money += last["cost"]
+		money += cost
 		version += 1
-		events.append({"t": "remove", "pos": pos, "type": typ, "undo": true})
+		_recompute()
+		events.append({"type": "undo", "action": "place", "pos": pos, "building_type": typ})
+		return true
 	elif last["action"] == "remove":
-		var pos: Vector2i = last["pos"]
-		grid[pos.x][pos.y] = last["type"]
-		if last["type"] == "house":
-			_house_variants[pos.x][pos.y] = last.get("variant", 0)
-		money -= last["refund"]
+		var typ: String = last["type"]
+		var refund: int = last["refund"]
+		grid[pos.x][pos.y] = typ
+		money -= refund
 		version += 1
-		events.append({"t": "build", "pos": pos, "type": last["type"], "undo": true})
-	elif last["action"] == "lamp_upgrade":
-		var pos: Vector2i = last["pos"]
-		grid[pos.x][pos.y] = "road"
-		_lamp_upgrades[pos.x][pos.y] = false
-		money += last["cost"]
-		version += 1
-		events.append({"t": "lamp_remove", "pos": pos, "undo": true})
-	_recompute()
-	return true
+		_recompute()
+		events.append({"type": "undo", "action": "remove", "pos": pos, "building_type": typ})
+		return true
+	
+	return false
 
-func step(delta: float) -> void:
+func step(dt: float) -> void:
 	if status != "playing":
 		return
-	time += delta
-	_income_accumulator += income * delta
-	var gained: int = int(_income_accumulator)
-	if gained > 0:
-		money += gained
-		_income_accumulator -= gained
-	if income > 0.0:
-		_income_effect_timer += delta
-		if _income_effect_timer >= 2.0:
-			var amount: int = int(income * 2.0)
-			if amount > 0:
-				events.append({"t": "income_collect", "amount": amount})
-			_income_effect_timer = 0.0
-	if time >= cfg["time_limit"]:
-		status = "lost"
-		events.append({"t": "lose"})
-	if score >= cfg["pop_goal"]:
+	
+	time += dt
+	money += income * dt
+	
+	if score >= cfg.pop_goal:
 		status = "won"
-		events.append({"t": "win"})
+		events.append({"type": "win"})
+	elif time >= cfg.time_limit:
+		status = "lost"
+		events.append({"type": "lose"})
 
-func _has_road_neighbor(x: int, z: int) -> bool:
-	var g: int = cfg["grid"]
-	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
-	for d in dirs:
-		var nx: int = x + d.x
-		var nz: int = z + d.y
+func _can_place(pos, typ: String) -> bool:
+	var x: int = pos.x
+	var z: int = pos.y
+	var g: int = cfg.grid
+	
+	if x < 0 or x >= g or z < 0 or z >= g:
+		return false
+	
+	if grid[x][z] != "":
+		return false
+	
+	var type_cfg: Dictionary = cfg.types[typ]
+	if type_cfg.needs_road:
+		return _has_road_neighbor(pos)
+	
+	return true
+
+func _has_road_neighbor(pos) -> bool:
+	var x: int = pos.x
+	var z: int = pos.y
+	var g: int = cfg.grid
+	
+	var dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]]
+	for dir in dirs:
+		var dx = dir[0]
+		var dz = dir[1]
+		var nx: int = x + dx
+		var nz: int = z + dz
 		if nx >= 0 and nx < g and nz >= 0 and nz < g:
-			var ntyp: String = grid[nx][nz]
-			if ntyp == "road" or ntyp == "road_lamp":
+			if grid[nx][nz] == "road":
 				return true
 	return false
 
-func _is_road(x: int, z: int) -> bool:
-	var typ: String = grid[x][z]
-	return typ == "road" or typ == "road_lamp"
-
 func _recompute() -> void:
+	var g: int = cfg.grid
 	var total_pop: int = 0
 	var total_income: float = 0.0
-	var g: int = cfg["grid"]
-	var income_mult: float = cfg.get("income_mult", 1.0)
 	var bonus_grid: Array = []
+	
 	for x in range(g):
 		bonus_grid.append([])
 		for z in range(g):
-			bonus_grid[x].append(0.0)
+			bonus_grid[x].append(0)
+	
 	for x in range(g):
 		for z in range(g):
 			var typ: String = grid[x][z]
 			if typ == "":
 				continue
-			var tdata: Dictionary = cfg["types"][typ]
-			if tdata.has("bonus"):
-				var bonus: float = tdata["bonus"]
-				var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
-				for d in dirs:
-					var nx: int = x + d.x
-					var nz: int = z + d.y
-					if nx >= 0 and nx < g and nz >= 0 and nz < g:
-						bonus_grid[nx][nz] += bonus
+			var type_cfg: Dictionary = cfg.types[typ]
+			total_pop += type_cfg.pop
+			if type_cfg.bonus > 0:
+				for dx in range(-1, 2):
+					for dz in range(-1, 2):
+						var nx: int = x + dx
+						var nz: int = z + dz
+						if nx >= 0 and nx < g and nz >= 0 and nz < g:
+							bonus_grid[nx][nz] += type_cfg.bonus
+	
 	for x in range(g):
 		for z in range(g):
 			var typ: String = grid[x][z]
 			if typ == "":
 				continue
-			var tdata: Dictionary = cfg["types"][typ]
-			var has_road: bool = not tdata.get("needs_road", false) or _has_road_neighbor(x, z)
-			if not has_road:
-				continue
-			if tdata.has("pop"):
-				total_pop += tdata["pop"]
-			if tdata.has("income"):
-				var base_income: float = tdata["income"]
-				var bonus: float = bonus_grid[x][z]
-				if typ == "shop":
-					var jobs_pop: int = cfg.get("jobs_pop", 8)
-					var efficiency: float = min(1.0, float(score) / float(jobs_pop)) if jobs_pop > 0 else 1.0
-					total_income += base_income * efficiency * income_mult * (1.0 + bonus)
-				else:
-					total_income += base_income * income_mult * (1.0 + bonus)
+			var type_cfg: Dictionary = cfg.types[typ]
+			if type_cfg.income > 0:
+				var bonus: int = bonus_grid[x][z]
+				var effective_jobs: int = cfg.jobs_pop + bonus
+				var efficiency: float = 0.0
+				if effective_jobs > 0:
+					efficiency = min(1.0, total_pop / float(effective_jobs))
+				total_income += type_cfg.income * efficiency
+	
+	total_income *= cfg.income_mult
+	
 	score = total_pop
 	income = total_income
 
-func get_building_info(pos: Vector2i) -> Dictionary:
-	var x: int = pos.x
-	var z: int = pos.y
-	var g: int = cfg["grid"]
-	if x < 0 or x >= g or z < 0 or z >= g:
-		return {}
-	var typ: String = grid[x][z]
-	if typ == "":
-		return {}
-	var tdata: Dictionary = cfg["types"][typ]
-	var has_road: bool = not tdata.get("needs_road", false) or _has_road_neighbor(x, z)
-	var bonus: float = 0.0
-	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
-	for d in dirs:
-		var nx: int = x + d.x
-		var nz: int = z + d.y
-		if nx >= 0 and nx < g and nz >= 0 and nz < g:
-			var ntyp: String = grid[nx][nz]
-			if ntyp != "" and cfg["types"][ntyp].has("bonus"):
-				bonus += cfg["types"][ntyp]["bonus"]
+func _check_milestone() -> void:
+	var new_milestones: int = score / 10
+	if new_milestones > milestone_count:
+		milestone_count = new_milestones
+		events.append({"type": "milestone", "count": milestone_count})
+
+func get_tutorial_target():
+	if tutorial_step < cfg.tutorial_steps.size():
+		var step: Dictionary = cfg.tutorial_steps[tutorial_step]
+		return Vector2i(step.target_cell[0], step.target_cell[1])
+	return Vector2i(-1, -1)
+
+func advance_tutorial(pos) -> void:
+	if tutorial_done:
+		return
+	if tutorial_step >= cfg.tutorial_steps.size():
+		tutorial_done = true
+		return
+	
+	var step: Dictionary = cfg.tutorial_steps[tutorial_step]
+	var target = Vector2i(step.target_cell[0], step.target_cell[1])
+	if pos == target:
+		tutorial_step += 1
+		if tutorial_step >= cfg.tutorial_steps.size():
+			tutorial_done = true
+
+func get_state() -> Dictionary:
 	return {
-		"type": typ,
-		"name": tdata["name"],
-		"pop": tdata.get("pop", 0) if has_road else 0,
-		"income": tdata.get("income", 0.0) * (1.0 + bonus) * cfg.get("income_mult", 1.0) if has_road else 0.0,
-		"bonus": bonus,
-		"has_road": has_road
+		"grid": grid,
+		"money": money,
+		"income": income,
+		"score": score,
+		"time": time,
+		"status": status,
+		"version": version,
+		"difficulty": difficulty,
+		"tutorial_step": tutorial_step,
+		"tutorial_done": tutorial_done,
+		"milestone_count": milestone_count
 	}
+
+func load_state(state: Dictionary) -> void:
+	grid = state.grid
+	money = state.money
+	income = state.income
+	score = state.score
+	time = state.time
+	status = state.status
+	version = state.version
+	difficulty = state.difficulty
+	tutorial_step = state.tutorial_step
+	tutorial_done = state.tutorial_done
+	milestone_count = state.milestone_count
+	_recompute()
