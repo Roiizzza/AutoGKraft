@@ -3,39 +3,39 @@
 ## Startbildschirm
 
 FEHLER:
-- (Mitte, unterer Textblock: Ein einzelnes "---" steht ohne zugehörigen Modusnamen oder Label da.)
+- keine
 
 IDEEN:
-- (Hintergrund mit einem subtilen Muster oder dezenten Stadt-Silhouetten auflockern, statt einfarbig dunkel zu lassen.)
-- (Die "---" Platzhalter für Modi ohne Bestzeit ausblenden oder durch einen aussagekräftigeren Text ersetzen.)
+- (Hintergrund mit subtiler Textur oder Muster statt einfarbigem Dunkelgrau)
+- (Abstand zwischen den Buttons erhoehen)
 
 ## Laufendes Spiel
 
 FEHLER:
-- überlappende Buttons in der unteren Leiste (z. B. "Wohnturm 220" und "Park 40"). Ort: untere Leiste.
-- fehlende Anzeige von Gebäuden oder Gitter im Spielfeld trotz laufendem Spiel. Ort: Bildmitte.
+- (Bildmitte) Fehlende Anzeige des 12x12-Spielfelds und der Gebäude; nur leerer blauer Hintergrund sichtbar.
+- (oben links) Unbeschrifteter grüner Fortschrittsbalken ohne Legende.
 
 IDEEN:
-- Zwischen den unteren Werkzeug-Buttons mehr Abstand einfügen.
-- Dem grünen Fortschrittsbalken oben links eine Beschriftung oder einen Rahmen geben.
+- Gitter-Toggle einblenden, um das Spielfeld sichtbar zu machen.
+- Tooltips für die Werkzeug-Knöpfe am unteren Rand hinzufügen.
 
 ## Pausenmenue
 
 FEHLER:
-- Unten: Buttons der Werkzeugleiste (Straße, Haus, Laden) sind am unteren Bildrand abgeschnitten.
-- Oben rechts: Ein weiterer Pause-Button ist im Hintergrund sichtbar, obwohl das Menü geöffnet ist.
-- Unten links: Tutorial-Text „Schritt 9/9...“ ist im Hintergrund sichtbar und wird nicht vom Menü verdeckt.
+- Abgeschnittene Buttons in der unteren Werkzeugleiste (z. B. "La..." und "...en 90")
+- Der Button "Einstellungen" überlappt die untere Werkzeugleiste
 
 IDEEN:
-- Hintergrund des Menüs abdunkeln, um Hintergrund-UI und Texte auszublenden.
-- Kontrast der grauen Buttons („Gitter aus“, „Einstellungen“) erhöhen.
+- Untere Werkzeugleiste so anordnen, dass alle Buttons vollständig sichtbar sind
+- Kontrast der oberen Infoleiste (Geld, Einwohner, Zeit) leicht erhöhen
 
 ## Spielende (verloren)
 
 FEHLER:
-- Unlesbarer Text aufgrund zu geringer Helligkeit (oben links und untere Leiste).
-- Widersprüchliche Einwohneranzeige: oben links "55 / 80", in der Mitte "35 / 80".
+- Status-Texte oben links (Geld, Einwohner, Zeit, Modus, Zuwachs) sind auf dunklem Hintergrund kaum lesbar. Ort: Oben links.
+- Tutorial-Text unten links (Schritt 9/3...) ist auf dunklem Hintergrund kaum lesbar. Ort: Unten links.
+- Baustein-Leiste unten (Straße, Haus, Laden, etc.) ist sehr dunkel und schlecht lesbar. Ort: Unterer Bildschirmrand.
 
 IDEEN:
-- Kontrast der dunklen UI-Texte erhöhen.
-- Einwohnerzahlen vor der Anzeige abgleichen.
+- Kontrast der dunklen UI-Texte und -Hintergründe erhöhen.
+- Semi-transparente Hintergründe für Status- und Tutorial-Texte hinzufügen.

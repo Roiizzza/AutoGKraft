@@ -183,14 +183,15 @@ index 7c8b707..90f1673 100644
  		}
  	]
 diff --git a/games/spiel-8-aufbau/scripts/bot.gd b/games/spiel-8-aufbau/scripts/bot.gd
-index d7618dc..1d2508c 100644
+index d7618dc..a351098 100644
 --- a/games/spiel-8-aufbau/scripts/bot.gd
 +++ b/games/spiel-8-aufbau/scripts/bot.gd
-@@ -1,236 +1,139 @@
+@@ -1,236 +1,126 @@
  extends RefCounted
  
 -class_name Bot
--
++static var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+ 
 -static var _state: String = "build_road"
 -static var _road_tiles_built: int = 0
 -static var _target_road_tiles: int = 4
@@ -198,7 +199,9 @@ index d7618dc..1d2508c 100644
 -static var _road_direction: int = 1
 -static var _current_road_x: int = 0
 -static var _current_road_z: int = 0
--
++static func _init() -> void:
++	rng.seed = 42
+ 
 -static func _reset(sim: Sim) -> void:
 -	_state = "build_road"
 -	_road_tiles_built = 0
@@ -217,69 +220,76 @@ index d7618dc..1d2508c 100644
 -	var mid: int = int(g / 2)
 -	var best_side: Vector2i = Vector2i(-1, -1)
 -	var best_end: Vector2i = Vector2i(-1, -1)
-+static var plan_queue: Array = []
-+static var strategy: String = "main_street"
-+static var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-+static var last_sim_version: int = -1
-+
-+static func _init() -> void:
-+	rng.seed = 42
-+
-+static func plan(sim) -> void:
-+	plan_queue.clear()
-+	strategy = sim.cfg.get("bot_strategy", "main_street")
-+	last_sim_version = sim.version
-+	
-+	match strategy:
-+		"main_street":
-+			_plan_main_street(sim)
-+		"booster_optimizer":
-+			_plan_booster_optimizer(sim)
-+		_:
-+			_plan_main_street(sim)
-+
-+static func _plan_main_street(sim) -> void:
-+	var g: int = sim.cfg.grid
-+	var mid: int = g / 2
-+	var start_x: int = 4
-+	var end_x: int = 7
-+	
-+	for x in range(start_x, end_x + 1):
-+		plan_queue.append({"pos": Vector2i(x, mid), "type": "road"})
-+	
-+	for x in range(start_x, end_x + 1):
-+		plan_queue.append({"pos": Vector2i(x, mid - 1), "type": "house"})
-+		plan_queue.append({"pos": Vector2i(x, mid + 1), "type": "house"})
-+		if x == start_x:
-+			plan_queue.append({"pos": Vector2i(x, mid - 2), "type": "shop"})
-+		if x == end_x:
-+			plan_queue.append({"pos": Vector2i(x, mid + 2), "type": "shop"})
-+	
-+	plan_queue.append({"pos": Vector2i(start_x + 1, mid - 2), "type": "park"})
-+	plan_queue.append({"pos": Vector2i(end_x - 1, mid + 2), "type": "fountain"})
-+	
-+	for x in range(start_x, end_x + 1):
-+		if x % 2 == 0:
-+			plan_queue.append({"pos": Vector2i(x, mid - 2), "type": "house"})
-+			plan_queue.append({"pos": Vector2i(x, mid + 2), "type": "house"})
-+		else:
-+			plan_queue.append({"pos": Vector2i(x, mid - 2), "type": "shop"})
-+			plan_queue.append({"pos": Vector2i(x, mid + 2), "type": "shop"})
-+	
-+	for x in range(start_x, end_x + 1):
-+		plan_queue.append({"pos": Vector2i(x, mid - 3), "type": "house"})
-+		plan_queue.append({"pos": Vector2i(x, mid + 3), "type": "house"})
-+
-+static func _plan_booster_optimizer(sim) -> void:
-+	var g: int = sim.cfg.grid
-+	var mid: int = g / 2
-+	
- 	for x in range(g):
+-	for x in range(g):
 -		for z in range(g):
 -			if sim.grid[x][z] != "":
 -				continue
 -			if not sim._has_road_neighbor(x, z):
--				continue
++static func act(sim) -> void:
++	if sim.status != "playing":
++		return
++	
++	var g: int = sim.cfg.grid
++	var mid: int = g / 2
++	var road_cost: int = sim.cfg.types["road"].cost
++	var house_cost: int = sim.cfg.types["house"].cost
++	var shop_cost: int = sim.cfg.types["shop"].cost
++	var tower_cost: int = sim.cfg.types["tower"].cost
++	var park_cost: int = sim.cfg.types["park"].cost
++	var fountain_cost: int = sim.cfg.types["fountain"].cost
++	
++	# Phase 1: Build minimal starter - 2 roads center, 2 houses, 2 shops
++	var starter_done: bool = true
++	for x in [5, 6]:
++		if sim.grid[x][mid] == "":
++			starter_done = false
++		if sim.grid[x][mid - 1] == "":
++			starter_done = false
++		if sim.grid[x][mid + 1] == "":
++			starter_done = false
++	
++	if not starter_done:
++		for x in [5, 6]:
++			if sim.grid[x][mid] == "" and sim._can_place(Vector2i(x, mid), "road"):
++				if sim.money >= road_cost:
++					sim.place(Vector2i(x, mid), "road")
++					return
++		for x in [5, 6]:
++			if sim.grid[x][mid - 1] == "" and sim._can_place(Vector2i(x, mid - 1), "house"):
++				if sim.money >= house_cost:
++					sim.place(Vector2i(x, mid - 1), "house")
++					return
++		for x in [5, 6]:
++			if sim.grid[x][mid + 1] == "" and sim._can_place(Vector2i(x, mid + 1), "shop"):
++				if sim.money >= shop_cost:
++					sim.place(Vector2i(x, mid + 1), "shop")
++					return
++		return
++	
++	# Phase 2: Expand symmetrically outward from center (left/right pairs)
++	# Build road, then house, then shop at each offset from center
++	var total_pop: int = sim.score
++	var current_income: float = sim.income
++	var jobs_pop: int = sim.cfg.jobs_pop
++	
++	# First, try to build shops if income is low and we have population - only on row mid+1 (below road)
++	if total_pop >= jobs_pop / 2 and current_income < 30:
++		for offset in range(1, mid):
++			for side in [-1, 1]:
++				var x: int = mid + side * offset
++				if x < 0 or x >= g:
++					continue
++				if sim.grid[x][mid + 1] == "" and sim._can_place(Vector2i(x, mid + 1), "shop"):
++					if sim.money >= shop_cost:
++						sim.place(Vector2i(x, mid + 1), "shop")
++						return
++	
++	# Build houses for population (main goal) - only on row mid-1 (above road)
++	for offset in range(1, mid):
++		for side in [-1, 1]:
++			var x: int = mid + side * offset
++			if x < 0 or x >= g:
+ 				continue
 -			if z != mid:
 -				return Vector2i(x, z)
 -			else:
@@ -291,11 +301,7 @@ index d7618dc..1d2508c 100644
 -
 -static func _find_tower_spot(sim: Sim) -> Vector2i:
 -	var g: int = sim.cfg["grid"]
-+		plan_queue.append({"pos": Vector2i(x, mid), "type": "road"})
-+	
-+	var house_positions: Array = []
-+	
- 	for x in range(g):
+-	for x in range(g):
 -		for z in range(g):
 -			if sim.grid[x][z] == "" and sim._has_road_neighbor(x, z):
 -				return Vector2i(x, z)
@@ -303,12 +309,7 @@ index d7618dc..1d2508c 100644
 -
 -static func _find_shop_spot(sim: Sim) -> Vector2i:
 -	var g: int = sim.cfg["grid"]
-+		for row in [mid - 1, mid - 2]:
-+			if row >= 0:
-+				plan_queue.append({"pos": Vector2i(x, row), "type": "house"})
-+				house_positions.append(Vector2i(x, row))
-+	
- 	for x in range(g):
+-	for x in range(g):
 -		for z in range(g):
 -			if sim.grid[x][z] == "" and sim._has_road_neighbor(x, z):
 -				return Vector2i(x, z)
@@ -317,28 +318,20 @@ index d7618dc..1d2508c 100644
 -static func _find_park_spot(sim: Sim) -> Vector2i:
 -	var g: int = sim.cfg["grid"]
 -	var best: Vector2i = Vector2i(-1, -1)
-+		for row in [mid + 1, mid + 2]:
-+			if row < g:
-+				var typ: String = "shop" if rng.randi() % 2 == 0 else "tower"
-+				plan_queue.append({"pos": Vector2i(x, row), "type": typ})
-+	
-+	for hp in house_positions:
-+		var best_bonus_pos: Vector2i = _find_best_booster_pos(sim, hp)
-+		if best_bonus_pos != Vector2i(-1, -1):
-+			var booster_type: String = "park" if rng.randi() % 2 == 0 else "fountain"
-+			plan_queue.append({"pos": best_bonus_pos, "type": booster_type})
-+
-+static func _find_best_booster_pos(sim, house_pos: Vector2i) -> Vector2i:
-+	var g: int = sim.cfg.grid
-+	var best_pos: Vector2i = Vector2i(-1, -1)
- 	var best_score: int = -1
+-	var best_score: int = -1
 -	for x in range(g):
 -		for z in range(g):
 -			if sim.grid[x][z] != "":
++			if sim.grid[x][mid - 1] == "" and sim._can_place(Vector2i(x, mid - 1), "house"):
++				if sim.money >= house_cost:
++					sim.place(Vector2i(x, mid - 1), "house")
++					return
 +	
-+	for dx in [-1, 0, 1]:
-+		for dz in [-1, 0, 1]:
-+			if dx == 0 and dz == 0:
++	# Expand main road outward symmetrically - only build road if we can afford road + house
++	for offset in range(1, mid):
++		for side in [-1, 1]:
++			var x: int = mid + side * offset
++			if x < 0 or x >= g:
  				continue
 -			var score: int = 0
 -			var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
@@ -418,7 +411,23 @@ index d7618dc..1d2508c 100644
 -	var count: int = 0
 -	var g: int = sim.cfg["grid"]
 -	var mid: int = int(g / 2)
--	for x in range(g):
++			if sim.grid[x][mid] == "" and sim._can_place(Vector2i(x, mid), "road"):
++				# Only build road if we have money for road + house (60)
++				if sim.money >= road_cost + house_cost:
++					sim.place(Vector2i(x, mid), "road")
++					return
++	
++	# Phase 3: Build towers when rich
++	if sim.money >= tower_cost:
++		for x in range(g):
++			for row in [mid - 1, mid + 1]:
++				if row >= 0 and row < g:
++					if sim.grid[x][row] == "" and sim._can_place(Vector2i(x, row), "tower"):
++						sim.place(Vector2i(x, row), "tower")
++						return
++	
++	# Phase 4: Build boosters near houses
+ 	for x in range(g):
 -		if sim.grid[x][mid] == "" and sim._has_road_neighbor(x, mid):
 -			count += 1
 -	return count
@@ -428,30 +437,8 @@ index d7618dc..1d2508c 100644
 -		_reset(sim)
 -	_last_sim_version = sim.version
 -
-+			var nx: int = house_pos.x + dx
-+			var nz: int = house_pos.y + dz
-+			if nx >= 0 and nx < g and nz >= 0 and nz < g:
-+				if sim.grid[nx][nz] == "":
-+					var adjacent_houses: int = 0
-+					for ddx in [-1, 0, 1]:
-+						for ddz in [-1, 0, 1]:
-+							var nnx: int = nx + ddx
-+							var nnz: int = nz + ddz
-+							if nnx >= 0 and nnx < g and nnz >= 0 and nnz < g:
-+								if sim.grid[nnx][nnz] == "house":
-+									adjacent_houses += 1
-+					if adjacent_houses > best_score:
-+						best_score = adjacent_houses
-+						best_pos = Vector2i(nx, nz)
-+	
-+	return best_pos
-+
-+static func act(sim) -> void:
-+	if plan_queue.is_empty() or sim.version != last_sim_version:
-+		plan(sim)
-+	
- 	if sim.status != "playing":
- 		return
+-	if sim.status != "playing":
+-		return
 -
 -	match _state:
 -		"build_road":
@@ -492,7 +479,23 @@ index d7618dc..1d2508c 100644
 -						var pos: Vector2i = _find_tower_spot(sim)
 -						if pos.x >= 0:
 -							sim.place(pos, "tower")
--							return
++		for row in [mid - 2, mid + 2]:
++			if row >= 0 and row < g:
++				if sim.grid[x][row] == "":
++					var near_house: bool = false
++					for dx in [-1, 0, 1]:
++						for dz in [-1, 0, 1]:
++							var nx: int = x + dx
++							var nz: int = row + dz
++							if nx >= 0 and nx < g and nz >= 0 and nz < g:
++								if sim.grid[nx][nz] == "house":
++									near_house = true
++					if near_house:
++						var booster_type: String = "park" if rng.randi() % 2 == 0 else "fountain"
++						var b_cost: int = park_cost if booster_type == "park" else fountain_cost
++						if sim._can_place(Vector2i(x, row), booster_type) and sim.money >= b_cost:
++							sim.place(Vector2i(x, row), booster_type)
+ 							return
 -					if sim.income < 20.0 and _can_afford(sim, "shop") and sim.money >= 120 and sim.money > 200:
 -						var pos: Vector2i = _find_shop_spot(sim)
 -						if pos.x >= 0:
@@ -518,24 +521,7 @@ index d7618dc..1d2508c 100644
 -								if sim.grid[x][z] == "" and sim._has_road_neighbor(x, z):
 -									sim.place(Vector2i(x, z), "fountain")
 -									return
-+	
-+	var placed: bool = false
-+	var i: int = 0
-+	while i < plan_queue.size():
-+		var step: Dictionary = plan_queue[i]
-+		var pos: Vector2i = step.pos
-+		var typ: String = step.type
-+		
-+		if sim._can_place(pos, typ):
-+			var type_cfg: Dictionary = sim.cfg.types[typ]
-+			var cost: int = type_cfg.cost
-+			
-+			if sim.money >= cost:
-+				sim.place(pos, typ)
-+				plan_queue.remove_at(i)
-+				placed = true
-+				break
- 			else:
+-			else:
 -				_state = "extend_road"
 -		"extend_road":
 -			if _count_house_spots(sim) == 0 and sim.score < sim.cfg["pop_goal"]:
@@ -543,15 +529,19 @@ index d7618dc..1d2508c 100644
 -					_state = "fill_houses"
 -					return
 -			_state = "fill_houses"
-+				i += 1
-+		else:
-+			plan_queue.remove_at(i)
- 
+-
 -func act_instance(sim: Sim) -> void:
 -	act(sim)
 \ No newline at end of file
-+	if not placed and plan_queue.is_empty():
-+		plan(sim)
++	
++	# Phase 5: Expand roads vertically
++	for x in range(g):
++		for row in [mid - 2, mid + 2]:
++			if row >= 0 and row < g:
++				if sim.grid[x][row] == "" and sim._can_place(Vector2i(x, row), "road"):
++					if sim.money >= road_cost:
++						sim.place(Vector2i(x, row), "road")
++						return
 \ No newline at end of file
 diff --git a/games/spiel-8-aufbau/scripts/main.gd b/games/spiel-8-aufbau/scripts/main.gd
 index 532a733..b48e1e6 100644
