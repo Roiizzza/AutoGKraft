@@ -3,47 +3,44 @@
 ## Startbildschirm
 
 FEHLER:
-- Text "Abschüsse 0 / 40" und "Welle 1" links oben ist zu dunkel und kaum lesbar.
-- Steuerungstexte am unteren Bildschirmrand sind zu dunkel und unlesbar.
+- Text am unteren Bildrand ist aufgrund geringen Kontrasts kaum lesbar. (Ort: Unterer Bildrand)
 
 IDEEN:
-- Kontrast der sekundären Texte erhöhen (z. B. hellgrau statt dunkelgrau auf Schwarz).
-- Dezentes Hafen-Motiv oder Lichtakzente im Hintergrund hinzufügen, statt rein schwarzer Fläche.
+- Kontrast der Texte und Buttons zum dunklen Hintergrund erhöhen.
+- Mehr Zwischenraum zwischen Titel und Steuerungshinweisen einfügen.
 
 ## Laufendes Spiel
 
 FEHLER:
-- Zu dunkel: Die zentrale Spielwelt ist fast vollständig schwarz, Feinde und Umgebung sind kaum erkennbar (Bildmitte).
+- Zu dunkel: Der Großteil des Bildschirms (zentraler Spielbereich) ist fast vollständig schwarz, Umgebung und Gegner sind kaum erkennbar.
 
 IDEEN:
-- Helligkeit der Spielumgebung erhöhen, damit Container und Schattenwesen sichtbar werden.
-- Kontrast der Umgebung anpassen für bessere Orientierung im Labyrinth.
+- Helligkeit und Kontrast der Spielumgebung erhöhen, damit Container und Schattenwesen sichtbarer werden.
+- Dezente Umgebungsbeleuchtung oder Konturen hinzufügen, um die Orientierung im Container-Labyrinth zu erleichtern.
 
 ## Laufendes Spiel (zweite Kameraansicht)
 
 FEHLER:
-- Zu dunkel: Die linke Bildseite sowie der untere und mittlere Bereich sind fast vollständig schwarz, die Spielumgebung ist kaum erkennbar.
+- Zu dunkel: Der zentrale und untere Bildbereich ist fast komplett schwarz, Spielobjekte und Umgebung sind kaum erkennbar.
 
 IDEEN:
-- Helligkeit und Kontrast der Umgebung erhöhen, damit Container und Gegner sichtbarer werden.
-- Einen subtilen Umgebungslichteffekt oder Konturen für das Labyrinth hinzufügen.
+- Helligkeit und Kontrast der Spielumgebung erhöhen, damit Container und Gegner sichtbar werden.
+- Konturen oder schwaches Umgebungslicht hinzufügen, um das Labyrinth besser erkennbar zu machen.
 
 ## Pausenmenue
 
 FEHLER:
-- Text "Abschüsse 3 / 40" und "Welle 1" oben links ist abgeschnitten.
-- Pause-Symbol oben rechts ist teilweise außerhalb des Bildes.
-- Steuerungstext am unteren Bildrand ist zu dunkel und kaum lesbar.
+- Zu dunkle Texte links oben ("Abschüsse 3 / 40", "Welle 1") und unten (Steuerungshinweise), schlecht lesbar auf schwarzem Grund.
 
 IDEEN:
-- Textfarbe der Steuerungshinweise unten auf weiß oder hellgrau ändern für bessere Lesbarkeit.
-- Einen leichten Schatten oder Glow um die Menü-Buttons hinzufügen, um sie vom Hintergrund abzuheben.
+- Helligkeit und Kontrast der Status- und Steuerungstexte erhöhen.
+- Einen leichten Schatten oder Hintergrund hinter den Menü-Buttons hinzufügen für bessere Abhebung.
 
 ## Spielende (verloren)
 
 FEHLER:
-- Text links oben ("Abschüsse 3 / 40", "Welle 1") zu dunkel und kaum lesbar.
-- Steuerungstext am unteren Bildrand zu dunkel und kaum lesbar.
+- Zu dunkler Hintergrund, wodurch der Text oben links ("Abschüsse 3 / 40") und die Hinweise unten kaum lesbar sind. (Ort: oben links, unten)
+
 IDEEN:
-- Kontrast der dunklen UI-Texte (oben links, unten) durch Hintergrund oder Helligkeit erhöhen.
-- Buttons mit leichtem Schatten oder Umrandung versehen, um sie besser vom Hintergrund abzuheben.
+- Hintergrund leicht aufhellen oder semi-transparentes Overlay hinzufügen für besseren Kontrast.
+- Bedienungstexte unten in hellerer Farbe oder größerer Schrift darstellen.
