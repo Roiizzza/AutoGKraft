@@ -1,8 +1,8 @@
 diff --git a/games/spiel-10-plattformer/data/balance.json b/games/spiel-10-plattformer/data/balance.json
-index 9edb4c2..765bb9f 100644
+index 9edb4c2..cf616d9 100644
 --- a/games/spiel-10-plattformer/data/balance.json
 +++ b/games/spiel-10-plattformer/data/balance.json
-@@ -1,355 +1,661 @@
+@@ -1,355 +1,674 @@
  {
 - "gravity": 26.0,
 - "jump_speed": 9.5,
@@ -363,16 +363,16 @@ index 9edb4c2..765bb9f 100644
 +  "sprint_factor": 1.5,
 +  "player_radius": 0.35,
 +  "coyote_time": 0.15,
-+  "lives": 5,
++  "lives": 3,
 +  "time_limit": 180,
 +  "kill_y": -12.0,
-+  "coins_needed": 35,
-+  "fall_delay": 2.0,
++  "coins_needed": 45,
++  "fall_delay": 0.7,
 +  "fall_reset": 3.0,
 +  "goal": {
 +    "x": 15.0,
-+    "y": 12.0,
-+    "z": -200.0,
++    "y": 12.5,
++    "z": -205.0,
 +    "w": 5.0,
 +    "d": 5.0
 +  },
@@ -616,7 +616,7 @@ index 9edb4c2..765bb9f 100644
 +      "y": 6.5,
 +      "model": "plattformer/platform-medium",
 +      "kind": "wither",
-+      "fall_delay": 2.0,
++      "fall_delay": 0.7,
 +      "fall_reset": 3.0
 +    },
 +    {
@@ -745,7 +745,7 @@ index 9edb4c2..765bb9f 100644
 +      "y": 10.5,
 +      "model": "plattformer/platform-medium",
 +      "kind": "wither",
-+      "fall_delay": 2.0,
++      "fall_delay": 0.7,
 +      "fall_reset": 3.0
 +    },
 +    {
@@ -812,7 +812,7 @@ index 9edb4c2..765bb9f 100644
 +      "y": 12.0,
 +      "model": "plattformer/platform-medium",
 +      "kind": "wither",
-+      "fall_delay": 2.0,
++      "fall_delay": 0.7,
 +      "fall_reset": 3.0
 +    },
 +    {
@@ -884,12 +884,22 @@ index 9edb4c2..765bb9f 100644
 +      "y": 12.0,
 +      "model": "plattformer/platform-medium",
 +      "kind": "wither",
-+      "fall_delay": 2.0,
++      "fall_delay": 0.7,
 +      "fall_reset": 3.0
 +    },
 +    {
 +      "x": 15.0,
 +      "z": -200.0,
++      "w": 5.0,
++      "d": 5.0,
++      "y": 12.0,
++      "model": "plattformer/platform-large",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": 15.0,
++      "z": -205.0,
 +      "w": 5.0,
 +      "d": 5.0,
 +      "y": 12.0,
@@ -981,7 +991,10 @@ index 9edb4c2..765bb9f 100644
 +    {"x": 13.5, "y": 13.9, "z": -192.5},
 +    {"x": 15.0, "y": 12.9, "z": -195.0},
 +    {"x": 15.0, "y": 13.9, "z": -197.5},
-+    {"x": 15.0, "y": 12.9, "z": -200.0}
++    {"x": 15.0, "y": 12.9, "z": -200.0},
++    {"x": 15.0, "y": 13.9, "z": -202.5},
++    {"x": 13.5, "y": 12.9, "z": -202.5},
++    {"x": 15.0, "y": 13.9, "z": -205.0}
 +  ],
 +  "guardians": [
 +    {"type": "root_walker", "platform": 7, "patrol_a": 0.0, "patrol_b": 2.5, "speed": 1.8},
@@ -1018,47 +1031,89 @@ index 9edb4c2..765bb9f 100644
 +  "phase_indices": [22, 40]
  }
 \ No newline at end of file
+diff --git a/games/spiel-10-plattformer/data/models/guardian_bloom.forma b/games/spiel-10-plattformer/data/models/guardian_bloom.forma
+new file mode 100644
+index 0000000..2d8bf49
+--- /dev/null
++++ b/games/spiel-10-plattformer/data/models/guardian_bloom.forma
+@@ -0,0 +1,7 @@
++kern = sphere(0.15) | mat("core", color=(1.0,0.7,0.28), emissive=(1.0,0.7,0.28), emissive_strength=0.3, roughness=0.3) | move(0,0,0.35) | bevel(all,0.02)
++petal_0 = cone(0.4, 0.0, 0.5) | mat("petal", color=(1.0,0.8,0.4), roughness=0.6) | move(0,0,0.35) | rot(0,0,0) | bevel(all,0.02)
++petal_1 = cone(0.4, 0.0, 0.5) | mat("petal", color=(1.0,0.8,0.4), roughness=0.6) | move(0,0,0.35) | rot(0,0,60) | bevel(all,0.02)
++petal_2 = cone(0.4, 0.0, 0.5) | mat("petal", color=(1.0,0.8,0.4), roughness=0.6) | move(0,0,0.35) | rot(0,0,120) | bevel(all,0.02)
++petal_3 = cone(0.4, 0.0, 0.5) | mat("petal", color=(1.0,0.8,0.4), roughness=0.6) | move(0,0,0.35) | rot(0,0,180) | bevel(all,0.02)
++petal_4 = cone(0.4, 0.0, 0.5) | mat("petal", color=(1.0,0.8,0.4), roughness=0.6) | move(0,0,0.35) | rot(0,0,240) | bevel(all,0.02)
++petal_5 = cone(0.4, 0.0, 0.5) | mat("petal", color=(1.0,0.8,0.4), roughness=0.6) | move(0,0,0.35) | rot(0,0,300) | bevel(all,0.02)
+\ No newline at end of file
+diff --git a/games/spiel-10-plattformer/data/models/guardian_root.forma b/games/spiel-10-plattformer/data/models/guardian_root.forma
+new file mode 100644
+index 0000000..29768e9
+--- /dev/null
++++ b/games/spiel-10-plattformer/data/models/guardian_root.forma
+@@ -0,0 +1,7 @@
++torso = box(0.4, 0.6, 0.3) | mat("body", color=(0.55,0.37,0.24), roughness=0.9) | move(0,0,0.9) | bevel(all,0.03)
++bein_l = cyl(0.12, 0.5) | mat("body", color=(0.55,0.37,0.24), roughness=0.9) | move(-0.12,0,0.55) | bevel(all,0.03)
++bein_r = cyl(0.12, 0.5) | mat("body", color=(0.55,0.37,0.24), roughness=0.9) | move(0.12,0,0.55) | bevel(all,0.03)
++arm_l = cyl(0.1, 0.4) | mat("body", color=(0.55,0.37,0.24), roughness=0.9) | move(-0.3,0.1,0.95) | bevel(all,0.03)
++arm_r = cyl(0.1, 0.4) | mat("body", color=(0.55,0.37,0.24), roughness=0.9) | move(0.3,0.1,0.95) | bevel(all,0.03)
++kopf = sphere(0.18) | mat("body", color=(0.55,0.37,0.24), roughness=0.9) | move(0,0,1.3) | bevel(all,0.03)
++accent = box(0.15, 0.1, 0.05) | mat("accent", color=(0.2,0.4,0.15), roughness=0.7) | move(0,0.2,1.1) | bevel(all,0.03)
+\ No newline at end of file
+diff --git a/games/spiel-10-plattformer/data/models/guardian_wind.forma b/games/spiel-10-plattformer/data/models/guardian_wind.forma
+new file mode 100644
+index 0000000..65e7b34
+--- /dev/null
++++ b/games/spiel-10-plattformer/data/models/guardian_wind.forma
+@@ -0,0 +1,3 @@
++ring_0 = torus(0.5, 0.08, segs=8) | rot(90,0,0) | mat("wind", color=(0.66,0.82,0.9), alpha=0.4, roughness=0.2) | move(0,0.3,0) | bevel(all,0.02) | smooth(35)
++ring_1 = torus(0.5, 0.08, segs=8) | rot(90,0,0) | mat("wind", color=(0.66,0.82,0.9), alpha=0.4, roughness=0.2) | move(0,0.7,0) | bevel(all,0.02) | smooth(35)
++tube = cyl(0.06, 0.8, segs=6) | mat("wind", color=(0.66,0.82,0.9), alpha=0.4, roughness=0.2) | move(0,0,0) | bevel(all,0.02) | smooth(35)
+\ No newline at end of file
+diff --git a/games/spiel-10-plattformer/data/models/powerup_wings.forma b/games/spiel-10-plattformer/data/models/powerup_wings.forma
+new file mode 100644
+index 0000000..2d755e0
+--- /dev/null
++++ b/games/spiel-10-plattformer/data/models/powerup_wings.forma
+@@ -0,0 +1,2 @@
++wing_l = extrude2d([(-0.2,-0.02),(-0.1,0.1),(0,0),(0.1,0.15),(0.2,0.1),(0.1,-0.1),(-0.1,-0.1)], -0.02, 0.02) | mat("wings", color=(1.0,1.0,1.0), emissive=(1.0,1.0,1.0), emissive_strength=0.5, alpha=0.8, roughness=0.2) | move(-0.25,0,0.9) | rot(0,0,-15) | bevel(all,0.02)
++wing_r = extrude2d([(-0.2,-0.02),(-0.1,0.1),(0,0),(0.1,0.15),(0.2,0.1),(0.1,-0.1),(-0.1,-0.1)], -0.02, 0.02) | mat("wings", color=(1.0,1.0,1.0), emissive=(1.0,1.0,1.0), emissive_strength=0.5, alpha=0.8, roughness=0.2) | move(0.25,0,0.9) | rot(0,0,15) | bevel(all,0.02)
+\ No newline at end of file
 diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
-index 124786c..b9e2982 100644
+index 124786c..8feed19 100644
 --- a/games/spiel-10-plattformer/scripts/bot.gd
 +++ b/games/spiel-10-plattformer/scripts/bot.gd
-@@ -1,7 +1,7 @@
+@@ -1,7 +1,5 @@
  extends RefCounted
 -## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
 -## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
+-
 +## Test-Spieler für Schwebende Gärten. Nutzt Pfadfindung, blühende Plattformen, Windringe, meidet Wächter.
- 
-+const _Dummy = preload("res://kit/collide.gd")
  
  static func _gap(sim, i: int) -> float:
  	var plat: Dictionary = sim.cfg["platforms"][i]
-@@ -10,29 +10,436 @@ static func _gap(sim, i: int) -> float:
+@@ -10,29 +8,382 @@ static func _gap(sim, i: int) -> float:
  	var dz := maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
  	return Vector2(dx, dz).length()
  
 +static func _is_bloom(sim, i: int) -> bool:
 +	if i < 0 or i >= sim.cfg["platforms"].size():
 +		return false
-+	var plat: Dictionary = sim.cfg["platforms"][i]
-+	return String(plat["kind"]) == "bloom"
++	return String(sim.cfg["platforms"][i]["kind"]) == "bloom"
 +
 +static func _is_wind_ring(sim, i: int) -> bool:
 +	if i < 0 or i >= sim.cfg["platforms"].size():
 +		return false
-+	var plat: Dictionary = sim.cfg["platforms"][i]
-+	return String(plat["kind"]) == "wind_ring"
++	return String(sim.cfg["platforms"][i]["kind"]) == "wind_ring"
 +
 +static func _is_wither(sim, i: int) -> bool:
 +	if i < 0 or i >= sim.cfg["platforms"].size():
 +		return false
-+	var plat: Dictionary = sim.cfg["platforms"][i]
-+	return String(plat["kind"]) == "wither"
++	return String(sim.cfg["platforms"][i]["kind"]) == "wither"
 +
 +static func _is_falling(sim, i: int) -> bool:
 +	if i < 0 or i >= sim.cfg["platforms"].size():
 +		return false
-+	var plat: Dictionary = sim.cfg["platforms"][i]
-+	return String(plat["kind"]) == "falling"
++	return String(sim.cfg["platforms"][i]["kind"]) == "falling"
 +
 +static func _has_root_walker(sim, i: int) -> bool:
 +	for g in sim.cfg["guardians"]:
@@ -1067,47 +1122,56 @@ index 124786c..b9e2982 100644
 +	return false
 +
 +static func _get_root_walker_pos(sim, i: int) -> Vector3:
-+	for g_idx in sim.cfg["guardians"].size():
-+		var g: Dictionary = sim.cfg["guardians"][g_idx]
++ 	for g_idx in range(sim.cfg["guardians"].size()):
++ 		var g: Dictionary = sim.cfg["guardians"][g_idx]
 +		if String(g["type"]) == "root_walker" and int(g["platform"]) == i:
 +			if g_idx < sim._guardian_positions.size():
 +				return sim._guardian_positions[g_idx]
 +	return Vector3.ZERO
 +
-+static func _has_bloom_drone_near(sim, target_pos: Vector3) -> bool:
-+	for g in sim.cfg["guardians"]:
-+		if String(g["type"]) == "bloom_drone":
-+			var pa: Dictionary = g["point_a"]
-+			var pb: Dictionary = g["point_b"]
-+			var mid: Vector3 = Vector3(
-+				(float(pa["x"]) + float(pb["x"])) * 0.5,
-+				(float(pa["y"]) + float(pb["y"])) * 0.5,
-+				(float(pa["z"]) + float(pb["z"])) * 0.5
-+			)
-+			if mid.distance_to(target_pos) < 8.0:
-+				return true
-+	return false
++static func _get_bloom_drone_info(sim) -> Array[Dictionary]:
++ 	var infos: Array[Dictionary] = []
++ 	for g_idx in range(sim.cfg["guardians"].size()):
++ 		var g: Dictionary = sim.cfg["guardians"][g_idx]
++		if String(g["type"]) == "bloom_drone" and not sim._guardian_defeated[g_idx]:
++			if g_idx < sim._guardian_positions.size():
++				var plat_idx: int = int(g["platform"])
++				infos.append({
++					"pos": sim._guardian_positions[g_idx],
++					"platform": plat_idx,
++					"index": g_idx
++				})
++	return infos
++
++static func _get_nearest_wind_spirit(sim) -> Vector3:
++ 	var best: Vector3 = Vector3.ZERO
++ 	var best_dist: float = 100.0
++ 	var player_3d: Vector3 = Vector3(sim.player_pos.x, sim.player_y + 0.5, sim.player_pos.y)
++ 	for g_idx in range(sim.cfg["guardians"].size()):
++ 		var g: Dictionary = sim.cfg["guardians"][g_idx]
++		if String(g["type"]) == "wind_spirit" and not sim._guardian_defeated[g_idx]:
++			if g_idx < sim._guardian_positions.size():
++				var d: float = player_3d.distance_to(sim._guardian_positions[g_idx])
++				if d < best_dist:
++					best_dist = d
++					best = sim._guardian_positions[g_idx]
++	return best
 +
 +static func _find_wind_ring_near(sim, pos: Vector2, max_dist: float) -> int:
-+	var best_idx := -1
-+	var best_dist := max_dist
-+	var plats: Array = sim.cfg["platforms"]
-+	for i in plats.size():
-+		var plat: Dictionary = plats[i]
++ 	var best_idx := -1
++ 	var best_dist := max_dist
++ 	for i in range(sim.cfg["platforms"].size()):
++ 		var plat: Dictionary = sim.cfg["platforms"][i]
 +		if String(plat["kind"]) == "wind_ring":
 +			var c: Vector3 = sim.platform_pos(i)
-+			
 +			var has_wind_spirit: bool = false
 +			for g in sim.cfg["guardians"]:
 +				if String(g["type"]) == "wind_spirit":
-+					var ring_indices: Array = g["ring_indices"]
-+					if i in ring_indices:
++					if i in g["ring_indices"]:
 +						has_wind_spirit = true
 +						break
-+			
 +			if has_wind_spirit and sim._player_wind_aura_timer <= 0.0:
 +				continue
-+			
 +			var dist: float = Vector2(pos.x - c.x, pos.y - c.z).length()
 +			if dist < best_dist:
 +				best_dist = dist
@@ -1119,19 +1183,17 @@ index 124786c..b9e2982 100644
 +		return false
 +	if sim._fall_state[idx] == 0:
 +		return false
-+	var plat: Dictionary = sim.cfg["platforms"][idx]
-+	var kind: String = String(plat["kind"])
++	var kind: String = String(sim.cfg["platforms"][idx]["kind"])
 +	return kind == "wither" or kind == "falling"
 +
-+static func _is_bloom_launching(sim, idx: int) -> bool:
++static func _get_bloom_progress(sim, idx: int) -> float:
 +	if idx < 0 or idx >= sim._bloom_state.size():
-+		return false
++		return 0.0
 +	if sim._bloom_state[idx] != 1:
-+		return false
++		return 0.0
 +	var plat: Dictionary = sim.cfg["platforms"][idx]
 +	var bloom_time: float = float(plat["bloom_time"])
-+	var progress: float = sim._bloom_timer[idx] / bloom_time
-+	return progress > 0.7
++	return sim._bloom_timer[idx] / bloom_time
 +
 +static func _can_reach_next(sim, target_index: int) -> bool:
 +	var target: Vector3 = sim.platform_pos(target_index)
@@ -1139,11 +1201,40 @@ index 124786c..b9e2982 100644
 +	var dy: float = target.y - sim.player_y
 +	return gap <= 6.0 and dy <= 2.0 and sim.platform_alive(target_index)
 +
++static func _find_pollen_on_path(sim, target_pos: Vector2, max_detour: float) -> Vector2:
++ 	var best_pos := Vector2.ZERO
++ 	var best_score := -1.0
++ 	var to_target: Vector2 = target_pos - sim.player_pos
++ 	var target_dist: float = to_target.length()
++ 	if target_dist < 0.1:
++ 		return Vector2.ZERO
++ 	var dir: Vector2 = to_target.normalized()
++ 	for i in range(sim.cfg["coins"].size()):
++ 		if sim.coins_taken[i]:
++			continue
++		var c: Dictionary = sim.cfg["coins"][i]
++		var coin_pos: Vector2 = Vector2(float(c["x"]), float(c["z"]))
++		var to_coin: Vector2 = coin_pos - sim.player_pos
++		var coin_dist: float = to_coin.length()
++		if coin_dist > max_detour:
++			continue
++		var proj: float = to_coin.dot(dir)
++		if proj < -1.0:
++			continue
++		var perp_dist: float = absf(to_coin.cross(dir))
++		if perp_dist > 6.0:
++			continue
++		var score: float = (max_detour - coin_dist) * 2.0 - perp_dist
++		if score > best_score:
++			best_score = score
++			best_pos = coin_pos
++	return best_pos
++
 +static func _find_nearby_pollen(sim, max_dist: float) -> Vector2:
-+	var best_pos := Vector2.ZERO
-+	var best_dist := max_dist
-+	for i in sim.cfg["coins"].size():
-+		if sim.coins_taken[i]:
++ 	var best_pos := Vector2.ZERO
++ 	var best_dist := max_dist
++ 	for i in range(sim.cfg["coins"].size()):
++ 		if sim.coins_taken[i]:
 +			continue
 +		var c: Dictionary = sim.cfg["coins"][i]
 +		var coin_pos: Vector2 = Vector2(float(c["x"]), float(c["z"]))
@@ -1153,265 +1244,168 @@ index 124786c..b9e2982 100644
 +			best_pos = coin_pos
 +	return best_pos if best_dist < max_dist else Vector2.ZERO
 +
-+static func _path_is_safe(sim, target_index: int) -> bool:
-+	if target_index < 0 or target_index >= sim.cfg["platforms"].size():
-+		return false
-+	var plat: Dictionary = sim.cfg["platforms"][target_index]
-+	var kind: String = String(plat["kind"])
-+	if kind == "wither" or kind == "falling":
-+		if target_index < sim._fall_state.size() and sim._fall_state[target_index] > 0:
-+			return false
-+	if _has_root_walker(sim, target_index):
-+		return false
-+	if _has_bloom_drone_near(sim, sim.platform_pos(target_index)):
-+		return false
-+	var wind_ring_idx := _find_wind_ring_near(sim, sim.player_pos, 6.0)
-+	if wind_ring_idx >= 0:
-+		var wr_plat: Dictionary = sim.cfg["platforms"][wind_ring_idx]
-+		var wr_pos: Vector3 = sim.platform_pos(wind_ring_idx)
-+		var wr_radius: float = float(wr_plat["radius"])
-+		var dist_to_ring: float = Vector2(sim.player_pos.x - wr_pos.x, sim.player_pos.y - wr_pos.z).length()
-+		if dist_to_ring <= wr_radius + 2.0 and sim._wind_ring_cooldown[wind_ring_idx] <= 0.0:
-+			return false
-+	return true
-+
-+static func _steer_towards(sim, target_pos: Vector2, max_steer: float = 1.0) -> void:
++static func _steer_towards(sim, target_pos: Vector2) -> void:
 +	var to_target: Vector2 = target_pos - sim.player_pos
 +	if to_target.length() < 0.1:
 +		sim.move = Vector2.ZERO
 +		return
 +	sim.yaw = atan2(-to_target.x, -to_target.y)
 +	sim.move = Vector2(0.0, 1.0)
++
++static func _move_away_from(sim, threat_pos: Vector2, min_dist: float) -> bool:
++	var to_threat: Vector2 = threat_pos - sim.player_pos
++	var dist: float = to_threat.length()
++	if dist >= min_dist:
++		return false
++	var away: Vector2 = (sim.player_pos - threat_pos).normalized()
++	var away_target: Vector2 = sim.player_pos + away * min_dist
++	_steer_towards(sim, away_target)
++	return true
  
  static func act(sim) -> void:
 -	sim.sprint = false
 +	var current_platform: int = sim.last_standing
-+	var next_idx: int = int(min(current_platform + 1, sim.cfg["platforms"].size() - 1))
  	var plats: Array = sim.cfg["platforms"]
 -	var current: int = sim.last_standing
 -	var target_index := mini(current + 1, plats.size() - 1)
 -	var goal_mode := current >= plats.size() - 1
 +	var target_index: int = int(min(current_platform + 1, plats.size() - 1))
-+	var safe_to_sprint: bool = _path_is_safe(sim, target_index)
 +	sim.sprint = false
 +	
  	var target: Vector3 = sim.platform_pos(target_index)
 -	var aim := Vector2(target.x, target.z)
+-	if goal_mode:
+-		aim = Vector2(float(sim.cfg["goal"]["x"]), float(sim.cfg["goal"]["z"]))
+-	var to: Vector2 = aim - sim.player_pos
+-	if to.length() < 0.2:
+-		sim.move = Vector2.ZERO
 +	var target_2d: Vector2 = Vector2(target.x, target.z)
-+	
-+	var aim: Vector2
-+	var to: Vector2
-+	var dist_to_target: float
-+	var ahead: Vector2
-+	var on_edge: bool
-+	var dy: float
-+	var can_reach: bool
-+	var wind_ring_idx: int
-+	
-+	if not sim.on_ground:
-+		_steer_towards(sim, target_2d, 0.8)
-+		return
-+	
-+	if _is_dangerous_platform(sim, current_platform):
-+		var target_dangerous: bool = _is_dangerous_platform(sim, next_idx)
-+		var can_reach_next: bool = _can_reach_next(sim, next_idx)
-+		var next_fall_state: int = sim._fall_state[next_idx] if next_idx < sim._fall_state.size() else 3
-+		
-+		if target_dangerous:
-+			if next_fall_state == 0 and can_reach_next:
-+				_steer_towards(sim, target_2d, 0.8)
-+				sim.sprint = true
-+				sim.jump_request = true
-+				return
-+			else:
-+				_steer_towards(sim, target_2d, 1.0)
-+				sim.sprint = true
-+				sim.jump_request = true
-+				return
-+		elif can_reach_next:
-+			_steer_towards(sim, target_2d, 0.8)
-+			sim.sprint = true
-+			sim.jump_request = true
-+			return
-+		else:
-+			_steer_towards(sim, target_2d, 1.0)
-+			sim.sprint = true
-+			sim.jump_request = true
-+			return
-+	
-+	if _is_bloom_launching(sim, current_platform):
-+		var bloom_progress: float = 0.0
-+		if current_platform < sim._bloom_state.size() and sim._bloom_state[current_platform] == 1:
-+			var plat: Dictionary = sim.cfg["platforms"][current_platform]
-+			var bloom_time: float = float(plat["bloom_time"])
-+			bloom_progress = sim._bloom_timer[current_platform] / bloom_time
-+		if bloom_progress > 0.5 and _can_reach_next(sim, next_idx):
-+			_steer_towards(sim, target_2d, 1.0)
-+			sim.sprint = true
-+			sim.jump_request = true
-+			return
-+		else:
-+			sim.move = Vector2.ZERO
-+			return
 +	
 +	var goal: Dictionary = sim.cfg["goal"]
 +	var goal_pos: Vector2 = Vector2(float(goal["x"]), float(goal["z"]))
 +	var dist_to_goal: float = (goal_pos - sim.player_pos).length()
 +	var has_enough_pollen: bool = sim.score >= int(sim.cfg["coins_needed"])
-+	var goal_mode: bool = dist_to_goal < 25.0 and has_enough_pollen
++	var goal_mode: bool = dist_to_goal < 30.0 and has_enough_pollen
 +	
- 	if goal_mode:
--		aim = Vector2(float(sim.cfg["goal"]["x"]), float(sim.cfg["goal"]["z"]))
--	var to: Vector2 = aim - sim.player_pos
--	if to.length() < 0.2:
-+		aim = goal_pos
-+		to = aim - sim.player_pos
-+		if to.length() < 1.5:
-+			sim.move = Vector2.ZERO
-+			return
-+		_steer_towards(sim, aim)
-+		if not sim.on_ground:
-+			return
-+		ahead = sim.player_pos + to.normalized() * 1.0
-+		if not sim.supported_at(ahead):
-+			sim.jump_request = true
-+		return
-+	
-+	if not has_enough_pollen:
-+		var pollen_pos: Vector2 = _find_nearby_pollen(sim, 15.0)
-+		if pollen_pos != Vector2.ZERO:
-+			var to_pollen: Vector2 = pollen_pos - sim.player_pos
-+			if to_pollen.length() > 0.5:
-+				_steer_towards(sim, pollen_pos)
-+				if not sim.on_ground:
-+					return
-+				var ahead_pollen: Vector2 = sim.player_pos + to_pollen.normalized() * 0.6
-+				if not sim.supported_at(ahead_pollen):
-+					sim.jump_request = true
-+				return
-+		
-+		target = sim.platform_pos(target_index)
-+		aim = Vector2(target.x, target.z)
-+		to = aim - sim.player_pos
-+		
-+		if to.length() < 0.3:
-+			sim.move = Vector2.ZERO
-+			return
-+		
-+		_steer_towards(sim, aim)
-+		
-+		if not sim.on_ground:
-+			return
-+		
-+		dist_to_target = to.length()
-+		ahead = sim.player_pos + to.normalized() * 1.2
-+		on_edge = not sim.supported_at(ahead)
-+		dy = target.y - sim.player_y
-+		can_reach = _can_reach_next(sim, target_index)
-+		
-+		if _has_root_walker(sim, target_index):
-+			var walker_pos: Vector3 = _get_root_walker_pos(sim, target_index)
-+			var to_walker: Vector2 = Vector2(walker_pos.x, walker_pos.z) - sim.player_pos
-+			var walker_dist: float = to_walker.length()
-+			
-+			if can_reach:
-+				_steer_towards(sim, aim)
-+				
-+				var plat: Dictionary = sim.cfg["platforms"][target_index]
-+				var half_w: float = float(plat["w"]) / 2.0
-+				var half_d: float = float(plat["d"]) / 2.0
-+				var walker_on_platform: bool = absf(walker_pos.x - sim.platform_pos(target_index).x) <= half_w and absf(walker_pos.z - sim.platform_pos(target_index).z) <= half_d
-+				
-+				if walker_dist < 1.2 and sim.player_y > walker_pos.y + 0.5 and walker_on_platform:
-+					sim.jump_request = true
-+				elif on_edge or dist_to_target < 1.5:
-+					sim.jump_request = true
-+				return
-+			else:
-+				sim.move = Vector2.ZERO
-+				return
-+		
-+		if _has_bloom_drone_near(sim, target):
-+			var drone_pos: Vector3 = Vector3.ZERO
-+			for g_idx in sim.cfg["guardians"].size():
-+				var g: Dictionary = sim.cfg["guardians"][g_idx]
-+				if String(g["type"]) == "bloom_drone" and not sim._guardian_defeated[g_idx]:
-+					if g_idx < sim._guardian_positions.size():
-+						drone_pos = sim._guardian_positions[g_idx]
-+						break
-+			if drone_pos != Vector3.ZERO:
-+				var to_drone: Vector2 = Vector2(drone_pos.x, drone_pos.z) - sim.player_pos
-+				var drone_dist: float = to_drone.length()
-+				if drone_dist < 10.0:
-+					var perp: Vector2 = Vector2(-to_drone.y, to_drone.x).normalized()
-+					var perp_target: Vector2 = sim.player_pos + perp * 5.0
-+					_steer_towards(sim, perp_target)
-+					return
-+		
-+		if _is_bloom(sim, target_index):
-+			var bloom_ready: bool = true
-+			if target_index < sim._bloom_state.size():
-+				bloom_ready = sim._bloom_state[target_index] == 0 or sim._bloom_state[target_index] == 1
-+			if bloom_ready and can_reach:
-+				_steer_towards(sim, aim)
-+				if on_edge or dist_to_target < 2.5:
-+					sim.jump_request = true
-+					sim.sprint = true
-+				return
-+		
-+		wind_ring_idx = _find_wind_ring_near(sim, sim.player_pos, 4.0)
-+		if wind_ring_idx >= 0:
-+			var wr_plat: Dictionary = sim.cfg["platforms"][wind_ring_idx]
-+			var wr_pos: Vector3 = sim.platform_pos(wind_ring_idx)
-+			var wr_radius: float = float(wr_plat["radius"])
-+			var dist_to_ring: float = Vector2(sim.player_pos.x - wr_pos.x, sim.player_pos.y - wr_pos.z).length()
-+			if dist_to_ring <= wr_radius + 1.5 and sim._wind_ring_cooldown[wind_ring_idx] <= 0.0:
-+				var ring_2d: Vector2 = Vector2(wr_pos.x, wr_pos.z)
-+				var to_ring: Vector2 = ring_2d - sim.player_pos
-+				if to_ring.length() > 0.5:
-+					_steer_towards(sim, ring_2d)
-+					var ahead_ring: Vector2 = sim.player_pos + to_ring.normalized() * 1.0
-+					if not sim.supported_at(ahead_ring):
-+						sim.jump_request = true
-+						sim.sprint = true
-+					return
-+		
-+		var target_falling: bool = (_is_wither(sim, target_index) or _is_falling(sim, target_index)) and sim._fall_state[target_index] > 0
-+		if can_reach and not target_falling:
-+			_steer_towards(sim, aim)
-+			if on_edge or dist_to_target < 2.0:
-+				sim.jump_request = true
-+				sim.sprint = true
-+		else:
-+			sim.move = Vector2.ZERO
-+		return
-+	
-+	target = sim.platform_pos(target_index)
-+	aim = Vector2(target.x, target.z)
-+	to = aim - sim.player_pos
-+	
-+	if to.length() < 0.3:
- 		sim.move = Vector2.ZERO
++	if not sim.on_ground:
++		_steer_towards(sim, target_2d)
  		return
 -	sim.yaw = atan2(-to.x, -to.y)
 -	sim.move = Vector2(0, 1)
 -	if not sim.on_ground or goal_mode:
 +	
-+	_steer_towards(sim, aim)
++	var on_bloom: bool = _is_bloom(sim, current_platform)
++	var bloom_progress: float = _get_bloom_progress(sim, current_platform)
++	var on_wind_ring: bool = _is_wind_ring(sim, current_platform)
++	var targeting_bloom: bool = _is_bloom(sim, target_index)
++	var targeting_wind_ring: bool = _is_wind_ring(sim, target_index)
++	var targeting_special: bool = targeting_bloom or targeting_wind_ring
 +	
-+	if not sim.on_ground:
++	var drone_infos: Array[Dictionary] = _get_bloom_drone_info(sim)
++	var drone_threat_pos: Vector2 = Vector2.ZERO
++	for info in drone_infos:
++		var drone_plat: int = info["platform"]
++		var drone_pos_3d: Vector3 = info["pos"]
++		var drone_pos_2d: Vector2 = Vector2(drone_pos_3d.x, drone_pos_3d.z)
++		var to_drone: Vector2 = drone_pos_2d - sim.player_pos
++		if to_drone.length() < 8.0 and drone_plat >= current_platform:
++			drone_threat_pos = drone_pos_2d
++			break
++	
++	if drone_threat_pos != Vector2.ZERO:
++		if _move_away_from(sim, drone_threat_pos, 8.0):
++			if not sim.on_ground:
++				return
++			var ahead: Vector2 = sim.player_pos + (sim.player_pos - drone_threat_pos).normalized() * 1.0
++			if not sim.supported_at(ahead):
++				sim.jump_request = true
++			return
++	
++	var spirit_pos: Vector3 = _get_nearest_wind_spirit(sim)
++	var spirit_2d: Vector2 = Vector2(spirit_pos.x, spirit_pos.z)
++	var to_spirit: Vector2 = spirit_2d - sim.player_pos
++	var spirit_dist: float = to_spirit.length()
++	if spirit_dist < 6.0:
++ 		var spirit_on_target_ring: bool = false
++ 		if targeting_wind_ring:
++ 			var wr_idx: int = target_index
++ 			for g_idx in range(sim.cfg["guardians"].size()):
++ 				var g: Dictionary = sim.cfg["guardians"][g_idx]
++				if String(g["type"]) == "wind_spirit" and not sim._guardian_defeated[g_idx]:
++					if wr_idx in g["ring_indices"]:
++						spirit_on_target_ring = true
++						break
++		if not spirit_on_target_ring:
++			if _move_away_from(sim, spirit_2d, 6.0):
++				if not sim.on_ground:
++					return
++				var ahead: Vector2 = sim.player_pos + (sim.player_pos - spirit_2d).normalized() * 1.0
++				if not sim.supported_at(ahead):
++					sim.jump_request = true
++				return
++	
++	if _is_dangerous_platform(sim, current_platform):
++		var can_reach_next: bool = _can_reach_next(sim, target_index)
++		_steer_towards(sim, target_2d)
++		sim.sprint = true
++		sim.jump_request = true
  		return
 -	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
 -	if not sim.supported_at(ahead):
 -		var dy: float = target.y - sim.player_y
 -		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
--			sim.jump_request = true
 +	
-+	dist_to_target = to.length()
-+	ahead = sim.player_pos + to.normalized() * 1.2
-+	on_edge = not sim.supported_at(ahead)
-+	dy = target.y - sim.player_y
-+	can_reach = _can_reach_next(sim, target_index)
++	if bloom_progress > 0.0:
++		var next_idx: int = int(min(current_platform + 1, plats.size() - 1))
++		var can_reach_next: bool = _can_reach_next(sim, next_idx)
++		if bloom_progress > 0.9 and can_reach_next:
++			_steer_towards(sim, target_2d)
++			sim.sprint = true
++			sim.jump_request = true
++			return
++		elif bloom_progress > 0.3:
++			_steer_towards(sim, target_2d)
++			sim.sprint = true
++			return
++		else:
++			_steer_towards(sim, target_2d)
++			return
++	
++	if goal_mode:
++		var to_goal: Vector2 = goal_pos - sim.player_pos
++		if to_goal.length() < 1.5:
++			sim.move = Vector2.ZERO
++			return
++		_steer_towards(sim, goal_pos)
++		sim.sprint = true
++		if not sim.on_ground:
++			return
++		var ahead: Vector2 = sim.player_pos + to_goal.normalized() * 1.0
++		if not sim.supported_at(ahead):
+ 			sim.jump_request = true
++		return
++	
++	var pollen_pos: Vector2 = Vector2.ZERO
++	if not has_enough_pollen:
++		pollen_pos = _find_pollen_on_path(sim, target_2d, 40.0)
++		if pollen_pos == Vector2.ZERO:
++			pollen_pos = _find_nearby_pollen(sim, 35.0)
++	
++	if pollen_pos != Vector2.ZERO:
++		var to_pollen: Vector2 = pollen_pos - sim.player_pos
++		if to_pollen.length() > 0.5:
++			_steer_towards(sim, pollen_pos)
++			if not sim.on_ground:
++				return
++			var ahead_pollen: Vector2 = sim.player_pos + to_pollen.normalized() * 0.6
++			if not sim.supported_at(ahead_pollen):
++				sim.jump_request = true
++			return
++	
++	var can_reach: bool = _can_reach_next(sim, target_index)
++	var dist_to_target: float = (target_2d - sim.player_pos).length()
++	var ahead: Vector2 = sim.player_pos + (target_2d - sim.player_pos).normalized() * 1.2
++	var on_edge: bool = not sim.supported_at(ahead)
 +	
 +	if _has_root_walker(sim, target_index):
 +		var walker_pos: Vector3 = _get_root_walker_pos(sim, target_index)
@@ -1419,12 +1413,11 @@ index 124786c..b9e2982 100644
 +		var walker_dist: float = to_walker.length()
 +		
 +		if can_reach:
-+			_steer_towards(sim, aim)
-+			
++			_steer_towards(sim, target_2d)
 +			var plat: Dictionary = sim.cfg["platforms"][target_index]
 +			var half_w: float = float(plat["w"]) / 2.0
 +			var half_d: float = float(plat["d"]) / 2.0
-+			var walker_on_platform: bool = absf(walker_pos.x - sim.platform_pos(target_index).x) <= half_w and absf(walker_pos.z - sim.platform_pos(target_index).z) <= half_d
++			var walker_on_platform: bool = absf(walker_pos.x - target.x) <= half_w and absf(walker_pos.z - target.z) <= half_d
 +			
 +			if walker_dist < 1.2 and sim.player_y > walker_pos.y + 0.5 and walker_on_platform:
 +				sim.jump_request = true
@@ -1436,56 +1429,69 @@ index 124786c..b9e2982 100644
 +			sim.move = Vector2.ZERO
 +			return
 +	
-+	if _has_bloom_drone_near(sim, target):
-+		var drone_pos: Vector3 = Vector3.ZERO
-+		for g_idx in sim.cfg["guardians"].size():
-+			var g: Dictionary = sim.cfg["guardians"][g_idx]
-+			if String(g["type"]) == "bloom_drone" and not sim._guardian_defeated[g_idx]:
-+				if g_idx < sim._guardian_positions.size():
-+					drone_pos = sim._guardian_positions[g_idx]
-+					break
-+		if drone_pos != Vector3.ZERO:
-+			var to_drone: Vector2 = Vector2(drone_pos.x, drone_pos.z) - sim.player_pos
-+			var drone_dist: float = to_drone.length()
-+			if drone_dist < 10.0:
-+				var perp: Vector2 = Vector2(-to_drone.y, to_drone.x).normalized()
-+				var perp_target: Vector2 = sim.player_pos + perp * 5.0
-+				_steer_towards(sim, perp_target)
-+				return
-+	
-+	if _is_bloom(sim, target_index):
++	if targeting_bloom:
 +		var bloom_ready: bool = true
++		var bloom_prog: float = 0.0
 +		if target_index < sim._bloom_state.size():
 +			bloom_ready = sim._bloom_state[target_index] == 0 or sim._bloom_state[target_index] == 1
++			if sim._bloom_state[target_index] == 1:
++				var plat: Dictionary = sim.cfg["platforms"][target_index]
++				var bt: float = float(plat["bloom_time"])
++				bloom_prog = sim._bloom_timer[target_index] / bt
 +		if bloom_ready and can_reach:
-+			_steer_towards(sim, aim)
++			_steer_towards(sim, target_2d)
 +			if on_edge or dist_to_target < 2.5:
 +				sim.jump_request = true
++				sim.sprint = true
++			return
++		elif bloom_ready and bloom_prog > 0.0 and bloom_prog < 0.8:
++			var ahead: Vector2 = sim.player_pos + (target_2d - sim.player_pos).normalized() * 1.0
++			if sim.supported_at(ahead):
++				_steer_towards(sim, target_2d)
++				sim.sprint = true
 +			return
 +	
-+	wind_ring_idx = _find_wind_ring_near(sim, sim.player_pos, 4.0)
-+	if wind_ring_idx >= 0:
++	var wind_ring_ready: bool = false
++	var wind_ring_idx: int = _find_wind_ring_near(sim, sim.player_pos, 5.0)
++	if wind_ring_idx >= 0 and wind_ring_idx != current_platform:
 +		var wr_plat: Dictionary = sim.cfg["platforms"][wind_ring_idx]
 +		var wr_pos: Vector3 = sim.platform_pos(wind_ring_idx)
 +		var wr_radius: float = float(wr_plat["radius"])
 +		var dist_to_ring: float = Vector2(sim.player_pos.x - wr_pos.x, sim.player_pos.y - wr_pos.z).length()
-+		if dist_to_ring <= wr_radius + 1.5 and sim._wind_ring_cooldown[wind_ring_idx] <= 0.0:
-+			var ring_2d: Vector2 = Vector2(wr_pos.x, wr_pos.z)
-+			var to_ring: Vector2 = ring_2d - sim.player_pos
-+			if to_ring.length() > 0.5:
-+				_steer_towards(sim, ring_2d)
-+				var ahead_ring: Vector2 = sim.player_pos + to_ring.normalized() * 0.4
-+				if not sim.supported_at(ahead_ring):
-+					sim.jump_request = true
++		if dist_to_ring <= wr_radius + 1.0 and sim._wind_ring_cooldown[wind_ring_idx] <= 0.0:
++			wind_ring_ready = true
++	
++	if wind_ring_ready and not on_wind_ring:
++		var wr_plat: Dictionary = sim.cfg["platforms"][wind_ring_idx]
++		var wr_pos: Vector3 = sim.platform_pos(wind_ring_idx)
++		var ring_2d: Vector2 = Vector2(wr_pos.x, wr_pos.z)
++		var to_ring: Vector2 = ring_2d - sim.player_pos
++		if to_ring.length() > 0.3:
++			_steer_towards(sim, ring_2d)
++			if not sim.on_ground:
 +				return
++			var ahead_ring: Vector2 = sim.player_pos + to_ring.normalized() * 0.5
++			if not sim.supported_at(ahead_ring):
++				sim.jump_request = true
++				sim.sprint = true
++			return
++	
++	if targeting_wind_ring and can_reach:
++		_steer_towards(sim, target_2d)
++		if on_edge or dist_to_target < 2.0:
++			sim.jump_request = true
++			sim.sprint = true
++		return
 +	
 +	var target_falling: bool = (_is_wither(sim, target_index) or _is_falling(sim, target_index)) and sim._fall_state[target_index] > 0
 +	if can_reach and not target_falling:
-+		_steer_towards(sim, aim)
++		_steer_towards(sim, target_2d)
 +		if on_edge or dist_to_target < 2.0:
 +			sim.jump_request = true
 +	else:
 +		sim.move = Vector2.ZERO
++
++# End of bot.gd
 \ No newline at end of file
 diff --git a/games/spiel-10-plattformer/scripts/main.gd b/games/spiel-10-plattformer/scripts/main.gd
 index 0d270f7..ccdb13b 100644
