@@ -135,4 +135,44 @@
 
 **Gesamt: 24 Aufgaben** (≤ 30, alle ≤ 2 Dateien, ≤ 150 Zeilen, Spiel läuft nach jeder Aufgabe)
 
-- [ ] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [ ] **Aufgabe 25: Spielgefühl – Muzzle-Flash & Sprint-Staub (main.gd)**
+  Schuss: kurzer `Fx3d.burst` an der Mündung (cyan, 4 Partikel, 0.05 s). Sprint: alle 0.15 s `Fx3d.burst` unter Füßen (grau, 3 Part., 0.1 s) solange `sprint` aktiv.
+  **Dateien**: `scripts/main.gd` (`_play_events` für shot, `_gather_input`/`_process` für Sprint)
+  **Erledigt**: `testen` läuft, Mündung blitzt bei jedem Schuss, Staubwolken beim Sprinten sichtbar.
+
+- [ ] **Aufgabe 26: Boss – Phasen-Übergang visuell & akustisch betonen (main.gd, sim.gd)**
+  Sim: Event `boss_phase` trägt `next_phase`. Main: bei Wechsel `rig.shake(0.2, 0.4)`, `Fx3d.explosion` an Boss-Position (magenta, Radius 4 m), `Sfx.play(powerup, +3 dB)`. Rammen-Phase: Boss leuchtet kurz rot (`Actors.flash` + `Models.tint` rot 0.5 s). Salve-Phase: Boss leuchtet kurz cyan.
+  **Dateien**: `scripts/sim.gd` (Event erweitern), `scripts/main.gd` (`_play_events`, `_sync_enemies` für Tint)
+  **Erledigt**: `testen` läuft, Phasenwechsel deutlich spür- und sichtbar.
+
+- [ ] **Aufgabe 27: Perk-Wahl – Icons & klarere Texte (main.gd, balance.json)**
+  `balance.json`: Perks bekommen `icon` ("💥", "⚡", "🏃", "❤️", "🎯", "⚡"). Main: `Perks.show_menu` nutzt `Ui.screen` statt Standard, zeigt Icon groß (48 px) + Name + Text. Tooltip bei Hover/Touch-hold (2 s) mit Detailtext.
+  **Dateien**: `data/balance.json`, `scripts/main.gd` (`_perk_chosen` Callback anpassen, Menü selbst bauen)
+  **Erledigt**: `testen` läuft, Perk-Menü übersichtlicher, Icons + Texte klar.
+
+- [ ] **Aufgabe 28: Minimap – Container-Umrisse statt nur Wände (main.gd)**
+  Minimap zeichnet `walls` als gefüllte graue Rechtecke (Container-Blöcke), nicht nur Linien. Gegner-Punkte bleiben, Boss groß. Eigene Position: blauer Pfeil (Richtung = `yaw`).
+  **Dateien**: `scripts/main.gd` (Minimap-Data-Aufbau in `_update_hud`)
+  **Erledigt**: `testen` läuft, Minimap zeigt Labyrinth-Struktur deutlich.
+
+- [ ] **Aufgabe 29: Treffer-Rückmeldung – Schadenszahl am Spieler (main.gd)**
+  Event `hurt`: `Fx3d.float_text` an Spielerposition (rot, "-18", 1.0 s) + `hud.hurt()` (Balken rot 0.2 s). Bisher nur Balken + Shake.
+  **Dateien**: `scripts/main.gd` (`_play_events` -> `hurt`-Zweig)
+  **Erledigt**: `testen` läuft, eigener Treffer zeigt Zahl, klarer als nur Balken.
+
+- [ ] **Aufgabe 30: Ambiente – leiser Loop-Sound & Neustart schneller (main.gd, sim.gd)**
+  `main.gd`: in `_start()` `Sfx.play(self, "city_placement-a", -15)` als leisen Ambient-Loop (via `AudioStreamPlayer` mit `loop_mode=4`). `_start()` resetet `sim` in < 0.1 s (bereits OK, prüfen). `Sfx.muted` stoppt Loop.
+  **Dateien**: `scripts/main.gd` (neuer AudioStreamPlayer in `_ready`, `_start`, `_pause` Ton-Toggle)
+  **Erledigt**: `testen` läuft, dezentes Hafen-Rauschen, Mute wirkt, Neustart sofort.
+
+- [ ] **Aufgabe 31: Sieg-Bildschirm – "Hafen gesichert" Animation & Bestwert hervorheben (main.gd)**
+  `_show_end(won=true)`: `Fx3d.ring` groß (cyan, Radius 10 m, 2 s) an Spielerpos, `rig.shake(0.15, 0.8)`. Bestwert-Label: wenn `sim.score > Save.read("best", 0)` -> "NEUER BESTWERT!" gold, größer (36 px), pulsend.
+  **Dateien**: `scripts/main.gd` (`_show_end`, `_start` für Bestwert-Vergleich)
+  **Erledigt**: `testen` läuft, Sieg fühlt sich belohnend an, Bestwert prominent.
+
+- [ ] **Aufgabe 32: Ladebildschirm-Hinweis – "Drücke Start" nach FORMA-Build (main.gd)**
+  In `_ready()`: vor `_show_start()` prüfen, ob `custom/*.glb` fehlen (erstes Mal). Falls ja: `hud.toast("Modelle werden gebaut...", 5.0)` und `yield` bis `Models.make("custom/hafen_boss", 1)` klappt.
+  **Dateien**: `scripts/main.gd` (`_ready`)
+  **Erledigt**: `testen` läuft, erster Start ohne Verwirrung, Toast informiert.
