@@ -5,3 +5,7 @@ spiel-3-rennen
 spiel-4-aufbau
 spiel-5-shooter
 spiel-6-plattformer
+spiel-7-rennen
+spiel-8-aufbau
+spiel-9-shooter
+spiel-10-plattformer

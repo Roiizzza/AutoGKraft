@@ -1,5 +1,5 @@
 diff --git a/games/spiel-10-plattformer/data/balance.json b/games/spiel-10-plattformer/data/balance.json
-index 58aa38d..c17d353 100644
+index 58aa38d..6338d19 100644
 --- a/games/spiel-10-plattformer/data/balance.json
 +++ b/games/spiel-10-plattformer/data/balance.json
 @@ -1,6 +1,6 @@
@@ -78,27 +78,27 @@ index 58aa38d..c17d353 100644
 +    {"x": 0, "z": -6.5, "w": 2, "d": 2, "y": 0.5, "model": "plattformer/platform", "kind": "static"},
 +    {"x": -1.5, "z": -9.5, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 15.0, "checkpoint": true},
 +    {"x": -1.5, "z": -12.5, "w": 2, "d": 2, "y": 1.0, "model": "plattformer/platform", "kind": "static"},
-+    {"x": 0.5, "z": -15.5, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
++    {"x": 0.5, "z": -15.5, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 12.0, "radius": 1.5},
 +    {"x": 2.5, "z": -18.5, "w": 2, "d": 2, "y": 1.0, "model": "plattformer/platform", "kind": "static"},
 +    {"x": 4.5, "z": -21.5, "w": 4, "d": 4, "y": 1.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
 +    {"x": 4.5, "z": -25, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.2, "speed": 0.8, "axis": "x"},
 +    {"x": 2, "z": -28, "w": 2, "d": 2, "y": 1.5, "model": "plattformer/platform", "kind": "static"},
-+    {"x": -0.5, "z": -31, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0, "checkpoint": true},
++    {"x": -0.5, "z": -31, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.5, "speed": 1.0, "checkpoint": true},
 +    {"x": -3, "z": -34, "w": 2, "d": 2, "y": 2.0, "model": "plattformer/platform", "kind": "falling"},
 +    {"x": -3, "z": -37.5, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 0.9, "axis": "z"},
 +    {"x": -3, "z": -41, "w": 5, "d": 5, "y": 2.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
 +    {"x": -1, "z": -44.5, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 16.0},
 +    {"x": 1.5, "z": -47.5, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform", "kind": "static"},
-+    {"x": 4, "z": -50.5, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
++    {"x": 4, "z": -50.5, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 8.0, "radius": 1.5},
 +    {"x": 6.5, "z": -53.5, "w": 4, "d": 4, "y": 2.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
-+    {"x": 6.5, "z": -57, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.1},
++    {"x": 6.5, "z": -57, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.5, "speed": 1.1},
 +    {"x": 4, "z": -60, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform-falling", "kind": "falling"},
 +    {"x": 1.5, "z": -63, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.4, "speed": 1.0, "axis": "x"},
 +    {"x": -1, "z": -66.5, "w": 5, "d": 5, "y": 3.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
 +    {"x": -3.5, "z": -70, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 17.0},
 +    {"x": -6, "z": -73, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
 +    {"x": -6, "z": -76.5, "w": 4, "d": 4, "y": 3.0, "model": "plattformer/platform-large", "kind": "static"},
-+    {"x": -3.5, "z": -79.5, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.2, "speed": 0.8},
++    {"x": -3.5, "z": -79.5, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 0.6, "speed": 0.8},
 +    {"x": -1, "z": -82.5, "w": 2, "d": 2, "y": 3.5, "model": "plattformer/platform-falling", "kind": "falling"},
 +    {"x": 1.5, "z": -85.5, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 1.0, "axis": "z"},
 +    {"x": 4, "z": -89, "w": 5, "d": 5, "y": 3.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
@@ -422,10 +422,33 @@ index 1b545ed..b73331b 100644
 +fluegel_r = fluegel_l | mirror(x) | rot(0, 0, -30) | move(0.5, 0, 0)
 \ No newline at end of file
 diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
-index a4bb2ad..dae6b7a 100644
+index a4bb2ad..fa68446 100644
 --- a/games/spiel-10-plattformer/scripts/bot.gd
 +++ b/games/spiel-10-plattformer/scripts/bot.gd
-@@ -23,6 +23,21 @@ static func _is_wither(sim, i: int) -> bool:
+@@ -18,11 +18,44 @@ static func _is_wind_ring(sim, i: int) -> bool:
+ 		return false
+ 	return String(sim.cfg["platforms"][i]["kind"]) == "wind_ring"
+ 
++static func _platforms_overlap(sim, from_idx: int, to_idx: int) -> bool:
++	if from_idx < 0 or to_idx < 0 or from_idx >= sim.cfg["platforms"].size() or to_idx >= sim.cfg["platforms"].size():
++		return false
++	var from_plat: Dictionary = sim.cfg["platforms"][from_idx]
++	var to_plat: Dictionary = sim.cfg["platforms"][to_idx]
++	var from_c: Vector3 = sim.platform_pos(from_idx)
++	var to_c: Vector3 = sim.platform_pos(to_idx)
++	var from_hw: float = float(from_plat["w"]) / 2.0
++	var from_hd: float = float(from_plat["d"]) / 2.0
++	var to_hw: float = float(to_plat["w"]) / 2.0
++	var to_hd: float = float(to_plat["d"]) / 2.0
++	var margin: float = float(sim.cfg["player_radius"]) * 0.6
++	var overlap_min_x: float = maxf(from_c.x - from_hw + margin, to_c.x - to_hw + margin)
++	var overlap_max_x: float = minf(from_c.x + from_hw - margin, to_c.x + to_hw - margin)
++	var overlap_min_z: float = maxf(from_c.z - from_hd + margin, to_c.z - to_hd + margin)
++	var overlap_max_z: float = minf(from_c.z + from_hd - margin, to_c.z + to_hd - margin)
++	return overlap_min_x <= overlap_max_x and overlap_min_z <= overlap_max_z
++
+ static func _is_wither(sim, i: int) -> bool:
+ 	if i < 0 or i >= sim.cfg["platforms"].size():
  		return false
  	return String(sim.cfg["platforms"][i]["kind"]) == "wither"
  
@@ -447,7 +470,7 @@ index a4bb2ad..dae6b7a 100644
  static func _has_guardian(sim, i: int) -> bool:
  	for gi in sim._guardians.size():
  		if sim._guardian_dead[gi]:
-@@ -49,24 +64,62 @@ static func _guardian_pos_at(sim, i: int) -> Vector3:
+@@ -49,26 +82,88 @@ static func _guardian_pos_at(sim, i: int) -> Vector3:
  			return sim._guardian_pos[gi]
  	return Vector3.ZERO
  
@@ -498,6 +521,8 @@ index a4bb2ad..dae6b7a 100644
 -	# Bloom/Windring erhoehen Reichweite
 -	var max_gap: float = 2.5
 -	var max_dy: float = 1.2
+-	if _is_bloom(sim, to_idx) or _is_wind_ring(sim, to_idx):
+-		max_gap = 3.5
 +	var to_plat: Dictionary = sim.cfg["platforms"][to_idx]
 +	var to_kind: String = String(to_plat["kind"])
 +	var to_pos: Vector3
@@ -507,20 +532,44 @@ index a4bb2ad..dae6b7a 100644
 +		to_pos = sim.platform_pos(to_idx)
 +	var from_y: float = sim.player_y if from_idx == sim.last_standing else from_pos.y
 +	var dy: float = to_pos.y - from_y
-+	var max_gap: float = 5.0
-+	var max_dy: float = 2.5
- 	if _is_bloom(sim, to_idx) or _is_wind_ring(sim, to_idx):
--		max_gap = 3.5
--		max_dy = 2.5
-+		max_gap = 6.0
++	var max_gap: float = 3.5
++	var max_dy: float = 1.8
++	if _is_bloom(sim, to_idx):
++		max_gap = 4.0
++		max_dy = 3.0
++	elif _is_wind_ring(sim, to_idx):
++		max_gap = 4.0
 +		max_dy = 4.0
 +	var from_kind: String = String(sim.cfg["platforms"][from_idx]["kind"])
 +	if from_kind == "slide" or from_kind == "lift":
 +		max_gap += 0.5
++	if _is_falling_kind(sim, from_idx):
++		max_gap = 4.0
+ 		max_dy = 2.5
  	return gap <= max_gap and dy <= max_dy
  
++static func _get_current_platform(sim) -> int:
++	# Find which platform the player is actually standing on
++	var best_top: float = -INF
++	var best_idx: int = -1
++	var vertical_threshold: float = 0.6 if sim.on_ground else 2.0
++	for i in sim.cfg["platforms"].size():
++		if not sim.platform_alive(i):
++			continue
++		var plat: Dictionary = sim.cfg["platforms"][i]
++		var c: Vector3 = sim.platform_pos(i)
++		var r: float = float(sim.cfg["player_radius"]) * 0.6
++		if absf(sim.player_pos.x - c.x) <= float(plat["w"]) / 2.0 + r and absf(sim.player_pos.y - c.z) <= float(plat["d"]) / 2.0 + r:
++			var top: float = c.y
++			if top > best_top and absf(top - sim.player_y) < vertical_threshold:
++				best_top = top
++				best_idx = i
++	return best_idx
++
  static func _dist_to_platform_edge(sim, plat_idx: int, dir: Vector2) -> float:
-@@ -79,77 +132,96 @@ static func _dist_to_platform_edge(sim, plat_idx: int, dir: Vector2) -> float:
+ 	if plat_idx < 0 or plat_idx >= sim.cfg["platforms"].size():
+ 		return INF
+@@ -79,93 +174,147 @@ static func _dist_to_platform_edge(sim, plat_idx: int, dir: Vector2) -> float:
  	var local_x: float = sim.player_pos.x - c.x
  	var local_z: float = sim.player_pos.y - c.z
  	var margin: float = float(sim.cfg["player_radius"]) * 0.6
@@ -572,8 +621,11 @@ index a4bb2ad..dae6b7a 100644
  
  static func act(sim) -> void:
  	var plats: Array = sim.cfg["platforms"]
- 	var current: int = sim.last_standing
+-	var current: int = sim.last_standing
 -	var target_index := mini(current + 1, plats.size() - 1)
++	var current: int = _get_current_platform(sim)
++	if current < 0:
++		current = sim.last_standing
 +	var target_index: int = min(current + 1, plats.size() - 1)
  	var goal_mode := current >= plats.size() - 1
  	
@@ -593,7 +645,8 @@ index a4bb2ad..dae6b7a 100644
 +		var guardian: Dictionary = _guardian_on_platform(sim, current)
 +		if not guardian.is_empty():
  			var gtype: String = String(guardian["type"])
- 			if gtype == "bloom_drone" or gtype == "root_walker":
+-			if gtype == "bloom_drone" or gtype == "root_walker":
++			if gtype == "bloom_drone":
  				need_sprint = true
 -	# Prüfe ob nächster Sprung eine echte Lücke hat
 +	if current + 1 < plats.size():
@@ -607,8 +660,18 @@ index a4bb2ad..dae6b7a 100644
 +	if target_index >= 0 and target_index < plats.size():
 +		var target_plat: Dictionary = plats[target_index]
 +		var target_area: float = float(target_plat["w"]) * float(target_plat["d"])
-+		if target_area < 9.0:
++		var target_kind: String = String(target_plat["kind"])
++		if target_area < 9.0 and target_kind != "lift":
 +			need_sprint = true
++	if current >= 0 and current < plats.size():
++		var cur_kind: String = String(plats[current]["kind"])
++		if cur_kind == "lift" or cur_kind == "slide" or cur_kind == "bloom":
++			need_sprint = false
++		var guardian: Dictionary = _guardian_on_platform(sim, current)
++		if not guardian.is_empty():
++			var gtype: String = String(guardian["type"])
++			if gtype == "root_walker":
++				need_sprint = false
  	sim.sprint = need_sprint
  	
 -	# Suche naechstes erreichbares Ziel (bevoruge bloom/wind_ring/pickups)
@@ -654,9 +717,18 @@ index a4bb2ad..dae6b7a 100644
 -			var gtype := _guardian_type_at(sim, i)
 +			var gtype: String = _guardian_type_at(sim, i)
  			if gtype == "bloom_drone":
- 				score -= 3.0
+-				score -= 3.0
++				score -= 5.0
  			elif gtype == "root_walker":
-@@ -159,8 +231,13 @@ static func act(sim) -> void:
+-				score -= 1.0
++				score -= 8.0
++		# Prefer skipping a guardian platform if the next one is reachable
++		if _has_guardian(sim, i) and i + 1 < plats.size():
++			var next_reachable := _can_reach_platform(sim, current, i + 1)
++			if next_reachable and not _has_guardian(sim, i + 1):
++				score -= 5.0
+ 		if score > best_score:
+ 			best_score = score
  			best_target = i
  	target_index = best_target
  	
@@ -665,14 +737,33 @@ index a4bb2ad..dae6b7a 100644
 +	var target_pos: Vector3 = sim.platform_pos(target_index)
 +	var gap: float = _gap(sim, target_index)
 +	var aim: Vector2
-+	if gap > 0.1:
++	var platforms_overlap: bool = _platforms_overlap(sim, current, target_index) and target_index == current + 1
++	var height_diff: float = absf(target_pos.y - sim.player_y)
++	var walkable_overlap: bool = platforms_overlap and height_diff <= 0.5
++	if walkable_overlap:
++		# Aim for a point on the TARGET platform past the overlap, to drive transition
++		var overlap_center: Vector2 = _get_platform_overlap_center(sim, current, target_index)
++		var to_target: Vector2 = Vector2(target_pos.x, target_pos.z) - overlap_center
++		if to_target.length() > 0.01:
++			aim = overlap_center + to_target.normalized() * 1.5
++		else:
++			aim = Vector2(target_pos.x, target_pos.z)
++	elif gap > 0.1:
 +		aim = Vector2(target_pos.x, target_pos.z)
 +	else:
 +		aim = _get_platform_overlap_center(sim, current, target_index)
  	if goal_mode:
  		var goal: Dictionary = sim.cfg["goal"]
  		aim = Vector2(float(goal["x"]), float(goal["z"]))
-@@ -174,17 +251,14 @@ static func act(sim) -> void:
+ 	var to: Vector2 = aim - sim.player_pos
+-	if to.length() < 0.3:
++	# Don't stop on walkable_overlap until sim reports standing on target platform
++	var on_target: bool = sim.last_standing == target_index
++	if to.length() < 0.3 and not walkable_overlap and not on_target:
+ 		sim.move = Vector2.ZERO
+ 		return
+ 	sim.yaw = atan2(-to.x, -to.y)
+@@ -174,75 +323,109 @@ static func act(sim) -> void:
  	if not sim.on_ground or goal_mode:
  		return
  	
@@ -692,8 +783,22 @@ index a4bb2ad..dae6b7a 100644
  				var gpos: Vector3 = _guardian_pos_at(sim, current)
  				var plat: Dictionary = plats[current]
  				var plat_pos: Vector3 = sim.platform_pos(current)
-@@ -195,53 +269,57 @@ static func act(sim) -> void:
+ 				var half_w: float = float(plat["w"]) / 2.0
++				var half_d: float = float(plat["d"]) / 2.0
+ 				var at_edge: bool = absf(gpos.x - plat_pos.x) > half_w * 0.6
+ 				var dist_to_guardian: float = Vector2(sim.player_pos.x - gpos.x, sim.player_pos.y - gpos.z).length()
+-				if at_edge and dist_to_guardian < 2.0 and sim.on_ground:
++				var to_guardian: Vector2 = Vector2(gpos.x - sim.player_pos.x, gpos.z - sim.player_pos.y)
++				# Move perpendicular to avoid guardian, preferring direction with more room
++				var perp: Vector2 = Vector2(-to.y, to.x).normalized()
++				var perp_dot: float = perp.dot(to_guardian.normalized())
++				var avoid_dir: Vector2 = perp * sign(perp_dot)
++				# If guardian is at edge and we're close, jump over it
++				if at_edge and dist_to_guardian < 1.5 and sim.on_ground:
  					sim.jump_request = true
++				elif dist_to_guardian < 2.5:
++					# Steer away from guardian
++					sim.move = (Vector2(0, 1) + avoid_dir * 0.7).normalized()
  	
  	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
 -	var gap: float = _gap(sim, target_index)
@@ -703,30 +808,38 @@ index a4bb2ad..dae6b7a 100644
  	var dist_to_edge: float = _dist_to_platform_edge(sim, current, to.normalized())
 +	var on_falling: bool = _is_falling_platform(sim, current)
 +	var on_wobbling: bool = _is_wobbling_platform(sim, current)
++	var on_wind_ring: bool = _is_wind_ring(sim, current)
  	
 -	# Springen wenn: keine Bodenunterstützung VORAUS, ODER nächstes Platform mit echter Lücke und wir nah am Rand
- 	var should_jump: bool = false
+-	var should_jump: bool = false
 -	if not sim.supported_at(ahead):
-+	if is_next_platform and gap <= 3.5 and dy <= 1.8 and gap > 0.1:
-+		should_jump = true
++ 	var should_jump: bool = false
++ 	# Don't jump on wind_ring if next platform is walkable (overlap + similar height)
++ 	var wind_ring_walkable: bool = on_wind_ring and walkable_overlap
++ 	if wind_ring_walkable:
++ 		should_jump = false
++ 	elif is_next_platform and gap <= 3.5 and dy <= 1.8 and gap > 0.1 and not platforms_overlap:
++ 		should_jump = true
 +	elif not sim.supported_at(ahead):
++		should_jump = true
++	elif on_falling and sim.on_ground:
++		should_jump = true
++	elif on_wobbling and sim.on_ground and dist_to_edge < 0.5:
  		should_jump = true
 -	elif is_next_platform and gap > 0.5 and dist_to_edge < 1.0:
-+	elif on_falling and sim.on_ground:
++	elif dist_to_edge < 0.4 and sim.on_ground and gap > 0.1:
  		should_jump = true
-+	elif on_wobbling and sim.on_ground and dist_to_edge < 0.5:
-+		should_jump = true
-+	
+ 	
 +	if int(sim.time * 10) % 100 == 0:
 +		print("BOT JUMP DEBUG: should_jump=%s, is_next=%s, gap=%.1f, dy=%.1f, ahead_supported=%s, can_jump=%s" % [should_jump, is_next_platform, gap, dy, sim.supported_at(ahead), gap <= 3.5 and dy <= 1.8 and sim.platform_alive(target_index)])
- 	
++	
  	if should_jump:
 -		var can_jump: bool = gap <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index)
 +		var can_jump: bool = gap <= 3.5 and dy <= 1.8 and sim.platform_alive(target_index)
  		
 -		# Nicht springen bei winzigen Luecken auf gleicher Hoehe
 -		if gap < 0.5 and dy <= 0.1:
-+		if gap < 0.1 and dy <= 0.1:
++		if walkable_overlap:
  			can_jump = false
  		
 -		# Bloom-Plattform: frueh springen fuer Boost
@@ -750,12 +863,26 @@ index a4bb2ad..dae6b7a 100644
  			var plat: Dictionary = plats[target_index]
  			var plat_pos: Vector3 = sim.platform_pos(target_index)
  			var half_w: float = float(plat["w"]) / 2.0
++			var half_d: float = float(plat["d"]) / 2.0
  			var at_edge: bool = absf(gpos.x - plat_pos.x) > half_w * 0.6
 -			if at_edge and gap <= 3.0 and dy <= 1.3:
-+			if at_edge and gap <= 3.5 and dy <= 1.8:
++			# Aim for opposite side of guardian to land on its head
++			var target_x: float = plat_pos.x
++			if gpos.x > plat_pos.x:
++				target_x = plat_pos.x - half_w * 0.5
++			else:
++				target_x = plat_pos.x + half_w * 0.5
++			var aim_pos: Vector2 = Vector2(target_x, plat_pos.z)
++			var to_aim: Vector2 = aim_pos - sim.player_pos
++			if to_aim.length() > 0.1:
++				sim.yaw = atan2(-to_aim.x, -to_aim.y)
++				sim.move = Vector2(0, 1)
++			if at_edge and gap <= 3.5 and dy <= 1.8 and sim.on_ground:
  				can_jump = true
  				sim.jump_request = true
- 			else:
+-			else:
++			elif not at_edge and gap > 0.1:
++				# Wait for guardian to reach edge
  				sim.move = Vector2.ZERO
 -		# Bloom_drone auf Ziel: seitlich ausweichen
  		elif _has_guardian(sim, target_index) and _guardian_type_at(sim, target_index) == "bloom_drone":
@@ -766,29 +893,60 @@ index a4bb2ad..dae6b7a 100644
 -		# Wind_spirit: ignorieren
  		elif can_jump:
  			sim.jump_request = true
++		elif walkable_overlap:
++			# Keep moving forward to transition between overlapping platforms
++			pass
  		else:
+ 			sim.move = Vector2.ZERO
+\ No newline at end of file
 diff --git a/games/spiel-10-plattformer/scripts/sim.gd b/games/spiel-10-plattformer/scripts/sim.gd
-index 38d9724..7f4111e 100644
+index 38d9724..7a5d1ce 100644
 --- a/games/spiel-10-plattformer/scripts/sim.gd
 +++ b/games/spiel-10-plattformer/scripts/sim.gd
-@@ -273,6 +273,9 @@ func _move_player(delta: float) -> void:
+@@ -140,7 +140,12 @@ func _update_platforms(delta: float) -> void:
+ 		var kind: String = String(p["kind"])
+ 		match kind:
+ 			"slide":
+-				_offsets[i] = Vector3(0, 0, sin(time * float(p["speed"])) * float(p["range"]))
++				var axis: String = String(p.get("axis", "x"))
++				var offset_val: float = sin(time * float(p["speed"])) * float(p["range"])
++				if axis == "x":
++					_offsets[i] = Vector3(offset_val, 0, 0)
++				else:
++					_offsets[i] = Vector3(0, 0, offset_val)
+ 			"lift":
+ 				_offsets[i] = Vector3(0, (sin(time * float(p["speed"])) + 1.0) * float(p["range"]), 0)
+ 			"falling":
+@@ -273,6 +278,15 @@ func _move_player(delta: float) -> void:
  		base_speed *= 1.5
  	var speed := base_speed * (float(cfg["sprint_factor"]) if sprint else 1.0)
  	player_pos += (right() * input.x + forward() * input.y) * speed * delta
-+	# Horizontal collision: clamp to current platform when on ground
++	# Horizontal collision: clamp to current platform when on ground, but allow transition to overlapping platforms
 +	if on_ground and standing >= 0:
-+		_clamp_to_platform(standing)
++		var on_any_platform := false
++		for i in cfg["platforms"].size():
++			if platform_alive(i) and _top_at(i, player_pos) > -INF:
++				on_any_platform = true
++				break
++		if not on_any_platform:
++			_clamp_to_platform(standing)
  	# Springen (mit kurzer Nachfrist nach dem Verlassen der Kante).
  	_coyote = float(cfg["coyote_time"]) if on_ground else maxf(0.0, _coyote - delta)
  	if jump_request:
-@@ -331,6 +334,17 @@ func _top_at(i: int, p: Vector2) -> float:
+@@ -326,11 +340,22 @@ func _top_at(i: int, p: Vector2) -> float:
+ 		return -INF
+ 	var plat: Dictionary = cfg["platforms"][i]
+ 	var c := platform_pos(i)
+-	var r := float(cfg["player_radius"]) * 0.6
++	var r := float(cfg["player_radius"]) * 0.3
+ 	if absf(p.x - c.x) <= float(plat["w"]) / 2.0 + r and absf(p.y - c.z) <= float(plat["d"]) / 2.0 + r:
  		return c.y
  	return -INF
  
 +func _clamp_to_platform(i: int) -> void:
 +	var plat: Dictionary = cfg["platforms"][i]
 +	var c := platform_pos(i)
-+	var margin := float(cfg["player_radius"]) * 0.6
++	var margin := float(cfg["player_radius"]) * 0.3
 +	var min_x := c.x - float(plat["w"]) / 2.0 + margin
 +	var max_x := c.x + float(plat["w"]) / 2.0 - margin
 +	var min_z := c.z - float(plat["d"]) / 2.0 + margin
