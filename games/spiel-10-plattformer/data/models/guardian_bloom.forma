@@ -1,0 +1,2 @@
+kern = sphere(0.15) | mat("core", color=(1,0.7,0.28), emissive=(1,0.7,0.28), emissive_strength=0.3, roughness=0.3)
+blattradial = cone(0,0.4,0.5) | mat("petal", color=(1,0.8,0.4), roughness=0.6) | radial(6, r=0.15) | move(0,0,0.35)

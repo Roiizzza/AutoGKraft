@@ -1,0 +1,8 @@
+ring1 = torus(0.5,0.08) | mat("wind", color=(0.66,0.82,0.9), alpha=0.4, roughness=0.2) | move(0,0,0.2) | rot(90,0,0)
+ring2 = torus(0.5,0.08) | mat("wind", color=(0.66,0.82,0.9), alpha=0.4, roughness=0.2) | move(0,0,0.5) | rot(90,0,0)
+ring3 = torus(0.5,0.08) | mat("wind", color=(0.66,0.82,0.9), alpha=0.4, roughness=0.2) | move(0,0,0.8) | rot(90,0,0)
+verbinder = tube([(0,0,0.2),(0,0,0.8)], r=0.08) | mat("wind", color=(0.66,0.82,0.9), alpha=0.4, roughness=0.2)
+ring1 = ring1 | smooth(35)
+ring2 = ring2 | smooth(35)
+ring3 = ring3 | smooth(35)
+verbinder = verbinder | smooth(35)
