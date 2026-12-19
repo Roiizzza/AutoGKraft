@@ -1,0 +1,270 @@
+diff --git a/games/spiel-10-plattformer/data/balance.json b/games/spiel-10-plattformer/data/balance.json
+index 58aa38d..1aa982e 100644
+--- a/games/spiel-10-plattformer/data/balance.json
++++ b/games/spiel-10-plattformer/data/balance.json
+@@ -1,18 +1,18 @@
+ {
+-  "gravity": 35.0,
+-  "jump_speed": 8.0,
+-  "player_speed": 5.5,
+-  "sprint_factor": 1.5,
++  "gravity": 24.0,
++  "jump_speed": 11.0,
++  "player_speed": 6.5,
++  "sprint_factor": 1.6,
+   "player_radius": 0.35,
+-  "coyote_time": 0.15,
+-  "lives": 3,
++  "coyote_time": 0.2,
++  "lives": 4,
+   "time_limit": 180.0,
+   "kill_y": -12.0,
+-  "coins_needed": 45,
++  "coins_needed": 40,
+   "goal": {
+     "x": 0,
+     "y": 7.0,
+-    "z": -180.0
++    "z": -190.0
+   },
+   "phase_indices": [22, 40],
+   "platforms": [
+@@ -67,7 +67,8 @@
+     {"x": 2.5, "z": -166, "w": 3, "d": 3, "y": 6.5, "model": "plattformer/platform-medium", "kind": "static"},
+     {"x": 5, "z": -170, "w": 3, "d": 3, "y": 6.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 20.0},
+     {"x": 0, "z": -174, "w": 4, "d": 4, "y": 7.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": 0, "z": -180, "w": 5, "d": 5, "y": 7.0, "model": "plattformer/platform-large", "kind": "static"}
++    {"x": 0, "z": -180, "w": 5, "d": 5, "y": 7.0, "model": "plattformer/platform-large", "kind": "wind_ring", "boost_speed": 24.0, "radius": 3.0},
++    {"x": 0, "z": -190, "w": 5, "d": 5, "y": 7.0, "model": "plattformer/platform-large", "kind": "static"}
+   ],
+   "pollen": [
+     {"x": 0, "y": 0.9, "z": 0},
+@@ -153,7 +154,9 @@
+     {"x": 2.5, "y": 6.9, "z": -164.5},
+     {"x": 5, "y": 6.9, "z": -168.5},
+     {"x": 0, "y": 7.4, "z": -172.5},
+-    {"x": 0, "y": 7.4, "z": -178.0}
++    {"x": 0, "y": 7.4, "z": -178.0},
++    {"x": 0, "y": 7.4, "z": -184.0},
++    {"x": 0, "y": 7.4, "z": -188.0}
+   ],
+   "guardians": [
+     {"type": "root_walker", "platform": 4, "patrol_range": 2.0, "speed": 2.5},
+diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
+index a4bb2ad..683c5bd 100644
+--- a/games/spiel-10-plattformer/scripts/bot.gd
++++ b/games/spiel-10-plattformer/scripts/bot.gd
+@@ -23,6 +23,22 @@ static func _is_wither(sim, i: int) -> bool:
+ 		return false
+ 	return String(sim.cfg["platforms"][i]["kind"]) == "wither"
+ 
++static func _is_falling_platform(sim, i: int) -> bool:
++	if i < 0 or i >= sim._fall_state.size():
++		return false
++	# State 1 = wobbling, 2 = falling, 3 = gone
++	return sim._fall_state[i] >= 2
++
++static func _is_falling_kind(sim, i: int) -> bool:
++	if i < 0 or i >= sim.cfg["platforms"].size():
++		return false
++	return String(sim.cfg["platforms"][i]["kind"]) == "falling"
++
++static func _is_wobbling_platform(sim, i: int) -> bool:
++	if i < 0 or i >= sim._fall_state.size():
++		return false
++	return sim._fall_state[i] == 1
++
+ static func _has_guardian(sim, i: int) -> bool:
+ 	for gi in sim._guardians.size():
+ 		if sim._guardian_dead[gi]:
+@@ -55,18 +71,29 @@ static func _can_reach_platform(sim, from_idx: int, to_idx: int) -> bool:
+ 	if not sim.platform_alive(to_idx):
+ 		return false
+ 	var gap: float = _gap(sim, to_idx)
+-	var from_plat: Dictionary = sim.cfg["platforms"][from_idx]
+-	var to_plat: Dictionary = sim.cfg["platforms"][to_idx]
+ 	var from_pos: Vector3 = sim.platform_pos(from_idx)
+-	var to_pos: Vector3 = sim.platform_pos(to_idx)
+-	var dy: float = to_pos.y - from_pos.y
+-	# Normale Sprungreichweite ~2.5m horizontal, 1.2m vertikal
++	# Fuer bewegte Zielplattformen (slide/lift) Basiseintrag nutzen, da sie hin/herschwingen
++	var to_plat: Dictionary = sim.cfg["platforms"][to_idx]
++	var to_kind: String = String(to_plat["kind"])
++	var to_pos: Vector3
++	if to_kind == "slide" or to_kind == "lift":
++		to_pos = Vector3(float(to_plat["x"]), float(to_plat["y"]), float(to_plat["z"]))
++	else:
++		to_pos = sim.platform_pos(to_idx)
++	# Spielerhoehe auf Startplattform nutzen (wichtig bei fallenden Plattformen)
++	var from_y: float = sim.player_y if from_idx == sim.last_standing else from_pos.y
++	var dy: float = to_pos.y - from_y
++	# Normale Sprungreichweite ~5.0m horizontal, 2.5m vertikal (neue Physik: gravity=24, jump=11)
+ 	# Bloom/Windring erhoehen Reichweite
+-	var max_gap: float = 2.5
+-	var max_dy: float = 1.2
++	var max_gap: float = 5.0
++	var max_dy: float = 2.5
+ 	if _is_bloom(sim, to_idx) or _is_wind_ring(sim, to_idx):
+-		max_gap = 3.5
+-		max_dy = 2.5
++		max_gap = 6.0
++		max_dy = 4.0
++	# Bewegte Startplattformen (slide/lift) etwas grosszuegiger
++	var from_kind: String = String(sim.cfg["platforms"][from_idx]["kind"])
++	if from_kind == "slide" or from_kind == "lift":
++		max_gap += 0.5
+ 	return gap <= max_gap and dy <= max_dy
+ 
+ static func _dist_to_platform_edge(sim, plat_idx: int, dir: Vector2) -> float:
+@@ -106,7 +133,12 @@ static func act(sim) -> void:
+ 	var target_index := mini(current + 1, plats.size() - 1)
+ 	var goal_mode := current >= plats.size() - 1
+ 	
+-	# Sprint-Logik: falling-Plattformen, echte Lücken, gefährliche Waechter auf aktueller Plattform
++	# Debug: print every 20 steps (1s)
++	if int(sim.time / 0.05) % 20 == 0:
++		print("BOT DEBUG: t=%.1f, current=%d, target=%d, pos=(%.1f,%.1f), y=%.1f, on_ground=%s, status=%s, score=%d, lives=%d" % 
++			[sim.time, current, target_index, sim.player_pos.x, sim.player_pos.y, sim.player_y, sim.on_ground, sim.status, sim.score, sim.lives])
++	
++	# Sprint-Logik: nur bei grossen Luecken (>3m), fallenden Plattformen, oder gefaehrlichen Waechtern
+ 	var need_sprint := false
+ 	if current >= 0 and current < plats.size():
+ 		var cur_plat: Dictionary = plats[current]
+@@ -118,10 +150,21 @@ static func act(sim) -> void:
+ 			var gtype: String = String(guardian["type"])
+ 			if gtype == "bloom_drone" or gtype == "root_walker":
+ 				need_sprint = true
+-	# Prüfe ob nächster Sprung eine echte Lücke hat
++	# Sprinten wenn naechste Plattform fallend ist (darueber springen)
++	if current + 1 < plats.size():
++		var next_plat: Dictionary = plats[current + 1]
++		if String(next_plat["kind"]) == "falling":
++			need_sprint = true
++	# Prüfe ob nächster Sprung eine GROSSE Lücke hat (>3m)
+ 	var next_gap: float = _gap(sim, target_index)
+-	if next_gap > 1.0:
++	if next_gap > 3.0:
+ 		need_sprint = true
++	# Sprinten bei kleinen Zielplattformen (schwerer zu treffen)
++	if target_index >= 0 and target_index < plats.size():
++		var target_plat: Dictionary = plats[target_index]
++		var target_area: float = float(target_plat["w"]) * float(target_plat["d"])
++		if target_area < 9.0: # kleiner als 3x3
++			need_sprint = true
+ 	sim.sprint = need_sprint
+ 	
+ 	# Suche naechstes erreichbares Ziel (bevoruge bloom/wind_ring/pickups)
+@@ -132,21 +175,30 @@ static func act(sim) -> void:
+ 			continue
+ 		if _is_wither(sim, i):
+ 			continue # Wither-Plattformen meiden
++		if _is_falling_kind(sim, i):
++			continue # Fallende Plattformen meiden (fallen weg)
+ 		var reachable := _can_reach_platform(sim, current, i)
+ 		if not reachable:
+ 			continue
+ 		var score: float = 0.0
+-		# Bevoruge bloom und wind_ring
++		# Bevoruge bloom und wind_ring stark
+ 		if _is_bloom(sim, i):
+-			score += 10.0
++			score += 15.0
+ 		if _is_wind_ring(sim, i):
+-			score += 8.0
++			score += 12.0
+ 		# Bevoruge Plattformen mit Pickups
+ 		for pi in sim._pickups.size():
+ 			if not sim._pickup_taken[pi] and int(sim._pickups[pi]["platform"]) == i:
+ 				score += 5.0
+-		# Bevoruge naeheres Ziel (kleinerer Index)
+-		score += (plats.size() - i) * 0.1
++		# Bevoruge Checkpoints (sichere Respawn-Punkte)
++		if plats[i].get("checkpoint", false):
++			score += 8.0
++		# Bevoruge groessere Plattformen (leichter zu landen)
++		var plat: Dictionary = plats[i]
++		var area: float = float(plat["w"]) * float(plat["d"])
++		score += area * 0.1
++		# Bevoruge Fortschritt (hoeherer Index = weiter vorne)
++		score += float(i) * 0.2
+ 		# Vermeide Waechter auf Zielplattform
+ 		if _has_guardian(sim, i):
+ 			var gtype := _guardian_type_at(sim, i)
+@@ -159,8 +211,9 @@ static func act(sim) -> void:
+ 			best_target = i
+ 	target_index = best_target
+ 	
+-	var target: Vector3 = sim.platform_pos(target_index)
+-	var aim := Vector2(target.x, target.z)
++	# Aktuelle animierte Position fuer alle Plattform-Typen nutzen
++	var target_pos: Vector3 = sim.platform_pos(target_index)
++	var aim := Vector2(target_pos.x, target_pos.z)
+ 	if goal_mode:
+ 		var goal: Dictionary = sim.cfg["goal"]
+ 		aim = Vector2(float(goal["x"]), float(goal["z"]))
+@@ -196,31 +249,43 @@ static func act(sim) -> void:
+ 	
+ 	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
+ 	var gap: float = _gap(sim, target_index)
+-	var dy: float = target.y - sim.player_y
++	var dy: float = target_pos.y - sim.player_y
+ 	var is_next_platform: bool = target_index == current + 1
+ 	var dist_to_edge: float = _dist_to_platform_edge(sim, current, to.normalized())
++	var on_falling: bool = _is_falling_platform(sim, current)
++	var on_wobbling: bool = _is_wobbling_platform(sim, current)
+ 	
+ 	# Springen wenn: keine Bodenunterstützung VORAUS, ODER nächstes Platform mit echter Lücke und wir nah am Rand
++	# Bei wackelnden Plattformen: zum Rand sprinten und von dort springen
++	# Bei fallenden Plattformen: SOFORT springen (Plattform faellt zu schnell)
+ 	var should_jump: bool = false
+ 	if not sim.supported_at(ahead):
+ 		should_jump = true
+-	elif is_next_platform and gap > 0.5 and dist_to_edge < 1.0:
++	elif on_falling and sim.on_ground:
++		should_jump = true
++	elif on_wobbling and sim.on_ground and dist_to_edge < 0.5:
++		should_jump = true
++	elif is_next_platform and gap > 0.5 and dist_to_edge < 0.3:
+ 		should_jump = true
+ 	
+ 	if should_jump:
+-		var can_jump: bool = gap <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index)
++		var can_jump: bool = gap <= 3.5 and dy <= 1.8 and sim.platform_alive(target_index)
+ 		
+ 		# Nicht springen bei winzigen Luecken auf gleicher Hoehe
+ 		if gap < 0.5 and dy <= 0.1:
+ 			can_jump = false
+ 		
++		# Fallende Plattform: immer springen wenn moeglich (nicht warten)
++		if on_falling:
++			can_jump = gap <= 4.0 and dy <= 2.5 and sim.platform_alive(target_index)
++		
+ 		# Bloom-Plattform: frueh springen fuer Boost
+-		if _is_bloom(sim, target_index) and gap <= 3.5 and dy <= 2.5:
++		if _is_bloom(sim, target_index) and gap <= 4.0 and dy <= 3.0:
+ 			if sim._bloom_cooldown_timer <= 0.0:
+ 				can_jump = true
+ 				sim.jump_request = true
+ 		# Windring in Reichweite: ziele darauf
+-		elif _is_wind_ring(sim, target_index) and gap <= 3.5:
++		elif _is_wind_ring(sim, target_index) and gap <= 4.0:
+ 			if sim._wind_ring_cooldown_timer <= 0.0:
+ 				can_jump = true
+ 				sim.jump_request = true
+@@ -231,14 +296,14 @@ static func act(sim) -> void:
+ 			var plat_pos: Vector3 = sim.platform_pos(target_index)
+ 			var half_w: float = float(plat["w"]) / 2.0
+ 			var at_edge: bool = absf(gpos.x - plat_pos.x) > half_w * 0.6
+-			if at_edge and gap <= 3.0 and dy <= 1.3:
++			if at_edge and gap <= 3.5 and dy <= 1.8:
+ 				can_jump = true
+ 				sim.jump_request = true
+ 			else:
+ 				sim.move = Vector2.ZERO
+ 		# Bloom_drone auf Ziel: seitlich ausweichen
+ 		elif _has_guardian(sim, target_index) and _guardian_type_at(sim, target_index) == "bloom_drone":
+-			if gap <= 3.0 and dy <= 1.3:
++			if gap <= 3.5 and dy <= 1.8:
+ 				sim.move = Vector2(0.3, 0.8).normalized()
+ 				sim.jump_request = true
+ 		# Wind_spirit: ignorieren
