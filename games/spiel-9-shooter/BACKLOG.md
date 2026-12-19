@@ -147,7 +147,7 @@
   **Dateien**: `scripts/sim.gd` (Event erweitern), `scripts/main.gd` (`_play_events`, `_sync_enemies` für Tint)
   **Erledigt**: `testen` läuft, Phasenwechsel deutlich spür- und sichtbar.
 
-- [ ] **Aufgabe 27: Perk-Wahl – Icons & klarere Texte (main.gd, balance.json)**
+- [x] **Aufgabe 27: Perk-Wahl – Icons & klarere Texte (main.gd, balance.json)**
   `balance.json`: Perks bekommen `icon` ("💥", "⚡", "🏃", "❤️", "🎯", "⚡"). Main: `Perks.show_menu` nutzt `Ui.screen` statt Standard, zeigt Icon groß (48 px) + Name + Text. Tooltip bei Hover/Touch-hold (2 s) mit Detailtext.
   **Dateien**: `data/balance.json`, `scripts/main.gd` (`_perk_chosen` Callback anpassen, Menü selbst bauen)
   **Erledigt**: `testen` läuft, Perk-Menü übersichtlicher, Icons + Texte klar.

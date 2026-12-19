@@ -281,7 +281,7 @@ func _process(delta: float) -> void:
 				Fx3d.burst(self, pos, Color("#888888"), 3)
 		if not sim.perk_choices.is_empty() and not autoplay:
 			input.capture(false)
-			perk_menu = Perks.show_menu(self, sim.perk_choices, _perk_chosen)
+			_show_perk_menu()
 		if sim.status != "playing":
 			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
 			if sim.score > int(Save.read("best", 0)):
@@ -301,6 +301,118 @@ func _perk_chosen(perk: Dictionary) -> void:
 	input.capture(true)
 	hud.toast(String(perk["name"]))
 	Sfx.play(self, "confirm", -3.0)
+
+
+func _show_perk_menu() -> void:
+	input.capture(false)
+	perk_menu = Ui.screen(self, "Bergungs-Technik wählen")
+	var choices: Array = sim.perk_choices
+	for perk: Dictionary in choices:
+		var container := HBoxContainer.new()
+		container.custom_minimum_size = Vector2(0, 80)
+		container.add_theme_constant_override("separation", 16)
+		
+		var icon_label := Label.new()
+		icon_label.text = perk.get("icon", "?")
+		icon_label.add_theme_font_size_override("font_size", 48)
+		icon_label.custom_minimum_size = Vector2(80, 80)
+		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		container.add_child(icon_label)
+		
+		var text_container := VBoxContainer.new()
+		text_container.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		text_container.add_theme_constant_override("separation", 4)
+		
+		var name_label := Label.new()
+		name_label.text = String(perk["name"])
+		name_label.add_theme_font_size_override("font_size", 28)
+		name_label.add_theme_color_override("font_color", Color("#e8e8f0"))
+		name_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		name_label.add_theme_constant_override("outline_size", 4)
+		text_container.add_child(name_label)
+		
+		var desc_label := Label.new()
+		desc_label.text = String(perk["text"])
+		desc_label.add_theme_font_size_override("font_size", 20)
+		desc_label.add_theme_color_override("font_color", Color("#aaaacc"))
+		desc_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		desc_label.add_theme_constant_override("outline_size", 2)
+		text_container.add_child(desc_label)
+		
+		container.add_child(text_container)
+		
+		var btn := Ui.menu_button(perk_menu, "", "blue")
+		btn.custom_minimum_size = Vector2(1200, 80)
+		btn.get_child(0).queue_free()
+		btn.add_child(container)
+		btn.set_meta("perk", perk)
+		btn.pressed.connect(func():
+			perk_menu.get_meta("screen").queue_free()
+			_perk_chosen(btn.get_meta("perk")))
+		
+		var tooltip_timer := Timer.new()
+		tooltip_timer.wait_time = 2.0
+		tooltip_timer.one_shot = true
+		tooltip_timer.autostart = false
+		btn.add_child(tooltip_timer)
+		var tooltip_label: Label = null
+		
+		btn.mouse_entered.connect(func():
+			tooltip_timer.start())
+		
+		btn.mouse_exited.connect(func():
+			tooltip_timer.stop()
+			if tooltip_label and is_instance_valid(tooltip_label):
+				tooltip_label.queue_free()
+				tooltip_label = null)
+		
+		# Touch-hold support for mobile
+		btn.gui_input.connect(func(event: InputEvent):
+			if event is InputEventScreenTouch and event.pressed:
+				tooltip_timer.start()
+			elif event is InputEventScreenTouch and not event.pressed:
+				tooltip_timer.stop()
+				if tooltip_label and is_instance_valid(tooltip_label):
+					tooltip_label.queue_free()
+					tooltip_label = null)
+		
+		tooltip_timer.timeout.connect(func():
+			if not is_instance_valid(btn):
+				return
+			tooltip_label = Label.new()
+			tooltip_label.text = String(perk["text"])
+			tooltip_label.add_theme_font_size_override("font_size", 24)
+			tooltip_label.add_theme_color_override("font_color", Color("#e8e8f0"))
+			tooltip_label.add_theme_color_override("font_outline_color", Color.BLACK)
+			tooltip_label.add_theme_constant_override("outline_size", 4)
+			tooltip_label.custom_minimum_size = Vector2(400, 60)
+			tooltip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tooltip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			var tip_bg := PanelContainer.new()
+			var style := StyleBoxFlat.new()
+			style.bg_color = Color(0.02, 0.04, 0.06, 0.95)
+			style.border_width_bottom = 2
+			style.border_color = Color("#00ffff")
+			style.corner_radius_top_left = 8
+			style.corner_radius_top_right = 8
+			style.corner_radius_bottom_left = 8
+			style.corner_radius_bottom_right = 8
+			tip_bg.add_theme_stylebox_override("panel", style)
+			tip_bg.custom_minimum_size = Vector2(440, 100)
+			tip_bg.add_child(tooltip_label)
+			btn.add_child(tip_bg)
+			tip_bg.anchors_preset = Control.PRESET_CENTER_BOTTOM
+			tip_bg.offset_bottom = 90
+			tip_bg.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			tip_bg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 220))
+	
+	# Improve contrast for perk menu
+	var screen_layer: CanvasLayer = perk_menu.get_meta("screen")
+	for i in screen_layer.get_child_count():
+		var child: Node = screen_layer.get_child(i)
+		if child is ColorRect:
+			child.color = Color(0.02, 0.04, 0.06, 0.95)
 
 
 func _gather_input() -> void:
