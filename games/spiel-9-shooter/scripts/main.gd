@@ -34,6 +34,7 @@ var _clock := 0.0
 var _moving := false
 var _hint_shown := false
 var _pause_btn: Button
+var _sprint_dust_timer := 0.0
 
 
 func _ready() -> void:
@@ -272,6 +273,12 @@ func _process(delta: float) -> void:
 		_gather_input()
 		sim.step(dt)
 		_play_events()
+		if sim.sprint:
+			_sprint_dust_timer += dt
+			if _sprint_dust_timer >= 0.15:
+				_sprint_dust_timer = 0.0
+				var pos := Vector3(sim.player_pos.x, 0.2, sim.player_pos.y)
+				Fx3d.burst(self, pos, Color("#888888"), 3)
 		if not sim.perk_choices.is_empty() and not autoplay:
 			input.capture(false)
 			perk_menu = Perks.show_menu(self, sim.perk_choices, _perk_chosen)
@@ -323,6 +330,7 @@ func _play_events() -> void:
 				var from := Vector3(sim.player_pos.x, 1.3, sim.player_pos.y) + fwd * 0.9
 				var target: Vector2 = e["to"]
 				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y), Color("#00ffff"))
+				Fx3d.burst(self, from, Color("#00ffff"), 4)
 				rig.kick(0.15)
 				Sfx.play(self, "blaster", -8.0)
 			"hit":

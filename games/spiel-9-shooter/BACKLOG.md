@@ -137,7 +137,7 @@
 
 - [x] **Verbesserungsrunde 1 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
 
-- [ ] **Aufgabe 25: Spielgefühl – Muzzle-Flash & Sprint-Staub (main.gd)**
+- [x] **Aufgabe 25: Spielgefühl – Muzzle-Flash & Sprint-Staub (main.gd)**
   Schuss: kurzer `Fx3d.burst` an der Mündung (cyan, 4 Partikel, 0.05 s). Sprint: alle 0.15 s `Fx3d.burst` unter Füßen (grau, 3 Part., 0.1 s) solange `sprint` aktiv.
   **Dateien**: `scripts/main.gd` (`_play_events` für shot, `_gather_input`/`_process` für Sprint)
   **Erledigt**: `testen` läuft, Mündung blitzt bei jedem Schuss, Staubwolken beim Sprinten sichtbar.
