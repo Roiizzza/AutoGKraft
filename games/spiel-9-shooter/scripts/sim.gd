@@ -133,7 +133,7 @@ func _spawn_boss() -> void:
 		"hp": boss_hp, "cd": 0.0, "wp": Vector2.ZERO, "wp_t": 0.0, "phase_t": 0.0, "phase": "ram"})
 	_next_id += 1
 	boss_active = true
-	events.append({"t": "boss_phase", "phase": "ram"})
+	events.append({"t": "boss_phase", "phase": "ram", "next_phase": "ram"})
 
 
 func _move_enemies(delta: float) -> void:
@@ -160,12 +160,12 @@ func _move_enemies(delta: float) -> void:
 			e["phase_t"] = float(e["phase_t"]) + delta
 			if float(e["phase_t"]) >= 8.0:
 				e["phase_t"] = 0.0
-				if String(e["phase"]) == "ram":
-					e["phase"] = "circle"
-					events.append({"t": "boss_phase", "phase": "circle"})
-				else:
-					e["phase"] = "ram"
-					events.append({"t": "boss_phase", "phase": "ram"})
+			if String(e["phase"]) == "ram":
+				e["phase"] = "circle"
+				events.append({"t": "boss_phase", "phase": "circle", "next_phase": "circle"})
+			else:
+				e["phase"] = "ram"
+				events.append({"t": "boss_phase", "phase": "ram", "next_phase": "ram"})
 			if String(e["phase"]) == "ram":
 				speed_mult *= 2.0
 				var goal: Vector2 = player_pos

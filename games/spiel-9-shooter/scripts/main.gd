@@ -372,11 +372,34 @@ func _play_events() -> void:
 				Fx3d.ring(self, Vector3(pos.x, 0.5, pos.y), Color("#00ffff"), 2.0)
 			"boss_phase":
 				var phase: String = String(e["phase"])
+				var next_phase: String = String(e.get("next_phase", phase))
 				if phase == "ram":
 					hud.toast("Boss: Rammen!")
 				else:
 					hud.toast("Boss: Salve!")
-				Sfx.play(self, "powerup", 2.0)
+				rig.shake(0.2, 0.4)
+				var boss_node: Node3D = null
+				for id in enemy_nodes.keys():
+					var e_node: Node3D = enemy_nodes[id]
+					var sim_e: Dictionary = {}
+					for sim_e_dict in sim.enemies:
+						if sim_e_dict["id"] == id:
+							sim_e = sim_e_dict
+							break
+					if sim_e and config["enemy_types"][sim_e["type"]].has("boss"):
+						boss_node = e_node
+						break
+				if boss_node:
+					Fx3d.explosion(self, boss_node.global_position, Color("#ff00ff"))
+					if phase == "ram":
+						Actors.flash(boss_node)
+						Models.tint(boss_node, Color("#ff0000"))
+						call_deferred("_reset_boss_tint", boss_node)
+					else:
+						Actors.flash(boss_node)
+						Models.tint(boss_node, Color("#00ffff"))
+						call_deferred("_reset_boss_tint", boss_node)
+				Sfx.play(self, "powerup", 3.0)
 	sim.events.clear()
 
 
@@ -440,3 +463,9 @@ func _update_hud() -> void:
 
 
 var boss_hp_max: float = 0.0
+
+
+func _reset_boss_tint(boss_node: Node3D) -> void:
+	await get_tree().create_timer(0.5).timeout
+	if is_instance_valid(boss_node):
+		Models.tint(boss_node, Color.WHITE)

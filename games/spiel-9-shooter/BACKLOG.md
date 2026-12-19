@@ -142,7 +142,7 @@
   **Dateien**: `scripts/main.gd` (`_play_events` für shot, `_gather_input`/`_process` für Sprint)
   **Erledigt**: `testen` läuft, Mündung blitzt bei jedem Schuss, Staubwolken beim Sprinten sichtbar.
 
-- [ ] **Aufgabe 26: Boss – Phasen-Übergang visuell & akustisch betonen (main.gd, sim.gd)**
+- [x] **Aufgabe 26: Boss – Phasen-Übergang visuell & akustisch betonen (main.gd, sim.gd)**
   Sim: Event `boss_phase` trägt `next_phase`. Main: bei Wechsel `rig.shake(0.2, 0.4)`, `Fx3d.explosion` an Boss-Position (magenta, Radius 4 m), `Sfx.play(powerup, +3 dB)`. Rammen-Phase: Boss leuchtet kurz rot (`Actors.flash` + `Models.tint` rot 0.5 s). Salve-Phase: Boss leuchtet kurz cyan.
   **Dateien**: `scripts/sim.gd` (Event erweitern), `scripts/main.gd` (`_play_events`, `_sync_enemies` für Tint)
   **Erledigt**: `testen` läuft, Phasenwechsel deutlich spür- und sichtbar.
