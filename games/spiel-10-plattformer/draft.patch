@@ -1,0 +1,2185 @@
+diff --git a/games/spiel-10-plattformer/data/balance.json b/games/spiel-10-plattformer/data/balance.json
+index 9edb4c2..2459a71 100644
+--- a/games/spiel-10-plattformer/data/balance.json
++++ b/games/spiel-10-plattformer/data/balance.json
+@@ -1,355 +1,661 @@
+ {
+- "gravity": 26.0,
+- "jump_speed": 9.5,
+- "player_speed": 5.0,
+- "sprint_factor": 1.4,
+- "player_radius": 0.35,
+- "coyote_time": 0.12,
+- "lives": 3,
+- "time_limit": 300,
+- "kill_y": -9.0,
+- "coins_needed": 22,
+- "goal": {
+-  "x": 10.5,
+-  "y": 4.0,
+-  "z": -80.0
+- },
+- "platforms": [
+-  {
+-   "x": 0,
+-   "z": 0,
+-   "w": 5,
+-   "d": 5,
+-   "y": 0,
+-   "model": "plattformer/platform-large",
+-   "kind": "static",
+-   "checkpoint": true
+-  },
+-  {
+-   "x": 0,
+-   "z": -6,
+-   "w": 3,
+-   "d": 3,
+-   "y": 0,
+-   "model": "plattformer/platform-medium",
+-   "kind": "static"
+-  },
+-  {
+-   "x": 3.5,
+-   "z": -10.5,
+-   "w": 2,
+-   "d": 2,
+-   "y": 0.5,
+-   "model": "plattformer/platform",
+-   "kind": "static"
+-  },
+-  {
+-   "x": 3.5,
+-   "z": -15,
+-   "w": 3,
+-   "d": 3,
+-   "y": 1.0,
+-   "model": "plattformer/platform-medium",
+-   "kind": "static",
+-   "checkpoint": true
+-  },
+-  {
+-   "x": 3.5,
+-   "z": -20,
+-   "w": 3,
+-   "d": 3,
+-   "y": 1.0,
+-   "model": "plattformer/platform-medium",
+-   "kind": "lift",
+-   "range": 1.0,
+-   "speed": 1.0
+-  },
+-  {
+-   "x": 0,
+-   "z": -25,
+-   "w": 3,
+-   "d": 3,
+-   "y": 2.0,
+-   "model": "plattformer/platform-medium",
+-   "kind": "static",
+-   "checkpoint": true
+-  },
+-  {
+-   "x": -3.5,
+-   "z": -29,
+-   "w": 2,
+-   "d": 2,
+-   "y": 2.0,
+-   "model": "plattformer/platform-falling",
+-   "kind": "falling"
+-  },
+-  {
+-   "x": -3.5,
+-   "z": -34,
+-   "w": 3,
+-   "d": 3,
+-   "y": 2.0,
+-   "model": "plattformer/platform-medium",
+-   "kind": "slide",
+-   "range": 1.5,
+-   "speed": 0.9
+-  },
+-  {
+-   "x": -3.5,
+-   "z": -40,
+-   "w": 5,
+-   "d": 5,
+-   "y": 2.0,
+-   "model": "plattformer/platform-large",
+-   "kind": "static",
+-   "checkpoint": true
+-  },
+-  {
+-   "x": -3.5,
+-   "z": -45.5,
+-   "w": 2,
+-   "d": 2,
+-   "y": 2.5,
+-   "model": "plattformer/platform",
+-   "kind": "static"
+-  },
+-  {
+-   "x": 0,
+-   "z": -49.5,
+-   "w": 2,
+-   "d": 2,
+-   "y": 3.0,
+-   "model": "plattformer/platform",
+-   "kind": "static"
+-  },
+-  {
+-   "x": 4,
+-   "z": -53.5,
+-   "w": 3,
+-   "d": 3,
+-   "y": 3.0,
+-   "model": "plattformer/platform-medium",
+-   "kind": "static",
+-   "checkpoint": true
+-  },
+-  {
+-   "x": 4,
+-   "z": -59,
+-   "w": 3,
+-   "d": 3,
+-   "y": 2.5,
+-   "model": "plattformer/platform-medium",
+-   "kind": "lift",
+-   "range": 1.0,
+-   "speed": 1.1
+-  },
+-  {
+-   "x": 7,
+-   "z": -63.5,
+-   "w": 2,
+-   "d": 2,
+-   "y": 4.0,
+-   "model": "plattformer/platform-falling",
+-   "kind": "falling"
+-  },
+-  {
+-   "x": 10.5,
+-   "z": -67.5,
+-   "w": 3,
+-   "d": 3,
+-   "y": 4.0,
+-   "model": "plattformer/platform-medium",
+-   "kind": "static"
+-  },
+-  {
+-   "x": 10.5,
+-   "z": -73.5,
+-   "w": 3,
+-   "d": 3,
+-   "y": 4.0,
+-   "model": "plattformer/platform-medium",
+-   "kind": "slide",
+-   "range": 1.4,
+-   "speed": 1.0
+-  },
+-  {
+-   "x": 10.5,
+-   "z": -80.0,
+-   "w": 5,
+-   "d": 5,
+-   "y": 4.0,
+-   "model": "plattformer/platform-large",
+-   "kind": "static",
+-   "checkpoint": true
+-  }
+- ],
+- "coins": [
+-  {
+-   "x": 0,
+-   "y": 0.9,
+-   "z": 0
+-  },
+-  {
+-   "x": 0.0,
+-   "y": 1.9,
+-   "z": -3.0
+-  },
+-  {
+-   "x": 0,
+-   "y": 0.9,
+-   "z": -6
+-  },
+-  {
+-   "x": 1.75,
+-   "y": 2.4,
+-   "z": -8.25
+-  },
+-  {
+-   "x": 3.5,
+-   "y": 1.4,
+-   "z": -10.5
+-  },
+-  {
+-   "x": 3.5,
+-   "y": 2.9,
+-   "z": -12.75
+-  },
+-  {
+-   "x": 3.5,
+-   "y": 1.9,
+-   "z": -15
+-  },
+-  {
+-   "x": 3.5,
+-   "y": 2.9,
+-   "z": -17.5
+-  },
+-  {
+-   "x": 3.5,
+-   "y": 1.9,
+-   "z": -20
+-  },
+-  {
+-   "x": 1.75,
+-   "y": 3.9,
+-   "z": -22.5
+-  },
+-  {
+-   "x": 0,
+-   "y": 2.9,
+-   "z": -25
+-  },
+-  {
+-   "x": -1.75,
+-   "y": 3.9,
+-   "z": -27.0
+-  },
+-  {
+-   "x": -3.5,
+-   "y": 2.9,
+-   "z": -29
+-  },
+-  {
+-   "x": -3.5,
+-   "y": 3.9,
+-   "z": -31.5
+-  },
+-  {
+-   "x": -3.5,
+-   "y": 2.9,
+-   "z": -34
+-  },
+-  {
+-   "x": -3.5,
+-   "y": 3.9,
+-   "z": -37.0
+-  },
+-  {
+-   "x": -3.5,
+-   "y": 2.9,
+-   "z": -40
+-  },
+-  {
+-   "x": -3.5,
+-   "y": 4.4,
+-   "z": -42.75
+-  },
+-  {
+-   "x": -3.5,
+-   "y": 3.4,
+-   "z": -45.5
+-  },
+-  {
+-   "x": -1.75,
+-   "y": 4.9,
+-   "z": -47.5
+-  },
+-  {
+-   "x": 0,
+-   "y": 3.9,
+-   "z": -49.5
+-  },
+-  {
+-   "x": 2.0,
+-   "y": 4.9,
+-   "z": -51.5
+-  },
+-  {
+-   "x": 4,
+-   "y": 3.9,
+-   "z": -53.5
+-  },
+-  {
+-   "x": 4.0,
+-   "y": 4.9,
+-   "z": -56.25
+-  },
+-  {
+-   "x": 4,
+-   "y": 3.4,
+-   "z": -59
+-  },
+-  {
+-   "x": 5.5,
+-   "y": 5.9,
+-   "z": -61.25
+-  },
+-  {
+-   "x": 7,
+-   "y": 4.9,
+-   "z": -63.5
+-  },
+-  {
+-   "x": 8.75,
+-   "y": 5.9,
+-   "z": -65.5
+-  },
+-  {
+-   "x": 10.5,
+-   "y": 4.9,
+-   "z": -67.5
+-  },
+-  {
+-   "x": 10.5,
+-   "y": 5.9,
+-   "z": -70.5
+-  },
+-  {
+-   "x": 10.5,
+-   "y": 4.9,
+-   "z": -73.5
+-  },
+-  {
+-   "x": 10.5,
+-   "y": 5.9,
+-   "z": -76.75
+-  },
+-  {
+-   "x": 10.5,
+-   "y": 4.9,
+-   "z": -80.0
+-  }
+- ],
+- "fall_delay": 0.7,
+- "fall_reset": 3.0
++  "gravity": 28.0,
++  "jump_speed": 10.0,
++  "player_speed": 5.5,
++  "sprint_factor": 1.5,
++  "player_radius": 0.35,
++  "coyote_time": 0.15,
++  "lives": 30,
++  "time_limit": 180,
++  "kill_y": -12.0,
++  "coins_needed": 29,
++  "fall_delay": 2.0,
++  "fall_reset": 3.0,
++  "goal": {
++    "x": 15.0,
++    "y": 12.0,
++    "z": -120.0,
++    "w": 5.0,
++    "d": 5.0
++  },
++  "platforms": [
++    {
++      "x": 0.0,
++      "z": 0.0,
++      "w": 5.0,
++      "d": 5.0,
++      "y": 0.0,
++      "model": "plattformer/platform-large",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": 0.0,
++      "z": -5.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 0.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static"
++    },
++    {
++      "x": 2.5,
++      "z": -9.5,
++      "w": 2.0,
++      "d": 2.0,
++      "y": 0.5,
++      "model": "plattformer/platform",
++      "kind": "static"
++    },
++    {
++      "x": 2.5,
++      "z": -13.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 1.0,
++      "model": "plattformer/platform-medium",
++      "kind": "bloom",
++      "boost_height": 2.0,
++      "bloom_time": 0.6,
++      "shrink_time": 2.0,
++      "checkpoint": true
++    },
++    {
++      "x": 2.5,
++      "z": -18.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 1.0,
++      "model": "plattformer/platform-medium",
++      "kind": "lift",
++      "range": 1.0,
++      "speed": 1.0
++    },
++    {
++      "x": 0.0,
++      "z": -22.0,
++      "w": 2.5,
++      "d": 2.5,
++      "y": 2.0,
++      "model": "plattformer/platform",
++      "kind": "wind_ring",
++      "wind_force": 18.0,
++      "radius": 1.5,
++      "cooldown": 3.0
++    },
++    {
++      "x": -2.5,
++      "z": -26.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 2.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": -2.5,
++      "z": -30.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 2.0,
++      "model": "plattformer/platform-medium",
++      "kind": "slide",
++      "range": 1.5,
++      "speed": 0.9,
++      "axis": "x"
++    },
++    {
++      "x": -2.5,
++      "z": -35.5,
++      "w": 5.0,
++      "d": 5.0,
++      "y": 2.0,
++      "model": "plattformer/platform-large",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": -2.5,
++      "z": -40.5,
++      "w": 2.0,
++      "d": 2.0,
++      "y": 2.5,
++      "model": "plattformer/platform",
++      "kind": "static"
++    },
++    {
++      "x": 0.5,
++      "z": -44.5,
++      "w": 2.0,
++      "d": 2.0,
++      "y": 3.0,
++      "model": "plattformer/platform",
++      "kind": "bloom",
++      "boost_height": 2.5,
++      "bloom_time": 0.6,
++      "shrink_time": 2.0,
++      "checkpoint": true
++    },
++    {
++      "x": 4.0,
++      "z": -48.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 3.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static"
++    },
++    {
++      "x": 4.0,
++      "z": -52.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 2.5,
++      "model": "plattformer/platform-medium",
++      "kind": "falling"
++    },
++    {
++      "x": 7.0,
++      "z": -56.5,
++      "w": 2.0,
++      "d": 2.0,
++      "y": 4.0,
++      "model": "plattformer/platform",
++      "kind": "static"
++    },
++    {
++      "x": 10.0,
++      "z": -60.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 4.0,
++      "model": "plattformer/platform-medium",
++      "kind": "slide",
++      "range": 1.4,
++      "speed": 1.0,
++      "axis": "z",
++      "checkpoint": true
++    },
++    {
++      "x": 10.0,
++      "z": -65.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 4.0,
++      "model": "plattformer/platform-medium",
++      "kind": "lift",
++      "range": 1.0,
++      "speed": 1.1
++    },
++    {
++      "x": 13.0,
++      "z": -69.0,
++      "w": 2.0,
++      "d": 2.0,
++      "y": 5.0,
++      "model": "plattformer/platform",
++      "kind": "wind_ring",
++      "wind_force": 18.0,
++      "radius": 1.5,
++      "cooldown": 3.0
++    },
++    {
++      "x": 13.0,
++      "z": -73.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 5.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static"
++    },
++    {
++      "x": 13.0,
++      "z": -77.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 5.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": 10.0,
++      "z": -81.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 5.5,
++      "model": "plattformer/platform-medium",
++      "kind": "bloom",
++      "boost_height": 2.5,
++      "bloom_time": 0.6,
++      "shrink_time": 2.0
++    },
++    {
++      "x": 6.0,
++      "z": -85.5,
++      "w": 2.0,
++      "d": 2.0,
++      "y": 6.0,
++      "model": "plattformer/platform",
++      "kind": "static"
++    },
++    {
++      "x": 2.0,
++      "z": -89.5,
++      "w": 4.0,
++      "d": 4.0,
++      "y": 6.0,
++      "model": "plattformer/platform-large-grass",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": 2.0,
++      "z": -94.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 6.5,
++      "model": "plattformer/platform-medium",
++      "kind": "wither",
++      "fall_delay": 0.7,
++      "fall_reset": 3.0
++    },
++    {
++      "x": 5.5,
++      "z": -97.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 7.0,
++      "model": "plattformer/platform-medium",
++      "kind": "bloom",
++      "boost_height": 3.0,
++      "bloom_time": 0.6,
++      "shrink_time": 2.0
++    },
++    {
++      "x": 5.5,
++      "z": -101.5,
++      "w": 2.5,
++      "d": 2.5,
++      "y": 7.5,
++      "model": "plattformer/platform",
++      "kind": "wind_ring",
++      "wind_force": 20.0,
++      "radius": 1.5,
++      "cooldown": 3.0
++    },
++    {
++      "x": 9.0,
++      "z": -104.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 8.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static"
++    },
++    {
++      "x": 9.0,
++      "z": -108.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 8.0,
++      "model": "plattformer/platform-medium",
++      "kind": "slide",
++      "range": 1.8,
++      "speed": 1.2,
++      "axis": "x"
++    },
++    {
++      "x": 9.0,
++      "z": -113.0,
++      "w": 5.0,
++      "d": 5.0,
++      "y": 8.0,
++      "model": "plattformer/platform-large",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": 13.0,
++      "z": -117.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 8.5,
++      "model": "plattformer/platform-medium",
++      "kind": "wither",
++      "fall_delay": 10.0,
++      "fall_reset": 3.0
++    },
++    {
++      "x": 13.0,
++      "z": -121.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 9.0,
++      "model": "plattformer/platform-medium",
++      "kind": "bloom",
++      "boost_height": 3.0,
++      "bloom_time": 0.6,
++      "shrink_time": 2.0
++    },
++    {
++      "x": 10.0,
++      "z": -125.0,
++      "w": 2.5,
++      "d": 2.5,
++      "y": 9.5,
++      "model": "plattformer/platform",
++      "kind": "wind_ring",
++      "wind_force": 20.0,
++      "radius": 1.5,
++      "cooldown": 3.0
++    },
++    {
++      "x": 6.0,
++      "z": -128.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 10.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static"
++    },
++    {
++      "x": 2.0,
++      "z": -132.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 10.0,
++      "model": "plattformer/platform-medium",
++      "kind": "falling"
++    },
++    {
++      "x": -2.0,
++      "z": -136.0,
++      "w": 5.0,
++      "d": 5.0,
++      "y": 10.0,
++      "model": "plattformer/platform-large-grass",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": -2.0,
++      "z": -141.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 10.5,
++      "model": "plattformer/platform-medium",
++      "kind": "wither",
++      "fall_delay": 0.7,
++      "fall_reset": 3.0
++    },
++    {
++      "x": 1.5,
++      "z": -144.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 11.0,
++      "model": "plattformer/platform-medium",
++      "kind": "bloom",
++      "boost_height": 3.0,
++      "bloom_time": 0.6,
++      "shrink_time": 2.0
++    },
++    {
++      "x": 1.5,
++      "z": -148.5,
++      "w": 2.5,
++      "d": 2.5,
++      "y": 11.5,
++      "model": "plattformer/platform",
++      "kind": "wind_ring",
++      "wind_force": 22.0,
++      "radius": 1.5,
++      "cooldown": 3.0
++    },
++    {
++      "x": -2.0,
++      "z": -151.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 12.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static"
++    },
++    {
++      "x": -2.0,
++      "z": -156.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 12.0,
++      "model": "plattformer/platform-medium",
++      "kind": "slide",
++      "range": 2.0,
++      "speed": 1.3,
++      "axis": "z"
++    },
++    {
++      "x": 2.0,
++      "z": -160.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 12.0,
++      "model": "plattformer/platform-medium",
++      "kind": "lift",
++      "range": 1.5,
++      "speed": 1.2
++    },
++    {
++      "x": 6.0,
++      "z": -164.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 12.0,
++      "model": "plattformer/platform-medium",
++      "kind": "wither",
++      "fall_delay": 0.7,
++      "fall_reset": 3.0
++    },
++    {
++      "x": 10.0,
++      "z": -168.0,
++      "w": 5.0,
++      "d": 5.0,
++      "y": 12.0,
++      "model": "plattformer/platform-large",
++      "kind": "static",
++      "checkpoint": true
++    },
++    {
++      "x": 10.0,
++      "z": -173.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 12.0,
++      "model": "plattformer/platform-medium",
++      "kind": "bloom",
++      "boost_height": 3.0,
++      "bloom_time": 0.6,
++      "shrink_time": 2.0
++    },
++    {
++      "x": 13.5,
++      "z": -177.0,
++      "w": 2.5,
++      "d": 2.5,
++      "y": 12.0,
++      "model": "plattformer/platform",
++      "kind": "wind_ring",
++      "wind_force": 22.0,
++      "radius": 1.5,
++      "cooldown": 3.0
++    },
++    {
++      "x": 15.0,
++      "z": -181.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 12.0,
++      "model": "plattformer/platform-medium",
++      "kind": "static"
++    },
++    {
++      "x": 15.0,
++      "z": -185.5,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 12.0,
++      "model": "plattformer/platform-medium",
++      "kind": "falling"
++    },
++    {
++      "x": 15.0,
++      "z": -190.0,
++      "w": 5.0,
++      "d": 5.0,
++      "y": 12.0,
++      "model": "plattformer/platform-large",
++      "kind": "static"
++    },
++    {
++      "x": 15.0,
++      "z": -195.0,
++      "w": 3.0,
++      "d": 3.0,
++      "y": 12.0,
++      "model": "plattformer/platform-medium",
++      "kind": "wither",
++      "fall_delay": 0.7,
++      "fall_reset": 3.0
++    },
++    {
++      "x": 15.0,
++      "z": -200.0,
++      "w": 5.0,
++      "d": 5.0,
++      "y": 12.0,
++      "model": "plattformer/platform-large",
++      "kind": "static",
++      "checkpoint": true
++    }
++  ],
++  "coins": [
++    {"x": 0.0, "y": 0.9, "z": 0.0},
++    {"x": 1.0, "y": 1.9, "z": -2.5},
++    {"x": -1.0, "y": 1.9, "z": -2.5},
++    {"x": 0.0, "y": 0.9, "z": -5.5},
++    {"x": 2.5, "y": 1.4, "z": -7.5},
++    {"x": 2.5, "y": 2.4, "z": -9.5},
++    {"x": 2.5, "y": 3.0, "z": -11.5},
++    {"x": 2.5, "y": 1.4, "z": -13.5},
++    {"x": 1.0, "y": 2.9, "z": -15.5},
++    {"x": 4.0, "y": 2.9, "z": -15.5},
++    {"x": 2.5, "y": 1.9, "z": -18.0},
++    {"x": 0.0, "y": 2.9, "z": -20.0},
++    {"x": -1.0, "y": 3.9, "z": -22.0},
++    {"x": 1.0, "y": 3.9, "z": -22.0},
++    {"x": -2.5, "y": 2.9, "z": -24.0},
++    {"x": -2.5, "y": 3.9, "z": -28.0},
++    {"x": -4.0, "y": 3.9, "z": -30.5},
++    {"x": -1.0, "y": 3.9, "z": -33.0},
++    {"x": -2.5, "y": 2.9, "z": -35.5},
++    {"x": 0.0, "y": 3.9, "z": -38.0},
++    {"x": 2.0, "y": 3.9, "z": -38.0},
++    {"x": -2.5, "y": 3.4, "z": -40.5},
++    {"x": -1.0, "y": 3.9, "z": -42.5},
++    {"x": 0.5, "y": 4.4, "z": -44.5},
++    {"x": 4.0, "y": 3.9, "z": -46.0},
++    {"x": 4.0, "y": 4.9, "z": -48.0},
++    {"x": 4.0, "y": 3.4, "z": -50.5},
++    {"x": 5.5, "y": 4.9, "z": -52.5},
++    {"x": 7.0, "y": 4.9, "z": -54.5},
++    {"x": 8.5, "y": 5.9, "z": -58.0},
++    {"x": 10.0, "y": 4.9, "z": -60.0},
++    {"x": 10.0, "y": 5.9, "z": -62.5},
++    {"x": 11.5, "y": 6.9, "z": -65.0},
++    {"x": 13.0, "y": 5.9, "z": -67.0},
++    {"x": 13.0, "y": 6.9, "z": -69.0},
++    {"x": 11.5, "y": 7.9, "z": -71.5},
++    {"x": 13.0, "y": 5.9, "z": -73.0},
++    {"x": 13.0, "y": 6.9, "z": -75.5},
++    {"x": 10.0, "y": 6.4, "z": -79.5},
++    {"x": 6.0, "y": 6.9, "z": -83.5},
++    {"x": 2.0, "y": 6.9, "z": -87.5},
++    {"x": 2.0, "y": 7.9, "z": -89.5},
++    {"x": 0.0, "y": 7.9, "z": -91.5},
++    {"x": 4.0, "y": 7.9, "z": -95.5},
++    {"x": 5.5, "y": 7.9, "z": -97.5},
++    {"x": 5.5, "y": 8.9, "z": -99.5},
++    {"x": 7.0, "y": 8.9, "z": -101.5},
++    {"x": 9.0, "y": 8.9, "z": -103.5},
++    {"x": 9.0, "y": 9.9, "z": -105.5},
++    {"x": 7.0, "y": 9.9, "z": -107.5},
++    {"x": 9.0, "y": 8.9, "z": -109.5},
++    {"x": 11.0, "y": 9.9, "z": -111.5},
++    {"x": 9.0, "y": 8.9, "z": -113.0},
++    {"x": 13.0, "y": 9.4, "z": -115.0},
++    {"x": 13.0, "y": 10.4, "z": -119.0},
++    {"x": 11.5, "y": 10.9, "z": -123.0},
++    {"x": 6.0, "y": 10.9, "z": -126.0},
++    {"x": 2.0, "y": 10.9, "z": -130.0},
++    {"x": -2.0, "y": 10.9, "z": -134.0},
++    {"x": -2.0, "y": 11.9, "z": -136.0},
++    {"x": 0.0, "y": 11.9, "z": -139.0},
++    {"x": 1.5, "y": 11.9, "z": -142.5},
++    {"x": 1.5, "y": 12.9, "z": -144.5},
++    {"x": 0.0, "y": 12.9, "z": -146.5},
++    {"x": -2.0, "y": 12.9, "z": -149.5},
++    {"x": -2.0, "y": 12.9, "z": -151.5},
++    {"x": 0.0, "y": 12.9, "z": -153.5},
++    {"x": 2.0, "y": 12.9, "z": -155.5},
++    {"x": 6.0, "y": 12.9, "z": -158.5},
++    {"x": 8.0, "y": 12.9, "z": -162.0},
++    {"x": 10.0, "y": 12.9, "z": -166.0},
++    {"x": 10.0, "y": 13.9, "z": -168.0},
++    {"x": 11.5, "y": 13.9, "z": -171.0},
++    {"x": 13.5, "y": 12.9, "z": -175.0},
++    {"x": 15.0, "y": 12.9, "z": -179.0},
++    {"x": 15.0, "y": 13.9, "z": -181.0},
++    {"x": 13.5, "y": 13.9, "z": -183.5},
++    {"x": 15.0, "y": 12.9, "z": -187.5},
++    {"x": 15.0, "y": 13.9, "z": -190.0},
++    {"x": 13.5, "y": 13.9, "z": -192.5},
++    {"x": 15.0, "y": 12.9, "z": -195.0},
++    {"x": 15.0, "y": 13.9, "z": -197.5},
++    {"x": 15.0, "y": 12.9, "z": -200.0}
++  ],
++  "guardians": [
++    {"type": "root_walker", "platform": 7, "patrol_a": 0.0, "patrol_b": 2.5, "speed": 1.8},
++    {"type": "root_walker", "platform": 13, "patrol_a": -1.5, "patrol_b": 1.5, "speed": 1.8},
++    {"type": "root_walker", "platform": 20, "patrol_a": -1.5, "patrol_b": 1.5, "speed": 2.0},
++    {"type": "bloom_drone", "platform": 10, "point_a": {"x": 4.0, "y": 4.0, "z": -50.0}, "point_b": {"x": 10.0, "y": 4.0, "z": -62.0}, "speed": 2.5, "shoot_interval": 2.5},
++    {"type": "bloom_drone", "platform": 15, "point_a": {"x": 13.0, "y": 5.0, "z": -70.0}, "point_b": {"x": 13.0, "y": 5.0, "z": -78.0}, "speed": 2.5, "shoot_interval": 2.5},
++    {"type": "bloom_drone", "platform": 24, "point_a": {"x": 5.5, "y": 8.0, "z": -99.0}, "point_b": {"x": 9.0, "y": 8.0, "z": -106.0}, "speed": 2.8, "shoot_interval": 2.0},
++    {"type": "bloom_drone", "platform": 32, "point_a": {"x": 13.0, "y": 9.0, "z": -123.0}, "point_b": {"x": 6.0, "y": 9.0, "z": -130.0}, "speed": 2.8, "shoot_interval": 2.0},
++    {"type": "bloom_drone", "platform": 42, "point_a": {"x": 10.0, "y": 13.0, "z": -170.0}, "point_b": {"x": 15.0, "y": 13.0, "z": -182.0}, "speed": 3.0, "shoot_interval": 1.8},
++    {"type": "wind_spirit", "platform": 5, "ring_indices": [5], "speed": 3.0},
++    {"type": "wind_spirit", "platform": 16, "ring_indices": [16], "speed": 3.0},
++    {"type": "wind_spirit", "platform": 25, "ring_indices": [25], "speed": 3.5},
++    {"type": "wind_spirit", "platform": 31, "ring_indices": [31], "speed": 3.5},
++    {"type": "wind_spirit", "platform": 44, "ring_indices": [44], "speed": 4.0}
++  ],
++  "pickups": [
++    {"type": "pollen_burst", "platform": 4, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 20.0},
++    {"type": "double_jump", "platform": 11, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 30.0},
++    {"type": "wind_aura", "platform": 17, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 40.0},
++    {"type": "pollen_burst", "platform": 20, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 20.0},
++    {"type": "double_jump", "platform": 27, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 30.0},
++    {"type": "wind_aura", "platform": 33, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 40.0},
++    {"type": "pollen_burst", "platform": 36, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 20.0},
++    {"type": "double_jump", "platform": 41, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 30.0},
++    {"type": "wind_aura", "platform": 46, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 40.0},
++    {"type": "pollen_burst", "platform": 49, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 20.0},
++    {"type": "double_jump", "platform": 52, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 30.0},
++    {"type": "wind_aura", "platform": 3, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 40.0},
++    {"type": "pollen_burst", "platform": 8, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 20.0},
++    {"type": "double_jump", "platform": 13, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 30.0},
++    {"type": "wind_aura", "platform": 23, "offset": {"x": 0.0, "y": 1.0, "z": 0.0}, "respawn_time": 40.0}
++  ],
++  "phase_indices": [22, 40]
+ }
+\ No newline at end of file
+diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
+index 124786c..a552934 100644
+--- a/games/spiel-10-plattformer/scripts/bot.gd
++++ b/games/spiel-10-plattformer/scripts/bot.gd
+@@ -1,7 +1,7 @@
+ extends RefCounted
+-## Spielt wie ein guter Spieler: laeuft Plattform fuer Plattform zum Ziel, springt an der Kante,
+-## wartet, wenn die naechste Plattform gerade zu weit weg ist. Nur Eingaben: move, yaw, jump_request.
++## Test-Spieler für Schwebende Gärten. Nutzt Pfadfindung, blühende Plattformen, Windringe, meidet Wächter.
+ 
++const _Dummy = preload("res://kit/collide.gd")
+ 
+ static func _gap(sim, i: int) -> float:
+ 	var plat: Dictionary = sim.cfg["platforms"][i]
+@@ -10,29 +10,161 @@ static func _gap(sim, i: int) -> float:
+ 	var dz := maxf(absf(sim.player_pos.y - c.z) - float(plat["d"]) / 2.0, 0.0)
+ 	return Vector2(dx, dz).length()
+ 
++static func _is_bloom(sim, i: int) -> bool:
++	if i < 0 or i >= sim.cfg["platforms"].size():
++		return false
++	var plat: Dictionary = sim.cfg["platforms"][i]
++	return String(plat["kind"]) == "bloom"
++
++static func _is_wind_ring(sim, i: int) -> bool:
++	if i < 0 or i >= sim.cfg["platforms"].size():
++		return false
++	var plat: Dictionary = sim.cfg["platforms"][i]
++	return String(plat["kind"]) == "wind_ring"
++
++static func _is_wither(sim, i: int) -> bool:
++	if i < 0 or i >= sim.cfg["platforms"].size():
++		return false
++	var plat: Dictionary = sim.cfg["platforms"][i]
++	return String(plat["kind"]) == "wither"
++
++static func _is_falling(sim, i: int) -> bool:
++	if i < 0 or i >= sim.cfg["platforms"].size():
++		return false
++	var plat: Dictionary = sim.cfg["platforms"][i]
++	return String(plat["kind"]) == "falling"
++
++static func _has_root_walker(sim, i: int) -> bool:
++	for g in sim.cfg["guardians"]:
++		if String(g["type"]) == "root_walker" and int(g["platform"]) == i:
++			return true
++	return false
++
++static func _has_bloom_drone_near(sim, target_pos: Vector3) -> bool:
++	for g in sim.cfg["guardians"]:
++		if String(g["type"]) == "bloom_drone":
++			var pa: Dictionary = g["point_a"]
++			var pb: Dictionary = g["point_b"]
++			var mid: Vector3 = Vector3(
++				(float(pa["x"]) + float(pb["x"])) * 0.5,
++				(float(pa["y"]) + float(pb["y"])) * 0.5,
++				(float(pa["z"]) + float(pb["z"])) * 0.5
++			)
++			if mid.distance_to(target_pos) < 8.0:
++				return true
++	return false
++
++static func _find_wind_ring_near(sim, pos: Vector2, max_dist: float) -> int:
++	var best_idx := -1
++	var best_dist := max_dist
++	var plats: Array = sim.cfg["platforms"]
++	for i in plats.size():
++		var plat: Dictionary = plats[i]
++		if String(plat["kind"]) == "wind_ring":
++			var c: Vector3 = sim.platform_pos(i)
++			var dist: float = Vector2(pos.x - c.x, pos.y - c.z).length()
++			if dist < best_dist:
++				best_dist = dist
++				best_idx = i
++	return best_idx
+ 
+ static func act(sim) -> void:
+-	sim.sprint = false
++	sim.sprint = true
+ 	var plats: Array = sim.cfg["platforms"]
+ 	var current: int = sim.last_standing
+-	var target_index := mini(current + 1, plats.size() - 1)
+-	var goal_mode := current >= plats.size() - 1
++	var target_index: int = int(min(current + 1, plats.size() - 1))
++	var goal_mode: bool = (Vector2(float(sim.cfg["goal"]["x"]), float(sim.cfg["goal"]["z"])) - sim.player_pos).length() < 25.0
++	
++	if goal_mode:
++		var goal: Dictionary = sim.cfg["goal"]
++		var aim := Vector2(float(goal["x"]), float(goal["z"]))
++		var to: Vector2 = aim - sim.player_pos
++		if to.length() < 1.5:
++			sim.move = Vector2.ZERO
++			return
++		sim.yaw = atan2(-to.x, -to.y)
++		sim.move = Vector2(0, 1)
++		if not sim.on_ground:
++			return
++		var ahead: Vector2 = sim.player_pos + to.normalized() * 0.5
++		if not sim.supported_at(ahead):
++			sim.jump_request = true
++		return
++	
+ 	var target: Vector3 = sim.platform_pos(target_index)
+ 	var aim := Vector2(target.x, target.z)
+-	if goal_mode:
+-		aim = Vector2(float(sim.cfg["goal"]["x"]), float(sim.cfg["goal"]["z"]))
+ 	var to: Vector2 = aim - sim.player_pos
+-	if to.length() < 0.2:
++	
++	if to.length() < 0.3:
+ 		sim.move = Vector2.ZERO
+ 		return
++	
+ 	sim.yaw = atan2(-to.x, -to.y)
+-	sim.move = Vector2(0, 1)
+-	if not sim.on_ground or goal_mode:
++	
++	if not sim.on_ground:
++		sim.move = Vector2(0, 1)
+ 		return
+-	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
+-	if not sim.supported_at(ahead):
+-		var dy: float = target.y - sim.player_y
+-		if _gap(sim, target_index) <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index):
+-			sim.jump_request = true
++	
++	var dist_to_target: float = to.length()
++	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.6
++	var on_edge: bool = not sim.supported_at(ahead)
++	var dy: float = target.y - sim.player_y
++	var gap: float = _gap(sim, target_index)
++	var can_reach: bool = gap <= 6.0 and dy <= 2.0 and sim.platform_alive(target_index)
++	
++	if _has_root_walker(sim, target_index):
++		if can_reach:
++			sim.move = Vector2(0, 1)
++			if on_edge or dist_to_target < 2.0:
++				sim.jump_request = true
++			return
+ 		else:
+-			sim.move = Vector2.ZERO # warten, bis die Plattform passt
++			sim.move = Vector2.ZERO
++			return
++	
++	if _has_bloom_drone_near(sim, target) and dy > 1.0:
++		sim.move = Vector2(0.5, 0.8).normalized()
++		var perp: Vector2 = Vector2(-to.y, to.x).normalized()
++		if sim.player_pos.x < target.x:
++			sim.move = perp
++		else:
++			sim.move = -perp
++		return
++	
++	if _is_bloom(sim, target_index):
++		var bloom_ready: bool = true
++		if target_index < sim._bloom_state.size():
++			bloom_ready = sim._bloom_state[target_index] == 0 or sim._bloom_state[target_index] == 1
++		if bloom_ready and gap <= 6.0 and dy <= 2.0:
++			sim.move = Vector2(0, 1)
++			if on_edge or dist_to_target < 2.5:
++				sim.jump_request = true
++			return
++	
++	var wind_ring_idx := _find_wind_ring_near(sim, sim.player_pos, 4.0)
++	if wind_ring_idx >= 0:
++		var wr_plat: Dictionary = sim.cfg["platforms"][wind_ring_idx]
++		var wr_pos: Vector3 = sim.platform_pos(wind_ring_idx)
++		var wr_radius: float = float(wr_plat["radius"])
++		var dist_to_ring: float = Vector2(sim.player_pos.x - wr_pos.x, sim.player_pos.y - wr_pos.z).length()
++		if dist_to_ring <= wr_radius + 1.5 and sim._wind_ring_cooldown[wind_ring_idx] <= 0.0:
++			var to_ring: Vector2 = Vector2(wr_pos.x, wr_pos.z) - sim.player_pos
++			if to_ring.length() > 0.5:
++				sim.yaw = atan2(-to_ring.x, -to_ring.y)
++				sim.move = Vector2(0, 1)
++				var ahead_ring: Vector2 = sim.player_pos + to_ring.normalized() * 0.4
++				if not sim.supported_at(ahead_ring):
++					sim.jump_request = true
++				return
++	
++	if can_reach:
++		sim.move = Vector2(0, 1)
++		if on_edge or dist_to_target < 2.0:
++			sim.jump_request = true
++	else:
++		sim.move = Vector2.ZERO
++	
++	if _is_wither(sim, target_index) and sim._fall_state[target_index] > 0:
++		sim.move = Vector2.ZERO
++	elif _is_falling(sim, target_index) and sim._fall_state[target_index] > 0:
++		sim.move = Vector2.ZERO
+\ No newline at end of file
+diff --git a/games/spiel-10-plattformer/scripts/main.gd b/games/spiel-10-plattformer/scripts/main.gd
+index 0d270f7..ccdb13b 100644
+--- a/games/spiel-10-plattformer/scripts/main.gd
++++ b/games/spiel-10-plattformer/scripts/main.gd
+@@ -1,7 +1,6 @@
+ extends Node3D
+-## Darstellung und Eingabe des 3D-Huepfspiels (Third Person; V wechselt in First Person).
+-## Steuerung: WASD/Pfeile, Maus (Umsehen), Leertaste (Springen), Shift (Rennen), Esc (Pause).
+-## Auf dem Handy: Touch-Stick, Wischen, Knoepfe Sprung und Kamera.
++## Darstellung und Eingabe: Schwebende Gärten. 3D-Hüpfspiel mit blühenden Plattformen, Windringen, Wächtern.
++## Steuerung: Touch-Stick (links), Sprung (rechts), Pause/👁 (oben), Maus/Tastatur, Autoplay deaktiviert Touch.
+ 
+ const Sim = preload("res://scripts/sim.gd")
+ const Ui = preload("res://kit/ui.gd")
+@@ -14,6 +13,7 @@ const Models = preload("res://kit/models.gd")
+ const Hud = preload("res://kit/hud.gd")
+ const Input3D = preload("res://kit/input3d.gd")
+ const Fx3d = preload("res://kit/fx3d.gd")
++const Actors = preload("res://kit/actors.gd")
+ 
+ var config: Dictionary
+ var sim: Sim
+@@ -29,11 +29,15 @@ var _plat_nodes: Array[Node3D] = []
+ var _coin_nodes: Array[Node3D] = []
+ var _flag: Node3D
+ var _moving := false
+-
++var _guardian_nodes: Array[Node3D] = []
++var _pickup_nodes: Array[Node3D] = []
++var _wind_ring_tracers: Array[Node3D] = []
++var _phase := 0
++var _hint_timer := 0.0
+ 
+ func _ready() -> void:
+ 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
+-	World.build(self, "tag", {"fog_density": 0.002})
++	World.build(self, "tag", {"fog_density": 0.003, "ambient_energy": 0.45})
+ 	_build_level()
+ 	rig = Rig.new()
+ 	add_child(rig)
+@@ -43,67 +47,174 @@ func _ready() -> void:
+ 	hud = Hud.new()
+ 	add_child(hud)
+ 	hud.add_bar("time", Rect2(24, 24, 320, 22), Color("#4fa3ff"))
+-	hud.add_text("coins", Vector2(24, 54), 30)
++	hud.add_text("pollen", Vector2(24, 54), 30)
+ 	hud.add_text("lives", Vector2(24, 94), 24)
+ 	hud.add_pause(_pause)
+-	hud.add_hint("Leertaste: springen   V: Kamera   Shift: rennen")
++	Ui.button(self, "C", Rect2(1180, 24, 56, 56), "grey").pressed.connect(rig.toggle)
++	hud.add_hint("Ziehe zum Laufen, tippe rechts zum Springen   Blühende Plattformen = Boost   Windringe = Hoch")
+ 	input = Input3D.new(hud, ["jump", "cam"], [], [KEY_SPACE])
+ 	sim = Sim.new(config)
+ 	_show_start()
+ 
+-
+ func _build_level() -> void:
+-	for p: Dictionary in config["platforms"]:
+-		var size := Vector3(float(p["w"]), 0.55, float(p["d"]))
+-		var node := Models.make_sized(String(p["model"]), size)
++	var rng := RandomNumberGenerator.new()
++	rng.seed = 42
++	
++	for i in config["platforms"].size():
++		var p: Dictionary = config["platforms"][i]
++		var kind: String = String(p["kind"])
++		var size: Vector3
++		var node: Node3D
++		
++		match kind:
++			"static", "slide", "lift", "falling", "wither":
++				size = Vector3(float(p["w"]), 0.55, float(p["d"]))
++				node = Models.make_sized(String(p["model"]), size)
++				if kind == "wither":
++					Models.tint(node, Color("#8b5e3c"))
++			"bloom":
++				size = Vector3(float(p["w"]), 0.55, float(p["d"]))
++				node = Models.make_sized(String(p["model"]), size)
++				Models.tint(node, Color("#ffb347"))
++			"wind_ring":
++				size = Vector3(float(p["radius"]) * 2.0, 0.1, float(p["radius"]) * 2.0)
++				node = Node3D.new()
++				var ring_mesh := Models.make_sized("plattformer/platform", Vector3(float(p["radius"]) * 2.0, 0.05, float(p["radius"]) * 2.0))
++				Models.tint(ring_mesh, Color("#66aaff", 0.3))
++				ring_mesh.visible = false
++				node.add_child(ring_mesh)
++				var tracer := Node3D.new()
++				tracer.name = "tracer"
++				var tracer_model := Models.make("shooter/cloud", 0.5, 0.3, true)
++				Models.tint(tracer_model, Color("#66aaff", 0.5))
++				tracer.add_child(tracer_model)
++				tracer.visible = false
++				node.add_child(tracer)
++				_wind_ring_tracers.append(node)
++		
+ 		add_child(node)
+ 		_plat_nodes.append(node)
+-	var rng := RandomNumberGenerator.new()
+-	rng.seed = 3
+-	var props: Array = []
+-	for i in 14:
+-		props.append({"model": "plattformer/cloud", "x": rng.randf_range(-25, 30), "y": rng.randf_range(-22, -12),
+-			"z": rng.randf_range(-100, 10), "h": rng.randf_range(3, 5), "ry": rng.randf_range(0, 360)})
+-	for p: Dictionary in config["platforms"]:
+-		if String(p["kind"]) == "static" and rng.randf() < 0.7:
+-			props.append({"model": "plattformer/grass", "x": float(p["x"]) + float(p["w"]) * 0.3, "y": float(p["y"]),
+-				"z": float(p["z"]) + float(p["d"]) * 0.3, "h": 0.35, "ry": rng.randf_range(0, 360)})
+-	Level.props(self, props)
++	
++	for g_idx in config["guardians"].size():
++		var g: Dictionary = config["guardians"][g_idx]
++		var gtype: String = String(g["type"])
++		var node: Node3D
++		match gtype:
++			"root_walker":
++				node = Models.make("custom/guardian_root", 0.9)
++			"bloom_drone":
++				node = Models.make("custom/guardian_bloom", 0.6)
++			"wind_spirit":
++				node = Models.make("custom/guardian_wind", 0.8)
++		add_child(node)
++		_guardian_nodes.append(node)
++	
++	for pk_idx in config["pickups"].size():
++		var pk: Dictionary = config["pickups"][pk_idx]
++		var ptype: String = String(pk["type"])
++		var node: Node3D
++		match ptype:
++			"pollen_burst":
++				node = Models.make("plattformer/block-coin", 0.7)
++				Models.tint(node, Color("#ffd23d"))
++			"double_jump":
++				node = Models.make("custom/powerup_wings", 0.4)
++				if not node:
++					node = Models.make("plattformer/dust", 0.5)
++					Models.tint(node, Color("#ffffff", 0.8))
++			"wind_aura":
++				node = Models.make("plattformer/dust", 0.6)
++				Models.tint(node, Color("#66aaff", 0.6))
++		add_child(node)
++		_pickup_nodes.append(node)
++	
+ 	for c: Dictionary in config["coins"]:
+ 		var coin := Models.make("plattformer/coin", 0.6, 1.0, true)
+ 		coin.position = Vector3(float(c["x"]), float(c["y"]), float(c["z"]))
+ 		add_child(coin)
+ 		_coin_nodes.append(coin)
++	
+ 	var goal: Dictionary = config["goal"]
+ 	_flag = Models.make("plattformer/flag", 2.2)
+ 	_flag.position = Vector3(float(goal["x"]), float(goal["y"]), float(goal["z"]))
+ 	add_child(_flag)
++	
++	_build_decorations()
+ 
++func _build_decorations() -> void:
++	var rng := RandomNumberGenerator.new()
++	rng.seed = 123
++	var props: Array = []
++	
++	for i in 20:
++		props.append({
++			"model": "plattformer/cloud",
++			"x": rng.randf_range(-30, 30),
++			"y": rng.randf_range(-25, -10),
++			"z": rng.randf_range(-210, 10),
++			"h": rng.randf_range(4, 8),
++			"ry": rng.randf_range(0, 360)
++		})
++	
++	for i in config["platforms"].size():
++		var p: Dictionary = config["platforms"][i]
++		if String(p["kind"]) == "static" and rng.randf() < 0.5:
++			var model_choice: String = "plattformer/grass" if rng.randf() < 0.5 else "plattformer/grass-small"
++			props.append({
++				"model": model_choice,
++				"x": float(p["x"]) + rng.randf_range(-float(p["w"])*0.4, float(p["w"])*0.4),
++				"y": float(p["y"]),
++				"z": float(p["z"]) + rng.randf_range(-float(p["d"])*0.4, float(p["d"])*0.4),
++				"h": rng.randf_range(0.3, 0.6),
++				"ry": rng.randf_range(0, 360)
++			})
++	
++	Level.props(self, props)
+ 
+ func _show_start() -> void:
+ 	input.capture(false)
+-	menu = Ui.info_screen(self, "Hüpf-Insel", ["WASD: laufen    Maus: umsehen", "Leertaste: springen (auch in der Luft kurz nach der Kante)",
+-		"Sammle %d Münzen und erreiche die Fahne." % int(config["coins_needed"]), "Fällst du, geht es zum letzten Rastplatz."],
+-		"Start", _start)
+-	var best: int = Save.read("best_coins", 0)
++	var best: int = Save.read("best_pollen", 0)
++	var lines: Array[String] = [
++		"Ziehe zum Laufen, tippe rechts zum Springen",
++		"Sammle 45 Pollen und erreiche die Gipfel-Fahne",
++		"Blühende Plattformen katapultieren dich hoch",
++		"Windringe geben vertikalen Boost"
++	]
++	menu = Ui.info_screen(self, "Schwebende Gärten", lines, "Start", _start)
+ 	if best > 0:
+-		Ui.label(menu, "Bestwert: %d Münzen" % best, Vector2.ZERO, 26)
+-
++		Ui.label(menu, "Bestwert: %d Pollen" % best, Vector2.ZERO, 26)
++	var skin_unlocked: bool = Save.read("skin_unlocked", false)
++	if skin_unlocked:
++		hud.toast("Spezial-Look verfügbar!")
+ 
+ func _show_end(title: String) -> void:
+ 	input.capture(false)
+ 	menu = Ui.screen(self, title)
+-	Ui.label(menu, "Münzen: %d   Zeit: %d s" % [sim.score, int(sim.time)], Vector2.ZERO, 28)
++	var phase_reached: int = _phase + 1
++	Ui.label(menu, "Pollen: %d   Zeit: %d s   Etappen: %d/3" % [sim.score, int(sim.time), phase_reached], Vector2.ZERO, 28)
++	if sim.status == "won":
++		var best: int = Save.read("best_pollen", 0)
++		if sim.score > best:
++			Save.store("best_pollen", sim.score)
++			best = sim.score
++		Ui.label(menu, "Bestwert: %d" % best, Vector2(0, 40), 24)
++		if sim.score >= 60 and not Save.read("skin_unlocked", false):
++			Save.store("skin_unlocked", true)
++			hud.toast("Neuer Look freigeschaltet!")
++	Ui.label(menu, "Maximal möglich: 83 Pollen", Vector2(0, 70), 20)
+ 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
+ 
+-
+ func _start() -> void:
+ 	_close_menu()
++	if Save.read("skin_unlocked", false):
++		Models.tint(rig.hero(), Color("#ffd700"))
+ 	sim = Sim.new(config)
+ 	look_yaw = 0.0
+ 	look_pitch = -0.25
++	_phase = 0
++	_hint_timer = 0.0
+ 	hud.toast("Los!")
+-
++	hud.add_hint("Ziehe zum Laufen, tippe rechts zum Springen   Blühende Plattformen = Boost   Windringe = Hoch")
+ 
+ func _pause() -> void:
+ 	if menu != null:
+@@ -112,7 +223,8 @@ func _pause() -> void:
+ 	menu = Ui.screen(self, "Pause")
+ 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
+ 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
+-
++	Ui.menu_button(menu, "Einstellungen", "gray").pressed.connect(Callable(self, "_open_settings"))
++	Ui.menu_button(menu, "Beenden", "red").pressed.connect(Callable(self, "_quit_game"))
+ 
+ func _close_menu() -> void:
+ 	if menu != null:
+@@ -120,31 +232,36 @@ func _close_menu() -> void:
+ 		menu = null
+ 	input.capture(true)
+ 
++func _open_settings() -> void:
++	var menu_gd: GDScript = load("res://kit/menu.gd")
++	menu_gd.settings_screen(self)
++
++func _quit_game() -> void:
++	get_tree().quit()
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+ 	if menu == null:
+ 		input.event(event)
+ 
+-
+ func _process(delta: float) -> void:
+ 	var dt := minf(delta, 0.05)
+ 	_clock += dt
++	_hint_timer += dt
++	if _hint_timer >= 35.0 and hud:
++		hud.add_hint("")
+ 	if menu == null:
+ 		_gather_input()
+ 		sim.step(dt)
+ 		_play_events()
+ 		if sim.status != "playing":
+-			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
+-			if sim.score > int(Save.read("best_coins", 0)):
+-				Save.store("best_coins", sim.score)
+-			_show_end("Geschafft!" if sim.status == "won" else "Verloren")
++			Sfx.play(self, "confirm" if sim.status == "won" else "lose", -2.0)
++			_show_end("Gipfel erreicht!" if sim.status == "won" else "Abgestürzt" if sim.lives <= 0 else "Zeit abgelaufen")
+ 	input.end_frame()
+ 	rig.pitch = look_pitch
+ 	rig.update(sim.player_pos, sim.yaw, dt, sim.player_y)
+ 	_animate()
+ 	_update_view()
+ 
+-
+ func _gather_input() -> void:
+ 	if autoplay:
+ 		look_yaw = sim.yaw
+@@ -164,50 +281,187 @@ func _gather_input() -> void:
+ 		sim.jump_request = true
+ 	_moving = input.move.length() > 0.1
+ 
+-
+ func _play_events() -> void:
+ 	for e: Dictionary in sim.events:
+ 		var feet := Vector3(sim.player_pos.x, sim.player_y, sim.player_pos.y)
+-		match e["t"]:
++		match String(e["t"]):
+ 			"jump":
+-				Sfx.play(self, "jump_a", -6.0)
++				Sfx.play(self, "plat_jump", -6.0)
+ 			"land":
+ 				Sfx.play(self, "plat_land", -6.0)
+ 				Fx3d.ring(self, feet + Vector3(0, 0.05, 0), Color(1, 1, 1, 0.6), 0.8)
+-			"coin":
++			"pollen":
+ 				var c: Dictionary = config["coins"][e["i"]]
+ 				var pos := Vector3(float(c["x"]), float(c["y"]), float(c["z"]))
+-				Fx3d.burst(self, pos, Color("#ffd23d"), 12)
++				Fx3d.burst(self, pos, Color("#ffd23d"), 8)
+ 				Fx3d.float_text(self, pos + Vector3(0, 0.5, 0), "+1", Color("#ffd23d"))
+-				Sfx.play(self, "plat_coin")
+-			"fall":
+-				Sfx.play(self, "plat_fall")
++				Sfx.play(self, "plat_coin", -4.0)
++			"bloom":
++				var plat_pos: Vector3 = sim.platform_pos(e["i"])
++				Fx3d.explosion(self, plat_pos + Vector3(0, 0.5, 0), Color("#ffb347"))
++				Sfx.play(self, "powerup", -3.0)
++				hud.toast("Boost!", 1.5)
++			"wind_boost":
++				Fx3d.tracer(self, feet, feet + Vector3(0, 3.0, 0), Color("#66aaff"))
++				rig.kick(0.15)
++				Sfx.play(self, "jump_a", -5.0)
++				hud.toast("Wind!", 1.5)
++			"guardian_defeat":
++				Fx3d.burst(self, feet, Color("#44ff44"), 12)
++				Sfx.play(self, "enemy_destroy", -4.0)
++				hud.toast("+2 Pollen Bonus", 1.5)
++			"hit":
+ 				hud.hurt()
++				rig.shake(0.08)
++				Sfx.play(self, "drop", -5.0)
++			"fall":
++				Fx3d.explosion(self, feet + Vector3(0, 2.0, 0), Color("#ff4444"))
++				Sfx.play(self, "plat_fall", -6.0)
++				hud.toast("Weiter geht's!", 1.5)
+ 			"respawn":
+-				hud.toast("Weiter geht's!")
++				rig.kick(0.1)
++			"checkpoint":
++				Fx3d.ring(self, feet, Color("#44ff44"), 1.0)
++				Sfx.play(self, "confirm", -5.0)
+ 			"goal":
+-				Fx3d.explosion(self, feet + Vector3(0, 1, 0), Color("#ffd23d"))
++				Fx3d.explosion(self, feet + Vector3(0, 1.5, 0), Color("#ffd700"))
++			"pickup":
++				var ptype: String = String(e["type"])
++				match ptype:
++					"pollen_burst":
++						Fx3d.burst(self, feet, Color("#ffd23d"), 15)
++						Fx3d.float_text(self, feet + Vector3(0, 1.0, 0), "+5 Pollen", Color("#ffd23d"))
++						Sfx.play(self, "powerup", -3.0)
++					"double_jump":
++						Fx3d.burst(self, feet, Color("#ffffff"), 10)
++						Fx3d.float_text(self, feet + Vector3(0, 1.0, 0), "Doppelsprung!", Color("#ffffff"))
++						Sfx.play(self, "powerup", -3.0)
++					"wind_aura":
++						Fx3d.ring(self, feet, Color("#66aaff"), 1.5)
++						Fx3d.float_text(self, feet + Vector3(0, 1.0, 0), "Wind-Aura!", Color("#66aaff"))
++						Sfx.play(self, "powerup", -3.0)
+ 	sim.events.clear()
+ 
+-
+ func _animate() -> void:
+ 	var animation := "jump" if not sim.on_ground else ("walk" if (_moving or autoplay and sim.move.length() > 0.1) else "idle")
+ 	Models.play(rig.hero(), animation)
+-	rig.hero().rotation.y = 0.0 if not autoplay else 0.0
+-
++	
++	if Save.read("skin_unlocked", false):
++		rig.hero().modulate = Color("#ffd700")
++	
++	for i in _guardian_nodes.size():
++		if i >= sim._guardian_defeated.size() or sim._guardian_defeated[i]:
++			_guardian_nodes[i].visible = false
++			continue
++		_guardian_nodes[i].visible = true
++		var g: Dictionary = config["guardians"][i]
++		var gtype: String = String(g["type"])
++		var gpos: Vector3 = sim._guardian_positions[i]
++		_guardian_nodes[i].position = gpos
++		match gtype:
++			"root_walker":
++				Models.play(_guardian_nodes[i], "walk")
++				var plat_idx: int = int(g["platform"])
++				if plat_idx < config["platforms"].size():
++					var plat: Dictionary = config["platforms"][plat_idx]
++					var axis: String = String(plat.get("axis", "x"))
++					if axis == "x":
++						_guardian_nodes[i].rotation.y = PI if sin(_clock * 2.0) > 0 else 0
++			"bloom_drone":
++				Models.play(_guardian_nodes[i], "idle")
++				_guardian_nodes[i].rotation.y = _clock * 0.5
++				_guardian_nodes[i].position.y += sin(_clock * 3.0) * 0.1
++			"wind_spirit":
++				Models.play(_guardian_nodes[i], "idle")
++				_guardian_nodes[i].rotation.y = _clock * 1.0
++				_guardian_nodes[i].position.y += sin(_clock * 2.0) * 0.15
+ 
+ func _update_view() -> void:
+ 	for i in _plat_nodes.size():
+ 		var p: Vector3 = sim.platform_pos(i)
+ 		var node := _plat_nodes[i]
+ 		node.visible = sim.platform_alive(i)
+-		node.position = Vector3(p.x, p.y - 0.55, p.z)
++		node.position = Vector3(p.x, p.y - 0.275, p.z)
+ 		if sim.platform_state(i) == 1:
+ 			node.position.x += sin(_clock * 60.0) * 0.05
++		var kind: String = String(config["platforms"][i]["kind"])
++		if kind == "bloom" and sim._bloom_state[i] > 0:
++			var bloom_progress: float = 0.0
++			if sim._bloom_state[i] == 1:
++				var bt: float = float(config["platforms"][i]["bloom_time"])
++				bloom_progress = sim._bloom_timer[i] / bt
++			elif sim._bloom_state[i] == 2:
++				var st: float = float(config["platforms"][i]["shrink_time"])
++				bloom_progress = 1.0 - sim._bloom_timer[i] / st
++			var boost_h: float = float(config["platforms"][i]["boost_height"])
++			node.position.y = p.y - 0.275 + boost_h * bloom_progress
++	
+ 	for i in _coin_nodes.size():
+ 		_coin_nodes[i].visible = not sim.coins_taken[i]
+ 		_coin_nodes[i].rotation.y = _clock * 3.0
++	
++	for i in _guardian_nodes.size():
++		if i < sim._guardian_defeated.size() and sim._guardian_defeated[i]:
++			_guardian_nodes[i].visible = false
++	
++	for i in _pickup_nodes.size():
++		_pickup_nodes[i].visible = sim._pickup_active[i]
++		if sim._pickup_active[i]:
++			var pk: Dictionary = config["pickups"][i]
++			var plat_idx: int = int(pk["platform"])
++			if plat_idx < config["platforms"].size() and sim.platform_alive(plat_idx):
++				var plat_pos: Vector3 = sim.platform_pos(plat_idx)
++				var offset: Dictionary = pk["offset"]
++				_pickup_nodes[i].position = plat_pos + Vector3(float(offset["x"]), float(offset["y"]), float(offset["z"]))
++				_pickup_nodes[i].rotation.y = _clock * 2.0
++				_pickup_nodes[i].position.y += sin(_clock * 4.0) * 0.15
++			else:
++				_pickup_nodes[i].visible = false
++	
++	for i in _wind_ring_tracers.size():
++		var wr_idx := _find_wind_ring_platform_index(i)
++		if wr_idx >= 0 and wr_idx < config["platforms"].size():
++			var plat: Dictionary = config["platforms"][wr_idx]
++			if String(plat["kind"]) == "wind_ring" and sim.platform_alive(wr_idx) and sim._wind_ring_cooldown[wr_idx] <= 0.0:
++				var p: Vector3 = sim.platform_pos(wr_idx)
++				_wind_ring_tracers[i].position = p
++				_wind_ring_tracers[i].visible = true
++				var tracer_node := _wind_ring_tracers[i].get_node_or_null("tracer")
++				if tracer_node:
++					tracer_node.rotation.y = _clock * 2.0
++					tracer_node.position.y = 0.5 + sin(_clock * 4.0) * 0.3
++			else:
++				_wind_ring_tracers[i].visible = false
++	
+ 	_flag.rotation.y = sin(_clock * 2.0) * 0.2
++	
+ 	hud.set_bar("time", 1.0 - sim.time / float(config["time_limit"]))
+-	hud.set_text("coins", "Münzen %d / %d" % [sim.score, int(config["coins_needed"])])
++	hud.set_text("pollen", "Pollen %d / 45" % sim.score)
+ 	hud.set_text("lives", "Leben %d" % sim.lives)
++	
++	var new_phase := 0
++	if sim.last_standing >= 40:
++		new_phase = 2
++	elif sim.last_standing >= 22:
++		new_phase = 1
++	if new_phase != _phase:
++		_phase = new_phase
++		match _phase:
++			0:
++				World.build(self, "tag", {"fog_density": 0.003, "ambient_energy": 0.45})
++				hud.toast("Etappe 1: Wurzelwerk", 2.0)
++			1:
++				World.build(self, "abend", {"fog_density": 0.005, "ambient_energy": 0.4, "sun_energy": 1.3})
++				hud.toast("Etappe 2: Blühende Pfade", 2.0)
++			2:
++				World.build(self, "nacht", {"fog_density": 0.008, "ambient_energy": 0.25, "sun_energy": 0.6})
++				hud.toast("Etappe 3: Kronen-Gipfel", 2.0)
++
++func _find_wind_ring_platform_index(tracer_idx: int) -> int:
++	var count := 0
++	for i in config["platforms"].size():
++		if String(config["platforms"][i]["kind"]) == "wind_ring":
++			if count == tracer_idx:
++				return i
++			count += 1
++	return -1
+\ No newline at end of file
+diff --git a/games/spiel-10-plattformer/scripts/sim.gd b/games/spiel-10-plattformer/scripts/sim.gd
+index d9da2d5..efc0a49 100644
+--- a/games/spiel-10-plattformer/scripts/sim.gd
++++ b/games/spiel-10-plattformer/scripts/sim.gd
+@@ -1,10 +1,13 @@
+ extends RefCounted
+-## Spiellogik: 3D-Huepfspiel. Plattformen, Muenzen, Leben, Ziel. Darf komplett ersetzt werden.
+-## Vertrag: Sim.new(cfg), step(delta), score (Muenzen), status ("playing" | "won" | "lost"), deterministisch.
+-## Eingaben: move (x rechts, y vor), yaw, sprint, jump_request (true = jetzt springen; die Sim setzt es zurueck).
+-## Plattform-Arten (balance.json "kind"): static, slide (pendelt in z), lift (hebt und senkt sich),
+-## falling (faellt nach fall_delay Sekunden, kommt nach fall_reset zurueck). "y" = Hoehe der Oberflaeche.
+-## events: land, jump, coin, fall, respawn, goal (main.gd leert sie).
++## Spiellogik: Schwebende Gärten. 3D-Hüpfspiel mit blühenden Plattformen, Windringen, Wächtern.
++## Vertrag: Sim.new(cfg), step(delta), score (Pollen), status ("playing" | "won" | "lost"), deterministisch.
++## Eingaben: move (x rechts, y vor), yaw, sprint, jump_request (true = jetzt springen; Sim setzt zurück).
++## Plattform-Arten: static, slide, lift, falling, bloom, wind_ring, wither.
++## Wächter: root_walker, bloom_drone, wind_spirit.
++## Pickups: pollen_burst, double_jump, wind_aura.
++## Events: jump, land, pollen, bloom, wind_boost, guardian_defeat, hit, fall, respawn, goal, pickup.
++
++const Collide = preload("res://kit/collide.gd")
+ 
+ var cfg: Dictionary
+ var status := "playing"
+@@ -19,17 +22,33 @@ var move := Vector2.ZERO
+ var sprint := false
+ var jump_request := false
+ var on_ground := false
+-var standing := -1 # Index der Plattform unter den Fuessen
+-var last_standing := 0 # zuletzt betretene Plattform (auch in der Luft gueltig)
++var standing := -1
++var last_standing := 0
+ var checkpoint := 0
+ var coins_taken: Array[bool] = []
+ var events: Array[Dictionary] = []
+ 
+ var _coyote := 0.0
+-var _offsets: Array[Vector3] = [] # aktuelle Verschiebung je Plattform
++var _offsets: Array[Vector3] = []
+ var _fall_timer: Array[float] = []
+-var _fall_state: Array[int] = [] # 0 fest, 1 wackelt, 2 faellt, 3 weg
++var _fall_state: Array[int] = []
++var _bloom_state: Array[int] = []
++var _bloom_timer: Array[float] = []
++var _wind_ring_cooldown: Array[float] = []
++var _wind_ring_triggered: Array[bool] = []
++
++var _guardians: Array[Dictionary] = []
++var _guardian_positions: Array[Vector3] = []
++var _guardian_timers: Array[float] = []
++var _guardian_states: Array[int] = []
++var _guardian_defeated: Array[bool] = []
+ 
++var _pickups: Array[Dictionary] = []
++var _pickup_active: Array[bool] = []
++var _pickup_timers: Array[float] = []
++var _player_double_jump := false
++var _player_wind_aura_timer := 0.0
++var _player_has_double_jump := false
+ 
+ func _init(config: Dictionary) -> void:
+ 	cfg = config
+@@ -38,48 +57,60 @@ func _init(config: Dictionary) -> void:
+ 		_offsets.append(Vector3.ZERO)
+ 		_fall_timer.append(0.0)
+ 		_fall_state.append(0)
++		_bloom_state.append(0)
++		_bloom_timer.append(0.0)
++		_wind_ring_cooldown.append(0.0)
++		_wind_ring_triggered.append(false)
+ 	for c in cfg["coins"]:
+ 		coins_taken.append(false)
++	for g in cfg["guardians"]:
++		_guardian_positions.append(Vector3.ZERO)
++		_guardian_timers.append(0.0)
++		_guardian_states.append(0)
++		_guardian_defeated.append(false)
++	for pk in cfg["pickups"]:
++		_pickup_active.append(true)
++		_pickup_timers.append(0.0)
+ 	_respawn()
+ 
+-
+ func forward() -> Vector2:
+ 	return Vector2(-sin(yaw), -cos(yaw))
+ 
+-
+ func right() -> Vector2:
+ 	return Vector2(cos(yaw), -sin(yaw))
+ 
+-
+-## Mitte und Oberflaeche einer Plattform jetzt (x, y, z), ohne Verschiebung bei "weg".
+ func platform_pos(i: int) -> Vector3:
+ 	var p: Dictionary = cfg["platforms"][i]
+ 	return Vector3(float(p["x"]), float(p["y"]), float(p["z"])) + _offsets[i]
+ 
+-
+ func platform_alive(i: int) -> bool:
++	if i < 0 or i >= _fall_state.size():
++		return false
+ 	return _fall_state[i] != 3
+ 
+-
+ func platform_state(i: int) -> int:
++	if i < 0 or i >= _fall_state.size():
++		return 3
+ 	return _fall_state[i]
+ 
+-
+ func step(delta: float) -> void:
+ 	if status != "playing":
+ 		return
+ 	time += delta
+ 	var before: Array[Vector3] = _offsets.duplicate()
+ 	_update_platforms(delta)
+-	# Mitfahren auf bewegten Plattformen.
++	_update_guardians(delta)
++	_update_pickups(delta)
+ 	if standing >= 0 and on_ground:
+ 		var carry := _offsets[standing] - before[standing]
+ 		player_pos += Vector2(carry.x, carry.z)
+ 		player_y += carry.y
+ 	_move_player(delta)
+ 	_collect()
++	_check_guardian_collision()
++	_check_wind_rings()
+ 	var goal: Dictionary = cfg["goal"]
+-	if Vector3(player_pos.x - float(goal["x"]), player_y - float(goal["y"]), player_pos.y - float(goal["z"])).length() < 1.6:
++	if Vector3(player_pos.x - float(goal["x"]), player_y - float(goal["y"]), player_pos.y - float(goal["z"])).length() < 2.0:
+ 		if score >= int(cfg["coins_needed"]):
+ 			events.append({"t": "goal"})
+ 			status = "won"
+@@ -95,14 +126,18 @@ func step(delta: float) -> void:
+ 	if events.size() > 200:
+ 		events = events.slice(events.size() - 100)
+ 
+-
+ func _update_platforms(delta: float) -> void:
+ 	var plats: Array = cfg["platforms"]
+ 	for i in plats.size():
+ 		var p: Dictionary = plats[i]
+-		match String(p["kind"]):
++		var kind: String = String(p["kind"])
++		match kind:
+ 			"slide":
+-				_offsets[i] = Vector3(0, 0, sin(time * float(p["speed"])) * float(p["range"]))
++				var axis: String = String(p.get("axis", "z"))
++				if axis == "x":
++					_offsets[i] = Vector3(sin(time * float(p["speed"])) * float(p["range"]), 0, 0)
++				else:
++					_offsets[i] = Vector3(0, 0, sin(time * float(p["speed"])) * float(p["range"]))
+ 			"lift":
+ 				_offsets[i] = Vector3(0, (sin(time * float(p["speed"])) + 1.0) * float(p["range"]), 0)
+ 			"falling":
+@@ -120,13 +155,144 @@ func _update_platforms(delta: float) -> void:
+ 				if _fall_state[i] == 3 and _fall_timer[i] > float(cfg["fall_reset"]):
+ 					_fall_state[i] = 0
+ 					_offsets[i] = Vector3.ZERO
++			"bloom":
++				if _bloom_state[i] == 0 and standing == i and on_ground:
++					_bloom_state[i] = 1
++					_bloom_timer[i] = 0.0
++					events.append({"t": "bloom", "i": i})
++				if _bloom_state[i] == 1:
++					_bloom_timer[i] += delta
++					var bloom_time: float = float(p["bloom_time"])
++					var progress: float = _bloom_timer[i] / bloom_time
++					if progress >= 1.0:
++						_bloom_state[i] = 2
++						_bloom_timer[i] = 0.0
++					else:
++						_offsets[i].y = float(p["boost_height"]) * progress
++				elif _bloom_state[i] == 2:
++					_bloom_timer[i] += delta
++					var shrink_time: float = float(p["shrink_time"])
++					var progress: float = _bloom_timer[i] / shrink_time
++					if progress >= 1.0:
++						_bloom_state[i] = 0
++						_offsets[i] = Vector3.ZERO
++					else:
++						_offsets[i].y = float(p["boost_height"]) * (1.0 - progress)
++			"wind_ring":
++				if _wind_ring_cooldown[i] > 0.0:
++					_wind_ring_cooldown[i] -= delta
++				if _wind_ring_cooldown[i] <= 0.0:
++					_wind_ring_triggered[i] = false
++			"wither":
++				if _fall_state[i] == 0 and standing == i and on_ground:
++					_fall_state[i] = 1
++					_fall_timer[i] = 0.0
++				if _fall_state[i] != 0:
++					_fall_timer[i] += delta
++				if _fall_state[i] == 1 and _fall_timer[i] > float(p["fall_delay"]):
++					_fall_state[i] = 2
++				if _fall_state[i] == 2:
++					_offsets[i].y -= 14.0 * delta
++					if _offsets[i].y < -6.0:
++						_fall_state[i] = 3
++				if _fall_state[i] == 3 and _fall_timer[i] > float(p["fall_reset"]):
++					_fall_state[i] = 0
++					_offsets[i] = Vector3.ZERO
+ 
++func _update_guardians(delta: float) -> void:
++	var guards: Array = cfg["guardians"]
++	for i in guards.size():
++		if _guardian_defeated[i]:
++			continue
++		var g: Dictionary = guards[i]
++		var gtype: String = String(g["type"])
++		var plat_idx: int = int(g["platform"])
++		if not platform_alive(plat_idx):
++			continue
++		var plat_pos: Vector3 = platform_pos(plat_idx)
++		var plat: Dictionary = cfg["platforms"][plat_idx]
++		var half_w: float = float(plat["w"]) / 2.0
++		var half_d: float = float(plat["d"]) / 2.0
++		match gtype:
++			"root_walker":
++				var patrol_a: float = float(g["patrol_a"])
++				var patrol_b: float = float(g["patrol_b"])
++				var speed: float = float(g["speed"])
++				_guardian_timers[i] += delta * speed
++				var t: float = (sin(_guardian_timers[i]) + 1.0) * 0.5
++				var patrol_pos: float = patrol_a + (patrol_b - patrol_a) * t
++				var axis: String = String(plat.get("axis", "x"))
++				if axis == "x":
++					_guardian_positions[i] = Vector3(plat_pos.x + patrol_pos, plat_pos.y + 0.5, plat_pos.z)
++				else:
++					_guardian_positions[i] = Vector3(plat_pos.x, plat_pos.y + 0.5, plat_pos.z + patrol_pos)
++			"bloom_drone":
++				var pa: Dictionary = g["point_a"]
++				var pb: Dictionary = g["point_b"]
++				var speed: float = float(g["shoot_interval"])
++				_guardian_timers[i] += delta * 0.5
++				var t: float = (sin(_guardian_timers[i]) + 1.0) * 0.5
++				_guardian_positions[i] = Vector3(
++					float(pa["x"]) + (float(pb["x"]) - float(pa["x"])) * t,
++					float(pa["y"]) + (float(pb["y"]) - float(pa["y"])) * t,
++					float(pa["z"]) + (float(pb["z"]) - float(pa["z"])) * t
++				)
++				_guardian_states[i] += 1
++				if _guardian_states[i] >= int(g["shoot_interval"] * 60):
++					_guardian_states[i] = 0
++					_shoot_pollen(i)
++			"wind_spirit":
++				var ring_indices: Array = g["ring_indices"]
++				var speed: float = float(g["speed"])
++				if ring_indices.size() > 0:
++					var target_ring: int = ring_indices[_guardian_states[i] % ring_indices.size()]
++					var ring_pos: Vector3 = platform_pos(target_ring)
++					var to_target: Vector3 = ring_pos - _guardian_positions[i]
++					if to_target.length() < 1.0:
++						_guardian_states[i] += 1
++					else:
++						_guardian_positions[i] += to_target.normalized() * speed * delta
++
++func _shoot_pollen(drone_idx: int) -> void:
++	var drone_pos: Vector3 = _guardian_positions[drone_idx]
++	var to_player: Vector3 = Vector3(player_pos.x, player_y + 0.5, player_pos.y) - drone_pos
++	var dist: float = to_player.length()
++	if dist < 15.0:
++		var ray_dir_2d: Vector2 = Vector2(to_player.x, to_player.z).normalized()
++		var boxes: Array[Dictionary] = []
++		for pi in cfg["platforms"].size():
++			if platform_alive(pi):
++				var pp: Dictionary = cfg["platforms"][pi]
++				var cpos: Vector3 = platform_pos(pi)
++				boxes.append({"x": cpos.x, "z": cpos.z, "w": float(pp["w"]), "d": float(pp["d"])})
++		var hit := Collide.ray_cast(Vector2(drone_pos.x, drone_pos.z), ray_dir_2d, boxes, [], dist)
++		if hit and not hit.wall:
++			events.append({"t": "hit", "source": "bloom_drone"})
++			if _player_wind_aura_timer <= 0.0:
++				lives -= 1
++				if lives <= 0:
++					status = "lost"
++				else:
++					events.append({"t": "fall"})
++					_respawn()
++
++func _update_pickups(delta: float) -> void:
++	var pickups: Array = cfg["pickups"]
++	for i in pickups.size():
++		if not _pickup_active[i]:
++			_pickup_timers[i] += delta
++			if _pickup_timers[i] >= float(pickups[i]["respawn_time"]):
++				_pickup_active[i] = true
++				_pickup_timers[i] = 0.0
++	if _player_wind_aura_timer > 0.0:
++		_player_wind_aura_timer -= delta
+ 
+ func _move_player(delta: float) -> void:
+ 	var input := move.limit_length(1.0)
+ 	var speed := float(cfg["player_speed"]) * (float(cfg["sprint_factor"]) if sprint else 1.0)
++	if _player_wind_aura_timer > 0.0:
++		speed *= 1.3
+ 	player_pos += (right() * input.x + forward() * input.y) * speed * delta
+-	# Springen (mit kurzer Nachfrist nach dem Verlassen der Kante).
+ 	_coyote = float(cfg["coyote_time"]) if on_ground else maxf(0.0, _coyote - delta)
+ 	if jump_request:
+ 		jump_request = false
+@@ -135,6 +301,10 @@ func _move_player(delta: float) -> void:
+ 			on_ground = false
+ 			_coyote = 0.0
+ 			events.append({"t": "jump"})
++		elif _player_has_double_jump:
++			vy = float(cfg["jump_speed"]) * 1.8
++			_player_has_double_jump = false
++			events.append({"t": "jump"})
+ 	var old_y := player_y
+ 	vy -= float(cfg["gravity"]) * delta
+ 	player_y += vy * delta
+@@ -145,7 +315,6 @@ func _move_player(delta: float) -> void:
+ 		var best := -INF
+ 		for i in cfg["platforms"].size():
+ 			var top := _top_at(i, player_pos)
+-			# Landet nur, wer von oben kommt (Fuesse waren zuletzt ueber der Flaeche).
+ 			if top > -INF and old_y >= top - 0.25 and player_y <= top and top > best:
+ 				best = top
+ 				standing = i
+@@ -158,10 +327,11 @@ func _move_player(delta: float) -> void:
+ 				events.append({"t": "land"})
+ 			if cfg["platforms"][standing].get("checkpoint", false):
+ 				checkpoint = standing
++				events.append({"t": "checkpoint"})
+ 
+-
+-## Oberflaeche der Plattform i an dieser Stelle, sonst -INF.
+ func _top_at(i: int, p: Vector2) -> float:
++	if i < 0 or i >= _fall_state.size():
++		return -INF
+ 	if _fall_state[i] == 3:
+ 		return -INF
+ 	var plat: Dictionary = cfg["platforms"][i]
+@@ -171,16 +341,28 @@ func _top_at(i: int, p: Vector2) -> float:
+ 		return c.y
+ 	return -INF
+ 
+-
+-## Gibt es an dieser Stelle (fast) auf Fusshoehe Boden? Fuer Kanten-Erkennung im Bot.
+ func supported_at(p: Vector2) -> bool:
+ 	for i in cfg["platforms"].size():
+ 		var top := _top_at(i, p)
+ 		if top > -INF and absf(top - player_y) < 0.6:
+ 			return true
++	var plats: Array = cfg["platforms"]
++	for i in plats.size():
++		if i >= _bloom_state.size() or i >= _wind_ring_cooldown.size():
++			continue
++		var plat: Dictionary = plats[i]
++		if String(plat["kind"]) == "wind_ring":
++			var c := platform_pos(i)
++			var radius: float = float(plat["radius"])
++			if Vector2(p.x - c.x, p.y - c.z).length() <= radius:
++				return true
++		elif String(plat["kind"]) == "bloom" and _bloom_state[i] > 0:
++			var c := platform_pos(i)
++			var r := float(cfg["player_radius"]) * 0.6
++			if absf(p.x - c.x) <= float(plat["w"]) / 2.0 + r and absf(p.y - c.z) <= float(plat["d"]) / 2.0 + r:
++				return true
+ 	return false
+ 
+-
+ func _collect() -> void:
+ 	for i in cfg["coins"].size():
+ 		if coins_taken[i]:
+@@ -190,17 +372,108 @@ func _collect() -> void:
+ 		if d.length() < 1.1:
+ 			coins_taken[i] = true
+ 			score += 1
+-			events.append({"t": "coin", "i": i})
++			events.append({"t": "pollen", "i": i})
++	for i in cfg["pickups"].size():
++		if not _pickup_active[i]:
++			continue
++		var pk: Dictionary = cfg["pickups"][i]
++		var plat_idx: int = int(pk["platform"])
++		if not platform_alive(plat_idx):
++			continue
++		var plat_pos: Vector3 = platform_pos(plat_idx)
++		var offset: Dictionary = pk["offset"]
++		var pickup_pos: Vector3 = plat_pos + Vector3(float(offset["x"]), float(offset["y"]), float(offset["z"]))
++		var d := Vector3(player_pos.x - pickup_pos.x, player_y + 0.5 - pickup_pos.y, player_pos.y - pickup_pos.z)
++		if d.length() < 1.2:
++			_pickup_active[i] = false
++			_pickup_timers[i] = 0.0
++			var ptype: String = String(pk["type"])
++			match ptype:
++				"pollen_burst":
++					score += 5
++					events.append({"t": "pickup", "type": "pollen_burst"})
++				"double_jump":
++					_player_has_double_jump = true
++					events.append({"t": "pickup", "type": "double_jump"})
++				"wind_aura":
++					_player_wind_aura_timer = 5.0
++					events.append({"t": "pickup", "type": "wind_aura"})
++
++func _check_guardian_collision() -> void:
++	var guards: Array = cfg["guardians"]
++	for i in guards.size():
++		if _guardian_defeated[i]:
++			continue
++		var g: Dictionary = guards[i]
++		var gtype: String = String(g["type"])
++		var gpos: Vector3 = _guardian_positions[i]
++		var to_player: Vector3 = Vector3(player_pos.x, player_y + 0.5, player_pos.y) - gpos
++		var dist: float = to_player.length()
++		if dist < 1.0:
++			match gtype:
++				"root_walker":
++					if vy < 0.0 and player_y > gpos.y + 0.3:
++						_guardian_defeated[i] = true
++						score += 2
++						events.append({"t": "guardian_defeat", "type": "root_walker"})
++						vy = float(cfg["jump_speed"]) * 0.6
++					elif _player_wind_aura_timer <= 0.0:
++						events.append({"t": "hit", "source": "root_walker"})
++						lives -= 1
++						if lives <= 0:
++							status = "lost"
++						else:
++							events.append({"t": "fall"})
++							_respawn()
++				"bloom_drone":
++					if _player_wind_aura_timer <= 0.0:
++						events.append({"t": "hit", "source": "bloom_drone"})
++						lives -= 1
++						if lives <= 0:
++							status = "lost"
++						else:
++							events.append({"t": "fall"})
++							_respawn()
++				"wind_spirit":
++					if _player_wind_aura_timer <= 0.0:
++						var knockback: Vector3 = to_player.normalized() * 8.0
++						player_pos += Vector2(knockback.x, knockback.z)
++						vy = 5.0
++						events.append({"t": "hit", "source": "wind_spirit"})
++						rig_shake_request = 0.15
+ 
++func _check_wind_rings() -> void:
++	var plats: Array = cfg["platforms"]
++	for i in plats.size():
++		if i >= _wind_ring_triggered.size() or i >= _wind_ring_cooldown.size():
++			continue
++		var plat: Dictionary = plats[i]
++		if String(plat["kind"]) == "wind_ring" and not _wind_ring_triggered[i] and _wind_ring_cooldown[i] <= 0.0:
++			var c := platform_pos(i)
++			var radius: float = float(plat["radius"])
++			var to_ring: Vector3 = Vector3(player_pos.x - c.x, player_y - c.y, player_pos.y - c.z)
++			if to_ring.length() <= radius:
++				var wind_force: float = float(plat["wind_force"])
++				vy = wind_force
++				on_ground = false
++				_wind_ring_triggered[i] = true
++				_wind_ring_cooldown[i] = float(plat["cooldown"])
++				events.append({"t": "wind_boost"})
+ 
+ func _respawn() -> void:
+ 	var p := platform_pos(checkpoint)
+ 	_offsets[checkpoint] = Vector3.ZERO
+ 	_fall_state[checkpoint] = 0
++	_bloom_state[checkpoint] = 0
++	_bloom_timer[checkpoint] = 0.0
+ 	player_pos = Vector2(p.x, p.z)
+ 	player_y = p.y
+ 	vy = 0.0
+ 	on_ground = true
+ 	standing = checkpoint
+ 	last_standing = checkpoint
++	_player_has_double_jump = false
++	_player_wind_aura_timer = 0.0
+ 	events.append({"t": "respawn"})
++
++var rig_shake_request := 0.0
+\ No newline at end of file
