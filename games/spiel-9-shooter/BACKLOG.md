@@ -199,10 +199,10 @@
   **Dateien**: `scripts/main.gd` (`_sync_enemies`, `_play_spawn_effect`, `_collect_meshes`, `_set_modulate_alpha`)
   **Erledigt**: `testen` laeuft, Gegner tauchen sichtbar auf, kein Ploppen.
 
-- [ ] **Aufgabe 37: HUD – HP-Balken Animation & Warnung (main.gd)**
-  `hud.set_bar("hp", ...)` animiert Wert glatt (Tween 0.2 s) statt Sprung. Unter 30% HP: Balken pulsiert rot (Tween Loop), `hud.toast("Kritisch!", 1.5)` einmalig. Bei Heilung (Perk hp): Balken gruen aufblitzen (`Models.tint` kurz gruen).
-  **Dateien**: `scripts/main.gd` (`_update_hud`, evtl. `hud.gd` Erweiterung ueber `hud` API)
-  **Erledigt**: `testen` laeuft, HP-Balken animiert, Warnung bei wenig Leben.
+- [x] **Aufgabe 37: HUD – HP-Balken Animation & Warnung (main.gd)**
+   `hud.set_bar("hp", ...)` animiert Wert glatt (Tween 0.2 s) statt Sprung. Unter 30% HP: Balken pulsiert rot (Tween Loop), `hud.toast("Kritisch!", 1.5)` einmalig. Bei Heilung (Perk hp): Balken gruen aufblitzen (`Models.tint` kurz gruen).
+   **Dateien**: `scripts/main.gd` (`_update_hud`, evtl. `hud.gd` Erweiterung ueber `hud` API)
+   **Erledigt**: `testen` laeuft, HP-Balken animiert, Warnung bei wenig Leben.
 
 - [ ] **Aufgabe 38: Crosshair – Dynamisch & Treffer-Bestätigung (main.gd)**
   Crosshair: 4 Ecken (Hud.crosshair). Bei `fire`: Ecken nach aussen (Kick 0.15 s). Bei `hit` Event: Ecken gruen 0.1 s (`hud.hit_marker` erweitert). Bei `kill`: Ecken gold 0.15 s + `rig.kick(0.1)`. Eigene Hit: Ecken rot 0.2 s.

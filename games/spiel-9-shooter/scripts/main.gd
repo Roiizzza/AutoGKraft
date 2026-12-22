@@ -37,6 +37,10 @@ var _pause_btn: Button
 var _sprint_dust_timer := 0.0
 var _ambient_player: AudioStreamPlayer
 var _forma_timer: Timer
+var _prev_hp_ratio: float = 1.0
+var _hp_critical_warned: bool = false
+var _hp_pulse_tween: Tween
+var _hp_anim_tween: Tween
 
 
 func _ready() -> void:
@@ -273,6 +277,17 @@ func _start() -> void:
 	look_yaw = 0.0
 	look_pitch = 0.0
 	_hint_shown = false
+	_prev_hp_ratio = 1.0
+	_hp_critical_warned = false
+	if _hp_pulse_tween and is_instance_valid(_hp_pulse_tween):
+		_hp_pulse_tween.kill()
+		_hp_pulse_tween = null
+	if _hp_anim_tween and is_instance_valid(_hp_anim_tween):
+		_hp_anim_tween.kill()
+		_hp_anim_tween = null
+	if hud._bars.has("hp"):
+		hud._bars["hp"]["fill"].modulate = Color(1.0, 1.0, 1.0, 1.0)
+		hud._bars["hp"]["fill"].size.x = float(hud._bars["hp"]["full"])
 	_ambient_player.play()
 	hud.toast("Los!")
 	hud.set_bar("boss", 0.0)
@@ -671,7 +686,41 @@ func _sync_enemies() -> void:
 
 
 func _update_hud() -> void:
-	hud.set_bar("hp", sim.hp / float(sim.stats["hp_max"]))
+	var hp_ratio: float = sim.hp / float(sim.stats["hp_max"])
+	var hp_bar_key: String = "hp"
+	
+	if hud._bars.has(hp_bar_key):
+		var bar: Dictionary = hud._bars[hp_bar_key]
+		var fill: ColorRect = bar["fill"]
+		var target_width: float = float(bar["full"]) * hp_ratio
+		
+		if _hp_anim_tween and is_instance_valid(_hp_anim_tween):
+			_hp_anim_tween.kill()
+		
+		var current_width: float = fill.size.x
+		if abs(current_width - target_width) > 1.0:
+			_hp_anim_tween = create_tween()
+			_hp_anim_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			_hp_anim_tween.tween_property(fill, "size:x", target_width, 0.2)
+		
+		var base_color: Color = bar["color"]
+		var low_color: Color = Color("#e2503f")
+		var display_color: Color = base_color.lerp(low_color, 1.0 - hp_ratio)
+		fill.color = display_color
+		
+		if hp_ratio < 0.3 and not _hp_critical_warned:
+			_hp_critical_warned = true
+			hud.toast("Kritisch!", 1.5)
+			_start_hp_pulse(fill, base_color)
+		elif hp_ratio >= 0.3 and _hp_critical_warned:
+			_hp_critical_warned = false
+			_stop_hp_pulse(fill, base_color)
+		
+		if hp_ratio > _prev_hp_ratio and _prev_hp_ratio > 0.0:
+			_flash_hp_green(fill, base_color)
+		
+		_prev_hp_ratio = hp_ratio
+	
 	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
 	hud.set_text("wave", "Welle %d" % sim.wave)
 	if sim.time < 30.0 and not _hint_shown:
@@ -684,7 +733,6 @@ func _update_hud() -> void:
 		var type: Dictionary = config["enemy_types"][e["type"]]
 		var is_boss: bool = type.has("boss") and type["boss"] == true
 		dots.append({"pos": e["pos"], "color": Color("#c03030") if is_boss else Color("#ff5a4d"), "size": 8.0 if is_boss else 4.0})
-	# Container-Stapel und Halle als große Blöcke statt dünne Wände
 	var container_boxes: Array = [
 		{"x": -24.0, "z": -24.0, "w": 7.2, "d": 7.8},
 		{"x": 24.0, "z": -24.0, "w": 7.2, "d": 7.8},
@@ -701,6 +749,29 @@ func _reset_boss_tint(boss_node: Node3D) -> void:
 	await get_tree().create_timer(0.5).timeout
 	if is_instance_valid(boss_node):
 		Models.tint(boss_node, Color.WHITE)
+
+
+func _start_hp_pulse(fill: ColorRect, base_color: Color) -> void:
+	if _hp_pulse_tween and is_instance_valid(_hp_pulse_tween):
+		_hp_pulse_tween.kill()
+	_hp_pulse_tween = create_tween()
+	_hp_pulse_tween.set_loops()
+	_hp_pulse_tween.tween_property(fill, "modulate:a", 0.5, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_hp_pulse_tween.tween_property(fill, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _stop_hp_pulse(fill: ColorRect, base_color: Color) -> void:
+	if _hp_pulse_tween and is_instance_valid(_hp_pulse_tween):
+		_hp_pulse_tween.kill()
+		_hp_pulse_tween = null
+	fill.modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+
+func _flash_hp_green(fill: ColorRect, base_color: Color) -> void:
+	var original_color: Color = fill.color
+	fill.color = Color("#58c46a")
+	var tween := create_tween()
+	tween.tween_property(fill, "color", original_color, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _play_spawn_effect(node: Node3D, e: Dictionary) -> void:
