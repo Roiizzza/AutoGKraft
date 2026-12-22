@@ -189,7 +189,7 @@
    **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
    **Erledigt**: `testen` laeuft, Boss wird bei < 30% HP aggressiver, visuell/akustisch deutlich.
 
-- [ ] **Aufgabe 35: Wave-Transition – Bildschirm-Flash & Zeitlupe (main.gd, sim.gd)**
+- [x] **Aufgabe 35: Wave-Transition – Bildschirm-Flash & Zeitlupe (main.gd, sim.gd)**
   Sim: Event `wave` traegt `prev_wave`, `next_wave`. Main: `_play_events` `wave` -> kurzer `rig.shake(0.15, 0.3)`, `Fx3d.ring` an Spieler (weiss, Radius 15), `Sfx.play(powerup, 0 dB)`, Zeitlupe 0.3 s (`Engine.time_scale = 0.3`, `yield(0.3)`, `Engine.time_scale = 1.0`).
   **Dateien**: `scripts/sim.gd` (Event erweitern), `scripts/main.gd` (`_play_events`)
   **Erledigt**: `testen` laeuft, Wellenwechsel dramatisch, Zeitlupe kurz.

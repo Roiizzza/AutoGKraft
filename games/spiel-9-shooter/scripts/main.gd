@@ -538,8 +538,14 @@ func _play_events() -> void:
 				if dmg > 0:
 					Fx3d.float_text(self, Vector3(sim.player_pos.x, 2.0, sim.player_pos.y), "-%d" % dmg, Color("#ff4444"))
 			"wave":
-				Sfx.play(self, "powerup", -2.0)
-				hud.toast("Welle %d!" % e["n"])
+				rig.shake(0.15, 0.3)
+				var player_pos_3d := Vector3(sim.player_pos.x, 1.0, sim.player_pos.y)
+				Fx3d.ring(self, player_pos_3d, Color("#ffffff"), 15.0)
+				Sfx.play(self, "powerup", 0.0)
+				Engine.time_scale = 0.3
+				await get_tree().create_timer(0.3).timeout
+				Engine.time_scale = 1.0
+				hud.toast("Welle %d!" % e["next"])
 			"perk":
 				pass
 			"boss_shot":

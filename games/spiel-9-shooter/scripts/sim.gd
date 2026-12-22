@@ -37,6 +37,7 @@ var _next_id := 1
 var boss_active := false
 var boss_hp_max: float = 0.0
 var difficulty: int = 2 # 1=Leicht, 2=Normal, 3=Schwer
+var _prev_wave: int = 1
 
 
 func _init(config: Dictionary) -> void:
@@ -284,8 +285,10 @@ func _shoot() -> void:
 			score += 1
 			var new_wave := 1 + score / int(cfg["kills_per_wave"])
 			if new_wave != wave:
+				var prev_wave := wave
 				wave = new_wave
-				events.append({"t": "wave", "n": wave})
+				_prev_wave = prev_wave
+				events.append({"t": "wave", "prev": prev_wave, "next": wave})
 				perk_choices = Perks.pick(cfg["perks"], 3, _spawner.rng)
 		if pierced.size() > int(stats["pierce"]):
 			break
@@ -315,6 +318,8 @@ func _apply_shock(pos: Vector2, killer_id: int) -> void:
 				score += 1
 				var new_wave := 1 + score / int(cfg["kills_per_wave"])
 				if new_wave != wave:
+					var prev_wave := wave
 					wave = new_wave
-					events.append({"t": "wave", "n": wave})
+					_prev_wave = prev_wave
+					events.append({"t": "wave", "prev": prev_wave, "next": wave})
 					perk_choices = Perks.pick(cfg["perks"], 3, _spawner.rng)
