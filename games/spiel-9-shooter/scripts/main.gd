@@ -36,6 +36,7 @@ var _hint_shown := false
 var _pause_btn: Button
 var _sprint_dust_timer := 0.0
 var _ambient_player: AudioStreamPlayer
+var _forma_timer: Timer
 
 
 func _ready() -> void:
@@ -76,7 +77,8 @@ func _ready() -> void:
 		2: diff_mult = config["difficulty_multipliers"]["Normal"]
 		3: diff_mult = config["difficulty_multipliers"]["Schwer"]
 	boss_hp_max = float(config["enemy_types"][4]["hp"]) * float(diff_mult["hp"])
-	_show_start()
+	
+	_check_forma_models_built()
 
 
 func _scatter_props() -> void:
@@ -175,6 +177,31 @@ func _add_multimesh_props(model_path: String, positions: Array[Vector3], height:
 	add_child(mm_instance)
 
 
+func _check_forma_models_built() -> void:
+	var boss_path := "res://assets/models/custom/hafen_boss.glb"
+	if ResourceLoader.exists(boss_path):
+		_show_start()
+		return
+	
+	hud.toast("Modelle werden gebaut...", 10.0)
+	_forma_timer = Timer.new()
+	_forma_timer.wait_time = 0.1
+	_forma_timer.autostart = true
+	_forma_timer.one_shot = false
+	_forma_timer.timeout.connect(_on_forma_timer_timeout.bind(_forma_timer, boss_path))
+	add_child(_forma_timer)
+
+
+func _on_forma_timer_timeout(timer: Timer, boss_path: String) -> void:
+	if ResourceLoader.exists(boss_path):
+		timer.stop()
+		timer.queue_free()
+		_forma_timer = null
+		_show_start()
+	else:
+		Models.make("custom/hafen_boss", 1.0)
+
+
 func _show_start() -> void:
 	input.capture(false)
 	_pause_btn.visible = false
@@ -211,6 +238,22 @@ func _show_end(title: String, won: bool) -> void:
 	stats_label.add_theme_color_override("font_color", Color("#e8e8f0"))
 	stats_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	stats_label.add_theme_constant_override("outline_size", 8)
+	
+	if won:
+		var player_pos_3d := Vector3(sim.player_pos.x, 1.0, sim.player_pos.y)
+		Fx3d.ring(self, player_pos_3d, Color("#00ffff"), 10.0)
+		rig.shake(0.3)
+		var best: int = Save.read("best", 0)
+		if sim.score > best:
+			var best_label := Ui.label(menu, "NEUER BESTWERT!", Vector2.ZERO, 36)
+			best_label.add_theme_color_override("font_color", Color("#ffd700"))
+			best_label.add_theme_color_override("font_outline_color", Color.BLACK)
+			best_label.add_theme_constant_override("outline_size", 8)
+			var tween := create_tween()
+			tween.set_loops()
+			tween.tween_property(best_label, "modulate:a", 0.3, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tween.tween_property(best_label, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	
 	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
 	Ui.menu_button(menu, "Zum Menü", "grey").pressed.connect(_show_start)
 	# Improve contrast for end screen

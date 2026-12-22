@@ -167,12 +167,12 @@
    **Dateien**: `scripts/main.gd` (neuer AudioStreamPlayer in `_ready`, `_start`, `_pause` Ton-Toggle)
    **Erledigt**: `testen` läuft, dezentes Hafen-Rauschen, Mute wirkt, Neustart sofort.
 
-- [ ] **Aufgabe 31: Sieg-Bildschirm – "Hafen gesichert" Animation & Bestwert hervorheben (main.gd)**
-  `_show_end(won=true)`: `Fx3d.ring` groß (cyan, Radius 10 m, 2 s) an Spielerpos, `rig.shake(0.15, 0.8)`. Bestwert-Label: wenn `sim.score > Save.read("best", 0)` -> "NEUER BESTWERT!" gold, größer (36 px), pulsend.
+- [x] **Aufgabe 31: Sieg-Bildschirm – "Hafen gesichert" Animation & Bestwert hervorheben (main.gd)**
+  `_show_end(won=true)`: `Fx3d.ring` groß (cyan, Radius 10 m, 2 s) an Spielerpos, `rig.shake(0.3)`. Bestwert-Label: wenn `sim.score > Save.read("best", 0)` -> "NEUER BESTWERT!" gold, größer (36 px), pulsend.
   **Dateien**: `scripts/main.gd` (`_show_end`, `_start` für Bestwert-Vergleich)
   **Erledigt**: `testen` läuft, Sieg fühlt sich belohnend an, Bestwert prominent.
 
-- [ ] **Aufgabe 32: Ladebildschirm-Hinweis – "Drücke Start" nach FORMA-Build (main.gd)**
+- [x] **Aufgabe 32: Ladebildschirm-Hinweis – "Drücke Start" nach FORMA-Build (main.gd)**
   In `_ready()`: vor `_show_start()` prüfen, ob `custom/*.glb` fehlen (erstes Mal). Falls ja: `hud.toast("Modelle werden gebaut...", 5.0)` und `yield` bis `Models.make("custom/hafen_boss", 1)` klappt.
   **Dateien**: `scripts/main.gd` (`_ready`)
   **Erledigt**: `testen` läuft, erster Start ohne Verwirrung, Toast informiert.
