@@ -41,6 +41,48 @@ var _prev_hp_ratio: float = 1.0
 var _hp_critical_warned: bool = false
 var _hp_pulse_tween: Tween
 var _hp_anim_tween: Tween
+var _crosshair: Control
+
+class Crosshair extends Control:
+	var kick := 0.0
+	var hit_t := 0.0
+	var kill_t := 0.0
+	var hurt_t := 0.0
+
+	func _draw() -> void:
+		var c := size / 2.0
+		var base_len := 8.0 + kick * 12.0
+		var end_len := 18.0 + kick * 12.0
+		var col := Color.WHITE
+		if hurt_t > 0.0:
+			col = Color.WHITE.lerp(Color("#ff4444"), hurt_t * 5.0)
+		elif kill_t > 0.0:
+			col = Color.WHITE.lerp(Color("#ffd700"), kill_t * 6.0)
+		elif hit_t > 0.0:
+			col = Color.WHITE.lerp(Color("#58c46a"), hit_t * 10.0)
+		for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			draw_line(c + d * base_len, c + d * end_len, col, 3.0)
+		draw_circle(c, 2.0, col)
+
+	func update(dt: float) -> void:
+		kick = maxf(0.0, kick - dt * 8.0)
+		hit_t = maxf(0.0, hit_t - dt * 10.0)
+		kill_t = maxf(0.0, kill_t - dt * 7.0)
+		hurt_t = maxf(0.0, hurt_t - dt * 5.0)
+		if visible:
+			queue_redraw()
+
+	func do_kick() -> void:
+		kick = 1.0
+
+	func do_hit() -> void:
+		hit_t = 1.0
+
+	func do_kill() -> void:
+		kill_t = 1.0
+
+	func do_hurt() -> void:
+		hurt_t = 1.0
 
 
 func _ready() -> void:
@@ -62,7 +104,11 @@ func _ready() -> void:
 	hud.add_text("wave", Vector2(24, 100), 24)
 	_pause_btn = hud.add_pause(_pause)
 	_pause_btn.visible = false
-	hud.crosshair(true)
+	hud.crosshair(false)
+	_crosshair = Crosshair.new()
+	_crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(_crosshair)
 	minimap = Minimap.new(float(config["arena_half"]))
 	hud.add_child(minimap)
 	input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])
@@ -209,6 +255,8 @@ func _on_forma_timer_timeout(timer: Timer, boss_path: String) -> void:
 func _show_start() -> void:
 	input.capture(false)
 	_pause_btn.visible = false
+	if _crosshair and is_instance_valid(_crosshair):
+		_crosshair.visible = false
 	var hint_lines: Array = [
 		"Linker Daumen: Laufen  Rechter Daumen: Zielen",
 		"Tippen: Schießen  Doppel-Tippen: Sprinten",
@@ -232,6 +280,8 @@ func _show_start() -> void:
 func _show_end(title: String, won: bool) -> void:
 	input.capture(false)
 	_ambient_player.stop()
+	if _crosshair and is_instance_valid(_crosshair):
+		_crosshair.visible = false
 	var perk_names: Array = []
 	for e: Dictionary in sim.events:
 		if e["t"] == "perk":
@@ -292,6 +342,8 @@ func _start() -> void:
 	hud.toast("Los!")
 	hud.set_bar("boss", 0.0)
 	hud._bars["boss"]["fill"].visible = false
+	if _crosshair and is_instance_valid(_crosshair):
+		_crosshair.visible = true
 
 
 func _pause() -> void:
@@ -299,6 +351,8 @@ func _pause() -> void:
 		return
 	input.capture(false)
 	_ambient_player.stop()
+	if _crosshair and is_instance_valid(_crosshair):
+		_crosshair.visible = false
 	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
@@ -334,6 +388,8 @@ func _close_menu() -> void:
 	input.capture(true)
 	if sim.status == "playing" and not Sfx.muted:
 		_ambient_player.play()
+	if _crosshair and is_instance_valid(_crosshair):
+		_crosshair.visible = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -369,6 +425,8 @@ func _process(delta: float) -> void:
 	Models.play(rig.hero(), "walk" if _moving else "idle")
 	_sync_enemies()
 	_update_hud()
+	if _crosshair and is_instance_valid(_crosshair):
+		_crosshair.update(dt)
 
 
 func _perk_chosen(perk: Dictionary) -> void:
@@ -377,10 +435,14 @@ func _perk_chosen(perk: Dictionary) -> void:
 	input.capture(true)
 	hud.toast(String(perk["name"]))
 	Sfx.play(self, "confirm", -3.0)
+	if _crosshair and is_instance_valid(_crosshair):
+		_crosshair.visible = true
 
 
 func _show_perk_menu() -> void:
 	input.capture(false)
+	if _crosshair and is_instance_valid(_crosshair):
+		_crosshair.visible = false
 	perk_menu = Ui.screen(self, "Bergungs-Technik wählen")
 	var choices: Array = sim.perk_choices
 	for perk: Dictionary in choices:
@@ -520,12 +582,16 @@ func _play_events() -> void:
 				Fx3d.tracer(self, from, Vector3(target.x, 1.1, target.y), Color("#00ffff"))
 				Fx3d.burst(self, from, Color("#00ffff"), 4)
 				rig.kick(0.15)
+				if _crosshair and is_instance_valid(_crosshair):
+					_crosshair.do_kick()
 				Sfx.play(self, "blaster", -8.0)
 			"hit":
 				var pos: Vector2 = e["pos"]
 				Fx3d.burst(self, Vector3(pos.x, 1.2, pos.y), Color("#ffd86b"), 8)
 				Fx3d.float_text(self, Vector3(pos.x, 2.2, pos.y), str(e["dmg"]), Color("#ffe14d"))
 				hud.hit_marker()
+				if _crosshair and is_instance_valid(_crosshair):
+					_crosshair.do_hit()
 				Sfx.play(self, "enemy_hurt", -6.0)
 				if enemy_nodes.has(e["id"]):
 					Actors.flash(enemy_nodes[e["id"]])
@@ -533,6 +599,9 @@ func _play_events() -> void:
 				var pos: Vector2 = e["pos"]
 				Fx3d.explosion(self, Vector3(pos.x, 1.0, pos.y), Color("#ff6a4d"))
 				rig.shake(0.08, 0.15)
+				if _crosshair and is_instance_valid(_crosshair):
+					_crosshair.do_kill()
+				rig.kick(0.1)
 				Sfx.play(self, "enemy_destroy")
 				if enemy_nodes.has(e["id"]):
 					enemy_nodes[e["id"]].queue_free()
@@ -540,6 +609,8 @@ func _play_events() -> void:
 			"hurt":
 				hud.hurt()
 				rig.shake(0.05, 0.1)
+				if _crosshair and is_instance_valid(_crosshair):
+					_crosshair.do_hurt()
 				Sfx.play(self, "drop", -4.0)
 				var dmg: int = 0
 				if e.has("dmg"):

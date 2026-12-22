@@ -204,10 +204,10 @@
    **Dateien**: `scripts/main.gd` (`_update_hud`, evtl. `hud.gd` Erweiterung ueber `hud` API)
    **Erledigt**: `testen` laeuft, HP-Balken animiert, Warnung bei wenig Leben.
 
-- [ ] **Aufgabe 38: Crosshair – Dynamisch & Treffer-Bestätigung (main.gd)**
-  Crosshair: 4 Ecken (Hud.crosshair). Bei `fire`: Ecken nach aussen (Kick 0.15 s). Bei `hit` Event: Ecken gruen 0.1 s (`hud.hit_marker` erweitert). Bei `kill`: Ecken gold 0.15 s + `rig.kick(0.1)`. Eigene Hit: Ecken rot 0.2 s.
-  **Dateien**: `scripts/main.gd` (`_play_events` shot/hit/kill/hurt), evtl. `hud.gd` API
-  **Erledigt**: `testen` laeuft, Crosshair reagiert auf alle Aktionen, klares Feedback.
+- [x] **Aufgabe 38: Crosshair – Dynamisch & Treffer-Bestätigung (main.gd)**
+   Crosshair: 4 Ecken (Hud.crosshair). Bei `fire`: Ecken nach aussen (Kick 0.15 s). Bei `hit` Event: Ecken gruen 0.1 s (`hud.hit_marker` erweitert). Bei `kill`: Ecken gold 0.15 s + `rig.kick(0.1)`. Eigene Hit: Ecken rot 0.2 s.
+   **Dateien**: `scripts/main.gd` (`_play_events` shot/hit/kill/hurt), evtl. `hud.gd` API
+   **Erledigt**: `testen` laeuft, Crosshair reagiert auf alle Aktionen, klares Feedback.
 
 - [ ] **Aufgabe 39: Container-Kollision – Sound & Staub (main.gd)**
   In `_move_player` (sim.gd) gibt's `Collide.push_out`. Main: nach `rig.update` pruefen, ob Spieler an Wand gestoßen (`player_pos` aenderung < move_input * speed * dt * 0.5). Falls ja: `Fx3d.burst` an Wand-Punkt (grau, 4 Part.), `Sfx.play(city_removal-a, -12 dB)`, `rig.shake(0.03, 0.05)`.
