@@ -620,6 +620,19 @@ func _sync_enemies() -> void:
 		node.position = Vector3(pos.x, lift + absf(sin(_clock * 8.0 + id)) * 0.06 * (0.0 if type.has("fly") else 1.0), pos.y)
 		var to_player: Vector2 = sim.player_pos - pos
 		node.rotation.y = atan2(-to_player.x, -to_player.y)
+		
+		# Neon-Schleicher Stealth-Effekt
+		var type_name: String = String(type["name"])
+		if type_name == "Neon-Schleicher":
+			var dist: float = to_player.length()
+			var stealth_dist: float = float(type.get("stealth", 5.0))
+			if dist > stealth_dist:
+				Models.tint(node, Color(1.0, 0.0, 1.0, 0.15))
+				if fmod(_clock, 0.2) < 0.1:
+					Fx3d.burst(self, Vector3(pos.x, lift + 1.0, pos.y), Color("#ff00ff"), 1)
+			else:
+				Models.tint(node, Color.WHITE)
+		
 		if is_boss:
 			hud._bars["boss"]["fill"].visible = true
 			hud.set_bar("boss", float(e["hp"]) / boss_hp_max)

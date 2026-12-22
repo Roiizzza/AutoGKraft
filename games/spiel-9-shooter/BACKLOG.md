@@ -177,4 +177,44 @@
   **Dateien**: `scripts/main.gd` (`_ready`)
   **Erledigt**: `testen` läuft, erster Start ohne Verwirrung, Toast informiert.
 
-- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [x] **Aufgabe 33: Enemy-Visuals – Neon-Schleicher Stealth-Effekt (main.gd)**
+  Neon-Schleicher sind unsichtbar bis 5 m (sim.gd `stealth: 5.0`). In `_sync_enemies()`: wenn `dist > 5.0` und `type["name"] == "Neon-Schleicher"` -> `Models.tint` halbtransparent magenta `#ff00ff88`, `visible = false` fuer Mesh, nur Partikel (`Fx3d.burst` winzig, 0.1 s) an Position. Bei `dist <= 5.0` normal sichtbar, `Models.tint` Weiss.
+  **Dateien**: `scripts/main.gd`
+  **Erledigt**: `testen` laeuft, Schleicher unsichtbar > 5 m, sichtbar <= 5 m, Partikel deuten Position an.
+
+- [ ] **Aufgabe 34: Boss – Rage-Modus bei < 30% HP (sim.gd, main.gd)**
+  Sim: Boss bekommt `rage: false` in `_spawn_boss`. In `_move_enemies` bei Boss: wenn `hp / boss_hp_max < 0.3` und nicht `rage` -> `rage = true`, `events.append({"t": "boss_rage", "pos": e["pos"]})`, Speed x1.5, Phasen-Timer 5 s statt 8 s. Main: `_play_events` `boss_rage` -> `Fx3d.explosion` (rot, Radius 5), `rig.shake(0.3, 0.5)`, `Sfx.play(powerup, +5 dB)`, Boss `Models.tint` pulsierendes Rot (Tween).
+  **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
+  **Erledigt**: `testen` laeuft, Boss wird bei < 30% HP aggressiver, visuell/akustisch deutlich.
+
+- [ ] **Aufgabe 35: Wave-Transition – Bildschirm-Flash & Zeitlupe (main.gd, sim.gd)**
+  Sim: Event `wave` traegt `prev_wave`, `next_wave`. Main: `_play_events` `wave` -> kurzer `rig.shake(0.15, 0.3)`, `Fx3d.ring` an Spieler (weiss, Radius 15), `Sfx.play(powerup, 0 dB)`, Zeitlupe 0.3 s (`Engine.time_scale = 0.3`, `yield(0.3)`, `Engine.time_scale = 1.0`).
+  **Dateien**: `scripts/sim.gd` (Event erweitern), `scripts/main.gd` (`_play_events`)
+  **Erledigt**: `testen` laeuft, Wellenwechsel dramatisch, Zeitlupe kurz.
+
+- [ ] **Aufgabe 36: Enemy-Spawn – Auftauch-Effekt (main.gd)**
+  In `_sync_enemies()`: neuer Enemy (ID noch nicht in `enemy_nodes`) -> `Fx3d.ring` an Spawnpos (cyan, Radius 2, 0.5 s), `Fx3d.burst` (cyan, 6 Part.), `Sfx.play(pluck, -10 dB)`. Gegner faedet von transparent ein (`Models.tint` alpha 0->1 ueber 0.5 s, Tween).
+  **Dateien**: `scripts/main.gd` (`_sync_enemies`, `_make_enemy` return Node mit Tween)
+  **Erledigt**: `testen` laeuft, Gegner tauchen sichtbar auf, kein Ploppen.
+
+- [ ] **Aufgabe 37: HUD – HP-Balken Animation & Warnung (main.gd)**
+  `hud.set_bar("hp", ...)` animiert Wert glatt (Tween 0.2 s) statt Sprung. Unter 30% HP: Balken pulsiert rot (Tween Loop), `hud.toast("Kritisch!", 1.5)` einmalig. Bei Heilung (Perk hp): Balken gruen aufblitzen (`Models.tint` kurz gruen).
+  **Dateien**: `scripts/main.gd` (`_update_hud`, evtl. `hud.gd` Erweiterung ueber `hud` API)
+  **Erledigt**: `testen` laeuft, HP-Balken animiert, Warnung bei wenig Leben.
+
+- [ ] **Aufgabe 38: Crosshair – Dynamisch & Treffer-Bestätigung (main.gd)**
+  Crosshair: 4 Ecken (Hud.crosshair). Bei `fire`: Ecken nach aussen (Kick 0.15 s). Bei `hit` Event: Ecken gruen 0.1 s (`hud.hit_marker` erweitert). Bei `kill`: Ecken gold 0.15 s + `rig.kick(0.1)`. Eigene Hit: Ecken rot 0.2 s.
+  **Dateien**: `scripts/main.gd` (`_play_events` shot/hit/kill/hurt), evtl. `hud.gd` API
+  **Erledigt**: `testen` laeuft, Crosshair reagiert auf alle Aktionen, klares Feedback.
+
+- [ ] **Aufgabe 39: Container-Kollision – Sound & Staub (main.gd)**
+  In `_move_player` (sim.gd) gibt's `Collide.push_out`. Main: nach `rig.update` pruefen, ob Spieler an Wand gestoßen (`player_pos` aenderung < move_input * speed * dt * 0.5). Falls ja: `Fx3d.burst` an Wand-Punkt (grau, 4 Part.), `Sfx.play(city_removal-a, -12 dB)`, `rig.shake(0.03, 0.05)`.
+  **Dateien**: `scripts/main.gd` (neue Variable `_last_pos`, Vergleich in `_process`)
+  **Erledigt**: `testen` laeuft, Anrennen an Container hoerbar/spuerbar.
+
+- [ ] **Aufgabe 40: Perk-Synergie-Tooltips – Build-Hinweise (main.gd, balance.json)**
+  `balance.json`: Perks bekommen `synergy: ["pierce", "shock"]` (Array von Perk-IDs, die gut dazu passen). Main: In Perk-Menü Tooltip (Task 27) zeigt zusatzlich "Synergiert mit: Durchschlag, Schockwelle" falls gewaehlter Perk in `synergy` eines bereits gewaehlten Perks ist (aus `sim` Events `perk` filtern).
+  **Dateien**: `data/balance.json`, `scripts/main.gd` (`_show_perk_menu`)
+  **Erledigt**: `testen` laeuft, Tooltips zeigen Synergien, Build-Entscheidungen informierter.
