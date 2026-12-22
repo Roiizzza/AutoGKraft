@@ -152,7 +152,7 @@
   **Dateien**: `data/balance.json`, `scripts/main.gd` (`_perk_chosen` Callback anpassen, Menü selbst bauen)
   **Erledigt**: `testen` läuft, Perk-Menü übersichtlicher, Icons + Texte klar.
 
-- [ ] **Aufgabe 28: Minimap – Container-Umrisse statt nur Wände (main.gd)**
+- [x] **Aufgabe 28: Minimap – Container-Umrisse statt nur Wände (main.gd)**
   Minimap zeichnet `walls` als gefüllte graue Rechtecke (Container-Blöcke), nicht nur Linien. Gegner-Punkte bleiben, Boss groß. Eigene Position: blauer Pfeil (Richtung = `yaw`).
   **Dateien**: `scripts/main.gd` (Minimap-Data-Aufbau in `_update_hud`)
   **Erledigt**: `testen` läuft, Minimap zeigt Labyrinth-Struktur deutlich.

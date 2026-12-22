@@ -571,7 +571,14 @@ func _update_hud() -> void:
 		var type: Dictionary = config["enemy_types"][e["type"]]
 		var is_boss: bool = type.has("boss") and type["boss"] == true
 		dots.append({"pos": e["pos"], "color": Color("#c03030") if is_boss else Color("#ff5a4d"), "size": 8.0 if is_boss else 4.0})
-	minimap.set_data(sim.player_pos, sim.yaw, config["walls"], dots)
+	# Container-Stapel und Halle als große Blöcke statt dünne Wände
+	var container_boxes: Array = [
+		{"x": -24.0, "z": -24.0, "w": 7.2, "d": 7.8},
+		{"x": 24.0, "z": -24.0, "w": 7.2, "d": 7.8},
+		{"x": -24.0, "z": 24.0, "w": 7.2, "d": 7.8},
+		{"x": 0.0, "z": 0.0, "w": 15.0, "d": 10.0}
+	]
+	minimap.set_data(sim.player_pos, sim.yaw, container_boxes, dots)
 
 
 var boss_hp_max: float = 0.0
