@@ -162,10 +162,10 @@
    **Dateien**: `scripts/main.gd` (`_play_events` -> `hurt`-Zweig)
    **Erledigt**: `testen` läuft, eigener Treffer zeigt Zahl, klarer als nur Balken.
 
-- [ ] **Aufgabe 30: Ambiente – leiser Loop-Sound & Neustart schneller (main.gd, sim.gd)**
-  `main.gd`: in `_start()` `Sfx.play(self, "city_placement-a", -15)` als leisen Ambient-Loop (via `AudioStreamPlayer` mit `loop_mode=4`). `_start()` resetet `sim` in < 0.1 s (bereits OK, prüfen). `Sfx.muted` stoppt Loop.
-  **Dateien**: `scripts/main.gd` (neuer AudioStreamPlayer in `_ready`, `_start`, `_pause` Ton-Toggle)
-  **Erledigt**: `testen` läuft, dezentes Hafen-Rauschen, Mute wirkt, Neustart sofort.
+- [x] **Aufgabe 30: Ambiente – leiser Loop-Sound & Neustart schneller (main.gd, sim.gd)**
+   `main.gd`: in `_start()` `Sfx.play(self, "city_placement-a", -15)` als leisen Ambient-Loop (via `AudioStreamPlayer` mit `loop_mode=4`). `_start()` resetet `sim` in < 0.1 s (bereits OK, prüfen). `Sfx.muted` stoppt Loop.
+   **Dateien**: `scripts/main.gd` (neuer AudioStreamPlayer in `_ready`, `_start`, `_pause` Ton-Toggle)
+   **Erledigt**: `testen` läuft, dezentes Hafen-Rauschen, Mute wirkt, Neustart sofort.
 
 - [ ] **Aufgabe 31: Sieg-Bildschirm – "Hafen gesichert" Animation & Bestwert hervorheben (main.gd)**
   `_show_end(won=true)`: `Fx3d.ring` groß (cyan, Radius 10 m, 2 s) an Spielerpos, `rig.shake(0.15, 0.8)`. Bestwert-Label: wenn `sim.score > Save.read("best", 0)` -> "NEUER BESTWERT!" gold, größer (36 px), pulsend.

@@ -35,6 +35,7 @@ var _moving := false
 var _hint_shown := false
 var _pause_btn: Button
 var _sprint_dust_timer := 0.0
+var _ambient_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -60,6 +61,14 @@ func _ready() -> void:
 	minimap = Minimap.new(float(config["arena_half"]))
 	hud.add_child(minimap)
 	input = Input3D.new(hud, ["fire", "jump", "cam"], [KEY_SPACE], [])
+	
+	_ambient_player = AudioStreamPlayer.new()
+	var ambient_stream = preload("res://assets/sounds/city_placement-a.ogg")
+	ambient_stream.loop = true
+	_ambient_player.stream = ambient_stream
+	_ambient_player.volume_db = -15.0
+	add_child(_ambient_player)
+	
 	sim = Sim.new(config)
 	var diff_mult: Dictionary = config["difficulty_multipliers"]["Normal"]
 	match int(Save.read("difficulty", 2)):
@@ -191,6 +200,7 @@ func _show_start() -> void:
 
 func _show_end(title: String, won: bool) -> void:
 	input.capture(false)
+	_ambient_player.stop()
 	var perk_names: Array = []
 	for e: Dictionary in sim.events:
 		if e["t"] == "perk":
@@ -220,6 +230,7 @@ func _start() -> void:
 	look_yaw = 0.0
 	look_pitch = 0.0
 	_hint_shown = false
+	_ambient_player.play()
 	hud.toast("Los!")
 	hud.set_bar("boss", 0.0)
 	hud._bars["boss"]["fill"].visible = false
@@ -229,12 +240,17 @@ func _pause() -> void:
 	if menu != null or perk_menu != null:
 		return
 	input.capture(false)
+	_ambient_player.stop()
 	menu = Ui.screen(self, "Pause")
 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
 	var sound := Ui.menu_button(menu, "Ton: Ein" if not Sfx.muted else "Ton: Aus", "grey")
 	sound.pressed.connect(func():
 		Sfx.muted = not Sfx.muted
+		if Sfx.muted:
+			_ambient_player.stop()
+		elif sim.status == "playing":
+			_ambient_player.play()
 		sound.text = "Ton: Ein" if not Sfx.muted else "Ton: Aus")
 	var diff_names := ["Leicht", "Normal", "Schwer"]
 	var diff_btn := Ui.menu_button(menu, "Schwierigkeit: %s" % diff_names[sim.difficulty - 1], "grey")
@@ -258,6 +274,8 @@ func _close_menu() -> void:
 		menu = null
 	_pause_btn.visible = true
 	input.capture(true)
+	if sim.status == "playing" and not Sfx.muted:
+		_ambient_player.play()
 
 
 func _unhandled_input(event: InputEvent) -> void:
