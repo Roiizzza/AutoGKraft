@@ -42,6 +42,8 @@ var _hp_critical_warned: bool = false
 var _hp_pulse_tween: Tween
 var _hp_anim_tween: Tween
 var _crosshair: Control
+var _last_pos: Vector2 = Vector2.ZERO
+var _wall_collision_cooldown: float = 0.0
 
 class Crosshair extends Control:
 	var kick := 0.0
@@ -329,6 +331,8 @@ func _start() -> void:
 	_hint_shown = false
 	_prev_hp_ratio = 1.0
 	_hp_critical_warned = false
+	_last_pos = Vector2.ZERO
+	_wall_collision_cooldown = 0.0
 	if _hp_pulse_tween and is_instance_valid(_hp_pulse_tween):
 		_hp_pulse_tween.kill()
 		_hp_pulse_tween = null
@@ -422,11 +426,28 @@ func _process(delta: float) -> void:
 	input.end_frame()
 	rig.pitch = look_pitch
 	rig.update(sim.player_pos, sim.yaw, dt)
+	_check_wall_collision(dt)
 	Models.play(rig.hero(), "walk" if _moving else "idle")
 	_sync_enemies()
 	_update_hud()
 	if _crosshair and is_instance_valid(_crosshair):
 		_crosshair.update(dt)
+
+
+func _check_wall_collision(dt: float) -> void:
+	if _wall_collision_cooldown > 0.0:
+		_wall_collision_cooldown -= dt
+		_last_pos = sim.player_pos
+		return
+	var expected_move: Vector2 = sim.move * float(sim.stats["player_speed"]) * (float(config["sprint_factor"]) if sim.sprint else 1.0) * dt
+	var actual_move: Vector2 = sim.player_pos - _last_pos
+	if expected_move.length() > 0.1 and actual_move.length() < expected_move.length() * 0.5:
+		var wall_point: Vector2 = _last_pos + expected_move.normalized() * minf(actual_move.length(), expected_move.length())
+		Fx3d.burst(self, Vector3(wall_point.x, 0.5, wall_point.y), Color("#888888"), 4)
+		Sfx.play(self, "city_removal-a", -12.0)
+		rig.shake(0.03, 0.05)
+		_wall_collision_cooldown = 0.15
+	_last_pos = sim.player_pos
 
 
 func _perk_chosen(perk: Dictionary) -> void:
@@ -518,13 +539,31 @@ func _show_perk_menu() -> void:
 		tooltip_timer.timeout.connect(func():
 			if not is_instance_valid(btn):
 				return
+			var chosen_perks: Array[String] = []
+			for e: Dictionary in sim.events:
+				if e["t"] == "perk":
+					for p: Dictionary in config["perks"]:
+						if String(p["name"]) == String(e["name"]):
+							chosen_perks.append(String(p["id"]))
+							break
+			var synergy_ids: Array = perk.get("synergy", [])
+			var synergy_names: Array[String] = []
+			for pid in synergy_ids:
+				if pid in chosen_perks:
+					for p: Dictionary in config["perks"]:
+						if String(p["id"]) == String(pid):
+							synergy_names.append(String(p["name"]))
+							break
+			var tooltip_text: String = String(perk["text"])
+			if synergy_names.size() > 0:
+				tooltip_text += "\nSynergiert mit: " + ", ".join(synergy_names)
 			tooltip_label = Label.new()
-			tooltip_label.text = String(perk["text"])
+			tooltip_label.text = tooltip_text
 			tooltip_label.add_theme_font_size_override("font_size", 24)
 			tooltip_label.add_theme_color_override("font_color", Color("#e8e8f0"))
 			tooltip_label.add_theme_color_override("font_outline_color", Color.BLACK)
 			tooltip_label.add_theme_constant_override("outline_size", 4)
-			tooltip_label.custom_minimum_size = Vector2(400, 60)
+			tooltip_label.custom_minimum_size = Vector2(400, 80)
 			tooltip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			tooltip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			var tip_bg := PanelContainer.new()
@@ -537,7 +576,7 @@ func _show_perk_menu() -> void:
 			style.corner_radius_bottom_left = 8
 			style.corner_radius_bottom_right = 8
 			tip_bg.add_theme_stylebox_override("panel", style)
-			tip_bg.custom_minimum_size = Vector2(440, 100)
+			tip_bg.custom_minimum_size = Vector2(440, 120)
 			tip_bg.add_child(tooltip_label)
 			btn.add_child(tip_bg)
 			tip_bg.anchors_preset = Control.PRESET_CENTER_BOTTOM

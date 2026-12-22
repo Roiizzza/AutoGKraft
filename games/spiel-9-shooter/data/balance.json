@@ -61,12 +61,12 @@
   "wave_speed_bonus": 0.08,
   "kills_to_win": 50,
   "perks": [
-    {"id": "dmg", "name": "Schrot-Ladung", "text": "+30 % Schaden", "icon": "💥", "stat": "damage", "mul": 1.3},
-    {"id": "rate", "name": "Feuerfrequenz", "text": "20 % schneller schießen", "icon": "⚡", "stat": "fire_interval", "mul": 0.8},
-    {"id": "speed", "name": "Leichtbau", "text": "+15 % Tempo", "icon": "🏃", "stat": "player_speed", "mul": 1.15},
-    {"id": "hp", "name": "Verstärkter Rumpf", "text": "+30 Leben", "icon": "❤️", "stat": "hp_max", "add": 30},
-    {"id": "pierce", "name": "Durchschlag", "text": "Kugeln durchdringen 1 Gegner", "icon": "🎯", "stat": "pierce", "add": 1},
-    {"id": "shock", "name": "Schockwelle", "text": "Kill: Explosion 3 m, 15 Schaden", "icon": "⚡", "stat": "shock", "add": 1}
+    {"id": "dmg", "name": "Schrot-Ladung", "text": "+30 % Schaden", "icon": "💥", "stat": "damage", "mul": 1.3, "synergy": ["rate", "pierce"]},
+    {"id": "rate", "name": "Feuerfrequenz", "text": "20 % schneller schießen", "icon": "⚡", "stat": "fire_interval", "mul": 0.8, "synergy": ["dmg", "shock"]},
+    {"id": "speed", "name": "Leichtbau", "text": "+15 % Tempo", "icon": "🏃", "stat": "player_speed", "mul": 1.15, "synergy": ["hp"]},
+    {"id": "hp", "name": "Verstärkter Rumpf", "text": "+30 Leben", "icon": "❤️", "stat": "hp_max", "add": 30, "synergy": ["speed"]},
+    {"id": "pierce", "name": "Durchschlag", "text": "Kugeln durchdringen 1 Gegner", "icon": "🎯", "stat": "pierce", "add": 1, "synergy": ["shock", "dmg"]},
+    {"id": "shock", "name": "Schockwelle", "text": "Kill: Explosion 3 m, 15 Schaden", "icon": "⚡", "stat": "shock", "add": 1, "synergy": ["pierce", "rate"]}
   ],
   "difficulty_multipliers": {
     "Leicht": {"hp": 0.8, "speed": 0.8, "damage": 0.8},

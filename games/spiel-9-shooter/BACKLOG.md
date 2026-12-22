@@ -209,12 +209,12 @@
    **Dateien**: `scripts/main.gd` (`_play_events` shot/hit/kill/hurt), evtl. `hud.gd` API
    **Erledigt**: `testen` laeuft, Crosshair reagiert auf alle Aktionen, klares Feedback.
 
-- [ ] **Aufgabe 39: Container-Kollision – Sound & Staub (main.gd)**
-  In `_move_player` (sim.gd) gibt's `Collide.push_out`. Main: nach `rig.update` pruefen, ob Spieler an Wand gestoßen (`player_pos` aenderung < move_input * speed * dt * 0.5). Falls ja: `Fx3d.burst` an Wand-Punkt (grau, 4 Part.), `Sfx.play(city_removal-a, -12 dB)`, `rig.shake(0.03, 0.05)`.
-  **Dateien**: `scripts/main.gd` (neue Variable `_last_pos`, Vergleich in `_process`)
-  **Erledigt**: `testen` laeuft, Anrennen an Container hoerbar/spuerbar.
+- [x] **Aufgabe 39: Container-Kollision – Sound & Staub (main.gd)**
+   In `_move_player` (sim.gd) gibt's `Collide.push_out`. Main: nach `rig.update` pruefen, ob Spieler an Wand gestoßen (`player_pos` aenderung < move_input * speed * dt * 0.5). Falls ja: `Fx3d.burst` an Wand-Punkt (grau, 4 Part.), `Sfx.play(city_removal-a, -12 dB)`, `rig.shake(0.03, 0.05)`.
+   **Dateien**: `scripts/main.gd` (neue Variable `_last_pos`, Vergleich in `_process`)
+   **Erledigt**: `testen` laeuft, Anrennen an Container hoerbar/spuerbar.
 
-- [ ] **Aufgabe 40: Perk-Synergie-Tooltips – Build-Hinweise (main.gd, balance.json)**
-  `balance.json`: Perks bekommen `synergy: ["pierce", "shock"]` (Array von Perk-IDs, die gut dazu passen). Main: In Perk-Menü Tooltip (Task 27) zeigt zusatzlich "Synergiert mit: Durchschlag, Schockwelle" falls gewaehlter Perk in `synergy` eines bereits gewaehlten Perks ist (aus `sim` Events `perk` filtern).
-  **Dateien**: `data/balance.json`, `scripts/main.gd` (`_show_perk_menu`)
-  **Erledigt**: `testen` laeuft, Tooltips zeigen Synergien, Build-Entscheidungen informierter.
+- [x] **Aufgabe 40: Perk-Synergie-Tooltips – Build-Hinweise (main.gd, balance.json)**
+   `balance.json`: Perks bekommen `synergy: ["pierce", "shock"]` (Array von Perk-IDs, die gut dazu passen). Main: In Perk-Menü Tooltip (Task 27) zeigt zusatzlich "Synergiert mit: Durchschlag, Schockwelle" falls gewaehlter Perk in `synergy` eines bereits gewaehlten Perks ist (aus `sim` Events `perk` filtern).
+   **Dateien**: `data/balance.json`, `scripts/main.gd` (`_show_perk_menu`)
+   **Erledigt**: `testen` laeuft, Tooltips zeigen Synergien, Build-Entscheidungen informierter.
