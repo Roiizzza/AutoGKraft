@@ -38,6 +38,7 @@ var boss_active := false
 var boss_hp_max: float = 0.0
 var difficulty: int = 2 # 1=Leicht, 2=Normal, 3=Schwer
 var _prev_wave: int = 1
+var _rerolls_left: int = 1
 
 
 func _init(config: Dictionary) -> void:
@@ -54,6 +55,7 @@ func _init(config: Dictionary) -> void:
 	hp = float(stats["hp_max"])
 	_spawner = Spawner.new(1, float(cfg["spawn_interval"]), float(cfg["spawn_interval_min"]))
 	_nav = Nav.new(float(cfg["arena_half"]), 1.0, cfg["walls"], 0.7)
+	_rerolls_left = 1
 
 
 func forward() -> Vector2:
@@ -65,6 +67,12 @@ func right() -> Vector2:
 
 
 func choose_perk(index: int) -> void:
+	if index == -1:
+		if _rerolls_left <= 0:
+			return
+		_rerolls_left -= 1
+		perk_choices = Perks.pick(cfg["perks"], 3, _spawner.rng)
+		return
 	if index < 0 or index >= perk_choices.size():
 		return
 	var perk: Dictionary = perk_choices[index]
@@ -290,6 +298,7 @@ func _shoot() -> void:
 				_prev_wave = prev_wave
 				events.append({"t": "wave", "prev": prev_wave, "next": wave})
 				perk_choices = Perks.pick(cfg["perks"], 3, _spawner.rng)
+				_rerolls_left = 1
 		if pierced.size() > int(stats["pierce"]):
 			break
 		if index < enemies.size():

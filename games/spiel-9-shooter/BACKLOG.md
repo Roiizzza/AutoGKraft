@@ -219,4 +219,39 @@
    **Dateien**: `data/balance.json`, `scripts/main.gd` (`_show_perk_menu`)
    **Erledigt**: `testen` laeuft, Tooltips zeigen Synergien, Build-Entscheidungen informierter.
 
-- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+- [x] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
+
+- [x] **Aufgabe 41: Kill-Streak-Anzeige im HUD (main.gd)**
+  Zaehler fuer schnelle Kills (max 3 s Pause) in `sim.events` (`kill` Events mit Zeit). `hud.add_text("streak", ...)` oben mittig, ab 3 Kills sichtbar, bei Treffer (`hurt`) auf 0. Farbe wechselt: 3-5 weiss, 6-10 gelb, 11+ cyan. `Sfx.play(powerup)` bei Meilensteinen (5, 10, 15).
+  **Dateien**: `scripts/main.gd` (`_play_events` kill/hurt, `_update_hud`)
+  **Erledigt**: `testen` laeuft, Streak-Anzeige funktioniert, Meilensteine hoerbar.
+
+- [x] **Aufgabe 42: Gegner-Dissolve-Effekt statt Ploppen (main.gd)**
+  In `_play_events` `kill`: `queue_free` ersetzen durch `Models.tint` Weiss -> transparent ueber 0.3 s (Tween), `queue_free` nach Tween. Partikel `Fx3d.burst` waehrenddessen. Keine ploppenden Gegner mehr.
+  **Dateien**: `scripts/main.gd` (`_play_events` kill, neue `_dissolve_enemy`)
+  **Erledigt**: `testen` laeuft, Gegner loesen sich sanft auf, Partikel sichtbar.
+
+- [x] **Aufgabe 43: Boss-Schwachpunkt-Indicator bei Phasenwechsel (main.gd)**
+  Bei `boss_phase` Event: 2 s lang `Fx3d.ring` an Boss-Position (weiss, pulsierend, Radius 5 m) + `hud.toast("Schwachpunkt offen!")`. In Rammen-Phase: Front, in Salve-Phase: Ruecken. Visuelles Signal fuer taktisches Verhalten.
+  **Dateien**: `scripts/main.gd` (`_play_events` boss_phase, `_sync_enemies` fuer Position)
+  **Erledigt**: `testen` laeuft, Phasenwechsel zeigt Ring + Toast mit Schwachpunkt-Info.
+
+- [x] **Aufgabe 44: Perk-Neuwurf (Re-Roll) einmal pro Welle (sim.gd, main.gd)**
+  `sim.gd`: `rerolls_left := 1` pro Welle, `choose_perk(-1)` -> Re-Roll (neue 3 Perks, `rerolls_left -= 1`). `main.gd`: In `_show_perk_menu` kleinen "Neu wuerfeln" Button (grau, 40 px hoch) unter den 3 Perks, deaktiviert wenn `rerolls_left == 0`. `Sfx.play(pluck)`.
+  **Dateien**: `scripts/sim.gd` (neues Feld, `choose_perk`), `scripts/main.gd` (`_show_perk_menu`)
+  **Erledigt**: `testen` laeuft, Re-Roll-Button funktioniert, einmal pro Welle.
+
+- [x] **Aufgabe 45: Vignette bei wenig Leben (main.gd)**
+  `ColorRect` vollflaechig in HUD, `modulate` Schwarz mit Alpha 0. Bei `hp_ratio < 0.3`: Tween Alpha 0 -> 0.4 (pulsierend, Loop 1 s). Bei `hp_ratio >= 0.3`: Ausblenden. Kein Overlay bei vollem Leben.
+  **Dateien**: `scripts/main.gd` (in `_update_hud`, `_start`, `_ready`)
+  **Erledigt**: `testen` laeuft, Vignette pulsiert bei < 30% HP, blendet sauber aus.
+
+- [x] **Aufgabe 46: Schwierigkeits-spezifische Highscores (main.gd, game.json)**
+  `Save` Schluessel: `best_1`, `best_2`, `best_3` fuer Leicht/Normal/Schwer. Startmenü zeigt alle drei: "Bestwert (Normal): 50". Pause-Menü aendert Schwierigkeit -> `_show_start` aktualisiert Anzeige. `game.json` Beschreibung angepasst.
+  **Dateien**: `scripts/main.gd` (`_show_start`, `_show_end`, `_pause`), `game.json`
+  **Erledigt**: `testen` laeuft, drei Highscores separat gespeichert/angezeigt.
+
+- [x] **Aufgabe 47: Boss-Arena-Beleuchtung waehrend Kampf (main.gd)**
+  Bei `boss_active` wird: Container-Neon-Lichter (Task 9) auf Rot gepulst (Tween Loop 2 s), Nebel `fog_density` erhoeht auf 0.04, `fog_color` rotlich `#1a0a0a`. Bei Boss-Tod/Neustart: zurueck auf Normal. Dramatischer visueller Wechsel.
+  **Dateien**: `scripts/main.gd` (`_sync_enemies`, `_reset_boss_arena`, `_ready`, `_start`)
+  **Erledigt**: `testen` laeuft, Boss-Kampf aendert Beleuchtung/Nebel deutlich, Reset funktioniert.

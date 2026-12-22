@@ -44,6 +44,16 @@ var _hp_anim_tween: Tween
 var _crosshair: Control
 var _last_pos: Vector2 = Vector2.ZERO
 var _wall_collision_cooldown: float = 0.0
+var _kill_streak: int = 0
+var _last_kill_time: float = 0.0
+var _streak_label: Label
+var _vignette: ColorRect
+var _vignette_tween: Tween
+var _neon_lights: Array[OmniLight3D] = []
+var _boss_light_tween: Tween
+var _boss_fog_active: bool = false
+var _world_env: WorldEnvironment
+var _end_screen_shown: bool = false
 
 class Crosshair extends Control:
 	var kick := 0.0
@@ -90,6 +100,10 @@ class Crosshair extends Control:
 func _ready() -> void:
 	config = JSON.parse_string(FileAccess.get_file_as_string("res://data/balance.json"))
 	World.build(self, "nacht", {"sun_energy": 0.15, "ambient": 0.12, "fog_density": 0.025, "fog_color": "#0a0f1a"})
+	for child in get_children():
+		if child is WorldEnvironment:
+			_world_env = child
+			break
 	Level.build(self, config)
 	_scatter_props()
 	rig = Rig.new()
@@ -104,6 +118,16 @@ func _ready() -> void:
 	hud._bars["boss"]["fill"].visible = false
 	hud.add_text("kills", Vector2(24, 60), 30)
 	hud.add_text("wave", Vector2(24, 100), 24)
+	hud.add_text("streak", Vector2(640, 40), 28)
+	_streak_label = hud._texts["streak"]
+	_streak_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_streak_label.visible = false
+	_vignette = ColorRect.new()
+	_vignette.color = Color(0, 0, 0, 0)
+	_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(_vignette)
+	hud.move_child(_vignette, 0)
 	_pause_btn = hud.add_pause(_pause)
 	_pause_btn.visible = false
 	hud.crosshair(false)
@@ -189,6 +213,7 @@ func _scatter_props() -> void:
 		light_node.omni_range = 8.0
 		light_node.position = Vector3(x, 3.0, z)
 		add_child(light_node)
+		_neon_lights.append(light_node)
 
 
 func _add_multimesh_props(model_path: String, positions: Array[Vector3], height: float, rotations: Array[float]) -> void:
@@ -265,12 +290,15 @@ func _show_start() -> void:
 		"Wellenende: Bergungs-Technik wählen"
 	]
 	menu = Ui.info_screen(self, "Hafen der Verlorenen", hint_lines, "Start", _start)
-	var best: int = Save.read("best", 0)
-	if best > 0:
-		var best_label := Ui.label(menu, "Bestwert: %d Abschüsse" % best, Vector2.ZERO, 26)
-		best_label.add_theme_color_override("font_color", Color("#e8e8f0"))
-		best_label.add_theme_color_override("font_outline_color", Color.BLACK)
-		best_label.add_theme_constant_override("outline_size", 8)
+	var diff_names := ["Leicht", "Normal", "Schwer"]
+	for i in 3:
+		var key: String = "best_%d" % (i + 1)
+		var best: int = Save.read(key, 0)
+		if best > 0:
+			var best_label := Ui.label(menu, "Bestwert (%s): %d" % [diff_names[i], best], Vector2.ZERO, 22)
+			best_label.add_theme_color_override("font_color", Color("#e8e8f0"))
+			best_label.add_theme_color_override("font_outline_color", Color.BLACK)
+			best_label.add_theme_constant_override("outline_size", 6)
 	# Improve contrast for start screen
 	var screen_layer: CanvasLayer = menu.get_meta("screen")
 	for i in screen_layer.get_child_count():
@@ -299,7 +327,8 @@ func _show_end(title: String, won: bool) -> void:
 		var player_pos_3d := Vector3(sim.player_pos.x, 1.0, sim.player_pos.y)
 		Fx3d.ring(self, player_pos_3d, Color("#00ffff"), 10.0)
 		rig.shake(0.3)
-		var best: int = Save.read("best", 0)
+		var diff_key: String = "best_%d" % sim.difficulty
+		var best: int = Save.read(diff_key, 0)
 		if sim.score > best:
 			var best_label := Ui.label(menu, "NEUER BESTWERT!", Vector2.ZERO, 36)
 			best_label.add_theme_color_override("font_color", Color("#ffd700"))
@@ -322,6 +351,7 @@ func _show_end(title: String, won: bool) -> void:
 
 func _start() -> void:
 	_close_menu()
+	_reset_boss_arena()
 	sim = Sim.new(config)
 	for node: Node3D in enemy_nodes.values():
 		node.queue_free()
@@ -333,12 +363,20 @@ func _start() -> void:
 	_hp_critical_warned = false
 	_last_pos = Vector2.ZERO
 	_wall_collision_cooldown = 0.0
+	_kill_streak = 0
+	_last_kill_time = 0.0
+	_end_screen_shown = false
 	if _hp_pulse_tween and is_instance_valid(_hp_pulse_tween):
 		_hp_pulse_tween.kill()
 		_hp_pulse_tween = null
 	if _hp_anim_tween and is_instance_valid(_hp_anim_tween):
 		_hp_anim_tween.kill()
 		_hp_anim_tween = null
+	if _vignette_tween and is_instance_valid(_vignette_tween):
+		_vignette_tween.kill()
+		_vignette_tween = null
+	if _vignette and is_instance_valid(_vignette):
+		_vignette.color = Color(0, 0, 0, 0)
 	if hud._bars.has("hp"):
 		hud._bars["hp"]["fill"].modulate = Color(1.0, 1.0, 1.0, 1.0)
 		hud._bars["hp"]["fill"].size.x = float(hud._bars["hp"]["full"])
@@ -418,11 +456,13 @@ func _process(delta: float) -> void:
 		if not sim.perk_choices.is_empty() and not autoplay:
 			input.capture(false)
 			_show_perk_menu()
-		if sim.status != "playing":
-			Sfx.play(self, "confirm" if sim.status == "won" else "lose")
-			if sim.score > int(Save.read("best", 0)):
-				Save.store("best", sim.score)
-			_show_end("Hafen gesichert!" if sim.status == "won" else "Überrannt!", sim.status == "won")
+	if sim.status != "playing" and not _end_screen_shown:
+		_end_screen_shown = true
+		Sfx.play(self, "confirm" if sim.status == "won" else "lose")
+		var diff_key: String = "best_%d" % sim.difficulty
+		if sim.score > int(Save.read(diff_key, 0)):
+			Save.store(diff_key, sim.score)
+		_show_end("Hafen gesichert!" if sim.status == "won" else "Überrannt!", sim.status == "won")
 	input.end_frame()
 	rig.pitch = look_pitch
 	rig.update(sim.player_pos, sim.yaw, dt)
@@ -584,6 +624,16 @@ func _show_perk_menu() -> void:
 			tip_bg.grow_horizontal = Control.GROW_DIRECTION_BOTH
 			tip_bg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 220))
 	
+	# Re-Roll Button
+	var reroll_btn := Ui.menu_button(perk_menu, "Neu würfeln (%d)" % sim._rerolls_left, "grey")
+	reroll_btn.custom_minimum_size = Vector2(1200, 40)
+	reroll_btn.disabled = sim._rerolls_left <= 0
+	reroll_btn.pressed.connect(func():
+		Sfx.play(self, "pluck")
+		sim.choose_perk(-1)
+		perk_menu.get_meta("screen").queue_free()
+		_show_perk_menu())
+	
 	# Improve contrast for perk menu
 	var screen_layer: CanvasLayer = perk_menu.get_meta("screen")
 	for i in screen_layer.get_child_count():
@@ -642,9 +692,28 @@ func _play_events() -> void:
 					_crosshair.do_kill()
 				rig.kick(0.1)
 				Sfx.play(self, "enemy_destroy")
+				var is_boss_kill: bool = false
 				if enemy_nodes.has(e["id"]):
-					enemy_nodes[e["id"]].queue_free()
+					var node: Node3D = enemy_nodes[e["id"]]
+					var sim_e: Dictionary = {}
+					for se in sim.enemies:
+						if se["id"] == e["id"]:
+							sim_e = se
+							break
+					if sim_e and config["enemy_types"][sim_e["type"]].has("boss"):
+						is_boss_kill = true
+					_dissolve_enemy(node)
 					enemy_nodes.erase(e["id"])
+				var now: float = _clock
+				if now - _last_kill_time <= 3.0:
+					_kill_streak += 1
+				else:
+					_kill_streak = 1
+				_last_kill_time = now
+				if _kill_streak in [5, 10, 15]:
+					Sfx.play(self, "powerup", 0.0)
+				if is_boss_kill:
+					_reset_boss_arena()
 			"hurt":
 				hud.hurt()
 				rig.shake(0.05, 0.1)
@@ -689,9 +758,9 @@ func _play_events() -> void:
 				var phase: String = String(e["phase"])
 				var next_phase: String = String(e.get("next_phase", phase))
 				if phase == "ram":
-					hud.toast("Boss: Rammen!")
+					hud.toast("Boss: Rammen! Schwachpunkt: Front")
 				else:
-					hud.toast("Boss: Salve!")
+					hud.toast("Boss: Salve! Schwachpunkt: Rücken")
 				rig.shake(0.2, 0.4)
 				var boss_node: Node3D = null
 				for id in enemy_nodes.keys():
@@ -706,6 +775,10 @@ func _play_events() -> void:
 						break
 				if boss_node:
 					Fx3d.explosion(self, boss_node.global_position, Color("#ff00ff"))
+					var ring_tween := create_tween()
+					ring_tween.set_loops(4)
+					ring_tween.tween_callback(Callable(self, "_weakpoint_ring").bind(boss_node.global_position))
+					ring_tween.tween_interval(0.5)
 					if phase == "ram":
 						Actors.flash(boss_node)
 						Models.tint(boss_node, Color("#ff0000"))
@@ -789,6 +862,18 @@ func _sync_enemies() -> void:
 		if is_boss:
 			hud._bars["boss"]["fill"].visible = true
 			hud.set_bar("boss", float(e["hp"]) / boss_hp_max)
+			if not _boss_fog_active:
+				_boss_fog_active = true
+				if _world_env and _world_env.environment:
+					_world_env.environment.fog_density = 0.04
+					_world_env.environment.fog_light_color = Color("#1a0a0a")
+				if _boss_light_tween and is_instance_valid(_boss_light_tween):
+					_boss_light_tween.kill()
+				_boss_light_tween = create_tween()
+				_boss_light_tween.set_loops()
+				for light in _neon_lights:
+					_boss_light_tween.tween_property(light, "light_color", Color("#ff0000"), 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+					_boss_light_tween.tween_property(light, "light_color", Color("#ff4444"), 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for id in enemy_nodes.keys():
 		if not alive.has(id):
 			enemy_nodes[id].queue_free()
@@ -831,8 +916,40 @@ func _update_hud() -> void:
 		
 		_prev_hp_ratio = hp_ratio
 	
+	# Vignette bei wenig Leben
+	if hp_ratio < 0.3:
+		if _vignette_tween and is_instance_valid(_vignette_tween):
+			_vignette_tween.kill()
+		_vignette_tween = create_tween()
+		_vignette_tween.set_loops()
+		_vignette_tween.tween_property(_vignette, "color:a", 0.4, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_vignette_tween.tween_property(_vignette, "color:a", 0.15, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	elif _vignette.color.a > 0.0:
+		if _vignette_tween and is_instance_valid(_vignette_tween):
+			_vignette_tween.kill()
+		_vignette_tween = create_tween()
+		_vignette_tween.tween_property(_vignette, "color:a", 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	
 	hud.set_text("kills", "Abschüsse %d / %d" % [sim.score, int(config["kills_to_win"])])
 	hud.set_text("wave", "Welle %d" % sim.wave)
+	if _kill_streak >= 3:
+		var color: Color
+		if _kill_streak <= 5:
+			color = Color.WHITE
+		elif _kill_streak <= 10:
+			color = Color("#ffff00")
+		else:
+			color = Color("#00ffff")
+		_streak_label.text = "STREAK: %d" % _kill_streak
+		_streak_label.add_theme_color_override("font_color", color)
+		_streak_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_streak_label.add_theme_constant_override("outline_size", 4)
+		_streak_label.visible = true
+	else:
+		_streak_label.visible = false
+	if sim.time - _last_kill_time > 3.0 and _kill_streak > 0:
+		_kill_streak = 0
+		_streak_label.visible = false
 	if sim.time < 30.0 and not _hint_shown:
 		hud.add_hint("Linker Daumen: Laufen  Rechter Daumen: Zielen  Tippen: Schießen  Doppel-Tippen: Sprinten")
 		_hint_shown = true
@@ -907,3 +1024,38 @@ func _collect_meshes(node: Node, meshes: Array[MeshInstance3D]) -> void:
 		meshes.append(node)
 	for child in node.get_children():
 		_collect_meshes(child, meshes)
+
+
+func _dissolve_enemy(node: Node3D) -> void:
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(node, meshes)
+	for mesh in meshes:
+		var tween := create_tween()
+		tween.set_parallel()
+		tween.tween_property(mesh, "modulate:a", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(mesh, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var pos: Vector3 = node.global_position
+	Fx3d.burst(self, pos, Color("#ffffff"), 8)
+	await get_tree().create_timer(0.3).timeout
+	if is_instance_valid(node):
+		node.queue_free()
+
+
+func _weakpoint_ring(pos: Vector3) -> void:
+	Fx3d.ring(self, pos, Color("#ffffff"), 5.0)
+
+
+func _reset_boss_arena() -> void:
+	if _boss_fog_active:
+		_boss_fog_active = false
+		if _world_env and _world_env.environment:
+			_world_env.environment.fog_density = 0.025
+			_world_env.environment.fog_light_color = Color("#0a0f1a")
+	if _boss_light_tween and is_instance_valid(_boss_light_tween):
+		_boss_light_tween.kill()
+		_boss_light_tween = null
+	for i in _neon_lights.size():
+		var light: OmniLight3D = _neon_lights[i]
+		var original_color: Color = Color("#00ffff") if i % 2 == 0 else Color("#ff00ff")
+		var tween := create_tween()
+		tween.tween_property(light, "light_color", original_color, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
