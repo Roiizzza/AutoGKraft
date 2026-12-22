@@ -157,10 +157,10 @@
   **Dateien**: `scripts/main.gd` (Minimap-Data-Aufbau in `_update_hud`)
   **Erledigt**: `testen` läuft, Minimap zeigt Labyrinth-Struktur deutlich.
 
-- [ ] **Aufgabe 29: Treffer-Rückmeldung – Schadenszahl am Spieler (main.gd)**
-  Event `hurt`: `Fx3d.float_text` an Spielerposition (rot, "-18", 1.0 s) + `hud.hurt()` (Balken rot 0.2 s). Bisher nur Balken + Shake.
-  **Dateien**: `scripts/main.gd` (`_play_events` -> `hurt`-Zweig)
-  **Erledigt**: `testen` läuft, eigener Treffer zeigt Zahl, klarer als nur Balken.
+- [x] **Aufgabe 29: Treffer-Rückmeldung – Schadenszahl am Spieler (main.gd)**
+   Event `hurt`: `Fx3d.float_text` an Spielerposition (rot, "-18", 1.0 s) + `hud.hurt()` (Balken rot 0.2 s). Bisher nur Balken + Shake.
+   **Dateien**: `scripts/main.gd` (`_play_events` -> `hurt`-Zweig)
+   **Erledigt**: `testen` läuft, eigener Treffer zeigt Zahl, klarer als nur Balken.
 
 - [ ] **Aufgabe 30: Ambiente – leiser Loop-Sound & Neustart schneller (main.gd, sim.gd)**
   `main.gd`: in `_start()` `Sfx.play(self, "city_placement-a", -15)` als leisen Ambient-Loop (via `AudioStreamPlayer` mit `loop_mode=4`). `_start()` resetet `sim` in < 0.1 s (bereits OK, prüfen). `Sfx.muted` stoppt Loop.

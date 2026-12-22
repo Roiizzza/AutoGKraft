@@ -465,6 +465,17 @@ func _play_events() -> void:
 				hud.hurt()
 				rig.shake(0.05, 0.1)
 				Sfx.play(self, "drop", -4.0)
+				var dmg: int = 0
+				if e.has("dmg"):
+					dmg = int(e["dmg"])
+				else:
+					for en in sim.enemies:
+						if en["pos"].distance_to(e["pos"]) < 2.0:
+							var etype: Dictionary = config["enemy_types"][en["type"]]
+							dmg = int(etype["damage"])
+							break
+				if dmg > 0:
+					Fx3d.float_text(self, Vector3(sim.player_pos.x, 2.0, sim.player_pos.y), "-%d" % dmg, Color("#ff4444"))
 			"wave":
 				Sfx.play(self, "powerup", -2.0)
 				hud.toast("Welle %d!" % e["n"])
