@@ -218,3 +218,5 @@
    `balance.json`: Perks bekommen `synergy: ["pierce", "shock"]` (Array von Perk-IDs, die gut dazu passen). Main: In Perk-Menü Tooltip (Task 27) zeigt zusatzlich "Synergiert mit: Durchschlag, Schockwelle" falls gewaehlter Perk in `synergy` eines bereits gewaehlten Perks ist (aus `sim` Events `perk` filtern).
    **Dateien**: `data/balance.json`, `scripts/main.gd` (`_show_perk_menu`)
    **Erledigt**: `testen` laeuft, Tooltips zeigen Synergien, Build-Entscheidungen informierter.
+
+- [ ] **Verbesserungsrunde 3 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
