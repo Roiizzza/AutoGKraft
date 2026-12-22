@@ -184,10 +184,10 @@
   **Dateien**: `scripts/main.gd`
   **Erledigt**: `testen` laeuft, Schleicher unsichtbar > 5 m, sichtbar <= 5 m, Partikel deuten Position an.
 
-- [ ] **Aufgabe 34: Boss – Rage-Modus bei < 30% HP (sim.gd, main.gd)**
-  Sim: Boss bekommt `rage: false` in `_spawn_boss`. In `_move_enemies` bei Boss: wenn `hp / boss_hp_max < 0.3` und nicht `rage` -> `rage = true`, `events.append({"t": "boss_rage", "pos": e["pos"]})`, Speed x1.5, Phasen-Timer 5 s statt 8 s. Main: `_play_events` `boss_rage` -> `Fx3d.explosion` (rot, Radius 5), `rig.shake(0.3, 0.5)`, `Sfx.play(powerup, +5 dB)`, Boss `Models.tint` pulsierendes Rot (Tween).
-  **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
-  **Erledigt**: `testen` laeuft, Boss wird bei < 30% HP aggressiver, visuell/akustisch deutlich.
+- [x] **Aufgabe 34: Boss – Rage-Modus bei < 30% HP (sim.gd, main.gd)**
+   Sim: Boss bekommt `rage: false` in `_spawn_boss`. In `_move_enemies` bei Boss: wenn `hp / boss_hp_max < 0.3` und nicht `rage` -> `rage = true`, `events.append({"t": "boss_rage", "pos": e["pos"]})`, Speed x1.5, Phasen-Timer 5 s statt 8 s. Main: `_play_events` `boss_rage` -> `Fx3d.explosion` (rot, Radius 5), `rig.shake(0.3, 0.5)`, `Sfx.play(powerup, +5 dB)`, Boss `Models.tint` pulsierendes Rot (Tween).
+   **Dateien**: `scripts/sim.gd`, `scripts/main.gd`
+   **Erledigt**: `testen` laeuft, Boss wird bei < 30% HP aggressiver, visuell/akustisch deutlich.
 
 - [ ] **Aufgabe 35: Wave-Transition – Bildschirm-Flash & Zeitlupe (main.gd, sim.gd)**
   Sim: Event `wave` traegt `prev_wave`, `next_wave`. Main: `_play_events` `wave` -> kurzer `rig.shake(0.15, 0.3)`, `Fx3d.ring` an Spieler (weiss, Radius 15), `Sfx.play(powerup, 0 dB)`, Zeitlupe 0.3 s (`Engine.time_scale = 0.3`, `yield(0.3)`, `Engine.time_scale = 1.0`).

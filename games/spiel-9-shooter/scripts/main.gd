@@ -584,6 +584,27 @@ func _play_events() -> void:
 						Models.tint(boss_node, Color("#00ffff"))
 						call_deferred("_reset_boss_tint", boss_node)
 				Sfx.play(self, "powerup", 3.0)
+			"boss_rage":
+				var pos: Vector2 = e["pos"]
+				Fx3d.explosion(self, Vector3(pos.x, 2.0, pos.y), Color("#ff0000"))
+				rig.shake(0.3, 0.5)
+				Sfx.play(self, "powerup", 5.0)
+				var boss_node: Node3D = null
+				for id in enemy_nodes.keys():
+					var e_node: Node3D = enemy_nodes[id]
+					var sim_e: Dictionary = {}
+					for sim_e_dict in sim.enemies:
+						if sim_e_dict["id"] == id:
+							sim_e = sim_e_dict
+							break
+					if sim_e and config["enemy_types"][sim_e["type"]].has("boss"):
+						boss_node = e_node
+						break
+				if boss_node:
+					var tween := create_tween()
+					tween.set_loops()
+					tween.tween_property(boss_node, "modulate", Color("#ff0000"), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+					tween.tween_property(boss_node, "modulate", Color("#ff4444"), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	sim.events.clear()
 
 

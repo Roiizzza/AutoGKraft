@@ -130,7 +130,7 @@ func _spawn_boss() -> void:
 	var boss_hp: float = float(boss_type["hp"]) * float(diff_mult["hp"])
 	boss_hp_max = boss_hp
 	enemies.append({"id": _next_id, "type": 4, "pos": Vector2(0, 0),
-		"hp": boss_hp, "cd": 0.0, "wp": Vector2.ZERO, "wp_t": 0.0, "phase_t": 0.0, "phase": "ram"})
+		"hp": boss_hp, "cd": 0.0, "wp": Vector2.ZERO, "wp_t": 0.0, "phase_t": 0.0, "phase": "ram", "rage": false})
 	_next_id += 1
 	boss_active = true
 	events.append({"t": "boss_phase", "phase": "ram", "next_phase": "ram"})
@@ -157,15 +157,28 @@ func _move_enemies(delta: float) -> void:
 				e["phase_t"] = 0.0
 			if not e.has("phase"):
 				e["phase"] = "ram"
+			if not e.has("rage"):
+				e["rage"] = false
+			
+			var hp_ratio: float = float(e["hp"]) / boss_hp_max
+			if hp_ratio < 0.3 and not bool(e["rage"]):
+				e["rage"] = true
+				events.append({"t": "boss_rage", "pos": e["pos"]})
+			
+			var phase_timer_limit: float = 5.0 if bool(e["rage"]) else 8.0
 			e["phase_t"] = float(e["phase_t"]) + delta
-			if float(e["phase_t"]) >= 8.0:
+			if float(e["phase_t"]) >= phase_timer_limit:
 				e["phase_t"] = 0.0
-			if String(e["phase"]) == "ram":
-				e["phase"] = "circle"
-				events.append({"t": "boss_phase", "phase": "circle", "next_phase": "circle"})
-			else:
-				e["phase"] = "ram"
-				events.append({"t": "boss_phase", "phase": "ram", "next_phase": "ram"})
+				if String(e["phase"]) == "ram":
+					e["phase"] = "circle"
+					events.append({"t": "boss_phase", "phase": "circle", "next_phase": "circle"})
+				else:
+					e["phase"] = "ram"
+					events.append({"t": "boss_phase", "phase": "ram", "next_phase": "ram"})
+			
+			if bool(e["rage"]):
+				speed_mult *= 1.5
+			
 			if String(e["phase"]) == "ram":
 				speed_mult *= 2.0
 				var goal: Vector2 = player_pos
