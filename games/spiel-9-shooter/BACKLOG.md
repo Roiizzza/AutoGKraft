@@ -194,9 +194,9 @@
   **Dateien**: `scripts/sim.gd` (Event erweitern), `scripts/main.gd` (`_play_events`)
   **Erledigt**: `testen` laeuft, Wellenwechsel dramatisch, Zeitlupe kurz.
 
-- [ ] **Aufgabe 36: Enemy-Spawn – Auftauch-Effekt (main.gd)**
-  In `_sync_enemies()`: neuer Enemy (ID noch nicht in `enemy_nodes`) -> `Fx3d.ring` an Spawnpos (cyan, Radius 2, 0.5 s), `Fx3d.burst` (cyan, 6 Part.), `Sfx.play(pluck, -10 dB)`. Gegner faedet von transparent ein (`Models.tint` alpha 0->1 ueber 0.5 s, Tween).
-  **Dateien**: `scripts/main.gd` (`_sync_enemies`, `_make_enemy` return Node mit Tween)
+- [x] **Aufgabe 36: Enemy-Spawn – Auftauch-Effekt (main.gd)**
+  In `_sync_enemies()`: neuer Enemy (ID noch nicht in `enemy_nodes`) -> `Fx3d.ring` an Spawnpos (cyan, Radius 2, 0.5 s), `Fx3d.burst` (cyan, 6 Part.), `Sfx.play(pluck, -10 dB)`. Gegner faedet von transparent ein (`modulate` alpha 0->1 ueber 0.5 s, Tween).
+  **Dateien**: `scripts/main.gd` (`_sync_enemies`, `_play_spawn_effect`, `_collect_meshes`, `_set_modulate_alpha`)
   **Erledigt**: `testen` laeuft, Gegner tauchen sichtbar auf, kein Ploppen.
 
 - [ ] **Aufgabe 37: HUD – HP-Balken Animation & Warnung (main.gd)**

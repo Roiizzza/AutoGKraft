@@ -635,6 +635,7 @@ func _sync_enemies() -> void:
 			var made := _make_enemy(e)
 			add_child(made)
 			enemy_nodes[id] = made
+			_play_spawn_effect(made, e)
 		var node: Node3D = enemy_nodes[id]
 		var type: Dictionary = config["enemy_types"][e["type"]]
 		var pos: Vector2 = e["pos"]
@@ -700,3 +701,28 @@ func _reset_boss_tint(boss_node: Node3D) -> void:
 	await get_tree().create_timer(0.5).timeout
 	if is_instance_valid(boss_node):
 		Models.tint(boss_node, Color.WHITE)
+
+
+func _play_spawn_effect(node: Node3D, e: Dictionary) -> void:
+	var pos: Vector3 = node.global_position
+	Fx3d.ring(self, pos, Color("#00ffff"), 2.0)
+	Fx3d.burst(self, pos, Color("#00ffff"), 6)
+	Sfx.play(self, "pluck", -10.0)
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(node, meshes)
+	for mesh in meshes:
+		mesh.set("modulate", Color(1.0, 1.0, 1.0, 0.0))
+		var tween := create_tween()
+		if tween:
+			tween.tween_method(Callable(mesh, "_set_modulate_alpha").bind(mesh), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _set_modulate_alpha(mesh: MeshInstance3D, alpha: float) -> void:
+	mesh.set("modulate", Color(1.0, 1.0, 1.0, alpha))
+
+
+func _collect_meshes(node: Node, meshes: Array[MeshInstance3D]) -> void:
+	if node is MeshInstance3D:
+		meshes.append(node)
+	for child in node.get_children():
+		_collect_meshes(child, meshes)
