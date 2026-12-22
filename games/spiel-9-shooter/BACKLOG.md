@@ -176,3 +176,5 @@
   In `_ready()`: vor `_show_start()` prüfen, ob `custom/*.glb` fehlen (erstes Mal). Falls ja: `hud.toast("Modelle werden gebaut...", 5.0)` und `yield` bis `Models.make("custom/hafen_boss", 1)` klappt.
   **Dateien**: `scripts/main.gd` (`_ready`)
   **Erledigt**: `testen` läuft, erster Start ohne Verwirrung, Toast informiert.
+
+- [ ] **Verbesserungsrunde 2 von 3**: Pruefe das fertige Spiel kritisch (Spielspass, Optik-Bericht, Verstaendlichkeit). Haenge UNTER dieser Zeile 3 bis 8 neue, kleine Aufgaben im Format '- [ ] ...' an, die es spuerbar besser machen, und hake diese Zeile ab. In dieser Runde keinen Code aendern.
