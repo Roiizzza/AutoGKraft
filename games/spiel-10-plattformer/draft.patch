@@ -302,7 +302,7 @@ index 58aa38d..723c5de 100644
    "guardians": [
      {"type": "root_walker", "platform": 4, "patrol_range": 2.0, "speed": 2.5},
 diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
-index a4bb2ad..886c0f3 100644
+index a4bb2ad..a7832fd 100644
 --- a/games/spiel-10-plattformer/scripts/bot.gd
 +++ b/games/spiel-10-plattformer/scripts/bot.gd
 @@ -23,7 +23,12 @@ static func _is_wither(sim, i: int) -> bool:
@@ -361,7 +361,7 @@ index a4bb2ad..886c0f3 100644
  	var max_gap: float = 2.5
  	var max_dy: float = 1.2
  	if _is_bloom(sim, to_idx) or _is_wind_ring(sim, to_idx):
-@@ -69,91 +61,64 @@ static func _can_reach_platform(sim, from_idx: int, to_idx: int) -> bool:
+@@ -69,91 +61,78 @@ static func _can_reach_platform(sim, from_idx: int, to_idx: int) -> bool:
  		max_dy = 2.5
  	return gap <= max_gap and dy <= max_dy
  
@@ -408,10 +408,33 @@ index a4bb2ad..886c0f3 100644
 +		if dx <= horiz_range and dz <= horiz_range:
 +			var dy: float = py - (sim.player_y + 0.5)
 +			if dy > 0.3 and dy <= vert_range:
++				# Pruefe ob Pollen auf Ziel-Plattform oder davor liegt
++				var target_plat_idx: int = -1
++				var best_dist: float = INF
++				for pi in sim.cfg["platforms"].size():
++					if not sim.platform_alive(pi):
++						continue
++					var plat_pos: Vector3 = sim.platform_pos(pi)
++					var d: float = Vector2(px - plat_pos.x, pz - plat_pos.z).length()
++					if d < best_dist:
++						best_dist = d
++						target_plat_idx = pi
++				# Pollen auf aktueller Plattform ignorieren
++				if target_plat_idx == sim.last_standing:
++					continue
 +				return true
 +	return false
++
++static func _height_diff_to_target(sim, current: int, target: int) -> float:
++	if current < 0 or target < 0:
++		return 0.0
++	var cur_plat: Dictionary = sim.cfg["platforms"][current]
++	var tar_plat: Dictionary = sim.cfg["platforms"][target]
++	return float(tar_plat["y"]) - float(cur_plat["y"])
  
  static func act(sim) -> void:
++	if sim.time == 0.0:
++		_jump_timer = 0.0
  	var plats: Array = sim.cfg["platforms"]
  	var current: int = sim.last_standing
 -	var target_index := mini(current + 1, plats.size() - 1)
@@ -423,11 +446,10 @@ index a4bb2ad..886c0f3 100644
  	
 -	# Sprint-Logik: falling-Plattformen, echte Lücken, gefährliche Waechter auf aktueller Plattform
 -	var need_sprint := false
-+	var need_sprint: bool = false
- 	if current >= 0 and current < plats.size():
- 		var cur_plat: Dictionary = plats[current]
- 		if String(cur_plat["kind"]) == "falling":
- 			need_sprint = true
+-	if current >= 0 and current < plats.size():
+-		var cur_plat: Dictionary = plats[current]
+-		if String(cur_plat["kind"]) == "falling":
+-			need_sprint = true
 -		# Sprinten wenn bloome_drone oder root_walker auf aktueller Plattform
 -		var guardian := _guardian_on_platform(sim, current)
 -		if guardian:
@@ -435,13 +457,12 @@ index a4bb2ad..886c0f3 100644
 -			if gtype == "bloom_drone" or gtype == "root_walker":
 -				need_sprint = true
 -	# Prüfe ob nächster Sprung eine echte Lücke hat
-+		if _has_dangerous_guardian(sim, current):
-+			need_sprint = true
- 	var next_gap: float = _gap(sim, target_index)
+-	var next_gap: float = _gap(sim, target_index)
 -	if next_gap > 1.0:
-+	if next_gap > 1.5:
- 		need_sprint = true
- 	sim.sprint = need_sprint
+-		need_sprint = true
+-	sim.sprint = need_sprint
++	# Sprinten nur am Boden, nicht in der Luft (verhindert Ueberspringen)
++	sim.sprint = sim.on_ground
  	
 -	# Suche naechstes erreichbares Ziel (bevoruge bloom/wind_ring/pickups)
 -	var best_target := target_index
@@ -485,8 +506,12 @@ index a4bb2ad..886c0f3 100644
  		if score > best_score:
  			best_score = score
  			best_target = i
-@@ -174,75 +139,44 @@ static func act(sim) -> void:
- 	if not sim.on_ground or goal_mode:
+@@ -171,78 +150,49 @@ static func act(sim) -> void:
+ 	sim.yaw = atan2(-to.x, -to.y)
+ 	sim.move = Vector2(0, 1)
+ 	
+-	if not sim.on_ground or goal_mode:
++	if goal_mode:
  		return
  	
 -	# Waechter-Vermeidung auf aktueller Plattform
@@ -519,35 +544,37 @@ index a4bb2ad..886c0f3 100644
  	var dy: float = target.y - sim.player_y
 -	var is_next_platform: bool = target_index == current + 1
 -	var dist_to_edge: float = _dist_to_platform_edge(sim, current, to.normalized())
++	var height_diff: float = _height_diff_to_target(sim, current, target_index)
  	
 -	# Springen wenn: keine Bodenunterstützung VORAUS, ODER nächstes Platform mit echter Lücke und wir nah am Rand
-+	var cur_plat_y: float = 0.0
-+	if current >= 0 and current < plats.size():
-+		cur_plat_y = float(plats[current]["y"])
-+	
  	var should_jump: bool = false
++	
++	# Springen wenn: Luecke vor uns, fallende Plattform, Ziel hoeher, Pollen auf ZIEL-Plattform
  	if not sim.supported_at(ahead):
  		should_jump = true
 -	elif is_next_platform and gap > 0.5 and dist_to_edge < 1.0:
 +	elif on_falling_platform:
 +		should_jump = true
-+	elif dy > 0.3:
++	elif dy > 0.2:
++		should_jump = true
++	elif height_diff > 0.1:
 +		should_jump = true
 +	elif _has_pollen_above(sim):
 +		should_jump = true
 +	
-+	# Force jump every 1.5s to collect pollen
++	# Force jump every 0.5s (weniger aggressiv)
 +	_jump_timer += 1.0 / 60.0
-+	if _jump_timer > 1.5:
++	if _jump_timer > 0.5:
 +		_jump_timer = 0.0
  		should_jump = true
  	
- 	if should_jump:
+-	if should_jump:
 -		var can_jump: bool = gap <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index)
 -		
 -		# Nicht springen bei winzigen Luecken auf gleicher Hoehe
 -		if gap < 0.5 and dy <= 0.1:
-+		var can_jump: bool = gap <= 4.0 and dy <= 3.0 and sim.platform_alive(target_index)
++	if should_jump and sim.on_ground:
++		var can_jump: bool = gap <= 5.0 and dy <= 4.0 and sim.platform_alive(target_index)
 +		if _is_bloom(sim, target_index) and sim._bloom_cooldown_timer <= 0.0:
 +			can_jump = true
 +		elif _is_wind_ring(sim, target_index) and sim._wind_ring_cooldown_timer <= 0.0:
@@ -586,11 +613,12 @@ index a4bb2ad..886c0f3 100644
 -		elif can_jump:
 +		if can_jump:
  			sim.jump_request = true
++			sim.sprint = false # Nicht sprinten beim Sprung
  		else:
  			sim.move = Vector2.ZERO
 \ No newline at end of file
 diff --git a/games/spiel-10-plattformer/scripts/main.gd b/games/spiel-10-plattformer/scripts/main.gd
-index 8a66bbe..c9278e0 100644
+index 8a66bbe..3e8331b 100644
 --- a/games/spiel-10-plattformer/scripts/main.gd
 +++ b/games/spiel-10-plattformer/scripts/main.gd
 @@ -4,6 +4,7 @@ extends Node3D
@@ -601,25 +629,28 @@ index 8a66bbe..c9278e0 100644
  const Ui = preload("res://kit/ui.gd")
  const Sfx = preload("res://kit/sfx.gd")
  const Save = preload("res://kit/save.gd")
-@@ -234,18 +235,31 @@ func platform_pos(i: int) -> Vector3:
+@@ -19,6 +20,7 @@ const Actors = preload("res://kit/actors.gd")
+ var config: Dictionary
+ var sim: Sim
+ var menu: VBoxContainer
++var menu_layer: CanvasLayer
+ var rig
+ var hud
+ var input
+@@ -234,15 +236,17 @@ func platform_pos(i: int) -> Vector3:
  func _show_start() -> void:
  	input.capture(false)
  	var best: int = Save.read("best_pollen", 0)
-+	menu = Ui.screen(self, "Schwebende Gärten")
- 	var lines: Array[String] = [
+-	var lines: Array[String] = [
++	menu = Ui.info_screen(self, "Schwebende Gärten", [
  		"Ziehe zum Laufen, tippe rechts zum Springen",
  		"Sammle 45 Pollen und erreiche die Gipfel-Fahne",
  		"Blühende Plattformen katapultieren dich hoch",
  		"Windringe geben vertikalen Boost"
- 	]
+-	]
 -	menu = Ui.info_screen(self, "Schwebende Gärten", lines, "Start", _start)
-+	for line in lines:
-+		var lbl := Ui.label(menu, line, Vector2.ZERO, 24)
-+		if menu.get_meta("wide", false):
-+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-+			lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-+			lbl.custom_minimum_size.x = 500
-+	Ui.menu_button(menu, "Start", "green").pressed.connect(_on_start_pressed)
++	], "Start", _start)
++	menu_layer = menu.get_meta("screen")
  	if best > 0:
 -		Ui.label(menu, "Bestwert: %d Pollen" % best, Vector2(0, 120), 26)
 +		var lbl := Ui.label(menu, "Bestwert: %d Pollen" % best, Vector2.ZERO, 26)
@@ -628,24 +659,22 @@ index 8a66bbe..c9278e0 100644
  	if Save.read("skin_unlocked", false):
  		hud.toast("Spezial-Look verfügbar!")
  
-+func _on_start_pressed() -> void:
-+	_close_menu()
-+	call_deferred("_start_game")
-+
- func _show_end(title: String) -> void:
+@@ -250,6 +254,7 @@ func _show_end(title: String) -> void:
  	input.capture(false)
  	var phase_reached: int = _phase + 1
-@@ -261,18 +275,29 @@ func _show_end(title: String) -> void:
+ 	menu = Ui.screen(self, title)
++	menu_layer = menu.get_meta("screen")
+ 	Ui.label(menu, "Pollen: %d   Zeit: %d s   Etappen: %d/3" % [sim.score, int(sim.time), phase_reached], Vector2.ZERO, 28)
+ 	if sim.status == "won":
+ 		var best: int = max(sim.score, Save.read("best_pollen", 0))
+@@ -261,33 +266,58 @@ func _show_end(title: String) -> void:
  	Ui.label(menu, "Maximal möglich: 83 Pollen", Vector2(0, 70), 20)
  	Ui.menu_button(menu, "Neu starten", "green").pressed.connect(_start)
  
 -func _start() -> void:
 -	_close_menu()
 +func _start_game() -> void:
-+	# Menu is already being freed by info_screen button callback
-+	# Just clear reference and capture input
-+	menu = null
-+	input.capture(true)
++	_force_close_menu()
  	sim = Sim.new(config)
  	look_yaw = 0.0
  	look_pitch = -0.25
@@ -661,14 +690,15 @@ index 8a66bbe..c9278e0 100644
  
 +func _start() -> void:
 +	# Für "Neu starten" aus Pause/Endbildschirm
-+	_close_menu()
-+	call_deferred("_start_game")
++	_force_close_menu()
++	_start_game()
 +
  func _pause() -> void:
  	if menu != null:
  		return
-@@ -280,14 +305,26 @@ func _pause() -> void:
+ 	input.capture(false)
  	menu = Ui.screen(self, "Pause")
++	menu_layer = menu.get_meta("screen")
  	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
  	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
 +	Ui.menu_button(menu, "Einstellungen", "gray").pressed.connect(_open_settings)
@@ -678,16 +708,20 @@ index 8a66bbe..c9278e0 100644
 -	if menu != null:
 -		menu.get_meta("screen").queue_free()
 -		menu = null
-+	if menu != null and is_instance_valid(menu):
-+		if menu.has_meta("screen"):
-+			var layer: CanvasLayer = menu.get_meta("screen")
-+			if layer and is_instance_valid(layer):
-+				layer.queue_free()
-+	menu = null
++	_ensure_menu_freed()
  	input.capture(true)
  
++func _force_close_menu() -> void:
++	_ensure_menu_freed()
++	input.capture(true)
++
 +func _ensure_menu_freed() -> void:
-+	pass
++	if menu_layer and is_instance_valid(menu_layer):
++		menu_layer.queue_free()
++	if menu and is_instance_valid(menu):
++		menu.queue_free()
++	menu = null
++	menu_layer = null
 +
 +func _open_settings() -> void:
 +	_close_menu()
@@ -697,7 +731,7 @@ index 8a66bbe..c9278e0 100644
  func _unhandled_input(event: InputEvent) -> void:
  	if menu == null:
  		input.event(event)
-@@ -297,16 +334,19 @@ func _process(delta: float) -> void:
+@@ -297,16 +327,19 @@ func _process(delta: float) -> void:
  	_clock += dt
  	if menu == null:
  		_gather_input()
