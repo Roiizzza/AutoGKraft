@@ -1,0 +1,34 @@
+diff --git a/games/spiel-10-plattformer/data/balance.json b/games/spiel-10-plattformer/data/balance.json
+index 58aa38d..c8372de 100644
+--- a/games/spiel-10-plattformer/data/balance.json
++++ b/games/spiel-10-plattformer/data/balance.json
+@@ -1,6 +1,6 @@
+ {
+-  "gravity": 35.0,
+-  "jump_speed": 8.0,
++  "gravity": 28.0,
++  "jump_speed": 10.0,
+   "player_speed": 5.5,
+   "sprint_factor": 1.5,
+   "player_radius": 0.35,
+diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
+index a4bb2ad..b3e5fa5 100644
+--- a/games/spiel-10-plattformer/scripts/bot.gd
++++ b/games/spiel-10-plattformer/scripts/bot.gd
+@@ -60,12 +60,12 @@ static func _can_reach_platform(sim, from_idx: int, to_idx: int) -> bool:
+ 	var from_pos: Vector3 = sim.platform_pos(from_idx)
+ 	var to_pos: Vector3 = sim.platform_pos(to_idx)
+ 	var dy: float = to_pos.y - from_pos.y
+-	# Normale Sprungreichweite ~2.5m horizontal, 1.2m vertikal
++	# Normale Sprungreichweite ~3.5m horizontal, 1.5m vertikal (gravity=28, jump=10)
+ 	# Bloom/Windring erhoehen Reichweite
+-	var max_gap: float = 2.5
+-	var max_dy: float = 1.2
++	var max_gap: float = 3.5
++	var max_dy: float = 1.5
+ 	if _is_bloom(sim, to_idx) or _is_wind_ring(sim, to_idx):
+-		max_gap = 3.5
++		max_gap = 4.5
+ 		max_dy = 2.5
+ 	return gap <= max_gap and dy <= max_dy
+ 
