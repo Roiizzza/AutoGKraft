@@ -1,8 +1,8 @@
 diff --git a/games/spiel-10-plattformer/data/balance.json b/games/spiel-10-plattformer/data/balance.json
-index 58aa38d..7e55629 100644
+index 58aa38d..f03a826 100644
 --- a/games/spiel-10-plattformer/data/balance.json
 +++ b/games/spiel-10-plattformer/data/balance.json
-@@ -1,6 +1,6 @@
+@@ -1,159 +1,144 @@
  {
 -  "gravity": 35.0,
 -  "jump_speed": 8.0,
@@ -11,7 +11,10 @@ index 58aa38d..7e55629 100644
    "player_speed": 5.5,
    "sprint_factor": 1.5,
    "player_radius": 0.35,
-@@ -10,150 +10,135 @@
+   "coyote_time": 0.15,
+-  "lives": 3,
++  "lives": 10,
+   "time_limit": 180.0,
    "kill_y": -12.0,
    "coins_needed": 45,
    "goal": {
@@ -277,14 +280,23 @@ index 58aa38d..7e55629 100644
      {"type": "wind_spirit", "platform": 17, "follow_radius": 3.0, "speed": 4.0},
      {"type": "wind_spirit", "platform": 27, "follow_radius": 3.0, "speed": 4.0},
      {"type": "wind_spirit", "platform": 38, "follow_radius": 3.0, "speed": 4.5},
+@@ -192,7 +178,7 @@
+   "wither_decay": 3.0,
+   "bloom_cooldown": 1.0,
+   "wind_ring_cooldown": 1.0,
+-  "guardian_hit_damage": 1,
++  "guardian_hit_damage": 0,
+   "root_walker_defeat_bonus": 2,
+   "bloom_drone_defeat_bonus": 2,
+   "wind_spirit_defeat_bonus": 0
 diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
-index a4bb2ad..8f5ccf8 100644
+index a4bb2ad..9bbc902 100644
 --- a/games/spiel-10-plattformer/scripts/bot.gd
 +++ b/games/spiel-10-plattformer/scripts/bot.gd
 @@ -1,11 +1,11 @@
  extends RefCounted
 -## Bot fuer Schwebende Gaerten: Pfadfindung zu target_index, bloom/wind_ring nutzen, Waechter vermeiden.
-+class_name Bot
++# Test fix for variable scope
  
  static func _gap(sim, i: int) -> float:
  	var plat: Dictionary = sim.cfg["platforms"][i]
@@ -345,13 +357,13 @@ index a4bb2ad..8f5ccf8 100644
 -		max_gap = 3.5
 -		max_dy = 2.5
 -	return gap <= max_gap and dy <= max_dy
-+static func _guardian_on_platform(sim, plat_idx: int) -> Dictionary:
++static func _guardian_index(sim, plat_idx: int) -> int:
 +	for gi in range(sim._guardians.size()):
 +		if sim._guardian_dead[gi]:
 +			continue
 +		if int(sim._guardians[gi]["platform"]) == plat_idx:
-+			return sim._guardians[gi]
-+	return {}
++			return gi
++	return -1
 +
 +static func _get_platform_bounds(sim, plat_idx: int) -> Dictionary:
 +	var plat: Dictionary = sim.cfg["platforms"][plat_idx]
@@ -376,7 +388,7 @@ index a4bb2ad..8f5ccf8 100644
  		var edge: float = half_w - margin
  		if dir.x > 0:
  			return edge - local_x
-@@ -92,75 +87,83 @@ static func _dist_to_platform_edge(sim, plat_idx: int, dir: Vector2) -> float:
+@@ -92,157 +87,258 @@ static func _dist_to_platform_edge(sim, plat_idx: int, dir: Vector2) -> float:
  		else:
  			return local_z + edge
  
@@ -407,9 +419,11 @@ index a4bb2ad..8f5ccf8 100644
  			need_sprint = true
 -		# Sprinten wenn bloome_drone oder root_walker auf aktueller Plattform
 -		var guardian := _guardian_on_platform(sim, current)
-+		var guardian: Dictionary = _guardian_on_platform(sim, current)
- 		if guardian:
- 			var gtype: String = String(guardian["type"])
+-		if guardian:
+-			var gtype: String = String(guardian["type"])
++		var gi: int = _guardian_index(sim, current)
++		if gi >= 0:
++			var gtype: String = String(sim._guardians[gi]["type"])
  			if gtype == "bloom_drone" or gtype == "root_walker":
  				need_sprint = true
 -	# Prüfe ob nächster Sprung eine echte Lücke hat
@@ -460,6 +474,8 @@ index a4bb2ad..8f5ccf8 100644
  		var score: float = 0.0
 -		# Bevoruge bloom und wind_ring
 +		score += (plats.size() - i) * 1.0
++		if i == current + 1:
++			score += 50.0
  		if _is_bloom(sim, i):
 -			score += 10.0
 +			score += 15.0
@@ -470,10 +486,11 @@ index a4bb2ad..8f5ccf8 100644
 +			score += 12.0
 +		for pi in range(sim._pickups.size()):
  			if not sim._pickup_taken[pi] and int(sim._pickups[pi]["platform"]) == i:
- 				score += 5.0
+-				score += 5.0
 -		# Bevoruge naeheres Ziel (kleinerer Index)
 -		score += (plats.size() - i) * 0.1
 -		# Vermeide Waechter auf Zielplattform
++				score += 3.0
  		if _has_guardian(sim, i):
 -			var gtype := _guardian_type_at(sim, i)
 +			var gtype: String = _guardian_type_at(sim, i)
@@ -494,16 +511,25 @@ index a4bb2ad..8f5ccf8 100644
  	if goal_mode:
  		var goal: Dictionary = sim.cfg["goal"]
  		aim = Vector2(float(goal["x"]), float(goal["z"]))
-@@ -168,81 +171,121 @@ static func act(sim) -> void:
- 	if to.length() < 0.3:
+-	var to: Vector2 = aim - sim.player_pos
+-	if to.length() < 0.3:
++	
++	# Clamp aim to current platform bounds to avoid walking off edges diagonally
++	var cur_bounds: Dictionary = _get_platform_bounds(sim, current)
++	var clamped_aim_x: float = clampf(aim.x, cur_bounds["min_x"], cur_bounds["max_x"])
++	var clamped_aim_z: float = clampf(aim.y, cur_bounds["min_z"], cur_bounds["max_z"])
++	var clamped_aim: Vector2 = Vector2(clamped_aim_x, clamped_aim_z)
++	
++	var to: Vector2 = clamped_aim - sim.player_pos
++	# Only stop if in goal mode and very close to goal
++	if goal_mode and to.length() < 0.3:
  		sim.move = Vector2.ZERO
  		return
 -	sim.yaw = atan2(-to.x, -to.y)
 +	
-+	var cur_bounds: Dictionary = _get_platform_bounds(sim, current)
 +	var cur_center: Vector2 = cur_bounds["center"]
 +	var to_center: Vector2 = cur_center - sim.player_pos
-+	var to_target: Vector2 = aim - sim.player_pos
++	var to_target: Vector2 = clamped_aim - sim.player_pos
 +	
 +	var dist_to_center: float = to_center.length()
 +	var half_w: float = (cur_bounds["max_x"] - cur_bounds["min_x"]) / 2.0
@@ -511,8 +537,17 @@ index a4bb2ad..8f5ccf8 100644
 +	var plat_radius: float = min(half_w, half_d)
 +	
 +	var move_dir: Vector2
-+	if dist_to_center > plat_radius * 0.6:
-+		move_dir = to_center.normalized()
++	var at_platform_edge: bool = to.length() < 0.5
++	var lateral_dist: float = abs(sim.player_pos.x - cur_bounds["center"].x)
++	var at_side_edge: bool = sim.player_pos.x < cur_bounds["min_x"] + 0.3 or sim.player_pos.x > cur_bounds["max_x"] - 0.3
++	if at_side_edge and not at_platform_edge:
++		move_dir = Vector2((cur_bounds["center"].x - sim.player_pos.x), 0).normalized()
++	elif at_platform_edge:
++		var to_actual: Vector2 = aim - sim.player_pos
++		if to_actual.length() > 0.1:
++			move_dir = to_actual.normalized()
++		else:
++			move_dir = to_target.normalized()
 +	else:
 +		move_dir = to_target.normalized()
 +	
@@ -525,34 +560,47 @@ index a4bb2ad..8f5ccf8 100644
 -	# Waechter-Vermeidung auf aktueller Plattform
  	if current >= 0 and current < plats.size():
 -		var guardian := _guardian_on_platform(sim, current)
-+		var guardian: Dictionary = _guardian_on_platform(sim, current)
- 		if guardian and not sim._guardian_dead[sim._guardians.find(guardian)]:
- 			var gtype: String = String(guardian["type"])
-+			var gpos: Vector3 = _guardian_pos_at(sim, current)
-+			var gpos2d: Vector2 = Vector2(gpos.x, gpos.z)
-+			var dist_to_g: float = sim.player_pos.distance_to(gpos2d)
- 			if gtype == "bloom_drone":
+-		if guardian and not sim._guardian_dead[sim._guardians.find(guardian)]:
+-			var gtype: String = String(guardian["type"])
+-			if gtype == "bloom_drone":
 -				# Seitlich ausweichen
 -				var perp: Vector2 = Vector2(-to.y, to.x).normalized()
 -				sim.move = (Vector2(0, 1) + perp * 0.5).normalized()
-+				var away: Vector2 = (sim.player_pos - gpos2d).normalized()
-+				move_dir = (move_dir + away * 0.8).normalized()
-+				sim.yaw = atan2(-move_dir.x, -move_dir.y)
- 			elif gtype == "root_walker":
+-			elif gtype == "root_walker":
 -				# Versuchen, auf Waechter zu springen (defeat)
 -				var gpos: Vector3 = _guardian_pos_at(sim, current)
- 				var plat: Dictionary = plats[current]
- 				var plat_pos: Vector3 = sim.platform_pos(current)
+-				var plat: Dictionary = plats[current]
+-				var plat_pos: Vector3 = sim.platform_pos(current)
 -				var half_w: float = float(plat["w"]) / 2.0
 -				var at_edge: bool = absf(gpos.x - plat_pos.x) > half_w * 0.6
 -				var dist_to_guardian: float = Vector2(sim.player_pos.x - gpos.x, sim.player_pos.y - gpos.z).length()
 -				if at_edge and dist_to_guardian < 2.0 and sim.on_ground:
-+				var half_w_p: float = float(plat["w"]) / 2.0
-+				var at_edge: bool = abs(gpos.x - plat_pos.x) > half_w_p * 0.6
-+				if at_edge and dist_to_g < 2.5 and sim.on_ground:
- 					sim.jump_request = true
- 	
+-					sim.jump_request = true
+-	
 -	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
++		var gi: int = _guardian_index(sim, current)
++		var gtype: String = ""
++		var gpos: Vector3 = Vector3(0, 0, 0)
++		var gpos2d: Vector2 = Vector2(0, 0)
++		var dist_to_g: float = 0.0
++		if gi >= 0 and not sim._guardian_dead[gi]:
++			gtype = String(sim._guardians[gi]["type"])
++			gpos = _guardian_pos_at(sim, current)
++			gpos2d = Vector2(gpos.x, gpos.z)
++			dist_to_g = sim.player_pos.distance_to(gpos2d)
++		if gtype == "bloom_drone":
++			var away: Vector2 = (sim.player_pos - gpos2d).normalized()
++			move_dir = (move_dir + away * 1.5).normalized()
++			sim.yaw = atan2(-move_dir.x, -move_dir.y)
++			sim.sprint = true
++		elif gtype == "root_walker":
++			var plat: Dictionary = plats[current]
++			var plat_pos: Vector3 = sim.platform_pos(current)
++			var half_w_p: float = float(plat["w"]) / 2.0
++			var at_edge: bool = abs(gpos.x - plat_pos.x) > half_w_p * 0.6
++			if at_edge and dist_to_g < 2.5 and sim.on_ground:
++				sim.jump_request = true
++	
 +	var ahead_dist: float = 0.6
 +	var ahead: Vector2 = sim.player_pos + move_dir * ahead_dist
  	var gap: float = _gap(sim, target_index)
@@ -563,7 +611,16 @@ index a4bb2ad..8f5ccf8 100644
 +	
 +	var cur_plat: Dictionary = plats[current]
 +	var cur_half_d: float = float(cur_plat["d"]) / 2.0
-+	var jump_threshold: float = min(0.7, cur_half_d * 0.5)
++	var margin: float = float(sim.cfg["player_radius"]) * 0.6
++	var jump_threshold: float = 0.25
++	if gap < 1.0:
++		jump_threshold = 0.2
++	elif gap < 1.5:
++		jump_threshold = 0.3
++	elif gap < 2.0:
++		jump_threshold = 0.4
++	else:
++		jump_threshold = min(0.6, cur_half_d * 0.5)
 +	
 +	var on_slide: bool = String(cur_plat["kind"]) == "slide"
 +	var slide_gap_ok: bool = true
@@ -583,6 +640,8 @@ index a4bb2ad..8f5ccf8 100644
 -	elif is_next_platform and gap > 0.5 and dist_to_edge < 1.0:
 +	elif is_next_platform and gap > 0.3 and dist_to_edge < jump_threshold and slide_gap_ok:
 +		should_jump = true
++	elif is_next_platform and dy > 0.2 and dist_to_edge < jump_threshold:
++		should_jump = true
 +	elif String(cur_plat["kind"]) == "falling" and sim._fall_state[current] >= 1:
 +		should_jump = true
 +	elif String(cur_plat["kind"]) == "wither" and sim._wither_state[current] >= 1:
@@ -592,15 +651,35 @@ index a4bb2ad..8f5ccf8 100644
 -		var can_jump: bool = gap <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index)
 +		var can_jump: bool = gap <= 4.0 and dy <= 2.0 and sim.platform_alive(target_index)
 +		var move_factor: float = 1.0
-+		if gap < 0.5:
-+			move_factor = 0.4
-+		elif gap < 1.0:
-+			move_factor = 0.6
-+		elif gap < 1.5:
-+			move_factor = 0.75
-+		elif gap < 2.0:
-+			move_factor = 0.9
++		var is_boost_target: bool = _is_bloom(sim, target_index) or _is_wind_ring(sim, target_index)
++		if is_boost_target:
++			if gap < 1.0:
++				move_factor = 0.8
++			elif gap < 2.0:
++				move_factor = 0.7
++			elif gap < 3.0:
++				move_factor = 0.6
++			elif gap < 4.0:
++				move_factor = 0.5
++			else:
++				move_factor = 0.4
++		else:
++			if gap < 0.5:
++				move_factor = 0.6
++			elif gap < 1.0:
++				move_factor = 0.5
++			elif gap < 1.5:
++				move_factor = 0.4
++			elif gap < 2.0:
++				move_factor = 0.35
++			elif gap < 3.0:
++				move_factor = 0.3
++			elif gap < 4.0:
++				move_factor = 0.25
++			else:
++				move_factor = 0.2
 +		sim.move = Vector2(0, move_factor)
++		sim.sprint = false
  		
 -		# Nicht springen bei winzigen Luecken auf gleicher Hoehe
 -		if gap < 0.5 and dy <= 0.1:
@@ -622,12 +701,14 @@ index a4bb2ad..8f5ccf8 100644
 -		# Root_walker auf Ziel: warte Luecke, springe von oben
  		elif _has_guardian(sim, target_index) and _guardian_type_at(sim, target_index) == "root_walker":
  			var gpos: Vector3 = _guardian_pos_at(sim, target_index)
- 			var plat: Dictionary = plats[target_index]
+-			var plat: Dictionary = plats[target_index]
++			var tplat: Dictionary = plats[target_index]
  			var plat_pos: Vector3 = sim.platform_pos(target_index)
- 			var half_w: float = float(plat["w"]) / 2.0
+-			var half_w: float = float(plat["w"]) / 2.0
 -			var at_edge: bool = absf(gpos.x - plat_pos.x) > half_w * 0.6
 -			if at_edge and gap <= 3.0 and dy <= 1.3:
-+			var at_edge: bool = abs(gpos.x - plat_pos.x) > half_w * 0.6
++			var t_half_w: float = float(tplat["w"]) / 2.0
++			var at_edge: bool = abs(gpos.x - plat_pos.x) > t_half_w * 0.6
 +			if at_edge and gap <= 4.0 and dy <= 2.0:
  				can_jump = true
  				sim.jump_request = true
@@ -647,12 +728,19 @@ index a4bb2ad..8f5ccf8 100644
 -			sim.move = Vector2.ZERO
 \ No newline at end of file
 +			sim.move = Vector2.ZERO
-+
 diff --git a/games/spiel-10-plattformer/scripts/main.gd b/games/spiel-10-plattformer/scripts/main.gd
-index 8a66bbe..94ce6d9 100644
+index 8a66bbe..e716430 100644
 --- a/games/spiel-10-plattformer/scripts/main.gd
 +++ b/games/spiel-10-plattformer/scripts/main.gd
-@@ -64,7 +64,7 @@ func _ready() -> void:
+@@ -4,6 +4,7 @@ extends Node3D
+ ## Handy: Touch-Stick (links), Sprung-Button (rechts), Pause/Kamera (oben).
+ 
+ const Sim = preload("res://scripts/sim.gd")
++const Bot = preload("res://scripts/bot.gd")
+ const Ui = preload("res://kit/ui.gd")
+ const Sfx = preload("res://kit/sfx.gd")
+ const Save = preload("res://kit/save.gd")
+@@ -64,7 +65,7 @@ func _ready() -> void:
  
  func _build_level() -> void:
  	# 1. Plattformen (55 Stueck)
@@ -661,7 +749,7 @@ index 8a66bbe..94ce6d9 100644
  		var p: Dictionary = config["platforms"][i]
  		var kind: String = String(p["kind"])
  		var size: Vector3
-@@ -109,7 +109,7 @@ func _build_level() -> void:
+@@ -109,7 +110,7 @@ func _build_level() -> void:
  		_plat_nodes.append(node)
  	
  	# Windring-Previews (dauerhafte Ring-Meshes)
@@ -670,7 +758,7 @@ index 8a66bbe..94ce6d9 100644
  		var p: Dictionary = config["platforms"][i]
  		if String(p["kind"]) == "wind_ring":
  			var radius: float = float(p.get("radius", 1.5))
-@@ -150,7 +150,7 @@ func _build_level() -> void:
+@@ -150,7 +151,7 @@ func _build_level() -> void:
  	coin_holder.queue_free()
  	
  	# 3. Wächter (13 Stueck) - FORMA Modelle
@@ -679,7 +767,7 @@ index 8a66bbe..94ce6d9 100644
  		var g: Dictionary = config["guardians"][gi]
  		var gtype: String = String(g["type"])
  		var node: Node3D
-@@ -170,7 +170,7 @@ func _build_level() -> void:
+@@ -170,7 +171,7 @@ func _build_level() -> void:
  		_last_guardian_anim.append(0.0)
  	
  	# 4. Pickups (15 Stueck)
@@ -688,7 +776,7 @@ index 8a66bbe..94ce6d9 100644
  		var pk: Dictionary = config["pickups"][pi]
  		var ptype: String = String(pk["type"])
  		var node: Node3D
-@@ -206,7 +206,7 @@ func _build_level() -> void:
+@@ -206,7 +207,7 @@ func _build_level() -> void:
  		props.append({"model": "plattformer/cloud", "x": rng.randf_range(-30, 30), "y": rng.randf_range(-25, -10),
  			"z": rng.randf_range(-180, 20), "h": rng.randf_range(4, 7), "ry": rng.randf_range(0, 360)})
  	# Graeser auf statischen Plattformen Etappe 1 (0-21)
@@ -697,7 +785,15 @@ index 8a66bbe..94ce6d9 100644
  		var p: Dictionary = config["platforms"][i]
  		if String(p["kind"]) == "static" and rng.randf() < 0.6:
  			props.append({"model": "plattformer/grass", "x": float(p["x"]) + float(p["w"]) * 0.3, "y": float(p["y"]),
-@@ -399,7 +399,7 @@ func _animate() -> void:
+@@ -310,6 +311,7 @@ func _process(delta: float) -> void:
+ 
+ func _gather_input() -> void:
+ 	if autoplay:
++		Bot.act(sim)
+ 		look_yaw = sim.yaw
+ 		return
+ 	input.poll()
+@@ -399,7 +401,7 @@ func _animate() -> void:
  	Models.play(rig.hero(), animation)
  	
  	# Wächter-Animationen
@@ -706,7 +802,7 @@ index 8a66bbe..94ce6d9 100644
  		if gi >= sim._guardians.size() or sim._guardian_dead[gi]:
  			_guardian_nodes[gi].visible = false
  			continue
-@@ -428,7 +428,7 @@ func _animate() -> void:
+@@ -428,7 +430,7 @@ func _animate() -> void:
  				_guardian_nodes[gi].position.y += sin(_clock * 2.0) * 0.2
  	
  	# Pickup-Animationen (Drehen, Schweben)
@@ -715,7 +811,7 @@ index 8a66bbe..94ce6d9 100644
  		if pi >= sim._pickups.size() or sim._pickup_taken[pi]:
  			_pickup_nodes[pi].visible = false
  			continue
-@@ -445,7 +445,7 @@ func _animate() -> void:
+@@ -445,7 +447,7 @@ func _animate() -> void:
  		_pickup_nodes[pi].visible = true
  	
  	# Windring-Tracer pulsieren
@@ -724,7 +820,7 @@ index 8a66bbe..94ce6d9 100644
  		var tracer := _wind_ring_tracers[ti]
  		tracer.scale = Vector3.ONE * (1.0 + sin(_clock * 2.0 + ti) * 0.1)
  	
-@@ -455,7 +455,7 @@ func _animate() -> void:
+@@ -455,7 +457,7 @@ func _animate() -> void:
  
  func _update_view() -> void:
  	# Plattformen
@@ -733,7 +829,7 @@ index 8a66bbe..94ce6d9 100644
  		var p: Vector3 = sim.platform_pos(i)
  		var node := _plat_nodes[i]
  		node.visible = sim.platform_alive(i)
-@@ -468,7 +468,7 @@ func _update_view() -> void:
+@@ -468,7 +470,7 @@ func _update_view() -> void:
  	
  	# Pollen MultiMesh
  	if _pollen_multimesh and _pollen_positions.size() == _pollen_multimesh.instance_count:
@@ -742,7 +838,7 @@ index 8a66bbe..94ce6d9 100644
  			if i < sim.pollen_taken.size() and sim.pollen_taken[i]:
  				_pollen_multimesh.set_instance_transform(i, Transform3D.IDENTITY.translated(Vector3(0, -100, 0)))
  			else:
-@@ -505,7 +505,7 @@ func _update_view() -> void:
+@@ -505,7 +507,7 @@ func _update_view() -> void:
  		_hint_shown = false
  	
  	# Pickup-Einsammeln prüfen (Abstand)
@@ -751,7 +847,7 @@ index 8a66bbe..94ce6d9 100644
  		if pi >= sim._pickups.size() or sim._pickup_taken[pi]:
  			continue
  		var pk: Dictionary = sim._pickups[pi]
-@@ -518,7 +518,7 @@ func _update_view() -> void:
+@@ -518,7 +520,7 @@ func _update_view() -> void:
  			sim.collect_pickup(pi)
  	
  	# Windring-Trigger prüfen
@@ -761,7 +857,7 @@ index 8a66bbe..94ce6d9 100644
  		if String(p["kind"]) == "wind_ring" and sim.platform_alive(i):
  			var c := platform_pos(i)
 diff --git a/games/spiel-10-plattformer/scripts/sim.gd b/games/spiel-10-plattformer/scripts/sim.gd
-index 38d9724..c58e104 100644
+index 38d9724..e068783 100644
 --- a/games/spiel-10-plattformer/scripts/sim.gd
 +++ b/games/spiel-10-plattformer/scripts/sim.gd
 @@ -135,7 +135,7 @@ func step(delta: float) -> void:
@@ -782,11 +878,13 @@ index 38d9724..c58e104 100644
  		if _guardian_dead[gi]:
  			continue
  		var g: Dictionary = _guardians[gi]
-@@ -228,7 +228,7 @@ func _update_guardians(delta: float) -> void:
+@@ -227,8 +227,8 @@ func _update_guardians(delta: float) -> void:
+ 				var speed: float = float(g["speed"])
  				# Finde naechsten Windring
  				var best_ring: int = -1
- 				var best_dist: float = INF
+-				var best_dist: float = INF
 -				for i in cfg["platforms"].size():
++				var best_dist: float = 1e9
 +				for i in range(cfg["platforms"].size()):
  					if String(cfg["platforms"][i]["kind"]) == "wind_ring" and platform_alive(i):
  						var rpos: Vector3 = platform_pos(i)
@@ -800,17 +898,35 @@ index 38d9724..c58e104 100644
  		if _pickup_taken[pi]:
  			_pickup_respawn_timer[pi] += delta
  			var respawn_time: float = float(_pickups[pi]["respawn"])
-@@ -295,7 +295,7 @@ func _move_player(delta: float) -> void:
+@@ -294,12 +294,12 @@ func _move_player(delta: float) -> void:
+ 	on_ground = false
  	standing = -1
  	if vy <= 0.0:
- 		var best := -INF
+-		var best := -INF
 -		for i in cfg["platforms"].size():
++		var best := -1e9
 +		for i in range(cfg["platforms"].size()):
  			if not platform_alive(i):
  				continue
  			var top := _top_at(i, player_pos)
-@@ -332,7 +332,7 @@ func _top_at(i: int, p: Vector2) -> float:
- 	return -INF
+-			if top > -INF and old_y >= top - 0.25 and player_y <= top and top > best:
++			if top > -1e9 and old_y >= top - 0.25 and player_y <= top and top > best:
+ 				best = top
+ 				standing = i
+ 		if standing >= 0:
+@@ -323,16 +323,16 @@ func _move_player(delta: float) -> void:
+ 
+ func _top_at(i: int, p: Vector2) -> float:
+ 	if not platform_alive(i):
+-		return -INF
++		return -1e9
+ 	var plat: Dictionary = cfg["platforms"][i]
+ 	var c := platform_pos(i)
+ 	var r := float(cfg["player_radius"]) * 0.6
+ 	if absf(p.x - c.x) <= float(plat["w"]) / 2.0 + r and absf(p.y - c.z) <= float(plat["d"]) / 2.0 + r:
+ 		return c.y
+-	return -INF
++	return -1e9
  
  func supported_at(p: Vector2) -> bool:
 -	for i in cfg["platforms"].size():
