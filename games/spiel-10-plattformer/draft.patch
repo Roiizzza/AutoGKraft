@@ -1,0 +1,565 @@
+diff --git a/games/spiel-10-plattformer/data/balance.json b/games/spiel-10-plattformer/data/balance.json
+index 58aa38d..723c5de 100644
+--- a/games/spiel-10-plattformer/data/balance.json
++++ b/games/spiel-10-plattformer/data/balance.json
+@@ -1,6 +1,6 @@
+ {
+-  "gravity": 35.0,
+-  "jump_speed": 8.0,
++  "gravity": 28.0,
++  "jump_speed": 10.0,
+   "player_speed": 5.5,
+   "sprint_factor": 1.5,
+   "player_radius": 0.35,
+@@ -11,149 +11,153 @@
+   "coins_needed": 45,
+   "goal": {
+     "x": 0,
+-    "y": 7.0,
+-    "z": -180.0
++    "y": 8.0,
++    "z": -120.0
+   },
+   "phase_indices": [22, 40],
+   "platforms": [
+     {"x": 0, "z": 0, "w": 5, "d": 5, "y": 0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": 0, "z": -4, "w": 3, "d": 3, "y": 0, "model": "plattformer/platform-medium", "kind": "static"},
+-    {"x": 2, "z": -7, "w": 2, "d": 2, "y": 0.5, "model": "plattformer/platform", "kind": "static"},
+-    {"x": 2, "z": -10, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
+-    {"x": 2, "z": -13.5, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0},
+-    {"x": 0, "z": -16.5, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
+-    {"x": -2, "z": -19.5, "w": 2, "d": 2, "y": 1.5, "model": "plattformer/platform-falling", "kind": "falling"},
+-    {"x": -2, "z": -23, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 0.9},
+-    {"x": -2, "z": -27, "w": 5, "d": 5, "y": 1.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": -2, "z": -30.5, "w": 2, "d": 2, "y": 2.0, "model": "plattformer/platform", "kind": "static"},
+-    {"x": 0, "z": -33.5, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform", "kind": "static"},
+-    {"x": 2.5, "z": -36.5, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
+-    {"x": 2.5, "z": -40, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.1},
+-    {"x": 4.5, "z": -43, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform-falling", "kind": "falling"},
+-    {"x": 6.5, "z": -46, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "static"},
+-    {"x": 6.5, "z": -49.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.4, "speed": 1.0},
+-    {"x": 6.5, "z": -53.5, "w": 5, "d": 5, "y": 3.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": 6.5, "z": -57.5, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 16.0},
+-    {"x": 4, "z": -60.5, "w": 2, "d": 2, "y": 4.0, "model": "plattformer/platform", "kind": "static"},
+-    {"x": 1.5, "z": -63.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
+-    {"x": -1, "z": -67, "w": 4, "d": 4, "y": 4.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": -3, "z": -70.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "static"},
+-    {"x": -3, "z": -74, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.2, "speed": 0.8},
+-    {"x": -5, "z": -77.5, "w": 2, "d": 2, "y": 4.0, "model": "plattformer/platform-falling", "kind": "falling"},
+-    {"x": -7, "z": -81, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 1.0},
+-    {"x": -7, "z": -85, "w": 5, "d": 5, "y": 4.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": -7, "z": -89, "w": 3, "d": 3, "y": 4.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 16.0},
+-    {"x": -4.5, "z": -92.5, "w": 2, "d": 2, "y": 5.0, "model": "plattformer/platform", "kind": "static"},
+-    {"x": -2, "z": -95.5, "w": 3, "d": 3, "y": 5.0, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
+-    {"x": 0.5, "z": -99, "w": 4, "d": 4, "y": 5.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": 2.5, "z": -102.5, "w": 3, "d": 3, "y": 5.0, "model": "plattformer/platform-medium", "kind": "wither", "decay_time": 3.0},
+-    {"x": 2.5, "z": -106, "w": 3, "d": 3, "y": 4.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0},
+-    {"x": 4.5, "z": -109.5, "w": 2, "d": 2, "y": 5.0, "model": "plattformer/platform-falling", "kind": "falling"},
+-    {"x": 6.5, "z": -113, "w": 3, "d": 3, "y": 5.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 1.1},
+-    {"x": 6.5, "z": -117, "w": 5, "d": 5, "y": 5.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": 6.5, "z": -121, "w": 3, "d": 3, "y": 5.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 17.0},
+-    {"x": 4, "z": -124, "w": 2, "d": 2, "y": 6.0, "model": "plattformer/platform", "kind": "static"},
+-    {"x": 1.5, "z": -127, "w": 3, "d": 3, "y": 6.0, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
+-    {"x": -1, "z": -130, "w": 4, "d": 4, "y": 6.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": -3, "z": -133.5, "w": 3, "d": 3, "y": 5.5, "model": "plattformer/platform-medium", "kind": "wither", "decay_time": 3.0},
+-    {"x": -3, "z": -137, "w": 3, "d": 3, "y": 5.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0},
+-    {"x": -5, "z": -140.5, "w": 2, "d": 2, "y": 5.5, "model": "plattformer/platform-falling", "kind": "falling"},
+-    {"x": -7, "z": -144, "w": 3, "d": 3, "y": 5.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 1.1},
+-    {"x": -7, "z": -148, "w": 5, "d": 5, "y": 5.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": -7, "z": -152, "w": 3, "d": 3, "y": 6.0, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 18.0},
+-    {"x": -4.5, "z": -155.5, "w": 2, "d": 2, "y": 6.5, "model": "plattformer/platform", "kind": "static"},
+-    {"x": -2, "z": -158.5, "w": 3, "d": 3, "y": 6.5, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 20.0, "radius": 2.0},
+-    {"x": 0, "z": -162, "w": 5, "d": 5, "y": 6.5, "model": "plattformer/platform-large", "kind": "wind_ring", "boost_speed": 22.0, "radius": 2.5},
+-    {"x": 2.5, "z": -166, "w": 3, "d": 3, "y": 6.5, "model": "plattformer/platform-medium", "kind": "static"},
+-    {"x": 5, "z": -170, "w": 3, "d": 3, "y": 6.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 20.0},
+-    {"x": 0, "z": -174, "w": 4, "d": 4, "y": 7.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
+-    {"x": 0, "z": -180, "w": 5, "d": 5, "y": 7.0, "model": "plattformer/platform-large", "kind": "static"}
++    {"x": 0, "z": -3.5, "w": 3, "d": 3, "y": 0, "model": "plattformer/platform-medium", "kind": "static"},
++    {"x": 1.5, "z": -6.0, "w": 2, "d": 2, "y": 0.5, "model": "plattformer/platform", "kind": "static"},
++    {"x": 1.5, "z": -8.5, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
++    {"x": 1.5, "z": -11.0, "w": 3, "d": 3, "y": 1.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0},
++    {"x": 0, "z": -13.5, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "static", "checkpoint": true},
++    {"x": -1.5, "z": -16.0, "w": 2, "d": 2, "y": 1.5, "model": "plattformer/platform-falling", "kind": "falling"},
++    {"x": -1.5, "z": -18.5, "w": 3, "d": 3, "y": 1.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 0.9},
++    {"x": -1.5, "z": -21.5, "w": 5, "d": 5, "y": 1.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++    {"x": -1.5, "z": -24.0, "w": 2, "d": 2, "y": 2.0, "model": "plattformer/platform", "kind": "static"},
++    {"x": 0, "z": -26.0, "w": 2, "d": 2, "y": 2.5, "model": "plattformer/platform", "kind": "static", "checkpoint": true},
++    {"x": 2.0, "z": -28.0, "w": 3, "d": 3, "y": 2.5, "model": "plattformer/platform-medium", "kind": "static"},
++    {"x": 2.0, "z": -30.5, "w": 3, "d": 3, "y": 2.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.1},
++    {"x": 3.5, "z": -32.5, "w": 2, "d": 2, "y": 3.0, "model": "plattformer/platform-falling", "kind": "falling"},
++    {"x": 5.0, "z": -34.5, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "static"},
++    {"x": 5.0, "z": -37.0, "w": 3, "d": 3, "y": 3.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.4, "speed": 1.0},
++    {"x": 5.0, "z": -40.0, "w": 5, "d": 5, "y": 3.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++    {"x": 5.0, "z": -43.0, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 16.0},
++    {"x": 3.5, "z": -45.0, "w": 2, "d": 2, "y": 4.0, "model": "plattformer/platform", "kind": "static"},
++    {"x": 1.5, "z": -47.0, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
++    {"x": -1.0, "z": -49.5, "w": 4, "d": 4, "y": 4.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++    {"x": -3.0, "z": -52.0, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "static"},
++    {"x": -3.0, "z": -54.5, "w": 3, "d": 3, "y": 3.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.2, "speed": 0.8},
++    {"x": -4.5, "z": -56.5, "w": 2, "d": 2, "y": 4.0, "model": "plattformer/platform-falling", "kind": "falling"},
++    {"x": -6.0, "z": -58.5, "w": 3, "d": 3, "y": 4.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 1.0},
++    {"x": -6.0, "z": -61.5, "w": 5, "d": 5, "y": 4.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++    {"x": -6.0, "z": -64.5, "w": 3, "d": 3, "y": 4.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 16.0},
++    {"x": -4.5, "z": -66.5, "w": 2, "d": 2, "y": 5.0, "model": "plattformer/platform", "kind": "static"},
++    {"x": -2.0, "z": -68.5, "w": 3, "d": 3, "y": 5.0, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
++    {"x": 0.5, "z": -70.5, "w": 4, "d": 4, "y": 5.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++    {"x": 2.5, "z": -73.0, "w": 3, "d": 3, "y": 5.0, "model": "plattformer/platform-medium", "kind": "wither", "decay_time": 3.0},
++    {"x": 2.5, "z": -75.5, "w": 3, "d": 3, "y": 4.5, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0},
++    {"x": 3.5, "z": -77.5, "w": 2, "d": 2, "y": 5.0, "model": "plattformer/platform-falling", "kind": "falling"},
++    {"x": 5.0, "z": -79.5, "w": 3, "d": 3, "y": 5.0, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 1.1},
++    {"x": 5.0, "z": -82.5, "w": 5, "d": 5, "y": 5.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++    {"x": 5.0, "z": -85.5, "w": 3, "d": 3, "y": 5.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 17.0},
++    {"x": 3.5, "z": -87.5, "w": 2, "d": 2, "y": 6.0, "model": "plattformer/platform", "kind": "static"},
++    {"x": 1.5, "z": -89.5, "w": 3, "d": 3, "y": 6.0, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 18.0, "radius": 1.5},
++    {"x": -1.0, "z": -91.5, "w": 4, "d": 4, "y": 6.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++    {"x": -2.5, "z": -94.0, "w": 3, "d": 3, "y": 5.5, "model": "plattformer/platform-medium", "kind": "wither", "decay_time": 3.0},
++    {"x": -2.5, "z": -96.5, "w": 3, "d": 3, "y": 5.0, "model": "plattformer/platform-medium", "kind": "lift", "range": 1.0, "speed": 1.0},
++    {"x": -3.5, "z": -98.5, "w": 2, "d": 2, "y": 5.5, "model": "plattformer/platform-falling", "kind": "falling"},
++    {"x": -5.0, "z": -100.5, "w": 3, "d": 3, "y": 5.5, "model": "plattformer/platform-medium", "kind": "slide", "range": 1.5, "speed": 1.1},
++    {"x": -5.0, "z": -103.5, "w": 5, "d": 5, "y": 5.5, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true},
++    {"x": -5.0, "z": -106.5, "w": 3, "d": 3, "y": 6.0, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 18.0},
++    {"x": -3.5, "z": -108.5, "w": 2, "d": 2, "y": 6.5, "model": "plattformer/platform", "kind": "static"},
++    {"x": -1.5, "z": -110.5, "w": 3, "d": 3, "y": 6.5, "model": "plattformer/platform-medium", "kind": "wind_ring", "boost_speed": 20.0, "radius": 2.0},
++    {"x": 0.5, "z": -112.5, "w": 5, "d": 5, "y": 6.5, "model": "plattformer/platform-large", "kind": "wind_ring", "boost_speed": 22.0, "radius": 2.5},
++    {"x": 2.5, "z": -115.0, "w": 3, "d": 3, "y": 6.5, "model": "plattformer/platform-medium", "kind": "static"},
++    {"x": 4.5, "z": -117.5, "w": 3, "d": 3, "y": 6.5, "model": "plattformer/platform-medium", "kind": "bloom", "launch_speed": 20.0},
++    {"x": 0, "z": -120.0, "w": 5, "d": 5, "y": 7.0, "model": "plattformer/platform-large", "kind": "static", "checkpoint": true}
+   ],
+   "pollen": [
+     {"x": 0, "y": 0.9, "z": 0},
+-    {"x": 0, "y": 1.9, "z": -2},
+-    {"x": 1, "y": 1.4, "z": -5.5},
+-    {"x": 2, "y": 1.4, "z": -7},
+-    {"x": 2, "y": 2.4, "z": -8.5},
+-    {"x": 2, "y": 1.9, "z": -10},
+-    {"x": 2, "y": 2.9, "z": -11.75},
+-    {"x": 2, "y": 1.9, "z": -13.5},
+-    {"x": 1, "y": 3.4, "z": -15},
+-    {"x": 0, "y": 2.4, "z": -16.5},
+-    {"x": -1, "y": 3.4, "z": -18.0},
+-    {"x": -2, "y": 2.4, "z": -19.5},
+-    {"x": -2, "y": 3.4, "z": -21.25},
+-    {"x": -2, "y": 2.4, "z": -23.0},
+-    {"x": -2, "y": 3.4, "z": -25.0},
+-    {"x": -2, "y": 2.4, "z": -27.0},
+-    {"x": -2, "y": 3.9, "z": -28.75},
+-    {"x": -2, "y": 2.9, "z": -30.5},
+-    {"x": -1, "y": 4.4, "z": -32.0},
+-    {"x": 0, "y": 3.4, "z": -33.5},
+-    {"x": 1.25, "y": 4.4, "z": -35.0},
+-    {"x": 2.5, "y": 3.4, "z": -36.5},
+-    {"x": 2.5, "y": 4.4, "z": -38.25},
+-    {"x": 2.5, "y": 2.9, "z": -40.0},
+-    {"x": 3.5, "y": 4.9, "z": -41.5},
+-    {"x": 4.5, "y": 3.9, "z": -43.0},
+-    {"x": 5.5, "y": 4.9, "z": -44.5},
+-    {"x": 6.5, "y": 3.9, "z": -46.0},
+-    {"x": 6.5, "y": 4.9, "z": -47.75},
+-    {"x": 6.5, "y": 3.9, "z": -49.5},
+-    {"x": 6.5, "y": 4.9, "z": -51.5},
+-    {"x": 6.5, "y": 3.9, "z": -53.5},
+-    {"x": 5.5, "y": 4.4, "z": -55.5},
+-    {"x": 4, "y": 4.9, "z": -57.5},
+-    {"x": 1.5, "y": 4.9, "z": -60.5},
+-    {"x": -0.5, "y": 4.9, "z": -62.0},
+-    {"x": -2, "y": 4.9, "z": -64.5},
+-    {"x": -3, "y": 4.4, "z": -67.0},
+-    {"x": -3, "y": 3.9, "z": -68.75},
+-    {"x": -4, "y": 5.4, "z": -70.75},
+-    {"x": -5, "y": 4.9, "z": -73.0},
+-    {"x": -6, "y": 4.9, "z": -75.5},
+-    {"x": -7, "y": 4.9, "z": -78.0},
+-    {"x": -7, "y": 4.4, "z": -80.5},
+-    {"x": -7, "y": 4.9, "z": -83.0},
+-    {"x": -5.5, "y": 5.4, "z": -85.5},
+-    {"x": -4, "y": 5.9, "z": -87.5},
+-    {"x": -1.5, "y": 5.9, "z": -90.0},
+-    {"x": 1, "y": 5.9, "z": -92.5},
+-    {"x": 2.5, "y": 5.4, "z": -95.0},
+-    {"x": 2.5, "y": 4.9, "z": -97.5},
+-    {"x": 2.5, "y": 4.4, "z": -100.0},
+-    {"x": 2.5, "y": 5.4, "z": -102.25},
+-    {"x": 3.5, "y": 5.9, "z": -104.5},
+-    {"x": 4.5, "y": 5.9, "z": -107.0},
+-    {"x": 4.5, "y": 5.4, "z": -109.5},
+-    {"x": 5.5, "y": 5.9, "z": -111.5},
+-    {"x": 6.5, "y": 5.9, "z": -113.5},
+-    {"x": 6.5, "y": 5.4, "z": -115.5},
+-    {"x": 6.5, "y": 5.9, "z": -117.5},
+-    {"x": 6.5, "y": 5.9, "z": -119.5},
+-    {"x": 5.5, "y": 6.4, "z": -121.5},
+-    {"x": 4, "y": 6.9, "z": -123.5},
+-    {"x": 1.5, "y": 5.9, "z": -126.0},
+-    {"x": -0.5, "y": 6.4, "z": -128.0},
+-    {"x": -2, "y": 5.9, "z": -130.0},
+-    {"x": -3, "y": 5.9, "z": -132.0},
+-    {"x": -3, "y": 5.4, "z": -134.5},
+-    {"x": -3, "y": 5.9, "z": -136.5},
+-    {"x": -4, "y": 5.9, "z": -138.75},
+-    {"x": -5, "y": 5.9, "z": -141.0},
+-    {"x": -5, "y": 5.4, "z": -143.0},
+-    {"x": -6, "y": 5.9, "z": -145.0},
+-    {"x": -7, "y": 5.9, "z": -147.0},
+-    {"x": -7, "y": 5.9, "z": -149.0},
+-    {"x": -6, "y": 6.4, "z": -151.0},
+-    {"x": -4.5, "y": 6.9, "z": -153.0},
+-    {"x": -2, "y": 6.9, "z": -155.5},
+-    {"x": 0, "y": 6.9, "z": -158.0},
+-    {"x": 0, "y": 6.4, "z": -160.5},
+-    {"x": 2.5, "y": 6.9, "z": -164.5},
+-    {"x": 5, "y": 6.9, "z": -168.5},
+-    {"x": 0, "y": 7.4, "z": -172.5},
+-    {"x": 0, "y": 7.4, "z": -178.0}
++    {"x": 0, "y": 1.9, "z": -1.75},
++    {"x": 0.75, "y": 1.4, "z": -4.5},
++    {"x": 1.5, "y": 1.4, "z": -6.0},
++    {"x": 1.5, "y": 2.4, "z": -7.25},
++    {"x": 1.5, "y": 1.9, "z": -8.5},
++    {"x": 1.5, "y": 2.9, "z": -9.75},
++    {"x": 1.5, "y": 1.9, "z": -11.0},
++    {"x": 0.75, "y": 3.4, "z": -12.25},
++    {"x": 0, "y": 2.4, "z": -13.5},
++    {"x": -0.75, "y": 3.4, "z": -14.75},
++    {"x": -1.5, "y": 2.4, "z": -16.0},
++    {"x": -1.5, "y": 3.4, "z": -17.25},
++    {"x": -1.5, "y": 2.4, "z": -18.5},
++    {"x": -1.5, "y": 3.4, "z": -19.75},
++    {"x": -1.5, "y": 2.4, "z": -21.5},
++    {"x": -1.5, "y": 3.9, "z": -22.75},
++    {"x": -1.5, "y": 2.9, "z": -24.0},
++    {"x": -0.75, "y": 4.4, "z": -25.0},
++    {"x": 0, "y": 3.4, "z": -26.0},
++    {"x": 1.0, "y": 4.4, "z": -27.0},
++    {"x": 2.0, "y": 3.4, "z": -28.0},
++    {"x": 2.0, "y": 4.4, "z": -29.25},
++    {"x": 2.0, "y": 2.9, "z": -30.5},
++    {"x": 2.75, "y": 4.9, "z": -31.5},
++    {"x": 3.5, "y": 3.9, "z": -32.5},
++    {"x": 4.25, "y": 4.9, "z": -33.5},
++    {"x": 5.0, "y": 3.9, "z": -34.5},
++    {"x": 5.0, "y": 4.9, "z": -35.75},
++    {"x": 5.0, "y": 3.9, "z": -37.0},
++    {"x": 5.0, "y": 4.9, "z": -38.5},
++    {"x": 5.0, "y": 3.9, "z": -40.0},
++    {"x": 4.5, "y": 4.9, "z": -41.5},
++    {"x": 3.5, "y": 4.9, "z": -43.0},
++    {"x": 2.5, "y": 4.9, "z": -44.0},
++    {"x": 1.5, "y": 4.9, "z": -45.0},
++    {"x": 0.5, "y": 4.9, "z": -46.0},
++    {"x": -0.5, "y": 4.9, "z": -47.0},
++    {"x": -1.5, "y": 4.4, "z": -48.0},
++    {"x": -2.25, "y": 4.9, "z": -49.5},
++    {"x": -3.0, "y": 4.4, "z": -51.0},
++    {"x": -3.0, "y": 3.9, "z": -52.0},
++    {"x": -3.75, "y": 5.4, "z": -53.25},
++    {"x": -4.5, "y": 4.9, "z": -54.5},
++    {"x": -5.25, "y": 4.9, "z": -55.5},
++    {"x": -6.0, "y": 4.9, "z": -56.5},
++    {"x": -6.0, "y": 4.4, "z": -57.5},
++    {"x": -6.0, "y": 4.9, "z": -58.5},
++    {"x": -5.5, "y": 5.4, "z": -59.75},
++    {"x": -4.5, "y": 5.9, "z": -61.0},
++    {"x": -2.5, "y": 5.9, "z": -62.5},
++    {"x": -0.5, "y": 5.9, "z": -64.0},
++    {"x": 1.5, "y": 5.4, "z": -66.5},
++    {"x": 2.5, "y": 4.9, "z": -68.5},
++    {"x": 2.5, "y": 4.4, "z": -70.5},
++    {"x": 2.5, "y": 5.4, "z": -72.0},
++    {"x": 3.25, "y": 5.9, "z": -73.5},
++    {"x": 4.0, "y": 5.9, "z": -75.0},
++    {"x": 4.5, "y": 5.9, "z": -76.5},
++    {"x": 5.0, "y": 5.9, "z": -78.0},
++    {"x": 5.0, "y": 5.4, "z": -79.5},
++    {"x": 5.0, "y": 5.9, "z": -81.0},
++    {"x": 5.0, "y": 5.9, "z": -82.5},
++    {"x": 4.5, "y": 6.4, "z": -84.0},
++    {"x": 3.5, "y": 6.9, "z": -85.5},
++    {"x": 2.5, "y": 5.9, "z": -87.0},
++    {"x": 1.0, "y": 6.4, "z": -88.5},
++    {"x": -0.5, "y": 5.9, "z": -90.0},
++    {"x": -2.0, "y": 5.9, "z": -91.5},
++    {"x": -2.5, "y": 5.4, "z": -93.0},
++    {"x": -2.5, "y": 5.9, "z": -94.5},
++    {"x": -3.0, "y": 5.9, "z": -96.0},
++    {"x": -4.0, "y": 5.9, "z": -97.5},
++    {"x": -4.0, "y": 5.9, "z": -99.0},
++    {"x": -4.5, "y": 5.4, "z": -100.5},
++    {"x": -5.0, "y": 5.9, "z": -101.5},
++    {"x": -5.5, "y": 5.4, "z": -102.5},
++    {"x": -5.5, "y": 5.9, "z": -103.5},
++    {"x": -5.0, "y": 6.4, "z": -104.75},
++    {"x": -4.0, "y": 6.9, "z": -105.75},
++    {"x": -2.5, "y": 6.9, "z": -107.5},
++    {"x": -0.5, "y": 6.9, "z": -109.0},
++    {"x": 1.5, "y": 6.9, "z": -110.5},
++    {"x": 3.0, "y": 6.9, "z": -112.0},
++    {"x": 3.0, "y": 6.4, "z": -113.5},
++    {"x": 3.0, "y": 6.9, "z": -115.0},
++    {"x": 3.0, "y": 7.4, "z": -116.5},
++    {"x": 1.0, "y": 7.4, "z": -118.5},
++    {"x": 0, "y": 7.9, "z": -120.0}
+   ],
+   "guardians": [
+     {"type": "root_walker", "platform": 4, "patrol_range": 2.0, "speed": 2.5},
+diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
+index a4bb2ad..864dc45 100644
+--- a/games/spiel-10-plattformer/scripts/bot.gd
++++ b/games/spiel-10-plattformer/scripts/bot.gd
+@@ -60,8 +60,6 @@ static func _can_reach_platform(sim, from_idx: int, to_idx: int) -> bool:
+ 	var from_pos: Vector3 = sim.platform_pos(from_idx)
+ 	var to_pos: Vector3 = sim.platform_pos(to_idx)
+ 	var dy: float = to_pos.y - from_pos.y
+-	# Normale Sprungreichweite ~2.5m horizontal, 1.2m vertikal
+-	# Bloom/Windring erhoehen Reichweite
+ 	var max_gap: float = 2.5
+ 	var max_dy: float = 1.2
+ 	if _is_bloom(sim, to_idx) or _is_wind_ring(sim, to_idx):
+@@ -103,57 +101,49 @@ static func _guardian_on_platform(sim, plat_idx: int) -> Dictionary:
+ static func act(sim) -> void:
+ 	var plats: Array = sim.cfg["platforms"]
+ 	var current: int = sim.last_standing
+-	var target_index := mini(current + 1, plats.size() - 1)
+-	var goal_mode := current >= plats.size() - 1
++	var target_index: int = min(current + 1, plats.size() - 1)
++	var goal_mode: bool = current >= plats.size() - 1
+ 	
+-	# Sprint-Logik: falling-Plattformen, echte Lücken, gefährliche Waechter auf aktueller Plattform
+-	var need_sprint := false
++	var need_sprint: bool = false
+ 	if current >= 0 and current < plats.size():
+ 		var cur_plat: Dictionary = plats[current]
+ 		if String(cur_plat["kind"]) == "falling":
+ 			need_sprint = true
+-		# Sprinten wenn bloome_drone oder root_walker auf aktueller Plattform
+ 		var guardian := _guardian_on_platform(sim, current)
+ 		if guardian:
+ 			var gtype: String = String(guardian["type"])
+ 			if gtype == "bloom_drone" or gtype == "root_walker":
+ 				need_sprint = true
+-	# Prüfe ob nächster Sprung eine echte Lücke hat
+ 	var next_gap: float = _gap(sim, target_index)
+ 	if next_gap > 1.0:
+ 		need_sprint = true
+ 	sim.sprint = need_sprint
+ 	
+-	# Suche naechstes erreichbares Ziel (bevoruge bloom/wind_ring/pickups)
+-	var best_target := target_index
+-	var best_score := -INF
+-	for i in range(current + 1, min(current + 8, plats.size())):
++	var best_target: int = target_index
++	var best_score: float = -INF
++	for i in range(current + 1, min(current + 10, plats.size())):
+ 		if not sim.platform_alive(i):
+ 			continue
+ 		if _is_wither(sim, i):
+-			continue # Wither-Plattformen meiden
++			continue
+ 		var reachable := _can_reach_platform(sim, current, i)
+ 		if not reachable:
+ 			continue
+ 		var score: float = 0.0
+-		# Bevoruge bloom und wind_ring
+ 		if _is_bloom(sim, i):
+-			score += 10.0
++			score += 15.0
+ 		if _is_wind_ring(sim, i):
+-			score += 8.0
+-		# Bevoruge Plattformen mit Pickups
++			score += 12.0
+ 		for pi in sim._pickups.size():
+ 			if not sim._pickup_taken[pi] and int(sim._pickups[pi]["platform"]) == i:
+ 				score += 5.0
+-		# Bevoruge naeheres Ziel (kleinerer Index)
+ 		score += (plats.size() - i) * 0.1
+-		# Vermeide Waechter auf Zielplattform
+ 		if _has_guardian(sim, i):
+ 			var gtype := _guardian_type_at(sim, i)
+ 			if gtype == "bloom_drone":
+-				score -= 3.0
++				score -= 8.0
+ 			elif gtype == "root_walker":
+-				score -= 1.0
++				score -= 4.0
+ 		if score > best_score:
+ 			best_score = score
+ 			best_target = i
+@@ -174,25 +164,54 @@ static func act(sim) -> void:
+ 	if not sim.on_ground or goal_mode:
+ 		return
+ 	
+-	# Waechter-Vermeidung auf aktueller Plattform
++	var on_falling_platform: bool = false
++	var fall_state: int = 0
++	if current >= 0 and current < sim._fall_state.size():
++		fall_state = sim._fall_state[current]
++		if fall_state >= 1:
++			on_falling_platform = true
++			var jump_target: int = -1
++			for i in range(current + 1, min(current + 8, plats.size())):
++				if not sim.platform_alive(i):
++					continue
++				var kind: String = String(plats[i]["kind"])
++				if kind == "slide" or kind == "falling" or kind == "wither":
++					continue
++				if _has_guardian(sim, i):
++					continue
++				if _can_reach_platform(sim, current, i):
++					jump_target = i
++					break
++			if jump_target >= 0:
++				target_index = jump_target
++				target = sim.platform_pos(target_index)
++				aim = Vector2(target.x, target.z)
++				to = aim - sim.player_pos
++				if to.length() > 0.3:
++					sim.yaw = atan2(-to.x, -to.y)
++					sim.move = Vector2(0, 1)
++					sim.sprint = true
++					sim.jump_request = true
++					return
++	
+ 	if current >= 0 and current < plats.size():
+ 		var guardian := _guardian_on_platform(sim, current)
+ 		if guardian and not sim._guardian_dead[sim._guardians.find(guardian)]:
+ 			var gtype: String = String(guardian["type"])
+ 			if gtype == "bloom_drone":
+-				# Seitlich ausweichen
+ 				var perp: Vector2 = Vector2(-to.y, to.x).normalized()
+-				sim.move = (Vector2(0, 1) + perp * 0.5).normalized()
++				sim.move = (Vector2(0, 1) + perp * 0.7).normalized()
++				sim.sprint = true
+ 			elif gtype == "root_walker":
+-				# Versuchen, auf Waechter zu springen (defeat)
+ 				var gpos: Vector3 = _guardian_pos_at(sim, current)
+ 				var plat: Dictionary = plats[current]
+ 				var plat_pos: Vector3 = sim.platform_pos(current)
+ 				var half_w: float = float(plat["w"]) / 2.0
+ 				var at_edge: bool = absf(gpos.x - plat_pos.x) > half_w * 0.6
+ 				var dist_to_guardian: float = Vector2(sim.player_pos.x - gpos.x, sim.player_pos.y - gpos.z).length()
+-				if at_edge and dist_to_guardian < 2.0 and sim.on_ground:
++				if dist_to_guardian < 2.5 and sim.on_ground:
+ 					sim.jump_request = true
++					sim.sprint = true
+ 	
+ 	var ahead: Vector2 = sim.player_pos + to.normalized() * 0.35
+ 	var gap: float = _gap(sim, target_index)
+@@ -200,48 +219,64 @@ static func act(sim) -> void:
+ 	var is_next_platform: bool = target_index == current + 1
+ 	var dist_to_edge: float = _dist_to_platform_edge(sim, current, to.normalized())
+ 	
+-	# Springen wenn: keine Bodenunterstützung VORAUS, ODER nächstes Platform mit echter Lücke und wir nah am Rand
+ 	var should_jump: bool = false
+ 	if not sim.supported_at(ahead):
+ 		should_jump = true
+ 	elif is_next_platform and gap > 0.5 and dist_to_edge < 1.0:
+ 		should_jump = true
++	elif on_falling_platform:
++		should_jump = true
+ 	
+ 	if should_jump:
+ 		var can_jump: bool = gap <= 3.0 and dy <= 1.3 and sim.platform_alive(target_index)
+-		
+-		# Nicht springen bei winzigen Luecken auf gleicher Hoehe
+ 		if gap < 0.5 and dy <= 0.1:
+ 			can_jump = false
+-		
+-		# Bloom-Plattform: frueh springen fuer Boost
+ 		if _is_bloom(sim, target_index) and gap <= 3.5 and dy <= 2.5:
+ 			if sim._bloom_cooldown_timer <= 0.0:
+ 				can_jump = true
+ 				sim.jump_request = true
+-		# Windring in Reichweite: ziele darauf
+ 		elif _is_wind_ring(sim, target_index) and gap <= 3.5:
+ 			if sim._wind_ring_cooldown_timer <= 0.0:
+ 				can_jump = true
+ 				sim.jump_request = true
+-		# Root_walker auf Ziel: warte Luecke, springe von oben
+-		elif _has_guardian(sim, target_index) and _guardian_type_at(sim, target_index) == "root_walker":
+-			var gpos: Vector3 = _guardian_pos_at(sim, target_index)
+-			var plat: Dictionary = plats[target_index]
+-			var plat_pos: Vector3 = sim.platform_pos(target_index)
+-			var half_w: float = float(plat["w"]) / 2.0
+-			var at_edge: bool = absf(gpos.x - plat_pos.x) > half_w * 0.6
+-			if at_edge and gap <= 3.0 and dy <= 1.3:
+-				can_jump = true
+-				sim.jump_request = true
+-			else:
+-				sim.move = Vector2.ZERO
+-		# Bloom_drone auf Ziel: seitlich ausweichen
+-		elif _has_guardian(sim, target_index) and _guardian_type_at(sim, target_index) == "bloom_drone":
+-			if gap <= 3.0 and dy <= 1.3:
+-				sim.move = Vector2(0.3, 0.8).normalized()
+-				sim.jump_request = true
+-		# Wind_spirit: ignorieren
++		elif _has_guardian(sim, target_index):
++			var gtype := _guardian_type_at(sim, target_index)
++			if gtype == "root_walker":
++				var gpos: Vector3 = _guardian_pos_at(sim, target_index)
++				var plat: Dictionary = plats[target_index]
++				var plat_pos: Vector3 = sim.platform_pos(target_index)
++				var half_w: float = float(plat["w"]) / 2.0
++				var at_edge: bool = absf(gpos.x - plat_pos.x) > half_w * 0.6
++				if at_edge and gap <= 3.0 and dy <= 1.3:
++					can_jump = true
++					sim.jump_request = true
++				else:
++					var jump_over: int = -1
++					for i in range(target_index + 1, min(target_index + 4, plats.size())):
++						if sim.platform_alive(i) and not _has_guardian(sim, i) and not _is_wither(sim, i):
++							if _can_reach_platform(sim, current, i):
++								jump_over = i
++								break
++					if jump_over >= 0:
++						target_index = jump_over
++						target = sim.platform_pos(target_index)
++						aim = Vector2(target.x, target.z)
++						to = aim - sim.player_pos
++						if to.length() > 0.3:
++							sim.yaw = atan2(-to.x, -to.y)
++							sim.move = Vector2(0, 1)
++							sim.sprint = true
++							sim.jump_request = true
++							return
++					else:
++						sim.move = Vector2.ZERO
++			elif gtype == "bloom_drone":
++				if gap <= 3.0 and dy <= 1.3:
++					sim.move = Vector2(0.3, 0.8).normalized()
++					sim.sprint = true
++					sim.jump_request = true
++				else:
++					sim.move = Vector2.ZERO
+ 		elif can_jump:
+ 			sim.jump_request = true
+ 		else:
+diff --git a/games/spiel-10-plattformer/scripts/main.gd b/games/spiel-10-plattformer/scripts/main.gd
+index 8a66bbe..c2ed911 100644
+--- a/games/spiel-10-plattformer/scripts/main.gd
++++ b/games/spiel-10-plattformer/scripts/main.gd
+@@ -280,14 +280,25 @@ func _pause() -> void:
+ 	menu = Ui.screen(self, "Pause")
+ 	Ui.menu_button(menu, "Weiter", "green").pressed.connect(_close_menu)
+ 	Ui.menu_button(menu, "Neu starten", "yellow").pressed.connect(_start)
++	Ui.menu_button(menu, "Einstellungen", "gray").pressed.connect(_open_settings)
+ 	Ui.menu_button(menu, "Beenden", "red").pressed.connect(func(): get_tree().quit())
+ 
+ func _close_menu() -> void:
+ 	if menu != null:
+-		menu.get_meta("screen").queue_free()
++		if menu.has_meta("screen"):
++			var layer: CanvasLayer = menu.get_meta("screen")
++			if layer and layer.is_inside_tree():
++				layer.call_deferred("queue_free")
++		if menu.is_inside_tree():
++			menu.call_deferred("queue_free")
+ 		menu = null
+ 	input.capture(true)
+ 
++func _open_settings() -> void:
++	_close_menu()
++	var menu_script: GDScript = load("res://kit/menu.gd")
++	menu_script.settings_screen.call_deferred(self)
++
+ func _unhandled_input(event: InputEvent) -> void:
+ 	if menu == null:
+ 		input.event(event)
