@@ -12,7 +12,7 @@ index 58aa38d..c8372de 100644
    "sprint_factor": 1.5,
    "player_radius": 0.35,
 diff --git a/games/spiel-10-plattformer/scripts/bot.gd b/games/spiel-10-plattformer/scripts/bot.gd
-index a4bb2ad..b3e5fa5 100644
+index a4bb2ad..96b1d66 100644
 --- a/games/spiel-10-plattformer/scripts/bot.gd
 +++ b/games/spiel-10-plattformer/scripts/bot.gd
 @@ -60,12 +60,12 @@ static func _can_reach_platform(sim, from_idx: int, to_idx: int) -> bool:
@@ -32,3 +32,12 @@ index a4bb2ad..b3e5fa5 100644
  		max_dy = 2.5
  	return gap <= max_gap and dy <= max_dy
  
+@@ -103,7 +103,7 @@ static func _guardian_on_platform(sim, plat_idx: int) -> Dictionary:
+ static func act(sim) -> void:
+ 	var plats: Array = sim.cfg["platforms"]
+ 	var current: int = sim.last_standing
+-	var target_index := mini(current + 1, plats.size() - 1)
++	var target_index := min(current + 1, plats.size() - 1)
+ 	var goal_mode := current >= plats.size() - 1
+ 	
+ 	# Sprint-Logik: falling-Plattformen, echte Lücken, gefährliche Waechter auf aktueller Plattform
